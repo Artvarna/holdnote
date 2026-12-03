@@ -2,6 +2,13 @@
 
 The history of RULES.md, kept out of the rules themselves so it is not read on every run.
 
+- **v17 (2026-12-03)** — Part IV, the draft and the report: a complete
+  portfolio answer (Mode C, alone or after Demo, Any broker or Portfolio
+  sync) opens as a story — sentences built only from the draft's cells,
+  exactly as printed — then every warning and the name of every table,
+  which "show the tables" prints from the same draft. The draft, the
+  checker and "show proof" are unchanged. Rule numbers are untouched.
+
 - **v16 (2026-11-19)** — Two modes. Decision Mirror (`Mode: Decision
   Mirror`, `references/decision-mirror.md`) compares the user's own dated
   trades with a lazy twin in one benchmark locked before the first result,

@@ -1,5 +1,5 @@
-"""render.py's story view: a portfolio answer in sentences (RULES.md Part IV
-v13, 2026-12-03). Every figure in it is a cell the draft prints, exactly as
+"""render.py's story view: a portfolio answer in sentences (RULES.md
+v17, 2026-12-03). Every figure in it is a cell the draft prints, exactly as
 printed; it names every table it does not tell; it carries every warning; and
 it never applies outside a complete portfolio answer."""
 from __future__ import annotations

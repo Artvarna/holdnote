@@ -1537,7 +1537,7 @@ the same draft (`render.py --tables`).
   said in its spec's meaning ("56.60% of each fund is the same companies").
 - **Only where it fits.** A halt, a brief, a combined brief + portfolio
   answer, or a draft without a Look-through keeps the table view.
-- RULES.md Part IV says so (v13); the draft, the checker and "show proof"
+- RULES.md Part IV says so (v17); the draft, the checker and "show proof"
   are unchanged.
 - **Final touches, same day.** A one-source warning reads as its one-source
   clause only ("One source only: SPYI, SPY5 closes rest on one source,

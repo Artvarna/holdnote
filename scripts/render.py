@@ -8,7 +8,7 @@ This script turns it into the chat view, the same way every time: one status
 line, the TL;DR in a box, every RESULT table under its own heading with
 icons for results, real warnings on one line, and a footer with the build,
 the sources and the disclaimer. It adds no figure the draft lacks and drops
-no table or warning the draft has. RULES.md Part IV v13.
+no table or warning the draft has. RULES.md v17.
 
 A portfolio answer opens as a story instead (``report``): a few short
 sentences built only from the draft's own cells, every one of them a
