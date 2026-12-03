@@ -206,7 +206,7 @@
       }
     ],
     "earnings": null,
-    "earnings_basis": "2 dated earnings events, none on or after 2026-11-23",
+    "earnings_basis": "2 dated earnings events, none on or after 2026-12-01",
     "ir": "https://investors.coca-colacompany.com/news-events/events"
   },
   "US0231351067": {
@@ -416,7 +416,7 @@
       }
     ],
     "earnings": null,
-    "earnings_basis": "0 dated earnings events, none on or after 2026-11-23",
+    "earnings_basis": "0 dated earnings events, none on or after 2026-12-01",
     "ir": "https://ir.aboutamazon.com/events/default.aspx"
   }
 }
