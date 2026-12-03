@@ -43,6 +43,8 @@ MODE_LABELS = {
     "Buffett checklist": "Buffett checklist", "Market-wide": "Market",
     "Index construction (Mode B)": "Index construction", "Portfolio (Mode C)": "Portfolio",
     "Demo + Portfolio (Mode C)": "Synthetic portfolio",
+    "Any broker + Portfolio (Mode C)": "Portfolio, from your export",
+    "Portfolio sync + Portfolio (Mode C)": "Portfolio, from your Trading 212 export",
     "Earnings recap": "Earnings recap", "Head-to-head": "Head-to-head",
 }
 # Tables whose rows are sentences read as a list on a phone: (lead column,
@@ -98,7 +100,7 @@ def _title(text: str, mode: str) -> str:
     if m:
         return f"## {m['ticker']} · {m['name']}"
     names = {"Portfolio (Mode C)": "Your portfolio", "Market-wide": "The market",
-             "Demo": "Demo portfolio",
+             "Demo": "Demo portfolio", "Any broker": "Your portfolio",
              "Portfolio sync": "Portfolio update", "Thesis journal": "Thesis journal",
              "Decision Mirror": "Me vs my lazy twin", "Thesis Watchdog": "Thesis Watchdog"}
     if mode == "Demo + Decision Mirror":
@@ -357,6 +359,7 @@ def render(text: str) -> str:
 # no adjective. The tables stay one phrase away ("show the tables"), rendered
 # from the same draft, and the story names every one it does not tell.
 
+HOLDINGS_SHOWN = 6  # holdings named on the By holding line; the rest are in Allocation
 STORY_PARTS = {"Portfolio (Mode C)", "Demo", "Any broker", "Portfolio sync"}
 NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight",
                 "nine", "ten"]
@@ -404,6 +407,19 @@ def _route(label: str, cell: str) -> str:
     return f"{cell}% directly" if label == "Direct" else f"{cell}% through {label.removeprefix('via ')}"
 
 
+def _plain(warning: str) -> str:
+    """A METHOD warning as the story prints it: a one-source Confirmation
+    keeps only its one-source clause, without the bracketed detail, which
+    the table view and "show proof" keep. Every other warning is unchanged."""
+    m = re.match(r"^\*\*Confirmation:\*\* (.+)$", warning)
+    if not m:
+        return warning
+    clauses = [c.strip() for c in m.group(1).split(";")]
+    single = [re.sub(r"\s*\([^)]*\)", "", c).strip() for c in clauses
+              if "one source" in c.lower() or "single source" in c.lower()]
+    return f"**One source only:** {'; '.join(single)}." if single else warning
+
+
 def story(text: str) -> str | None:
     """The portfolio answer in sentences, or None where a story does not apply:
     another route, a halt, or a draft without the Look-through to tell."""
@@ -438,12 +454,17 @@ def story(text: str) -> str | None:
             for r in alloc[1:]:
                 if r[ti].lower() == "total" and r[wi] == "100.00":
                     total = _money(r[vi], ccy)
-    funds = len(c.funds)
-    stocks = len([1 for tk, _ in c.holdings]) - funds if c.holdings else c.direct
+    # Stocks are the Look-through rows with a Direct cell; every other
+    # Allocation row is a fund, looked through or not (a fund whose file
+    # could not be read is still a fund).
+    stocks = c.direct
+    funds = len(c.holdings) - stocks if c.holdings else len(c.funds)
     what = _list([x for x in (_count(funds, "fund") if funds else "",
                               _count(stocks, "stock") if stocks > 0 else "") if x])
-    whose = "This portfolio" if c.demo else "Your portfolio"
-    money = f"{whose}'s {total}" if total else whose
+    if total:
+        money = f"This portfolio's {total}" if c.demo else f"Your {total}"
+    else:
+        money = "This portfolio" if c.demo else "Your portfolio"
     if c.companies:
         lines.append(f"{money} is spread across **{c.companies:,} companies**, through {what}.")
     else:
@@ -500,6 +521,9 @@ def story(text: str) -> str | None:
                 continue
             target = r[gi] if gi is not None and r[gi] not in ("", "-", "—") else ""
             bits.append(f"{r[ti]} {r[wi]}%" + (f" (target {target})" if target else ""))
+        if len(bits) > HOLDINGS_SHOWN:
+            more = len(bits) - HOLDINGS_SHOWN
+            bits = bits[:HOLDINGS_SHOWN] + [f"{more} more in Allocation"]
         if bits:
             lines.append("By holding: " + " · ".join(bits) + ".")
 
@@ -512,7 +536,7 @@ def story(text: str) -> str | None:
         sections_out += ["", missing]
     for line in lines:
         sections_out += ["", line]
-    warnings = _warnings(sections.get("METHOD", ""))
+    warnings = [_plain(w) for w in _warnings(sections.get("METHOD", ""))]
     if warnings:
         sections_out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "")
                                 for i, w in enumerate(warnings)]

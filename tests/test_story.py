@@ -54,7 +54,7 @@ def test_the_story_names_every_table_and_keeps_every_warning(draft):
     for name in card.tables(result):
         assert name in out.split("*The tables: ", 1)[1]
     for w in render._warnings(contract.split_sections(draft)["METHOD"]):
-        assert w in out
+        assert render._plain(w) in out
     assert '"show the tables"' in out
 
 
@@ -93,3 +93,39 @@ def test_the_command_line_takes_tables(draft, tmp_path, capsys):
     assert "The biggest company is" in capsys.readouterr().out
     assert render.main(["render.py", "--tables", str(path)]) == 0
     assert "### Look-through" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("mode,title,label", [
+    ("Any broker + Portfolio (Mode C)", "## Your portfolio", "*Portfolio, from your export · "),
+    ("Portfolio (Mode C)", "## Your portfolio", "*Portfolio · "),
+])
+def test_a_users_portfolio_is_titled_in_words(draft, mode, title, label):
+    # "Any broker + Portfolio (Mode C)" printed as the title until 2026-12-03
+    mine = draft.replace("Mode: Demo + Portfolio (Mode C)", f"Mode: {mode}")
+    for out in (render.report(mine), render.render(mine)):
+        assert out.splitlines()[0] == title
+        assert out.splitlines()[1].startswith(label)
+    told = render.report(mine)
+    assert "Your €" in told and "You own it" in told
+    assert "This portfolio" not in told
+
+
+def test_one_source_warning_reads_plainly():
+    w = ("**Confirmation:** SPYI, SPY5 closes rest on one source, Yahoo Finance (the "
+         "London Stock Exchange did not answer); KO, AMZN match Yahoo Finance (KO 0.000%)")
+    assert render._plain(w) == "**One source only:** SPYI, SPY5 closes rest on one source, Yahoo Finance."
+    assert render._plain("**Stale:** factsheet 2026-08-31") == "**Stale:** factsheet 2026-08-31"
+
+
+def test_a_long_holding_line_is_cut_and_says_where_the_rest_are(draft):
+    import card
+    result = contract.split_sections(draft)["RESULT"]
+    shown = render.HOLDINGS_SHOWN
+    try:
+        render.HOLDINGS_SHOWN = 2
+        out = render.report(draft)
+    finally:
+        render.HOLDINGS_SHOWN = shown
+    line = next(ln for ln in out.splitlines() if ln.startswith("By holding:"))
+    n = len([r for r in card.tables(result)["Allocation"][1:] if r[1].lower() != "total"])
+    assert line.count("(target") == 2 and f"{n - 2} more in Allocation" in line

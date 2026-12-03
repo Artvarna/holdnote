@@ -39,7 +39,7 @@ Then say **"show me a demo"**. No account, no files, no setup.
 
 | Ask | You get |
 |---|---|
-| `Show me a demo` | A full portfolio report on a sample portfolio, in seconds, with no setup |
+| `Show me a demo` | A full portfolio report on a sample portfolio, in seconds, with no setup: a few plain sentences first, every table on `show the tables` |
 | `Quick brief on KO` | Just the Buffett scorecard: the fastest brief, and the lightest on your plan's limits |
 | `Brief me on NVDA` | A Buffett scorecard (moat, returns on capital, debt, owner earnings, margin of safety), key numbers, what changed since your last run, and red flags from the filings |
 | `What are NVDA's margins?` | Five years of gross, operating, EBITDA, pretax, net and FCF margins, plus R&D, SG&A, stock-based pay, capex and tax as a share of revenue. Ask about `returns` or `growth` for ROE, ROIC, ROA and cash conversion, or YoY growth and CAGR. Every figure from the filings, every formula stated |
@@ -57,6 +57,8 @@ Then say **"show me a demo"**. No account, no files, no setup.
 | `Watch AAPL` · `Tell me if VUSA's fee goes up` | **Thesis Watchdog:** a tripwire in your own words, checked every week against the newest filing or fund document. Silent until a condition you wrote comes true; then once, with the figure, its source and date. ETF tripwires too: fee, index, fund closure. Never a price alarm |
 | `Write a thesis for GOOGL` | A dated thesis in your words, with a pre-mortem, checked against later reports, and watchable by the Watchdog |
 
+Portfolio answers read as a few short sentences, every figure copied from
+the checked tables; say **"show the tables"** for the tables themselves.
 Every report ends with one line of sources; say **"show proof"** for the
 full evidence: every source, its date, and the arithmetic behind each figure.
 

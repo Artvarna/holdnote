@@ -1539,3 +1539,12 @@ the same draft (`render.py --tables`).
   answer, or a draft without a Look-through keeps the table view.
 - RULES.md Part IV says so (v13); the draft, the checker and "show proof"
   are unchanged.
+- **Final touches, same day.** A one-source warning reads as its one-source
+  clause only ("One source only: SPYI, SPY5 closes rest on one source,
+  Yahoo Finance."); the bracketed detail stays in the tables and the proof.
+  The By holding line names six holdings and says how many more are in
+  Allocation. Stocks are counted from Look-through's Direct cells, so a fund
+  whose file could not be read is still counted as a fund.
+- **Titles for every user.** An any-broker answer was titled with its raw
+  Mode line, "Any broker + Portfolio (Mode C)", in both views; it is "Your
+  portfolio", with "Portfolio, from your export" under it.
