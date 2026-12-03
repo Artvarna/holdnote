@@ -251,7 +251,7 @@ def _warnings(method: str) -> list[str]:
         if label in WARNING_LABELS or single or (label == "Self-check" and "not run" in lower) \
                 or ("stale" in lower and label not in ("Build", "Tables")):
             label, _, value = line.partition(":")
-            found.append(f"**{label.strip()}:** {re.sub(r'\s+', ' ', value).strip()}")
+            found.append(f"**{label.strip()}:** {' '.join(value.split())}")
     return found[:3]
 
 

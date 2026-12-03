@@ -23,7 +23,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version || github.ref_name }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # A version that is already released fails here, in words, instead of
       # at the last step after the tests (Release #3, 2026-10-15).

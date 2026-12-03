@@ -1494,3 +1494,27 @@ Watchdog checks the reasons every week.
   for now a template, and a mapping the user confirms row by row.
 - A benchmark other than SPYL fetched by the Action; any other works from
   an attached NAV file.
+
+## Audit, 2026-12-03
+
+- **Older Pythons.** `render.py` held an f-string only Python 3.12+ reads
+  (a backslash inside `{}`), from 2026-10-21. On 3.9–3.11 — macOS's own
+  `python3` is 3.9 — every run lost its report design and printed the raw
+  draft, and the tests that import it could not run. Fixed, and the tests
+  now run on 3.9, 3.12 and 3.14, with `tests/test_python_compat.py`
+  reading every script's f-strings for the 3.12-only forms, because 3.12
+  itself parses them without complaint.
+- **The description names v2.0.** SKILL.md's description decides whether
+  Claude opens Holdnote at all; it never named the Decision Mirror, the
+  Thesis Watchdog or problem reports, so "did my trades beat the S&P 500?"
+  or "watch AAPL" could miss the skill. Rewritten within the 1024-character
+  limit, and `tests/test_skill_frontmatter.py` holds it to every main route.
+- **The card's middle panel said what it counts.** "10 companies reached
+  twice or more" counted only Hidden bets' rows (1.00% or more); two funds
+  alone share hundreds of companies. It now reads "10 companies of 1%+ in
+  2+ holdings", with the minimum taken from the draft's `METHOD` line.
+- **One minus sign on the Mirror card.** The headline used a true minus and
+  the panels and bars a hyphen; all use the true minus now.
+- **Actions.** `actions/checkout` and `actions/setup-python` v7 (Node 24;
+  neither change touches these workflows: no `pip-install` input, no
+  `pull_request_target`).
