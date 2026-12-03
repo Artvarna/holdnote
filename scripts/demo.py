@@ -327,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
                     help=f"comma-separated, from {', '.join(ORDER)}; 'all', or the default "
                          f"{', '.join(DEFAULT)}")
     ap.add_argument("--proof", action="store_true", help="print PROOF and the full SOURCES")
+    ap.add_argument("--show-tables", action="store_true",
+                    help="print every table instead of the story (\"show the tables\")")
     ap.add_argument("--share", type=Path, default=None,
                     help="also write the demo's share images to this folder (paths go to stderr)")
     args = ap.parse_args(argv)
@@ -354,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.share:
         for path in share(args.share):
             print(f"share image: {path}", file=sys.stderr)
-    print(render.render(report), end="")
+    print(render.report(report, tables=args.show_tables or args.proof), end="")
     return 0
 
 

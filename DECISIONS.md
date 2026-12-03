@@ -1518,3 +1518,24 @@ Watchdog checks the reasons every week.
 - **Actions.** `actions/checkout` and `actions/setup-python` v7 (Node 24;
   neither change touches these workflows: no `pip-install` input, no
   `pull_request_target`).
+
+## Portfolio answers open as a story, 2026-12-03
+
+The tables read like a spreadsheet on a phone; the owner chose "story
+first" over a scoreboard or an image report. A complete Mode C answer now
+opens with a few sentences — how much and across how many companies, the
+biggest company and every route to it, the next four, the top countries and
+sectors, the fund overlap, each holding against its target — then every
+warning, then the name of every table. "Show the tables" prints them from
+the same draft (`render.py --tables`).
+
+- **Cells, not new numbers.** Every figure is a draft cell as printed: no
+  rounding (10.13%, not 10.1%), no "Other" the renderer would compute, no
+  sum of its own. `tests/test_story.py` checks every number against the
+  draft.
+- **Restatement only.** No adjective, no "too much"; the shared weight is
+  said in its spec's meaning ("56.60% of each fund is the same companies").
+- **Only where it fits.** A halt, a brief, a combined brief + portfolio
+  answer, or a draft without a Look-through keeps the table view.
+- RULES.md Part IV says so (v13); the draft, the checker and "show proof"
+  are unchanged.

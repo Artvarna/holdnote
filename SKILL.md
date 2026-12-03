@@ -128,6 +128,7 @@ that fails is said plainly, with the text printed so nothing is lost.
 | What Buffett's ideas are, where a rule comes from, "why is it called the Buffett scorecard" | `references/buffett.md`, answered from its Principles table; never what he would think of an instrument |
 | A general question with no instrument or portfolio in it — what a TER is, how ETFs or index funds work, what diversification means | Answer in plain prose, without the output contract, fetches or the scorecard; a figure that is given still names its source (rule 1). Offer a brief in one line when an instrument comes up |
 | "Report a problem", "this is broken", "file a bug", "my broker's export wasn't read", "I have an idea for Holdnote" | `references/report-problem.md`: a pre-filled GitHub issue as one link, with no amounts, quantities or account numbers in it |
+| "Show the tables", "show me the numbers", "full detail" — after a portfolio answer | `python3 scripts/render.py --tables <draft>` on that answer's draft, printed as it comes; no fetch, no new run |
 | "Which build / version is this?" | Answer with the text of the `BUILD` file in this skill's folder and nothing else; with no `BUILD` file (a Claude Code plugin install), the line `python3 <skill>/scripts/build_info.py` prints |
 
 Load only what the request needs. Several may apply — "compare VWCE to what I
@@ -260,7 +261,10 @@ language — and prints `ok` or one problem per line. Fix every problem and
 run it again until it prints `ok`. If no shell can run the checker, print
 anyway and add `Self-check: not run — <reason>` to `METHOD`. Then collapse `SOURCES` to its summary
 line (unless `PROOF` prints), run `python3 scripts/render.py <file>`, and
-print **its** output, not the draft: that is the report design every user
+print **its** output, not the draft. A portfolio answer comes out as a short
+story with the tables named at its end; "show the tables" is
+`python3 scripts/render.py --tables <file>` on the same draft, never a new
+run. Print it as it comes: that is the report design every user
 sees, the same every time, with the disclaimer at its foot. Keep the draft:
 it is what a later "show proof" quotes (its `METHOD`, `PROOF` and full
 `SOURCES`, verbatim) and what the run journal stores. With no shell to run
