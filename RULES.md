@@ -237,7 +237,13 @@ every `RESULT` table with icons for its results, the warnings `METHOD`
 must surface, and a footer with the build, the sources and the
 disclaimer. The renderer adds no figure the draft lacks and drops no table
 or warning it has; a rule here that a reader must see something is met when
-the report shows it. "Show proof" prints the draft's `METHOD`, `PROOF` and
+the report shows it. One exception, since 2026-12-03: a complete portfolio
+answer (Mode C, alone or after Demo, Any broker or Portfolio sync) opens as
+a **story** — a few sentences built only from the draft's cells, exactly as
+printed, with no word of judgement (rule 6) — then every warning, then the
+name of every table, which "show the tables" prints from the same draft
+(`render.py --tables`), never a fresh run. A halt, a brief or any other
+route keeps the tables. "Show proof" prints the draft's `METHOD`, `PROOF` and
 full `SOURCES`. Every report ends with the disclaimer: not financial
 advice, research from public documents.
 

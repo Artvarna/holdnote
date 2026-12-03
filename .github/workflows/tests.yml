@@ -1,6 +1,10 @@
 # Runs the tests on every pull request and every push to main, so a problem
 # shows on the PR instead of at release time. Two setups: pytest alone (what
-# the release workflow installs) and with Pillow (PNG cards).
+# the release workflow installs) and with Pillow (PNG cards), each on the
+# oldest Python a user's computer is likely to have (3.9, macOS's own
+# python3) and the newest. render.py used a 3.12-only f-string from
+# 2026-10-21 to 2026-12-03 and every run on an older Python lost its report
+# design; one Python in CI could not see it.
 
 name: Tests
 
@@ -14,17 +18,20 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # actions/python-versions has no 3.9 for Ubuntu 26.04 (ubuntu-latest
+    # since late 2026); 24.04 still has it.
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
         extras: ["", "pillow"]
-    name: tests ${{ matrix.extras || 'plain' }}
+        python: ["3.9", "3.12", "3.14"]
+    name: tests ${{ matrix.python }} ${{ matrix.extras || 'plain' }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - name: Install
         run: python -m pip install -q pytest ${{ matrix.extras }}
       - name: Run the tests

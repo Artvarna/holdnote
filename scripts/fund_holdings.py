@@ -32,10 +32,11 @@ What the files carry, as found on 2026-10-09:
 
 Companies are matched by issuer, not by share class: a US or Canadian ISIN
 carries the CUSIP, whose first six characters name the issuer, so Alphabet A
-and C are one company. Other ISINs match exactly. EIMI's rows have no ISIN,
-so each is matched through its ticker and exchange to a fund row that has a
-Bloomberg ticker (MEUD's); an EIMI row on an exchange not in ``EXCHANGES``
-matches nothing and METHOD says how many such rows there are.
+and C are one company. Other ISINs match exactly. iShares rows carry an
+ISIN since the JSON route (2026-11-16); a row read from the old CSV fallback
+has none, so it is matched through its ticker and exchange to a fund row that
+has a Bloomberg ticker (MEUD's); such a row on an exchange not in
+``EXCHANGES`` matches nothing and METHOD says how many such rows there are.
 
 Nothing here is recalled. A file that cannot be fetched or does not pass its
 checks makes that fund ``Not available`` with the reason, and every pair

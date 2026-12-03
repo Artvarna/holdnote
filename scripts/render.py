@@ -8,13 +8,21 @@ This script turns it into the chat view, the same way every time: one status
 line, the TL;DR in a box, every RESULT table under its own heading with
 icons for results, real warnings on one line, and a footer with the build,
 the sources and the disclaimer. It adds no figure the draft lacks and drops
-no table or warning the draft has. RULES.md Part IV v12.
+no table or warning the draft has. RULES.md v17.
+
+A portfolio answer opens as a story instead (``report``): a few short
+sentences built only from the draft's own cells, every one of them a
+restatement, the tables named at the end and printed on "show the tables":
+
+    python3 scripts/render.py draft.md            # story where it applies
+    python3 scripts/render.py --tables draft.md   # every table
 """
 
 from __future__ import annotations
 
 import re
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,6 +43,8 @@ MODE_LABELS = {
     "Buffett checklist": "Buffett checklist", "Market-wide": "Market",
     "Index construction (Mode B)": "Index construction", "Portfolio (Mode C)": "Portfolio",
     "Demo + Portfolio (Mode C)": "Synthetic portfolio",
+    "Any broker + Portfolio (Mode C)": "Portfolio, from your export",
+    "Portfolio sync + Portfolio (Mode C)": "Portfolio, from your Trading 212 export",
     "Earnings recap": "Earnings recap", "Head-to-head": "Head-to-head",
 }
 # Tables whose rows are sentences read as a list on a phone: (lead column,
@@ -90,7 +100,7 @@ def _title(text: str, mode: str) -> str:
     if m:
         return f"## {m['ticker']} · {m['name']}"
     names = {"Portfolio (Mode C)": "Your portfolio", "Market-wide": "The market",
-             "Demo": "Demo portfolio",
+             "Demo": "Demo portfolio", "Any broker": "Your portfolio",
              "Portfolio sync": "Portfolio update", "Thesis journal": "Thesis journal",
              "Decision Mirror": "Me vs my lazy twin", "Thesis Watchdog": "Thesis Watchdog"}
     if mode == "Demo + Decision Mirror":
@@ -251,7 +261,7 @@ def _warnings(method: str) -> list[str]:
         if label in WARNING_LABELS or single or (label == "Self-check" and "not run" in lower) \
                 or ("stale" in lower and label not in ("Build", "Tables")):
             label, _, value = line.partition(":")
-            found.append(f"**{label.strip()}:** {re.sub(r'\s+', ' ', value).strip()}")
+            found.append(f"**{label.strip()}:** {' '.join(value.split())}")
     return found[:3]
 
 
@@ -341,15 +351,223 @@ def render(text: str) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+# --- the story view: a portfolio answer in sentences -------------------------
+#
+# Chosen 2026-12-03: the tables read like a spreadsheet on a phone. A
+# portfolio answer now opens with a few sentences, each built from cells the
+# draft prints, exactly as printed: no rounding, no sum of the renderer's own,
+# no adjective. The tables stay one phrase away ("show the tables"), rendered
+# from the same draft, and the story names every one it does not tell.
+
+HOLDINGS_SHOWN = 6  # holdings named on the By holding line; the rest are in Allocation
+STORY_PARTS = {"Portfolio (Mode C)", "Demo", "Any broker", "Portfolio sync"}
+NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight",
+                "nine", "ten"]
+
+
+def _count(n: int, word: str) -> str:
+    said = NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else f"{n:,}"
+    return f"{said} {word}{'' if n == 1 else 's'}"
+
+
+def _list(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _money(cell: str, ccy: str) -> str:
+    symbol = {"EUR": "€", "USD": "$", "GBP": "£"}.get(ccy, "")
+    try:
+        whole, _, cents = cell.partition(".")
+        shown = f"{int(whole):,}" + (f".{cents}" if cents else "")
+    except ValueError:
+        return f"{cell} {ccy}".strip()
+    return f"{symbol}{shown}" if symbol else f"{shown} {ccy}".strip()
+
+
+def _top_named(rows: list[list[str]], keep: int) -> list[tuple[str, str]]:
+    """The largest named buckets of a Countries or Sectors table, cells as printed."""
+    header = rows[0]
+    if "Total" not in header:
+        return []
+    ti = header.index("Total")
+    named = []
+    for r in rows[1:]:
+        if r[0] == "Total" or r[0].startswith(("Other", "Cash and other", "Not looked")) \
+                or "not stated" in r[0] or ti >= len(r):
+            continue
+        try:
+            named.append((Decimal(r[ti]), r[0], r[ti]))
+        except InvalidOperation:
+            continue
+    named.sort(key=lambda x: (-x[0], x[1]))
+    return [(name, cell) for _, name, cell in named[:keep]]
+
+
+def _route(label: str, cell: str) -> str:
+    return f"{cell}% directly" if label == "Direct" else f"{cell}% through {label.removeprefix('via ')}"
+
+
+def _plain(warning: str) -> str:
+    """A METHOD warning as the story prints it: a one-source Confirmation
+    keeps only its one-source clause, without the bracketed detail, which
+    the table view and "show proof" keep. Every other warning is unchanged."""
+    m = re.match(r"^\*\*Confirmation:\*\* (.+)$", warning)
+    if not m:
+        return warning
+    clauses = [c.strip() for c in m.group(1).split(";")]
+    single = [re.sub(r"\s*\([^)]*\)", "", c).strip() for c in clauses
+              if "one source" in c.lower() or "single source" in c.lower()]
+    return f"**One source only:** {'; '.join(single)}." if single else warning
+
+
+def story(text: str) -> str | None:
+    """The portfolio answer in sentences, or None where a story does not apply:
+    another route, a halt, or a draft without the Look-through to tell."""
+    import card  # the card's reader: the same checked draft, the same cells
+
+    sections = contract.split_sections(text)
+    result = sections.get("RESULT", "")
+    mode = re.search(r"^\s*Mode:\s*(.+)$", result, re.MULTILINE)
+    mode = mode.group(1).strip() if mode else ""
+    if not set(mode.split(" + ")) <= STORY_PARTS or "Portfolio (Mode C)" not in mode:
+        return None
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return None
+    try:
+        c = card.read(text)
+    except card.Missing:
+        return None
+    t = card.tables(result)
+    name = lambda raw: card.short_name(raw)  # noqa: E731
+    lines: list[str] = []
+
+    # 1. How much, across how many companies
+    alloc = t.get("Allocation") or []
+    total = ""
+    if alloc:
+        h = alloc[0]
+        vi = next((i for i, x in enumerate(h) if x.startswith("Value (")), None)
+        wi = h.index("Weight (market)") if "Weight (market)" in h else None
+        ti = h.index("Ticker") if "Ticker" in h else None
+        if vi is not None and wi is not None and ti is not None:
+            ccy = h[vi][len("Value ("):-1]
+            for r in alloc[1:]:
+                if r[ti].lower() == "total" and r[wi] == "100.00":
+                    total = _money(r[vi], ccy)
+    # Stocks are the Look-through rows with a Direct cell; every other
+    # Allocation row is a fund, looked through or not (a fund whose file
+    # could not be read is still a fund).
+    stocks = c.direct
+    funds = len(c.holdings) - stocks if c.holdings else len(c.funds)
+    what = _list([x for x in (_count(funds, "fund") if funds else "",
+                              _count(stocks, "stock") if stocks > 0 else "") if x])
+    if total:
+        money = f"This portfolio's {total}" if c.demo else f"Your {total}"
+    else:
+        money = "This portfolio" if c.demo else "Your portfolio"
+    if c.companies:
+        lines.append(f"{money} is spread across **{c.companies:,} companies**, through {what}.")
+    else:
+        lines.append(f"{money} is held in {what}.")
+
+    # 2. The biggest company, and every route to it
+    if c.rows:
+        top, cells, total_pct = c.rows[0]
+        routes = [(col, cell) for col, cell in zip(c.columns, cells) if cell not in ("-", "—", "")]
+        lead = f"The biggest company is **{name(top)} at {total_pct:.2f}%**."
+        owner = "It is owned" if c.demo else "You own it"
+        if len(routes) > 1:
+            lead += (f" {owner} {NUMBER_WORDS[len(routes)] if len(routes) < 11 else len(routes)}"
+                     f" ways: {_list([_route(col, cell) for col, cell in routes])}.")
+        elif routes:
+            col, _ = routes[0]
+            lead += " All of it directly." if col == "Direct" else \
+                f" All of it through {col.removeprefix('via ')}."
+        lines.append(lead)
+        rest = [f"{name(n)} {v:.2f}%" for n, _, v in c.rows[1:5]]
+        if rest:
+            first, *more = rest
+            n0, v0 = first.rsplit(" ", 1)
+            nxt = f"Next is **{n0} at {v0}**"
+            lines.append(nxt + (f", then {_list(more)}." if more else "."))
+        if c.partial:
+            lines.append("*" + ("Some funds could not be looked through" if "NOT LOOKED" in
+                                c.partial_label else "Read from each fund's top 10 only")
+                         + ", so each company's real share is at least this.*")
+
+    # 3. Where and what
+    for table, label in (("Countries", "By country"), ("Sectors", "By sector")):
+        if card._available(t, table):
+            top3 = _top_named(t[table], 3)
+            if top3:
+                (n0, v0), *more = top3
+                more_s = f", then {_list([f'{n} {v}%' for n, v in more])}" if more else ""
+                lines.append(f"{label}: **{n0} {v0}%**{more_s}.")
+
+    # 4. Overlap between funds, in the spec's own meaning of shared weight
+    if c.overlap:
+        pair, n, shared = c.overlap
+        lines.append(f"{pair} share {int(n):,} companies; **{shared:.2f}%** of each fund "
+                     "is the same companies.")
+
+    # 5. Each holding against its target, as the Allocation prints them
+    if alloc and c.holdings:
+        h = alloc[0]
+        gi = h.index("Target") if "Target" in h else None
+        ti, wi = h.index("Ticker"), h.index("Weight (market)")
+        bits = []
+        for r in alloc[1:]:
+            if r[ti].lower() == "total" or r[wi] in ("", "-"):
+                continue
+            target = r[gi] if gi is not None and r[gi] not in ("", "-", "—") else ""
+            bits.append(f"{r[ti]} {r[wi]}%" + (f" (target {target})" if target else ""))
+        if len(bits) > HOLDINGS_SHOWN:
+            more = len(bits) - HOLDINGS_SHOWN
+            bits = bits[:HOLDINGS_SHOWN] + [f"{more} more in Allocation"]
+        if bits:
+            lines.append("By holding: " + " · ".join(bits) + ".")
+
+    sections_out = [_title(text, mode)]
+    status = _status(sections, mode)
+    if status:
+        sections_out.append(status)
+    missing = _missing(sections.get("CONTEXT", ""))
+    if missing:
+        sections_out += ["", missing]
+    for line in lines:
+        sections_out += ["", line]
+    warnings = [_plain(w) for w in _warnings(sections.get("METHOD", ""))]
+    if warnings:
+        sections_out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "")
+                                for i, w in enumerate(warnings)]
+    names = list(t)
+    sections_out += ["", f"*The tables: {', '.join(names)} · say **\"show the tables\"***"]
+    nxt = _next(sections.get("METHOD", ""))
+    if nxt:
+        sections_out += ["", f"**Next** · {nxt}"]
+    sections_out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
+    return "\n".join(sections_out).rstrip() + "\n"
+
+
+def report(text: str, tables: bool = False) -> str:
+    """What the user reads: the story where one applies, else every table."""
+    if not tables:
+        told = story(text)
+        if told:
+            return told
+    return render(text)
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 2 or argv[1] in ("-h", "--help"):
-        print("usage: python3 scripts/render.py <draft file>")
+    args = [a for a in argv[1:] if a != "--tables"]
+    if len(args) != 1 or args[0] in ("-h", "--help"):
+        print("usage: python3 scripts/render.py [--tables] <draft file>")
         return 2
-    path = Path(argv[1])
+    path = Path(args[0])
     if not path.is_file():
         print(f"no such file: {path} (write the draft first, then render it)")
         return 2
-    print(render(path.read_text(encoding="utf-8")), end="")
+    print(report(path.read_text(encoding="utf-8"), tables="--tables" in argv), end="")
     return 0
 
 

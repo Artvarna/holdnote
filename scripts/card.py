@@ -128,6 +128,7 @@ class Card:
     columns: list[str] = field(default_factory=list)  # Look-through's cell columns
     rows: list[tuple[str, list[str], Decimal]] = field(default_factory=list)  # top 10, cells as printed
     hidden: tuple[int, Decimal] | None = None  # Hidden bets: companies, % together
+    hidden_min: Decimal | None = None  # the Look-through Total a Hidden bets row needs
 
 
 def _needed(t: dict[str, list[list[str]]], name: str) -> list[list[str]]:
@@ -252,6 +253,9 @@ def read(text: str) -> Card:
                   sections.get("METHOD", ""))
     if m:
         hidden = (int(m.group(1)), Decimal(m.group(2)))
+    m = re.search(r"Hidden bets: companies with a Look-through Total of (\d+\.\d{2}) or more",
+                  sections.get("METHOD", ""))
+    hidden_min = Decimal(m.group(1)) if m else None
     companies = None
     m = re.search(r"Look-through rows:.*? of (\d+) companies", sections.get("METHOD", ""))
     if m:
@@ -275,7 +279,8 @@ def read(text: str) -> Card:
     return Card(as_of=as_of, demo="Demo" in mode, funds=funds, direct=direct,
                 companies=companies, top=top, hero=hero, countries=countries,
                 sectors=sectors, overlap=overlap, partial=partial, partial_label=label,
-                holdings=holdings, columns=columns, rows=rows, hidden=hidden)
+                holdings=holdings, columns=columns, rows=rows, hidden=hidden,
+                hidden_min=hidden_min)
 
 
 # --- drawing ------------------------------------------------------------------
@@ -483,10 +488,15 @@ def layout(card: Card, fonts: Fonts) -> list[Text | Rect]:
                nice(card.top[0][0]) if card.top else "")]
     if card.hidden:
         n, together = card.hidden
+        # Hidden bets counts only companies of hidden_min% or more: the fund
+        # overlap alone reaches hundreds twice, so "10 companies reached
+        # twice" would undercount on a card people post (2026-12-03).
+        each = f" of {card.hidden_min.normalize():f}%+" if card.hidden_min else ""
         panels.append(("In more than one holding", pct(together),
-                       f"{n} compan{'y' if n == 1 else 'ies'} reached twice or more"))
+                       f"{n} compan{'y' if n == 1 else 'ies'}{each} in 2+ holdings"))
     else:
-        panels.append(("In more than one holding", "-", "no company reached twice"))
+        each = f" of {card.hidden_min.normalize():f}%+" if card.hidden_min else ""
+        panels.append(("In more than one holding", "-", f"no company{each} in 2+ holdings"))
     top10 = card.partial and card.partial_label == "PARTIAL · TOP-10 DEPTH"
     if card.overlap and not top10:
         pair, n, shared = card.overlap
@@ -677,7 +687,7 @@ def mirror_layout(summary: dict, fonts: "Fonts") -> list[Text | Rect]:
         px = PAD + i * (bw + gap)
         ops.append(Rect(px, y, bw, 104, PANEL, 18))
         ops.append(Text(px + 24, y + 34, title.upper(), 13, "sans-bold", MUTED, spacing=1.2))
-        ops.append(Text(px + 24, y + 82, value or "-", 36, "display", INK))
+        ops.append(Text(px + 24, y + 82, _minus(value) if value else "-", 36, "display", INK))
     y += 104 + 44
 
     # By holding: a bar either side of zero
@@ -696,7 +706,7 @@ def mirror_layout(summary: dict, fonts: "Fonts") -> list[Text | Rect]:
             length = float(abs(v) / scale) * half
             x = mid if v >= 0 else mid - length
             ops.append(Rect(x, ry - 14, max(length, 2), 16, SAND if v >= 0 else SEGMENTS[2]))
-            ops.append(Text(right, ry, raw, 18, "sans-bold", INK, "end"))
+            ops.append(Text(right, ry, _minus(raw), 18, "sans-bold", INK, "end"))
             ry += 36
         ops.append(Rect(mid, y + 34, 1, ry - y - 46, RULE))
         y = ry + 8
@@ -704,8 +714,8 @@ def mirror_layout(summary: dict, fonts: "Fonts") -> list[Text | Rect]:
         y += 24
         ops.append(Rect(PAD, y, room, 72, PANEL, 14))
         ops.append(Rect(PAD, y + 14, 4, 44, SAND, 2))
-        ops.append(Text(PAD + 20, y + 30, fonts.fit(f"Largest single holding: {name}, {raw}. "
-                                                    f"Picks gap in total: {summary['picks_pct']}.",
+        ops.append(Text(PAD + 20, y + 30, fonts.fit(f"Largest single holding: {name}, {_minus(raw)}. "
+                                                    f"Picks gap in total: {_minus(summary['picks_pct'])}.",
                                                     17, room - 40), 17, "sans-bold", INK))
         ops.append(Text(PAD + 20, y + 56, fonts.fit("One holding's run is one holding's story, "
                                                     "not a pattern.", 17, room - 40),

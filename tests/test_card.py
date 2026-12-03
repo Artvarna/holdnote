@@ -57,6 +57,28 @@ def test_demo_card_draws_the_drafts_own_figures(demo_draft, tmp_path):
     assert "not financial advice" in text
 
 
+def test_hidden_bets_panel_says_which_companies_it_counts(demo_draft, tmp_path):
+    # Hidden bets lists companies of 1.00% or more; the two funds alone share
+    # hundreds. "10 companies reached twice or more" undercounted (2026-12-03).
+    text = svg_text(card.make(demo_draft, tmp_path)[0].read_text(encoding="utf-8"))
+    t = card.tables(demo_draft.read_text(encoding="utf-8").split("RESULT", 1)[1])
+    n = len([r for r in t["Hidden bets"][1:] if r[0] != "none"])
+    assert f"{n} companies of 1%+ in 2+ holdings" in text
+    assert "reached twice or more" not in text
+
+
+def test_mirror_card_uses_one_minus_sign(tmp_path):
+    summary = {"twin": "lazy", "as_of": "2026-10-30", "from": "2025-09-01",
+               "benchmark": "a demo fund", "gap_pct": "-5.70%", "basis": "money deposited",
+               "picks_pct": "-0.32%", "waiting_pct": "-6.02%",
+               "holdings_pct": {"AAA": "-2.24%", "BBB": "+1.00%"},
+               "months": 13, "trades": 8, "demo": True}
+    ops = card.mirror_layout(summary, card.Fonts())
+    shown = " ".join(o.s for o in ops if isinstance(o, card.Text))
+    assert "-" not in re.sub(r"[A-Za-z]-[A-Za-z]|\d{4}-\d{2}-\d{2}", "", shown).replace(" - ", " ")
+    assert "\u22125.70%" in shown and "\u22122.24%" in shown and "\u22126.02%" in shown
+
+
 def test_card_carries_no_amounts(demo_draft, tmp_path):
     draft = demo_draft.read_text(encoding="utf-8")
     text = svg_text(card.make(demo_draft, tmp_path)[0].read_text(encoding="utf-8"))

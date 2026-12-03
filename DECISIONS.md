@@ -1494,3 +1494,57 @@ Watchdog checks the reasons every week.
   for now a template, and a mapping the user confirms row by row.
 - A benchmark other than SPYL fetched by the Action; any other works from
   an attached NAV file.
+
+## Audit, 2026-12-03
+
+- **Older Pythons.** `render.py` held an f-string only Python 3.12+ reads
+  (a backslash inside `{}`), from 2026-10-21. On 3.9–3.11 — macOS's own
+  `python3` is 3.9 — every run lost its report design and printed the raw
+  draft, and the tests that import it could not run. Fixed, and the tests
+  now run on 3.9, 3.12 and 3.14, with `tests/test_python_compat.py`
+  reading every script's f-strings for the 3.12-only forms, because 3.12
+  itself parses them without complaint.
+- **The description names v2.0.** SKILL.md's description decides whether
+  Claude opens Holdnote at all; it never named the Decision Mirror, the
+  Thesis Watchdog or problem reports, so "did my trades beat the S&P 500?"
+  or "watch AAPL" could miss the skill. Rewritten within the 1024-character
+  limit, and `tests/test_skill_frontmatter.py` holds it to every main route.
+- **The card's middle panel said what it counts.** "10 companies reached
+  twice or more" counted only Hidden bets' rows (1.00% or more); two funds
+  alone share hundreds of companies. It now reads "10 companies of 1%+ in
+  2+ holdings", with the minimum taken from the draft's `METHOD` line.
+- **One minus sign on the Mirror card.** The headline used a true minus and
+  the panels and bars a hyphen; all use the true minus now.
+- **Actions.** `actions/checkout` and `actions/setup-python` v7 (Node 24;
+  neither change touches these workflows: no `pip-install` input, no
+  `pull_request_target`).
+
+## Portfolio answers open as a story, 2026-12-03
+
+The tables read like a spreadsheet on a phone; the owner chose "story
+first" over a scoreboard or an image report. A complete Mode C answer now
+opens with a few sentences — how much and across how many companies, the
+biggest company and every route to it, the next four, the top countries and
+sectors, the fund overlap, each holding against its target — then every
+warning, then the name of every table. "Show the tables" prints them from
+the same draft (`render.py --tables`).
+
+- **Cells, not new numbers.** Every figure is a draft cell as printed: no
+  rounding (10.13%, not 10.1%), no "Other" the renderer would compute, no
+  sum of its own. `tests/test_story.py` checks every number against the
+  draft.
+- **Restatement only.** No adjective, no "too much"; the shared weight is
+  said in its spec's meaning ("56.60% of each fund is the same companies").
+- **Only where it fits.** A halt, a brief, a combined brief + portfolio
+  answer, or a draft without a Look-through keeps the table view.
+- RULES.md Part IV says so (v17); the draft, the checker and "show proof"
+  are unchanged.
+- **Final touches, same day.** A one-source warning reads as its one-source
+  clause only ("One source only: SPYI, SPY5 closes rest on one source,
+  Yahoo Finance."); the bracketed detail stays in the tables and the proof.
+  The By holding line names six holdings and says how many more are in
+  Allocation. Stocks are counted from Look-through's Direct cells, so a fund
+  whose file could not be read is still counted as a fund.
+- **Titles for every user.** An any-broker answer was titled with its raw
+  Mode line, "Any broker + Portfolio (Mode C)", in both views; it is "Your
+  portfolio", with "Portfolio, from your export" under it.

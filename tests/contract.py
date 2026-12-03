@@ -619,6 +619,9 @@ def conflict_problems(sections: dict[str, str]) -> list[str]:
             continue
         b = float(m.group("value1").replace(",", ""))
         a = float(m.group("value2").replace(",", ""))
+        if b == 0:
+            problems.append(f"{instrument}: CONFLICT against a zero figure -- a parse error, not a conflict")
+            continue
         gap = abs(a - b) / b * 100
         if gap <= 0.5:
             problems.append(f"{instrument}: gap {gap:.2f}% is not over 0.5%")
