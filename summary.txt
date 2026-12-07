@@ -1,0 +1,28 @@
+VWCE: VWCE-2026-12-07.json - 3934 rows, 3500 equity, as of 2026-10-31
+VUSA: VUSA-2026-12-07.json - 512 rows, 503 equity, as of 2026-10-31
+VHVG: VHVG-2026-12-07.json - 1973 rows, 1908 equity, as of 2026-10-31
+VHYL: VHYL-2026-12-07.json - 2887 rows, 2376 equity, as of 2026-10-31
+SWDA: SWDA-2026-12-07.json - 1257 rows, 1213 equity, as of 2026-12-04
+CSPX: CSPX-2026-12-07.json - 510 rows, 504 equity, as of 2026-12-04
+IUSA: IUSA-2026-12-07.json - 509 rows, 504 equity, as of 2026-12-04
+SSAC: SSAC-2026-12-07.json - 1729 rows, 1610 equity, as of 2026-12-04
+CNDX: CNDX-2026-12-07.json - 108 rows, 101 equity, as of 2026-12-04
+EIMI: EIMI-2026-12-07.json - 2859 rows, 2819 equity, as of 2026-12-04
+SMEA: SMEA-2026-12-07.json - 396 rows, 378 equity, as of 2026-12-04
+WSML: WSML-2026-12-07.json - 3590 rows, 3564 equity, as of 2026-12-04
+ISF: ISF-2026-12-07.json - 107 rows, 101 equity, as of 2026-12-04
+IUIT: IUIT-2026-12-07.json - 83 rows, 76 equity, as of 2026-12-04
+INRG: INRG-2026-12-07.json - 151 rows, 103 equity, as of 2026-12-04
+SPPW: SPPW-2026-12-07.xlsx - 1217 rows, 1199 equity, as of 2026-12-04
+SPYI: SPYI-2026-12-07.xlsx - 5066 rows, 5016 equity, as of 2026-12-04
+SPY5: SPY5-2026-12-07.xlsx - 510 rows, 504 equity, as of 2026-12-04
+SPYD: SPYD-2026-12-07.xlsx - 157 rows, 154 equity, as of 2026-12-04
+SPYW: SPYW-2026-12-07.xlsx - 43 rows, 40 equity, as of 2026-12-04
+MEUD: MEUD-2026-12-07.json - 614 rows, 612 equity, as of 2026-12-03
+MWRD: MWRD-2026-12-07.json - 1215 rows, 1208 equity, as of 2026-12-03
+PRAW: PRAW-2026-12-07.json - 3256 rows, 3231 equity, as of 2026-12-03
+run: https://github.com/Artvarna/holdnote/actions/runs/47917541452
+ref: main 03777d69af82b654f29820108d576beaf1899e87
+utc: 2026-12-07T20:59:06Z
+exit: 0
+ok: 27 lines, not available: 0
