@@ -291,3 +291,26 @@ def test_ledger_cells_pass_the_finders_cell_check():
         funds = swap(FUNDS, "13.8% (FY to 2026-06)", entry["withholding"]["cell"])
         funds = swap(funds, "| −0.12pp |", f"| {entry['tracking']['cell']} |")
         assert problems(finder(funds=funds)) == [], isin
+
+
+# -- final touches -----------------------------------------------------------
+
+
+def test_the_specs_own_example_passes_the_checker():
+    """The spec's example tables are what a run copies: they must pass."""
+    import re
+    spec = (REPO / "references" / "fund-finder.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"```\n(.*?)```", spec, re.S)
+    funds = next(b for b in blocks if b.startswith("Funds ("))
+    excluded = next(b for b in blocks if b.startswith("Not included"))
+    tldr = next(b for b in blocks if b.startswith("Found:"))
+    method = next(b for b in blocks if b.startswith("Build:"))
+    text = output([*tldr.splitlines(), "", *funds.splitlines(), "", *excluded.splitlines(), ""],
+                  method=["METHOD", *method.splitlines(), ""])
+    assert contract.fund_finder_problems(contract.split_sections(text)) == []
+
+
+def test_a_ledger_reading_has_an_issue_form():
+    form = (REPO / ".github" / "ISSUE_TEMPLATE" / "ledger.yml").read_text(encoding="utf-8")
+    assert "as printed" in form and "printed page" in form
+    assert "ledger.yml" in (REPO / "references" / "fund-finder.md").read_text(encoding="utf-8")

@@ -53,7 +53,7 @@ Then say **"show me a demo"**. No account, no files, no setup.
 | `Why did NVDA drop today?` | **Price move:** how far it moved against its benchmark, what happened to it in that window (results, filings, dividends, rate decisions), and the reasons named outlets reported, each with its source and date and a check of the fact it cites. Holdnote never adds a reason of its own |
 | `How did Netflix's earnings go?` | **Earnings recap:** the quarter from the company's own release against the prior and year-ago quarters, segments, the analyst estimate with its provider and outlet named, the company's outlook beside what it said last quarter, what management said, and the share price either side of the release. No "beat", no "miss": every gap is a signed number |
 | `VWCE vs IWDA` · `AAPL vs MSFT` | **Head-to-head:** two funds or two stocks on the same Buffett scorecard, their facts side by side with the difference between them, and for funds how much of one is the other. It never names a winner |
-| `Which ETFs track MSCI World?` | **Fund finder:** every UCITS share class tracking that index, each from its own KID, factsheet and annual report: TER, tracking difference, the dividend withholding the fund pays, replication, domicile, size and age. Listed by issuer, never ranked, with every candidate left out and why (ESG and hedged versions, closing funds) |
+| `Which ETFs track MSCI World?` | **Fund finder:** every UCITS share class tracking that index, each from its own KID, factsheet and annual report: TER, tracking difference, the dividend withholding the fund pays, replication, domicile, size and age. Listed by issuer, never ranked, with every candidate left out and why (ESG and hedged versions, closing funds). Say `continue` for more than 8 |
 | `How much do my ETFs overlap?` | Shared companies and shared weight for each pair of funds |
 | `What am I really betting on?` | **Hidden bets:** every company you own through two or more holdings, and how much more of it you own than any one of them shows |
 | `Make a card` | A one-page factsheet of what your portfolio looks through to: composition, key figures, top 10 companies with each fund's part, countries, sectors. Percentages only, never amounts |
@@ -87,6 +87,14 @@ full evidence: every source, its date, and the arithmetic behind each figure.
   from their factsheet top 10.
 - **Trading 212 history exports get a full sync**, including shared accounts
   (an ownership cutoff, FIFO across it) and the 2026 BGN → EUR switch.
+- **A shared ledger of measured figures.** A fund's dividend withholding
+  and calendar-year tracking never change once the year is closed, so each
+  is read once from the issuer's own annual report or factsheet and kept in
+  `ledger/`, with the document, printed pages and dates. Every user gets
+  them instantly. Measured so far: the Irish MSCI World funds of iShares and
+  State Street lost 12.1–12.6% of their dividends to withholding in their
+  latest fiscal years. Found a figure in a report? [Add a
+  reading](../../issues/new?template=ledger.yml).
 - **A checker holds every report to its rules** before you see it: no
   recommendations, no forecasts, no number without a source and a date.
 
@@ -168,7 +176,8 @@ after its Action's first run, and week-on-week changes a week after that.
 SKILL.md, RULES.md      what the skill does and the rules every report follows
 .claude-plugin/         Claude Code plugin + marketplace manifests (one-command install)
 references/             one file per mode (stock brief, fund brief, portfolio, ...)
-scripts/                any-broker importer, Trading 212 sync, market weights, fund holdings, checker, renderer
+scripts/                any-broker importer, Trading 212 sync, market weights, fund holdings, ledger, checker, renderer
+ledger/                 measured withholding and tracking figures, each with its source (ledger/README.md)
 templates/me/           the blank files setup copies into me/
 tests/                  pytest suite (python3 -m pytest -q)
 DECISIONS.md            why things are the way they are

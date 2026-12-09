@@ -1634,6 +1634,10 @@ characters. The owner asked for every problem it exposed to be fixed.
   be read, named on `Fallbacks:`; a third party's data page never.
 - **Cards.** A gap reads `n/a` on a phone card, with the missing fields
   named; the reason stays in the table view and in CONTEXT.
+- **Readers can add to it.** A `Ledger reading` issue form takes an ISIN,
+  the issuer's document and the lines as printed; a maintainer checks the
+  pages and adds the row. Without a shell the CSVs are read directly and
+  the same arithmetic done by hand, with its addends in `PROOF`.
 - **Not mapped yet:** Xtrackers' annual report refused a fetch (browser
   route), UBS, Amundi, HSBC, Invesco and Vanguard reports. Each mapped
   issuer is a row in the routes table and a row per sub-fund in the ledger.

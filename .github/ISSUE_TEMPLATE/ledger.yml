@@ -1,0 +1,39 @@
+name: Ledger reading
+description: A fund's dividend withholding or calendar-year return, read from the issuer's own document.
+title: "Ledger: "
+labels: [ledger]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Holdnote's ledger (`ledger/README.md`) keeps figures exactly as an issuer's annual report or factsheet prints them. Copy the numbers as printed: no rounding, no sums of your own. Never paste anything from your own account.
+  - type: input
+    id: isin
+    attributes:
+      label: ISIN(s) of the share class(es)
+      placeholder: IE00B4L5Y983
+    validations:
+      required: true
+  - type: input
+    id: document
+    attributes:
+      label: Link to the issuer's document
+      description: The annual report or factsheet on the issuer's own site (or an exact copy of it, with where it is hosted).
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What you read
+      options:
+        - Dividend withholding (annual report)
+        - Calendar-year return, fund and index (factsheet)
+    validations:
+      required: true
+  - type: textarea
+    id: figures
+    attributes:
+      label: The lines, as printed, with their printed page numbers
+      description: "Withholding: fiscal year end, units (e.g. USD'000), dividend income, withholding tax, net assets at the start and end of the year. Return: the year, the fund's return and the index's return."
+    validations:
+      required: true

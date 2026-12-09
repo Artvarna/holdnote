@@ -120,9 +120,15 @@ cells already measured from issuer documents (`ledger/README.md`), with their
 working, document, printed pages and dates. Those cells print as the script
 gives them and are never fetched again; a row whose reading is flagged
 `stale` (more than 18 months after its fiscal year) is fetched afresh.
-Only what the ledger lacks is read below. A figure measured in this run is
+Only what the ledger lacks is read below. With no shell to run the script
+(the phone, the web), the two CSV files in `ledger/` are read directly and
+the same arithmetic is done by hand — rate = withholding ÷ dividends to one
+decimal, tracking = fund − index at the coarser precision — with both
+addends in `PROOF`. A figure measured in this run is
 offered on `Next:` as a ledger addition (`ledger/README.md` → Adding a row),
-never written without the user asking.
+never written without the user asking; a user without push access to
+the repo gets the pre-filled `Ledger reading` issue form
+(`.github/ISSUE_TEMPLATE/ledger.yml`) as one link instead.
 
 **At most 8 share classes are fetched per run**, beyond what the ledger
 answers, in the table's order (Order, below). The rest go to `Not included`
