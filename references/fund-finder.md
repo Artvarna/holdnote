@@ -1,0 +1,293 @@
+# Fund finder
+
+Reference for Holdnote (`holdnote`). Follow `RULES.md`.
+
+"Which ETFs track MSCI World?" "S&P 500 UCITS ETFs." "What else tracks the
+same index as VUSA?" One index named, every UCITS fund that tracks it
+listed in one table: costs, tracking, the dividend withholding the fund
+itself pays, size and age. Each row comes from that fund's own documents.
+
+**It never names a winner** (`RULES.md` rule 6). A list is not a ranking:
+rows print in a fixed order that has nothing to do with any figure (Order,
+below), every column prints for every row, and no row is marked. "Which is
+the best MSCI World ETF?" gets the list; the choice is the user's.
+
+The figures in the examples below are illustrative, not any fund's
+documents; a run prints only what it fetched (rule 1).
+
+## Trigger
+
+One index named and the funds that track it asked for: "which ETFs track
+X", "X ETFs", "funds that follow X", "UCITS funds on X", "every X tracker",
+"best X ETF", "cheapest X ETF".
+
+- **A fund named instead of an index** ("what else tracks the same index as
+  VUSA?", "other funds like IWDA", "is there an Acc version of VUSA?"): the
+  index comes from that fund's own KID or factsheet first, stated in
+  `METHOD`'s `Index:` line as resolved from it, and the finder runs on that
+  index. The named fund is a row like any other, in its place in the order.
+- **No index named** ("which ETF should I buy?", "best world ETF"): no
+  finder. "World", "global", "US" and "Europe" are regions, not indexes;
+  several indexes cover each, and they hold different companies. One line
+  of prose says the finder needs one index, and gives up to four index names
+  the request could mean (FTSE All-World, MSCI ACWI, MSCI World, for
+  "world"), as general knowledge with no figures. The user picks.
+- **Two or more indexes** ("S&P 500 and MSCI World ETFs"): one finder per
+  index, each its own output.
+- **Two named funds** are a Head-to-head; **what is in the index itself**
+  ("what's in MSCI World") is Mode B. The `Next:` line offers both.
+- **The user's holdings are never opened.** "Which ETFs track the same index
+  as mine?" resolves "mine" by asking which fund, or from the fund the user
+  names; no position, weight or amount of the user's prints.
+
+## Which funds count
+
+A row is one share class, by ISIN, of a fund that:
+
+1. **is a UCITS ETF** — the KID or prospectus says UCITS, and it is
+   exchange-traded. Index mutual funds and non-UCITS ETFs (a US-domiciled
+   ETF) are `Not included`, reason `Not UCITS` or `Not exchange-traded`.
+2. **tracks exactly the named index**, as its own KID or factsheet names
+   it. Variants are different indexes and never stand in for one another
+   (etf-brief → Mode B): MSCI World is not MSCI World IMI, MSCI World ESG
+   Screened, MSCI World Equal Weighted or MSCI World Momentum; S&P 500 is
+   not S&P 500 Equal Weight or S&P 500 ESG. A variant found during
+   discovery goes to `Not included` with the index as its KID names it.
+   Return versions of one index (net, gross, price) are the same index:
+   which one a fund tracks is in its `Index` cell where it differs from the
+   rest.
+3. **is open.** A share class whose issuer has announced its closure,
+   merger or delisting goes to `Not included` with the notice and its date.
+
+**Share classes.** Acc and Dist classes of one fund are separate rows:
+they are different instruments with different ISINs, under near-identical
+names. Listings of one ISIN on several exchanges are one row. Currency-
+hedged classes are left out by default and counted on `METHOD`'s
+`Share classes:` line; "include hedged" adds them as rows, the hedge in the
+`Class` cell (`Acc, EUR-hedged`).
+
+**Replication is a column, not a filter.** A swap-based fund tracking the
+index is a row like a physical one, its method in `Replication`, never
+characterized as riskier or safer (etf-brief → Document handling).
+
+## Discovery: finding the candidates
+
+Discovery collects ISINs. It is never the source of a figure. Work down
+this list and keep every candidate each step finds:
+
+1. **The fund catalogue** — `templates/fund-catalog.md`: every row whose
+   `Fund` names the index, and its `Also` share classes.
+2. **Each issuer's own fund list** — the product finder or fund list on
+   the issuer's site, searched for the index name: iShares, Vanguard,
+   Amundi, Xtrackers (DWS), SPDR (State Street), Invesco, HSBC, UBS, and any
+   other issuer a later step turns up. Every issuer searched, and the result
+   (`n candidates`, `none`, `not reachable — reason`), is on `METHOD`'s
+   `Discovery:` line.
+3. **One ETF database, for discovery only** — justETF, extraETF or
+   trackinsight, searched for the index: it lists funds from issuers the
+   steps above missed. Its figures are never read for a cell. A candidate
+   only it lists is briefed from its own documents like any other, or goes
+   to `Not included` as `Not confirmed`.
+
+Rule 9 applies in full: discovery can miss a fund, and the output says so.
+`CONTEXT` → `Coverage` counts what was briefed; `METHOD`'s `Discovery:`
+line names every issuer searched and every one not reachable. Never write
+"all" or "every" about the result: the TL;DR says how many were found.
+
+**Confirming a candidate.** Each candidate's KID or factsheet is fetched by
+ISIN (etf-brief → Step 1), and its index name is read from it. The ISIN on
+the document must be the ISIN on the row (etf-brief → Share class
+verification). A candidate whose documents cannot be fetched is `Not
+included`, reason `Not confirmed — no KID or factsheet retrieved`; its
+figures are never filled in from the database that listed it.
+
+## What each row reads
+
+Quick-brief depth (etf-brief → Mode A → Quick brief): the factsheet first,
+the KID only for a figure the factsheet lacks, plus the fund's annual
+report for the withholding cell. No full holdings files, no previous KID,
+no scorecard — `Next:` offers a quick brief or a head-to-head on any row.
+
+One footing for every row, as in a head-to-head:
+
+- **Tracking difference: one period.** The column is the last full
+  calendar year, named in its header (`Tracking difference 2025`), by the
+  scorecard's definition (`references/buffett-scorecard.md` → Tracks its
+  index). A fund whose documents give only a trailing year to another month
+  end prints `Not available — factsheet gives 12 months to 2026-09-30 only`;
+  two periods are never mixed in one column. A fund younger than the year
+  prints `Not available — launched 2025-06-12`.
+- **TER** from the KID or factsheet, share class matched; a 0.00% is
+  re-verified (`SKILL.md` → Validation).
+- **Dividend withholding** is the fund-level figure of etf-brief → Mode A →
+  Dividend withholding: withholding tax ÷ gross dividend income, from the
+  sub-fund's last audited annual report, its fiscal year in the cell
+  (`15.0% (FY to 2026-06)`). It is the same for every share class of one
+  sub-fund, so one report serves them all, and one umbrella report (an
+  iShares plc, a Vanguard Funds plc) serves every sub-fund in it. A
+  swap-based fund prints `Not comparable — swap-based`; an annual report
+  that could not be read prints `Not available — <reason>`. The cell is
+  what the fund paid, never the user's own tax.
+- **Fund size** is the fund's, in its base currency, with its as-of date
+  (`USD 107,200m (2026-09-30)`), as Mode C's Comparison table prints it
+  (`references/portfolio-view.md`). Sizes in two currencies are never
+  converted, added or differenced.
+- **Inception** is the share class's launch date, as the factsheet states
+  it.
+
+## Order
+
+Rows are sorted by `Issuer`, then `Fund`, then `ISIN`, A to Z. Never by
+TER, size, tracking, withholding or any other figure: an order by a figure
+puts one fund on top, and the top row of a list is read as the answer.
+"Sort by TER" is answered with the same order and one `METHOD` line,
+`Order: issuer A–Z; the list is never ordered by a figure (RULES.md rule 6)`.
+
+## What it reports
+
+Two tables, in this order — `Funds`, `Not included`. Both print on every
+run; an empty one prints its single `None` row.
+
+### 1. Funds
+
+```
+Funds (tracking MSCI World, 4 share classes)
+| Issuer | Fund | ISIN | Class | Domicile | Replication | TER | Tracking difference 2025 | Dividend withholding | Fund size | Inception |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Amundi | Amundi Core MSCI World | IE000BI8OT95 | Acc | Ireland | Physical, full | 0.12% | −0.03pp | 14.1% (FY to 2025-12) | EUR 5,210m (2026-10-31) | 2023-12-06 |
+| iShares | iShares Core MSCI World | IE00B4L5Y983 | Acc | Ireland | Physical, sampled | 0.20% | −0.12pp | 13.8% (FY to 2026-06) | USD 107,200m (2026-09-30) | 2009-09-25 |
+| SPDR | SPDR MSCI World | IE00BFY0GT14 | Acc | Ireland | Physical, sampled | 0.12% | −0.06pp | 14.4% (FY to 2026-03) | USD 13,900m (2026-10-31) | 2019-02-28 |
+| Xtrackers | Xtrackers MSCI World Swap | LU0274208692 | Acc | Luxembourg | Synthetic (swap) | 0.45% | +0.08pp | Not comparable — swap-based | USD 4,900m (2026-10-31) | 2006-12-22 |
+```
+
+- **Columns**, in this order: Issuer, Fund, ISIN, Class, Domicile,
+  Replication, TER, Tracking difference `YYYY`, Dividend withholding, Fund
+  size, Inception. A column empty for every row is suppressed and named in
+  `METHOD` (`RULES.md` Part IV); a single empty cell is `Not available —
+  <reason>`.
+- **Fund** is the name without the issuer's legal suffixes (`UCITS ETF`,
+  `USD (Acc)`); the share class is in `Class`. Two rows of one fund are
+  told apart by `Class` and `ISIN`.
+- **Heading**: `Funds (tracking <index>, <n> share classes)`, the index as
+  the user's request resolved it, n the row count.
+- **Nothing found**: one row, `| None | — | — | — | — | — | — | — | — | — | — |`,
+  and `STATUS` is still `Complete.` — no UCITS fund tracking an index is a
+  valid result (rule 10).
+
+### 2. Not included
+
+```
+Not included
+| Candidate | ISIN | Reason |
+|---|---|---|
+| iShares MSCI World ESG Screened | IE00BFNM3J75 | Different index: MSCI World ESG Screened |
+| iShares MSCI World EUR Hedged | IE00B441G979 | Hedged share class (say "include hedged") |
+```
+
+Every candidate discovery found that is not a row, with one reason from
+this list:
+
+| Reason | When |
+|---|---|
+| `Different index: <index as its KID names it>` | a variant, or another index altogether |
+| `Hedged share class (say "include hedged")` | default run only |
+| `Not UCITS` · `Not exchange-traded` | Which funds count, 1 |
+| `Closing or merging: <notice>, <date>` | Which funds count, 3 |
+| `Not confirmed — no KID or factsheet retrieved` | Confirming a candidate |
+
+Sorted like `Funds`, by `Candidate` then `ISIN`. Nothing left out: one row,
+`| None | — | — |`.
+
+## Output
+
+The sections of `RULES.md` Part IV, with a subject line above `STATUS`:
+
+```
+=== MSCI World — UCITS ETFs tracking it · fund finder ===
+```
+
+`CONTEXT`, with this mode's placements:
+
+```
+Data as of:       the run's retrieval date
+Latest period:    factsheets as of [oldest] to [newest]; tracking
+                  difference calendar year [YYYY]; annual reports for
+                  fiscal years ending [oldest] to [newest]
+Currency / units: TER and dividend withholding in %; tracking difference
+                  in pp; fund size in each fund's base currency, millions,
+                  not converted
+Not available:    cells not fetched, per row, with the reason
+Coverage:         n share classes briefed of m candidates found · k
+                  issuers searched
+```
+
+`RESULT` opens with `Mode: Fund finder`, then a TL;DR of up to two lines,
+then the two tables, nothing between them:
+
+```
+Found:     4 share classes of 4 funds from 4 issuers
+TER range: 0.12% to 0.45%
+```
+
+Each line restates the `Funds` table and adds nothing: `Found:` counts its
+rows, its distinct `Fund` names and its distinct `Issuer`s; `TER range:`
+is its lowest and highest TER, as printed. Neither names the fund either
+figure belongs to. With no rows, the TL;DR is `Found: none`.
+
+`METHOD`, on every run:
+
+```
+Build:             [text of BUILD]
+Index:             MSCI World (net), as the user named it | resolved from
+                   VUSA's KID: S&P 500 (net)
+Discovery:         catalogue 3 · iShares 4 · Vanguard none · Amundi 1 ·
+                   Xtrackers 2 · SPDR 1 · Invesco none · HSBC 1 · UBS 2 ·
+                   justETF 14 (discovery only) · [issuer] not reachable —
+                   [reason]
+Confirmed by:      each row's KID or factsheet names the index; ISIN on the
+                   document matches the row
+Order:             issuer A–Z, then fund, then ISIN; never by a figure
+                   (RULES.md rule 6)
+Share classes:     unhedged only — 3 hedged classes not shown (say "include
+                   hedged") | hedged included
+Tracking basis:    calendar year [YYYY] for every row; rows without it are
+                   Not available, never another period
+Withholding basis: fund level — withholding tax ÷ gross dividend income in
+                   each sub-fund's last audited annual report; the
+                   investor's own tax is out of scope
+Confirmation:      all rows checked | single source: [cells]
+Conflict:          one line per conflict, or none
+Columns suppressed: [named, or none]
+Next:              say "quick brief on [ISIN]" for one fund, or "[A] vs
+                   [B]" to compare two
+```
+
+`PROOF`, when asked for: each row's index name quoted from its document
+with the document's date; each withholding figure with its two addends
+(`USD 41.2m ÷ USD 298.6m = 13.8%`) and the report's page; every TL;DR
+figure re-derived from the rows.
+
+## Self-check
+
+`RULES.md` Part IV checklist, plus:
+
+- [ ] One index; every row's own KID or factsheet names exactly it, and
+      each row's ISIN matches its document's
+- [ ] No figure from the discovery database; every cell from the row's own
+      documents, or `Not available — <reason>`
+- [ ] Rows sorted by Issuer, Fund, ISIN — never by a figure
+- [ ] One tracking-difference year for the whole column, in its header
+- [ ] Withholding is the fund's, from its annual report, or `Not comparable
+      — swap-based`, or `Not available — <reason>`; never a treaty rate
+      from memory, never the user's tax
+- [ ] `Not included` lists every candidate left out, each with a reason
+      from the list
+- [ ] No winner: no `best`, `cheapest`, `top pick`, `recommended`, no bold,
+      no icon, no row marked
+- [ ] TL;DR: at most two lines, labelled `Found:` and `TER range:`, each
+      figure re-derivable from `Funds`
+- [ ] The user's holdings files not opened
+
+## Frequency
+
+On request only.

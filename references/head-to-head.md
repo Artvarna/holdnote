@@ -135,6 +135,7 @@ Side by side (Difference = IWDA − VWCE)
 | Inception | 2019-07-23 | 2009-09-25 | — |
 | Risk indicator | 4/7 | 4/7 | 0 |
 | Tracking difference, 2025 | −0.18pp | −0.12pp | +0.06pp |
+| Dividend withholding | 14.2% (FY to 2026-06) | 13.8% (FY to 2026-06) | -0.4pp |
 ```
 
 - **Difference is the second instrument minus the first**, in the order
@@ -144,7 +145,10 @@ Side by side (Difference = IWDA − VWCE)
 - **Fund rows**, in this order, from etf-brief → Mode A → Fields and Fund
   facts: Index tracked, TER, Holdings, Top-10 weight, Replication,
   Distribution, Domicile, Base currency, Fund size, Inception, Risk
-  indicator, Tracking difference (last full calendar year).
+  indicator, Tracking difference (last full calendar year), Dividend
+  withholding (etf-brief → Mode A → Dividend withholding: the fund's own,
+  from its annual report, fiscal year in brackets). Two different fiscal
+  years, or a swap-based side, make its Difference `—`.
 - **Stock rows**, in this order, from stock-brief → Key numbers, Margins,
   Returns, Growth and Valuation, latest fiscal year unless marked: Revenue,
   Revenue 5-year CAGR, Gross margin, Operating margin, Net margin, FCF

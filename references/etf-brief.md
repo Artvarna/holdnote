@@ -96,7 +96,8 @@ and disclosed · securities lending policy if stated
 **Costs** — TER / ongoing charges (annual %) · transaction costs if broken out
 in the KID · performance fee if any · tracking difference vs index if
 published (label whether the document gives tracking *difference* or tracking
-*error* — they are not the same thing)
+*error* — they are not the same thing) · dividend withholding, fund level
+(below)
 
 **Structure** — Acc or Dist · distribution frequency · base currency ·
 trading currency if different · currency hedging and to what
@@ -109,6 +110,49 @@ itself lists
 
 Report only risks the document states. Adding your own is analysis, which
 Rule 6 forbids.
+
+### Dividend withholding (fund level)
+
+A fund that holds dividend-paying shares loses part of each dividend to
+tax withheld in the company's country before the fund receives it. How
+much depends on where the fund is domiciled — the same US dividends reach
+an Irish fund and a Luxembourg fund under different tax treaties — and the
+loss never appears in the TER. It is a cost inside the fund, paid by every
+holder alike, which is why it is reported here (v2.3; `DECISIONS.md` →
+Dividend withholding is a fund cost).
+
+**Measured, never recalled.** The figure is the fund's own, from the
+sub-fund's last audited annual report, statement of comprehensive income
+(or statement of operations):
+
+```
+Withholding rate = withholding tax ÷ gross dividend income
+Withholding drag = withholding tax ÷ average net assets
+                   (opening + closing net assets of the year ÷ 2)
+```
+
+- **Gross** is before withholding. Where the report states dividend
+  income net of withholding, gross = net + the withholding line, and
+  `METHOD`'s `Withholding basis:` line says the report's basis.
+- Rate to one decimal (`13.8%`), drag in pp to two (`0.21pp`), each with
+  the fiscal year in brackets: `13.8% (FY to 2026-06)`.
+- **One figure per sub-fund**, shared by all its share classes; an
+  umbrella report (iShares plc, Vanguard Funds plc) carries a statement per
+  sub-fund, and only the briefed sub-fund's is read.
+- **Swap-based funds**: the report's withholding is on the substitute
+  basket the fund holds, not on the index. The cell is `Not comparable —
+  swap-based`, and the swap's own terms are not summarized.
+- **Not readable** (a PDF too large or not text): `Not available — annual
+  report not readable`. Never filled from a treaty table, a database or
+  memory. A treaty rate may be quoted only where the fund's own prospectus
+  or annual report states it, attributed to that document.
+- **Not the investor's tax.** Tax on what the investor receives or sells,
+  reclaimability, and any country's treatment of Acc or Dist share classes
+  stay out of scope (Out of scope, below).
+
+It prints in `Key numbers` as `Dividend withholding`, and in a
+head-to-head's and the fund finder's tables. No scorecard row reads it:
+the Buffett scorecard's thresholds are unchanged.
 
 ### Output
 
@@ -155,7 +199,8 @@ facts row set:
 
 ```
 Key numbers    index tracked · holdings count · replication · domicile ·
-               UCITS · inception · AUM + as-of · TER · risk indicator n/7
+               UCITS · inception · AUM + as-of · TER · dividend
+               withholding (rate and drag) · risk indicator n/7
 ```
 
 `Red flags` takes its `Filing risk` rows from changes to the KID's risk
@@ -198,6 +243,9 @@ Documents ranked:  KID > factsheet > prospectus > annual report > page
 Risk regime:       [EU PRIIPs SRI | UK KIID SRRI] — never mixed
 Replication basis: [as the document states it]
 Costs basis:       [annual % | cumulative in currency] — never conflated
+Withholding basis: [Mode A: annual report FY to [date], dividends stated
+                   gross | net of withholding | swap-based: not comparable
+                   | not readable]
 Weights basis:     [Mode C only: market weights, one as-of date, per
                    portfolio-sync.md Mode M]
 Overlap depth:     [Mode C only: full holdings file | top 50 | top 10]
@@ -449,7 +497,10 @@ was wrong — discard and re-fetch.
 
 No performance or return comparison. No suitability or "which is better"
 conclusion. No tax advice — domicile, share class and distribution policy are
-reported as facts; their treatment under any tax regime is out of scope. No
+reported as facts; their treatment under any tax regime is out of scope. The
+one tax figure printed is the fund's own dividend withholding (Dividend
+withholding, above): what the fund paid, measured from its annual report,
+the same for every holder. What the investor owes is never printed. No
 forecasts of fees, flows, or index changes.
 
 **No "what this implies" section.** `RESULT` ends the answer. Phrases like
@@ -491,6 +542,10 @@ RULES.md Part IV checklist, plus:
       replication basis, and — in Mode C — the weights basis with its
       single as-of date and the overlap depth per fund
 - [ ] TER labeled as annual percentage
+- [ ] Dividend withholding from the sub-fund's annual report with its
+      fiscal year, its two addends in `PROOF`; `Not comparable —
+      swap-based` or `Not available — <reason>` otherwise; never a treaty
+      rate from memory, never the investor's own tax
 - [ ] Holdings carry as-of dates in the table, sources in `SOURCES`
 - [ ] Mode C `Countries` is `scripts/fund_holdings.py`'s table, pasted
       unchanged, with its `Countries basis` line in `METHOD`

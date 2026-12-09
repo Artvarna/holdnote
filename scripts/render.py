@@ -46,6 +46,7 @@ MODE_LABELS = {
     "Any broker + Portfolio (Mode C)": "Portfolio, from your export",
     "Portfolio sync + Portfolio (Mode C)": "Portfolio, from your Trading 212 export",
     "Earnings recap": "Earnings recap", "Head-to-head": "Head-to-head",
+    "Fund finder": "Fund finder",
 }
 # Tables whose rows are sentences read as a list on a phone: (lead column,
 # main column, columns after it). Every cell is kept; only the shape changes.
@@ -73,7 +74,8 @@ TYPE_CELLS = {"Filing risk": "📄 Filing", "Thesis": "📝 Thesis"}
 # METHOD lines a reader must see even with METHOD hidden (RULES.md Part IV v9)
 WARNING_LABELS = ("Conflict", "Source conflict", "Stale", "Stale source", "Fallback", "Fallbacks")
 TLDR_LABELS = ("Scorecard:", "Changed:", "Red flags:", "Filters:", "Position:", "Thesis:",
-               "Results:", "Estimates:", "Outlook:", "Overlap:")
+               "Results:", "Estimates:", "Outlook:", "Overlap:",
+               "Found:", "TER range:")
 # A head-to-head scorecard cell: the result, then the value in brackets
 # (references/head-to-head.md). Only the result gets its icon; no side is marked.
 _SIDE_RESULT = re.compile(r"^(?P<result>Met|Not met|Not available)(?: \((?P<value>.+)\)|(?P<rest> — .+))?$")

@@ -2,7 +2,7 @@
 
 Follow RULES.md.
 
-Last updated: 2026-10-29
+Last updated: 2026-12-09
 
 Policies that have been decided but are not implemented. **Nothing in this
 file is read by any code, now or ever.** `scripts/t212_holdings.py` parses
@@ -1548,3 +1548,57 @@ the same draft (`render.py --tables`).
 - **Titles for every user.** An any-broker answer was titled with its raw
   Mode line, "Any broker + Portfolio (Mode C)", in both views; it is "Your
   portfolio", with "Portfolio, from your export" under it.
+
+## EU ETF mode: Fund finder and dividend withholding, 2026-12-09
+
+**DECIDED 2026-12-09**, at the owner's ask to make Holdnote the research
+tool European ETF investors reach for first. Of the four pieces scoped (a
+fund finder, a bigger catalogue, an all-in cost row, a listings table), the
+owner chose the finder, and chose to report dividend withholding as a fund
+cost.
+
+### Fund finder (`references/fund-finder.md`, `Mode: Fund finder`)
+
+"Which ETFs track MSCI World?" is the first question a European beginner
+asks, and the answer today is an ETF database's table: figures copied from
+somewhere, ordered by a sort the reader did not choose. The finder lists
+every UCITS share class whose own KID or factsheet names exactly the index,
+each cell from that fund's documents.
+
+- **A list is not a ranking.** Rows are sorted by issuer, fund and ISIN,
+  never by a figure. Mode C's Comparison table sorts by TER, and was left
+  as it is; the finder is different because it answers "which one?", and
+  the top row of a list ordered by a cost is read as the answer to that.
+  `RULES.md` rule 6 gains the paragraph (v18).
+- **Discovery is not a source.** An ETF database may suggest ISINs the
+  issuers' own lists missed; its figures are never read. A candidate whose
+  own documents cannot be fetched is `Not included — Not confirmed`.
+- **Variants stay out.** ESG, equal-weight, IMI and factor versions of an
+  index are other indexes (etf-brief → Mode B), listed under `Not
+  included` with the index their KID names, so the reader sees what was
+  left out and why.
+- **One tracking year for the column**, as in a head-to-head: a fund
+  without it prints `Not available`, never another period.
+- **Not built:** the bigger catalogue, the all-in cost row and the listings
+  table. Discovery works without the catalogue; a bigger catalogue would
+  make it faster and add full-holdings look-through for more funds.
+
+### Dividend withholding is a fund cost
+
+Until v2.3 every tax figure was out of scope (etf-brief → Out of scope).
+The owner chose to report one: the withholding tax a fund itself pays on
+the dividends it receives. It is the most-discussed difference between EU
+ETFs (an Irish and a Luxembourg S&P 500 fund receive the same US dividends
+under different treaties), it is the same for every holder, and it never
+shows in the TER.
+
+- **Measured from the fund's annual report**, not looked up: withholding
+  tax ÷ gross dividend income for the rate, ÷ average net assets for the
+  drag. Treaty rates are not printed from memory or a table; the
+  measurement already reflects them, and a document that states a rate may
+  be quoted, attributed.
+- **Swap-based funds are `Not comparable`**: their report's withholding is
+  on a substitute basket, not the index.
+- **The investor's own tax stays out of scope**, unchanged: tax on
+  distributions or sales, reclaims, and how any country treats Acc or Dist.
+- No Buffett scorecard row reads it; the thresholds are unchanged.

@@ -29,5 +29,5 @@ def test_description_names_every_main_route() -> None:
     d = frontmatter()["description"].lower()
     for words in ("etf", "stock", "index", "isin", "moved", "quarter", "vs",
                   "portfolio", "overlap", "lazy twin", "tripwire", "broker export",
-                  "screenshot", "demo", "quick brief", "card", "problem"):
+                  "screenshot", "demo", "quick brief", "card", "problem", "track"):
         assert words in d, f"description no longer names: {words}"

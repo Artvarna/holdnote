@@ -50,6 +50,7 @@ FUND_SIDE = [
     "| Inception | 2019-07-23 | 2009-09-25 | — |",
     "| Risk indicator | 4/7 | 4/7 | 0 |",
     "| Tracking difference, 2025 | −0.18pp | −0.12pp | +0.06pp |",
+    "| Dividend withholding | 14.2% (FY to 2026-06) | 13.8% (FY to 2026-06) | -0.4pp |",
     "",
 ]
 OVERLAP = [

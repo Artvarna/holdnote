@@ -2,8 +2,12 @@
 
 A free Claude skill that researches ETFs, stocks and your own portfolio, from
 **any broker**, using **primary sources**: SEC filings, issuer factsheets,
-KIDs and full fund holdings files. It reports what they say, with every
-number traceable.
+KIDs, annual reports and full fund holdings files. It reports what they say,
+with every number traceable.
+
+**Built for European ETF investors.** UCITS funds resolved by ISIN, Acc and
+Dist share classes kept apart, the EU KID's risk indicator, and the dividend
+withholding each fund pays, measured from its own annual report.
 
 <p align="center">
   <img src="assets/readme/holdnote-overview.png" width="760" alt="Holdnote on its built-in demo portfolio: 5,965 companies looked through across 2 funds and 2 stocks, Amazon at 9.41% through 3 holdings, and the Decision Mirror at -5.70% against a lazy twin">
@@ -49,6 +53,7 @@ Then say **"show me a demo"**. No account, no files, no setup.
 | `Why did NVDA drop today?` | **Price move:** how far it moved against its benchmark, what happened to it in that window (results, filings, dividends, rate decisions), and the reasons named outlets reported, each with its source and date and a check of the fact it cites. Holdnote never adds a reason of its own |
 | `How did Netflix's earnings go?` | **Earnings recap:** the quarter from the company's own release against the prior and year-ago quarters, segments, the analyst estimate with its provider and outlet named, the company's outlook beside what it said last quarter, what management said, and the share price either side of the release. No "beat", no "miss": every gap is a signed number |
 | `VWCE vs IWDA` · `AAPL vs MSFT` | **Head-to-head:** two funds or two stocks on the same Buffett scorecard, their facts side by side with the difference between them, and for funds how much of one is the other. It never names a winner |
+| `Which ETFs track MSCI World?` | **Fund finder:** every UCITS share class tracking that index, each from its own KID, factsheet and annual report: TER, tracking difference, the dividend withholding the fund pays, replication, domicile, size and age. Listed by issuer, never ranked, with every candidate left out and why (ESG and hedged versions, closing funds) |
 | `How much do my ETFs overlap?` | Shared companies and shared weight for each pair of funds |
 | `What am I really betting on?` | **Hidden bets:** every company you own through two or more holdings, and how much more of it you own than any one of them shows |
 | `Make a card` | A one-page factsheet of what your portfolio looks through to: composition, key figures, top 10 companies with each fund's part, countries, sectors. Percentages only, never amounts |

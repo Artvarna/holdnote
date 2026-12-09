@@ -2362,6 +2362,187 @@ def head_to_head_problems(sections: dict[str, str]) -> list[str]:
     return problems
 
 
+# --------------------------------------------------------------------------
+# Fund finder (references/fund-finder.md, RULES.md rule 6 v18)
+#
+# Every UCITS share class tracking one index. The checks hold the list to
+# its fixed order — by name, never by a figure — and keep a winner out.
+# --------------------------------------------------------------------------
+
+FINDER_MODE = "Fund finder"
+FINDER_TABLES = ["Funds", "Not included"]
+FINDER_COLUMNS = ["Issuer", "Fund", "ISIN", "Class", "Domicile", "Replication", "TER",
+                  "Tracking difference", "Dividend withholding", "Fund size", "Inception"]
+FINDER_EXCLUDED = ["Candidate", "ISIN", "Reason"]
+FINDER_REASONS = ("Different index: ", 'Hedged share class (say "include hedged")',
+                  "Not UCITS", "Not exchange-traded", "Closing or merging: ",
+                  "Not confirmed — no KID or factsheet retrieved")
+FINDER_TLDR = ("Found:", "TER range:")
+FINDER_METHOD = ["Index:", "Discovery:", "Confirmed by:", "Order:", "Share classes:",
+                 "Tracking basis:", "Withholding basis:"]
+FINDER_WINNER = H2H_WINNER + [r"\bcheapest\b", r"\btop picks?\b", r"\brecommended\b",
+                              r"\bfavou?rites?\b", r"\bleaders?\b"]
+_TRACKING_HEADER = re.compile(r"^Tracking difference (\d{4})$")
+_FUNDS_HEADING = re.compile(r"^Funds \(tracking (?P<index>.+), (?P<n>\d+) share class(?:es)?\)$")
+_ISIN_SHAPE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}\d$")
+
+
+def isin_check_digit_ok(code: str) -> bool:
+    """ISO 6166: letters to numbers, then Luhn over the digits."""
+    if not _ISIN_SHAPE.match(code):
+        return False
+    digits = "".join(str(int(c, 36)) for c in code)
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        n = int(d)
+        if i % 2 == 1:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return total % 10 == 0
+
+
+def is_fund_finder(sections: dict[str, str]) -> bool:
+    return FINDER_MODE in (_mode_line(sections.get("RESULT", "")) or "").split(" + ")
+
+
+def _finder_key(row: list[str]) -> tuple[str, ...]:
+    return tuple(c.casefold() for c in row)
+
+
+def fund_finder_problems(sections: dict[str, str]) -> list[str]:
+    """A Fund finder against references/fund-finder.md."""
+    if not is_fund_finder(sections):
+        return []
+    result = sections.get("RESULT", "")
+    method = sections.get("METHOD", "")
+    problems: list[str] = []
+    tables = _tables_by_prefix(result)
+    problems += _short_rows(result)
+
+    names = [n.split(" (")[0].strip() for n in result_tables(result)]
+    for name in names:
+        if name not in FINDER_TABLES:
+            problems.append(f"{name!r} in a Fund finder; it prints {FINDER_TABLES} only")
+    known = [n for n in names if n in FINDER_TABLES]
+    if known != [n for n in FINDER_TABLES if n in known]:
+        problems.append(f"Fund finder tables out of order: {known}")
+    missing = [n for n in FINDER_TABLES if n not in names]
+    if missing:
+        problems.append(f"Fund finder is missing tables: {missing}")
+
+    for label in FINDER_METHOD:
+        if not re.search(rf"^\s*{re.escape(label)}\s*\S", method, re.MULTILINE):
+            problems.append(f"Fund finder METHOD has no {label} line")
+
+    rows: list[list[str]] = []
+    if "Funds" in tables:
+        heading, rows = tables["Funds"]
+        header = _table_header(result, heading)
+        m = _TRACKING_HEADER.match(header[7]) if len(header) == len(FINDER_COLUMNS) else None
+        shape = [header[i] if i != 7 else "Tracking difference" for i in range(len(header))]
+        if shape != FINDER_COLUMNS or not m:
+            problems.append(f"Funds header is {header}, not {FINDER_COLUMNS} with the "
+                            "tracking year in its header (`Tracking difference 2025`)")
+        rows = [r for r in rows if r[0] != "None"]
+        hm = _FUNDS_HEADING.match(heading)
+        if not hm:
+            problems.append(f"Funds heading {heading!r} is not "
+                            "`Funds (tracking <index>, <n> share classes)`")
+        elif int(hm["n"]) != len(rows):
+            problems.append(f"Funds heading says {hm['n']} share classes, the table has "
+                            f"{len(rows)}")
+        seen: set[str] = set()
+        for r in rows:
+            isin = r[2]
+            if not isin_check_digit_ok(isin):
+                problems.append(f"Funds {r[1]}: {isin!r} is not a valid ISIN")
+            if isin in seen:
+                problems.append(f"Funds: {isin} is on two rows; listings of one ISIN are one row")
+            seen.add(isin)
+            ter = _num(r[6])
+            if ter is None and not r[6].startswith("Not available"):
+                problems.append(f"Funds {isin}: TER {r[6]!r} is not a % or `Not available — reason`")
+            elif ter and (ter[1] != "%" or not 0 <= ter[0] <= 100):
+                problems.append(f"Funds {isin}: TER {r[6]!r} is not a percentage in 0-100")
+            wht = r[8]
+            if not (wht.startswith(("Not available — ", "Not comparable — swap-based"))
+                    or re.match(r"^\d+(?:\.\d+)?% \(FY to \d{4}-\d{2}\)$", wht)):
+                problems.append(f"Funds {isin}: Dividend withholding {wht!r} is not "
+                                "`n.n% (FY to YYYY-MM)`, `Not comparable — swap-based` or "
+                                "`Not available — reason`")
+            if "swap" in r[5].lower() and re.match(r"^\d", wht):
+                problems.append(f"Funds {isin}: a swap-based fund's withholding is on its "
+                                f"substitute basket; it prints `Not comparable — swap-based`")
+            td = r[7]
+            if not (td.startswith("Not available — ")
+                    or re.match(r"^(?:[+\-−]\d+(?:\.\d+)?|0(?:\.0+)?)pp$", td)):
+                problems.append(f"Funds {isin}: tracking difference {td!r} is not a signed pp "
+                                "for the header's year, or `Not available — reason`")
+        keys = [_finder_key(r[:3]) for r in rows]
+        if keys != sorted(keys):
+            problems.append("Funds rows are not sorted by Issuer, Fund, ISIN (A–Z); the list "
+                            "is never ordered by a figure (RULES.md rule 6)")
+
+    if "Not included" in tables:
+        heading, excluded = tables["Not included"]
+        if _table_header(result, heading) != FINDER_EXCLUDED:
+            problems.append(f"Not included header is {_table_header(result, heading)}, not "
+                            f"{FINDER_EXCLUDED}")
+        excluded = [r for r in excluded if r[0] != "None"]
+        for r in excluded:
+            if not r[2].startswith(FINDER_REASONS):
+                problems.append(f"Not included {r[0]}: reason {r[2]!r} is not one of "
+                                "references/fund-finder.md's reasons")
+            if r[1] in {row[2] for row in rows}:
+                problems.append(f"{r[1]} is both a row and Not included")
+        keys = [_finder_key(r[:2]) for r in excluded]
+        if keys != sorted(keys):
+            problems.append("Not included rows are not sorted by Candidate, ISIN (A–Z)")
+
+    scope = result + "\n" + sections.get("CONTEXT", "")
+    for pat in FINDER_WINNER:
+        for m in re.finditer(pat, scope, re.IGNORECASE):
+            snippet = scope[max(0, m.start() - 30): m.end() + 30].replace("\n", " ")
+            problems.append(f"a winner in a Fund finder (RULES.md rule 6): {snippet!r}")
+    for m in _H2H_MARKS.finditer(result):
+        problems.append(f"a mark on one row in a Fund finder: {m.group(0)!r}")
+    for m in USER_POSITION.finditer(result):
+        problems.append(f"the user's position in a Fund finder: {m.group(0)!r}")
+
+    tldr = _tldr_lines(result)
+    if len(tldr) > 2:
+        problems.append(f"Fund finder TL;DR has {len(tldr)} lines, at most 2")
+    for line in tldr:
+        if not line.startswith(FINDER_TLDR):
+            problems.append(f"TL;DR line without a Found:/TER range: label: {line!r}")
+    found = next((ln for ln in tldr if ln.startswith("Found:")), None)
+    if found is None:
+        problems.append("Fund finder TL;DR has no Found: line")
+    elif not rows:
+        if found.split(":", 1)[1].strip() != "none":
+            problems.append("Fund finder with no rows: the TL;DR is `Found: none`")
+    else:
+        want = (len(rows), len({r[1] for r in rows}), len({r[0] for r in rows}))
+        m = re.search(r"(\d+) share class(?:es)? of (\d+) funds? from (\d+) issuers?", found)
+        if not m:
+            problems.append("TL;DR Found: is not `n share classes of n funds from n issuers`")
+        elif tuple(int(g) for g in m.groups()) != want:
+            problems.append(f"TL;DR Found: says {m.group(0)}, the table has {want[0]} share "
+                            f"classes of {want[1]} funds from {want[2]} issuers")
+    ter_line = next((ln for ln in tldr if ln.startswith("TER range:")), None)
+    ters = [_num(r[6]) for r in rows]
+    ters = [t for t in ters if t]
+    if ter_line and ters:
+        m = re.search(r"(\d+(?:\.\d+)?)% to (\d+(?:\.\d+)?)%", ter_line)
+        lo, hi = min(t[0] for t in ters), max(t[0] for t in ters)
+        if not m or (float(m.group(1)), float(m.group(2))) != (lo, hi):
+            problems.append(f"TL;DR TER range: is not {lo:g}% to {hi:g}%, the table's lowest "
+                            "and highest TER")
+    return problems
+
+
 def output_problems(text: str) -> list[str]:
     """Every contract check that applies to a composed output, in one list.
 
@@ -2389,7 +2570,8 @@ def output_problems(text: str) -> list[str]:
                   brief_layout_problems, quick_brief_problems, sources_summary_problems,
                   lens_source_problems, buffett_notes_problems, checklist_problems,
                   price_move_problems, reported_reasons_elsewhere, metric_table_problems,
-                  earnings_recap_problems, earnings_tables_elsewhere, head_to_head_problems):
+                  earnings_recap_problems, earnings_tables_elsewhere, head_to_head_problems,
+                  fund_finder_problems):
         try:
             problems += check(sections)
         except Exception as exc:  # a malformed draft is a problem to fix, not a crash

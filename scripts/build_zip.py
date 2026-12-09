@@ -68,6 +68,7 @@ FILES = {
     "references/demo.md": "references/demo.md",
     "references/any-broker.md": "references/any-broker.md",
     "references/etf-brief.md": "references/etf-brief.md",
+    "references/fund-finder.md": "references/fund-finder.md",
     "references/lenses.md": "references/lenses.md",
     "references/market-context.md": "references/market-context.md",
     "references/no-browser.md": "references/no-browser.md",
