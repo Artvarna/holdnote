@@ -122,7 +122,7 @@ holder alike, which is why it is reported here (v2.3; `DECISIONS.md` →
 Dividend withholding is a fund cost).
 
 **The ledger first.** `python3 scripts/ledger.py lookup <ISIN>` prints the
-figure where Holdnote's shared ledger already holds it (`data/README.md`),
+figure where Holdnote's shared ledger already holds it (`ledger/README.md`),
 with its working, document and printed pages; it is printed as given and
 not fetched again unless flagged `stale`. Where to find each issuer's
 report, and which lines to read, is `references/fund-finder.md` → Where

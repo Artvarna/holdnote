@@ -116,12 +116,12 @@ figures are never filled in from the database that listed it.
 
 **The ledger first.** `python3 scripts/ledger.py lookup <ISIN>... --year
 <YYYY>` prints, for every candidate it holds, the withholding and tracking
-cells already measured from issuer documents (`data/README.md`), with their
+cells already measured from issuer documents (`ledger/README.md`), with their
 working, document, printed pages and dates. Those cells print as the script
 gives them and are never fetched again; a row whose reading is flagged
 `stale` (more than 18 months after its fiscal year) is fetched afresh.
 Only what the ledger lacks is read below. A figure measured in this run is
-offered on `Next:` as a ledger addition (`data/README.md` → Adding a row),
+offered on `Next:` as a ledger addition (`ledger/README.md` → Adding a row),
 never written without the user asking.
 
 **At most 8 share classes are fetched per run**, beyond what the ledger
@@ -328,7 +328,7 @@ Share classes:     unhedged only — 3 hedged classes not shown (say "include
                    hedged") | hedged included
 Tracking basis:    calendar year [YYYY] for every row; rows without it are
                    Not available, never another period
-Ledger:            n rows from data/ (scripts/ledger.py), m fetched this run
+Ledger:            n rows from ledger/ (scripts/ledger.py), m fetched this run
                    | none held
 Withholding basis: fund level — withholding tax ÷ gross dividend income in
                    each sub-fund's last audited annual report; the

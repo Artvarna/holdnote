@@ -58,7 +58,7 @@ METHOD = [
     "Order:             issuer A–Z, then fund, then ISIN; never by a figure (RULES.md rule 6)",
     'Share classes:     unhedged only — 1 hedged class not shown (say "include hedged")',
     "Tracking basis:    calendar year 2025 for every row",
-    "Ledger:            2 rows from data/ (scripts/ledger.py), 2 fetched this run",
+    "Ledger:            2 rows from ledger/ (scripts/ledger.py), 2 fetched this run",
     "Withholding basis: fund level — withholding tax ÷ gross dividend income in each "
     "sub-fund's last audited annual report; the investor's own tax is out of scope",
     "Confirmation:      all rows checked",

@@ -1,6 +1,6 @@
-"""The shared ledger (data/, scripts/ledger.py): measured figures, as printed.
+"""The shared ledger (ledger/, scripts/ledger.py): measured figures, as printed.
 
-The shipped rows are real readings of issuer documents (data/README.md);
+The shipped rows are real readings of issuer documents (ledger/README.md);
 the tests below that change them work on copies in a temporary folder.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ import ledger  # noqa: E402
 @pytest.fixture
 def copy(tmp_path, monkeypatch):
     for name in ("withholding.csv", "tracking.csv"):
-        shutil.copy(REPO / "data" / name, tmp_path / name)
+        shutil.copy(REPO / "ledger" / name, tmp_path / name)
     monkeypatch.setattr(ledger, "WITHHOLDING", tmp_path / "withholding.csv")
     monkeypatch.setattr(ledger, "TRACKING", tmp_path / "tracking.csv")
     return tmp_path
@@ -39,7 +39,7 @@ def test_the_shipped_ledger_passes_its_check():
 
 
 def test_the_ledger_ships_in_the_zip():
-    for name in ("scripts/ledger.py", "data/withholding.csv", "data/tracking.csv", "data/README.md"):
+    for name in ("scripts/ledger.py", "ledger/withholding.csv", "ledger/tracking.csv", "ledger/README.md"):
         assert name in build_zip.FILES
 
 

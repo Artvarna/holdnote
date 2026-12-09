@@ -1621,7 +1621,7 @@ characters. The owner asked for every problem it exposed to be fixed.
   by character offset. Read that way the same night: iShares Core MSCI World
   12.1% (FY to June 2026), iShares MSCI World 12.2% (FY to February 2026),
   State Street SPDR MSCI World 12.6% (FY to March 2026).
-- **A shared ledger (`data/`, `scripts/ledger.py`).** A closed year's
+- **A shared ledger (`ledger/`, `scripts/ledger.py`).** A closed year's
   withholding and calendar-year tracking never change, so one reading
   serves every user for a year. Every value is as printed, with its
   document, printed pages and dates; the script does all arithmetic and

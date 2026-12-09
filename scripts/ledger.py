@@ -9,7 +9,7 @@ withholding) and the calendar-year tracking difference, each with the
 arithmetic and the document it came from, as JSON. An ISIN the ledger does
 not hold prints `null` cells: fetch those, nothing else.
 
-`check` validates every row (data/README.md) and prints `ok` or one problem
+`check` validates every row (ledger/README.md) and prints `ok` or one problem
 per line. The tests run it on the shipped files.
 
 Every figure is the document's, as printed; this script does the only
@@ -26,7 +26,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
-DATA = SKILL / "data"
+DATA = SKILL / "ledger"
 WITHHOLDING = DATA / "withholding.csv"
 TRACKING = DATA / "tracking.csv"
 
