@@ -2380,8 +2380,10 @@ FINDER_REASONS = ("Different index: ", 'Hedged share class (say "include hedged"
 FINDER_TLDR = ("Found:", "TER range:")
 FINDER_METHOD = ["Index:", "Discovery:", "Confirmed by:", "Order:", "Share classes:",
                  "Tracking basis:", "Withholding basis:"]
+# Not "leaders": MSCI World ESG Leaders is an index, and a Not included
+# reason quotes it.
 FINDER_WINNER = H2H_WINNER + [r"\bcheapest\b", r"\btop picks?\b", r"\brecommended\b",
-                              r"\bfavou?rites?\b", r"\bleaders?\b"]
+                              r"\bfavou?rites?\b"]
 _TRACKING_HEADER = re.compile(r"^Tracking difference (\d{4})$")
 _FUNDS_HEADING = re.compile(r"^Funds \(tracking (?P<index>.+), (?P<n>\d+) share class(?:es)?\)$")
 _ISIN_SHAPE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}\d$")
@@ -2467,10 +2469,12 @@ def fund_finder_problems(sections: dict[str, str]) -> list[str]:
             elif ter and (ter[1] != "%" or not 0 <= ter[0] <= 100):
                 problems.append(f"Funds {isin}: TER {r[6]!r} is not a percentage in 0-100")
             wht = r[8]
-            if not (wht.startswith(("Not available — ", "Not comparable — swap-based"))
+            if not (wht.startswith(("Not available — ", "Not comparable — swap-based",
+                                     "Not applicable — no dividend income"))
                     or re.match(r"^\d+(?:\.\d+)?% \(FY to \d{4}-\d{2}\)$", wht)):
                 problems.append(f"Funds {isin}: Dividend withholding {wht!r} is not "
-                                "`n.n% (FY to YYYY-MM)`, `Not comparable — swap-based` or "
+                                "`n.n% (FY to YYYY-MM)`, `Not comparable — swap-based`, "
+                                "`Not applicable — no dividend income` or "
                                 "`Not available — reason`")
             if "swap" in r[5].lower() and re.match(r"^\d", wht):
                 problems.append(f"Funds {isin}: a swap-based fund's withholding is on its "

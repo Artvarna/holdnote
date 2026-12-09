@@ -142,6 +142,9 @@ Withholding drag = withholding tax ÷ average net assets
 - **Swap-based funds**: the report's withholding is on the substitute
   basket the fund holds, not on the index. The cell is `Not comparable —
   swap-based`, and the swap's own terms are not summarized.
+- **No dividend income** (a bond fund): `Not applicable — no dividend
+  income`. **A first, part year** (opening net assets of nil): the rate
+  prints and the drag is `Not available — first part year`.
 - **Not readable** (a PDF too large or not text): `Not available — annual
   report not readable`. Never filled from a treaty table, a database or
   memory. A treaty rate may be quoted only where the fund's own prospectus

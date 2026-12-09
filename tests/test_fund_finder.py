@@ -207,3 +207,46 @@ def test_the_spec_and_routing_name_the_mode():
     assert "`Mode: Fund finder`" in skill
     assert "Mode: Fund finder" in rules
     assert (REPO / "references" / "fund-finder.md").is_file()
+
+
+# -- review fixes, 2026-12-09 -----------------------------------------------
+
+
+def test_an_index_called_leaders_is_not_a_winner():
+    excluded = swap(EXCLUDED, "Different index: Index One ESG Screened",
+                    "Different index: Index One ESG Leaders")
+    assert problems(finder(excluded=excluded)) == []
+
+
+def test_a_fund_with_no_dividends_is_not_applicable():
+    funds = swap(FUNDS, "14.4% (FY to 2026-03)", "Not applicable — no dividend income")
+    assert problems(finder(funds=funds)) == []
+
+
+def test_the_report_prints_cards_and_the_tables_view_prints_the_table():
+    cards = render.report(finder())
+    assert "- **Fund B Index One**" not in cards  # issuer named when the fund name lacks it
+    assert "- **Issuer B · Fund B Index One** · Acc · IE00BFY0GT14" in cards
+    assert "TER 0.12% · tracking 2025 −0.06pp · dividend withholding 14.4% (FY to 2026-03)" in cards
+    assert "| Issuer |" not in cards
+    tables = render.report(finder(), tables=True)
+    assert "| Issuer | Fund | ISIN |" in tables
+
+
+def test_every_cell_survives_the_cards():
+    cards = render.report(finder())
+    for line in FUNDS[3:7]:
+        for cell in [c.strip() for c in line.strip("|").split("|")]:
+            assert cell in cards, cell
+
+
+def test_the_market_wide_router_sends_finder_questions_to_the_finder():
+    text = (REPO / "references" / "market-context.md").read_text(encoding="utf-8")
+    test_0b = text.index("0b. **Every fund tracking an index asked for**")
+    assert test_0b < text.index("1. **Possessive or first-person ownership scope**")
+    assert "references/fund-finder.md" in text[test_0b:test_0b + 400]
+
+
+def test_no_list_in_the_portfolio_view_is_sorted_by_ter():
+    text = (REPO / "references" / "portfolio-view.md").read_text(encoding="utf-8")
+    assert "sorted by TER" not in text and "Sort by TER" not in text

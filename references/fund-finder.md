@@ -22,7 +22,7 @@ X", "X ETFs", "funds that follow X", "UCITS funds on X", "every X tracker",
 "best X ETF", "cheapest X ETF".
 
 - **A fund named instead of an index** ("what else tracks the same index as
-  VUSA?", "other funds like IWDA", "is there an Acc version of VUSA?"): the
+  VUSA?", "other funds on IWDA's index"): the
   index comes from that fund's own KID or factsheet first, stated in
   `METHOD`'s `Index:` line as resolved from it, and the finder runs on that
   index. The named fund is a row like any other, in its place in the order.
@@ -34,6 +34,10 @@ X", "X ETFs", "funds that follow X", "UCITS funds on X", "every X tracker",
   "world"), as general knowledge with no figures. The user picks.
 - **Two or more indexes** ("S&P 500 and MSCI World ETFs"): one finder per
   index, each its own output.
+- **Another share class of one fund** ("is there an Acc version of
+  VUSA?") is a fund brief: Mode A's Identity names the fund's other
+  classes, from its own documents, without listing every fund on the
+  index.
 - **Two named funds** are a Head-to-head; **what is in the index itself**
   ("what's in MSCI World") is Mode B. The `Next:` line offers both.
 - **The user's holdings are never opened.** "Which ETFs track the same index
@@ -54,8 +58,8 @@ A row is one share class, by ISIN, of a fund that:
    not S&P 500 Equal Weight or S&P 500 ESG. A variant found during
    discovery goes to `Not included` with the index as its KID names it.
    Return versions of one index (net, gross, price) are the same index:
-   which one a fund tracks is in its `Index` cell where it differs from the
-   rest.
+   a row whose KID names another return version than most is named on
+   `METHOD`'s `Index:` line (`IE00… tracks the gross version`).
 3. **is open.** A share class whose issuer has announced its closure,
    merger or delisting goes to `Not included` with the notice and its date.
 
@@ -88,6 +92,13 @@ this list and keep every candidate each step finds:
    steps above missed. Its figures are never read for a cell. A candidate
    only it lists is briefed from its own documents like any other, or goes
    to `Not included` as `Not confirmed`.
+
+**Without the browser** (`references/no-browser.md`): most issuers'
+product finders are pages a fetch cannot run, so step 2 becomes one web
+search per issuer for `<index> UCITS ETF <issuer> ISIN`, and step 3 is
+read through WebFetch where the database answers it. The documents
+themselves are fetched as no-browser.md routes them. `Discovery:` names
+the route (`web search, browser down`).
 
 Rule 9 applies in full: discovery can miss a fund, and the output says so.
 `CONTEXT` → `Coverage` counts what was briefed; `METHOD`'s `Discovery:`
@@ -125,8 +136,10 @@ One footing for every row, as in a head-to-head:
   (`15.0% (FY to 2026-06)`). It is the same for every share class of one
   sub-fund, so one report serves them all, and one umbrella report (an
   iShares plc, a Vanguard Funds plc) serves every sub-fund in it. A
-  swap-based fund prints `Not comparable — swap-based`; an annual report
-  that could not be read prints `Not available — <reason>`. The cell is
+  swap-based fund prints `Not comparable — swap-based`; a fund whose
+  report shows no dividend income (a bond index) prints `Not applicable —
+  no dividend income`; an annual report that could not be read prints
+  `Not available — <reason>`. The cell is
   what the fund paid, never the user's own tax.
 - **Fund size** is the fund's, in its base currency, with its as-of date
   (`USD 107,200m (2026-09-30)`), as Mode C's Comparison table prints it
@@ -197,6 +210,12 @@ this list:
 
 Sorted like `Funds`, by `Candidate` then `ISIN`. Nothing left out: one row,
 `| None | — | — |`.
+
+**How it reads.** Eleven columns do not fit a phone, so the report
+prints `Funds` as one short card per row — name, class and ISIN, then its
+costs, then its facts — every cell kept, in the table's order
+(`scripts/render.py`). "Show the tables" prints the table itself from the
+same draft. The draft and the checker always hold the table.
 
 ## Output
 
@@ -278,8 +297,9 @@ figure re-derived from the rows.
 - [ ] Rows sorted by Issuer, Fund, ISIN — never by a figure
 - [ ] One tracking-difference year for the whole column, in its header
 - [ ] Withholding is the fund's, from its annual report, or `Not comparable
-      — swap-based`, or `Not available — <reason>`; never a treaty rate
-      from memory, never the user's tax
+      — swap-based`, `Not applicable — no dividend income` or `Not
+      available — <reason>`; never a treaty rate from memory, never the
+      user's tax
 - [ ] `Not included` lists every candidate left out, each with a reason
       from the list
 - [ ] No winner: no `best`, `cheapest`, `top pick`, `recommended`, no bold,

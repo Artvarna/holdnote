@@ -17,7 +17,10 @@ Top-10 concentration. AUM is the fund's, in its base currency, from the
 factsheet; a cell that can only give a share class's says so
 (`EUR 46,776m, share class [justETF]`) — see Fund facts below.
 
-Sort by TER ascending. No "winner", "best value" or "recommended" column.
+Rows in the order the user named the funds, or, for "my portfolio", the
+order of the holdings file. Never by TER or any other figure (`RULES.md`
+rule 6, v18: a list is not a ranking). No "winner", "best value" or
+"recommended" column.
 
 ### Overlap analysis
 
@@ -99,7 +102,7 @@ Performance      Performance row, one per instrument in the set
 Allocation       one row per pie holding, one total row per pie and the
                  portfolio: quantity, close, value in EUR, market weight,
                  target, difference in pp (scripts/market_weights.py)
-Comparison       one row per fund, sorted by TER ascending
+Comparison       one row per fund, in the order named or held, never by a figure
 Structural       one row per pair: overlapping | disjoint, and the index
                  fact that makes it so
 Holdings         one row per pair: shared names, shared weight

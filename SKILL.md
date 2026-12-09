@@ -129,7 +129,7 @@ that fails is said plainly, with the text printed so nothing is lost.
 | What Buffett's ideas are, where a rule comes from, "why is it called the Buffett scorecard" | `references/buffett.md`, answered from its Principles table; never what he would think of an instrument |
 | A general question with no instrument or portfolio in it — what a TER is, how ETFs or index funds work, what diversification means | Answer in plain prose, without the output contract, fetches or the scorecard; a figure that is given still names its source (rule 1). Offer a brief in one line when an instrument comes up |
 | "Report a problem", "this is broken", "file a bug", "my broker's export wasn't read", "I have an idea for Holdnote" | `references/report-problem.md`: a pre-filled GitHub issue as one link, with no amounts, quantities or account numbers in it |
-| "Show the tables", "show me the numbers", "full detail" — after a portfolio answer | `python3 scripts/render.py --tables <draft>` on that answer's draft, printed as it comes; no fetch, no new run |
+| "Show the tables", "show me the numbers", "full detail" — after a portfolio answer or a fund finder | `python3 scripts/render.py --tables <draft>` on that answer's draft, printed as it comes; no fetch, no new run |
 | "Which build / version is this?" | Answer with the text of the `BUILD` file in this skill's folder and nothing else; with no `BUILD` file (a Claude Code plugin install), the line `python3 <skill>/scripts/build_info.py` prints |
 
 Load only what the request needs. Several may apply — "compare VWCE to what I
@@ -186,6 +186,7 @@ Market-wide mode → Trigger.
 | "which ETF should I buy?" · "what's the best ETF?" — nothing named | no Mode line: plain prose | a general question: say Holdnote does not pick, in one sentence, then offer to brief or compare any funds they name, or to list every fund tracking an index they name |
 | "which ETFs track MSCI World?" · "best S&P 500 ETF" | `Mode: Fund finder` | one index named and its funds asked for: the list, by issuer, with the choice left to the user |
 | "what else tracks the same index as VUSA?" | `Mode: Fund finder` | a fund named for its index: the index from its KID, then the list |
+| "is there an Acc version of VUSA?" | `Mode: Fund brief (Mode A)` | another share class of one fund: Identity names the fund's other classes, with no list of every fund on the index |
 | "best world ETF" | no Mode line: plain prose | a region, not an index: one line naming the indexes it could mean, for the user to pick |
 | "what's in MSCI World?" | `Mode: Index construction (Mode B)` | the index itself, not the funds on it |
 | "did my trades beat the S&P 500?" · "me vs my lazy twin" | `Mode: Decision Mirror` | the user's own dated trades against the locked benchmark; not Mode C's Performance, which is the portfolio's move over a period |

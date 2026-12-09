@@ -1566,10 +1566,15 @@ every UCITS share class whose own KID or factsheet names exactly the index,
 each cell from that fund's documents.
 
 - **A list is not a ranking.** Rows are sorted by issuer, fund and ISIN,
-  never by a figure. Mode C's Comparison table sorts by TER, and was left
-  as it is; the finder is different because it answers "which one?", and
-  the top row of a list ordered by a cost is read as the answer to that.
-  `RULES.md` rule 6 gains the paragraph (v18).
+  never by a figure: the top row of a list ordered by a cost is read as the
+  answer to "which one?". `RULES.md` rule 6 gains the paragraph (v18).
+  Mode C's Comparison table sorted by TER ascending, which "compare VWCE,
+  IWDA and EIMI" turns into the same top-row answer; it now keeps the order
+  the funds were named or held.
+- **Routing.** The market-wide router (`references/market-context.md` →
+  Trigger) decided "which ETFs track the S&P 500" by elimination as a
+  market-wide question; test 0b now sends it to the finder before the
+  possessive and instrument tests.
 - **Discovery is not a source.** An ETF database may suggest ISINs the
   issuers' own lists missed; its figures are never read. A candidate whose
   own documents cannot be fetched is `Not included — Not confirmed`.
