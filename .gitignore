@@ -20,6 +20,8 @@ trading212/
 # ...and the Decision Mirror's synthetic demo, and the empty template
 !demo/mirror/*.csv
 !templates/me/transactions.csv
+# ...and the shared ledger: public figures read from issuer documents, no account data
+!ledger/*.csv
 # ...and your dated trades for the Decision Mirror, which setup commits to
 # your private copy beside holdings.csv
 !me/transactions.csv

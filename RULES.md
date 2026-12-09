@@ -1,6 +1,6 @@
 # RULES.md — Research Agent Constitution
 
-Version 16 · Last edited 2026-11-19
+Version 18 · Last edited 2026-12-09
 
 Every module in this project obeys these rules. If a rule conflicts with a
 request, the rule wins. Each skill file must open with: `Follow RULES.md.`
@@ -138,6 +138,12 @@ the gap between them as a signed number. It never names a winner, never
 marks the side that "wins" a row — no bold, no icon, no total — and never
 orders anything by which looks better. "Which is better?" gets the
 comparison; the verdict is still mine (`references/head-to-head.md`).
+
+**A list is not a ranking (v18).** A list of instruments that answers
+"which one?" — every fund tracking an index — is ordered by name, never by
+a figure, because the top row of a list sorted by cost is read as the
+answer. "Which is the best X ETF?" gets the list; the choice is still mine
+(`references/fund-finder.md`).
 
 ### 7. No causal narrative about price
 
@@ -443,6 +449,7 @@ Mode: Demo + Portfolio (Mode C)
 Mode: Price move
 Mode: Earnings recap
 Mode: Head-to-head
+Mode: Fund finder
 Mode: Decision Mirror
 Mode: Demo + Decision Mirror
 Mode: Thesis Watchdog

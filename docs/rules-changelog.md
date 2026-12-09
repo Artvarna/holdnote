@@ -2,6 +2,14 @@
 
 The history of RULES.md, kept out of the rules themselves so it is not read on every run.
 
+- **v18 (2026-12-09)** — One mode. Fund finder (`Mode: Fund finder`,
+  `references/fund-finder.md`) lists every UCITS share class tracking one
+  named index, each cell from the fund's own documents. Rule 6 gains a
+  paragraph: a list that answers "which one?" is ordered by name, never by
+  a figure. Fund briefs, head-to-heads and the finder report the fund's own
+  dividend withholding, measured from its annual report; the investor's
+  own tax stays out of scope. Rule numbers are untouched.
+
 - **v17 (2026-12-03)** — Part IV, the draft and the report: a complete
   portfolio answer (Mode C, alone or after Demo, Any broker or Portfolio
   sync) opens as a story — sentences built only from the draft's cells,

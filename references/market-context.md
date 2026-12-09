@@ -69,7 +69,7 @@ everything it says beyond them.
 
 ### Trigger
 
-Five tests, in order; the first that matches decides the route. The router
+Six tests, in order; the first that matches decides the route. The router
 never opens `portfolio.md` to decide — which instruments the user holds is a
 question for the module being routed to, not an input to the routing.
 
@@ -80,6 +80,13 @@ question for the module being routed to, not an input to the routing.
    holdings. A "why" about an index, a sector or the whole portfolio does
    not match here and falls through to the tests below, which report the
    move without reasons.
+0b. **Every fund tracking an index asked for** — "which ETFs track MSCI
+   World", "S&P 500 UCITS ETFs", "best STOXX 600 ETF", "what else tracks
+   the same index as VUSA" → `references/fund-finder.md`. It fires before
+   the possessive and instrument tests: a named index or fund here is what
+   the list is built on, not a position, and that mode reads none of the
+   user's holdings. "Which of my funds track MSCI World" asks about what
+   is held and falls through to test 1.
 1. **Possessive or first-person ownership scope** — "my portfolio", "my
    S&P 500 tracker", "my direct stock pie", "what I own", "what I bought" →
    portfolio view (`references/portfolio-view.md`, Mode C). This test fires

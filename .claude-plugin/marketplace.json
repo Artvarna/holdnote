@@ -9,7 +9,7 @@
     {
       "name": "holdnote",
       "source": ".",
-      "description": "Research ETFs, stocks and your portfolio from SEC filings, factsheets, KIDs and full fund holdings files. Decision Mirror, Thesis Watchdog, Buffett scorecard. Not financial advice."
+      "description": "Research ETFs, stocks and your portfolio from SEC filings, factsheets, KIDs and full fund holdings files. Built for European ETF investors: Fund finder, Decision Mirror, Thesis Watchdog, Buffett scorecard. Not financial advice."
     }
   ]
 }

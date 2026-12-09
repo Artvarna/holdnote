@@ -2,7 +2,7 @@
 
 Follow RULES.md.
 
-Last updated: 2026-10-29
+Last updated: 2026-12-09
 
 Policies that have been decided but are not implemented. **Nothing in this
 file is read by any code, now or ever.** `scripts/t212_holdings.py` parses
@@ -1548,3 +1548,96 @@ the same draft (`render.py --tables`).
 - **Titles for every user.** An any-broker answer was titled with its raw
   Mode line, "Any broker + Portfolio (Mode C)", in both views; it is "Your
   portfolio", with "Portfolio, from your export" under it.
+
+## EU ETF mode: Fund finder and dividend withholding, 2026-12-09
+
+**DECIDED 2026-12-09**, at the owner's ask to make Holdnote the research
+tool European ETF investors reach for first. Of the four pieces scoped (a
+fund finder, a bigger catalogue, an all-in cost row, a listings table), the
+owner chose the finder, and chose to report dividend withholding as a fund
+cost.
+
+### Fund finder (`references/fund-finder.md`, `Mode: Fund finder`)
+
+"Which ETFs track MSCI World?" is the first question a European beginner
+asks, and the answer today is an ETF database's table: figures copied from
+somewhere, ordered by a sort the reader did not choose. The finder lists
+every UCITS share class whose own KID or factsheet names exactly the index,
+each cell from that fund's documents.
+
+- **A list is not a ranking.** Rows are sorted by issuer, fund and ISIN,
+  never by a figure: the top row of a list ordered by a cost is read as the
+  answer to "which one?". `RULES.md` rule 6 gains the paragraph (v18).
+  Mode C's Comparison table sorted by TER ascending, which "compare VWCE,
+  IWDA and EIMI" turns into the same top-row answer; it now keeps the order
+  the funds were named or held.
+- **Routing.** The market-wide router (`references/market-context.md` →
+  Trigger) decided "which ETFs track the S&P 500" by elimination as a
+  market-wide question; test 0b now sends it to the finder before the
+  possessive and instrument tests.
+- **Discovery is not a source.** An ETF database may suggest ISINs the
+  issuers' own lists missed; its figures are never read. A candidate whose
+  own documents cannot be fetched is `Not included — Not confirmed`.
+- **Variants stay out.** ESG, equal-weight, IMI and factor versions of an
+  index are other indexes (etf-brief → Mode B), listed under `Not
+  included` with the index their KID names, so the reader sees what was
+  left out and why.
+- **One tracking year for the column**, as in a head-to-head: a fund
+  without it prints `Not available`, never another period.
+- **Not built:** the bigger catalogue, the all-in cost row and the listings
+  table. Discovery works without the catalogue; a bigger catalogue would
+  make it faster and add full-holdings look-through for more funds.
+
+### Dividend withholding is a fund cost
+
+Until v2.3 every tax figure was out of scope (etf-brief → Out of scope).
+The owner chose to report one: the withholding tax a fund itself pays on
+the dividends it receives. It is the most-discussed difference between EU
+ETFs (an Irish and a Luxembourg S&P 500 fund receive the same US dividends
+under different treaties), it is the same for every holder, and it never
+shows in the TER.
+
+- **Measured from the fund's annual report**, not looked up: withholding
+  tax ÷ gross dividend income for the rate, ÷ average net assets for the
+  drag. Treaty rates are not printed from memory or a table; the
+  measurement already reflects them, and a document that states a rate may
+  be quoted, attributed.
+- **Swap-based funds are `Not comparable`**: their report's withholding is
+  on a substitute basket, not the index.
+- **The investor's own tax stays out of scope**, unchanged: tax on
+  distributions or sales, reclaims, and how any country treats Acc or Dist.
+- No Buffett scorecard row reads it; the thresholds are unchanged.
+
+## The shared ledger, after the first live run, 2026-12-09
+
+**DECIDED 2026-12-09.** The first live fund-finder run ("which ETFs track
+MSCI World?") printed `Not available` for every withholding cell: a web
+search found no annual report, and an umbrella report runs to four million
+characters. The owner asked for every problem it exposed to be fixed.
+
+- **Routes, not searches.** iShares and State Street publish annual reports
+  at addresses a run can name in advance (`references/fund-finder.md` →
+  Where each issuer's figures are), and a fetch can jump to a printed page
+  by character offset. Read that way the same night: iShares Core MSCI World
+  12.1% (FY to June 2026), iShares MSCI World 12.2% (FY to February 2026),
+  State Street SPDR MSCI World 12.6% (FY to March 2026).
+- **A shared ledger (`ledger/`, `scripts/ledger.py`).** A closed year's
+  withholding and calendar-year tracking never change, so one reading
+  serves every user for a year. Every value is as printed, with its
+  document, printed pages and dates; the script does all arithmetic and
+  checks every row. This is also the cost fix: the finder fetches only
+  what the ledger lacks, and at most 8 share classes a run ("continue" for
+  the rest), so a 20-fund list no longer spends a plan's limits.
+- **Precision.** iShares' product page prints one decimal (+0.1pp); its
+  factsheet PDF prints two (+0.07pp). The two-decimal document is read.
+- **Copies on other sites.** An issuer's own document hosted elsewhere may
+  be read, named on `Fallbacks:`; a third party's data page never.
+- **Cards.** A gap reads `n/a` on a phone card, with the missing fields
+  named; the reason stays in the table view and in CONTEXT.
+- **Readers can add to it.** A `Ledger reading` issue form takes an ISIN,
+  the issuer's document and the lines as printed; a maintainer checks the
+  pages and adds the row. Without a shell the CSVs are read directly and
+  the same arithmetic done by hand, with its addends in `PROOF`.
+- **Not mapped yet:** Xtrackers' annual report refused a fetch (browser
+  route), UBS, Amundi, HSBC, Invesco and Vanguard reports. Each mapped
+  issuer is a row in the routes table and a row per sub-fund in the ledger.

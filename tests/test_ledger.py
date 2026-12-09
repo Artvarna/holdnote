@@ -1,0 +1,114 @@
+"""The shared ledger (ledger/, scripts/ledger.py): measured figures, as printed.
+
+The shipped rows are real readings of issuer documents (ledger/README.md);
+the tests below that change them work on copies in a temporary folder.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+
+import build_zip  # noqa: E402
+import ledger  # noqa: E402
+
+
+@pytest.fixture
+def copy(tmp_path, monkeypatch):
+    for name in ("withholding.csv", "tracking.csv"):
+        shutil.copy(REPO / "ledger" / name, tmp_path / name)
+    monkeypatch.setattr(ledger, "WITHHOLDING", tmp_path / "withholding.csv")
+    monkeypatch.setattr(ledger, "TRACKING", tmp_path / "tracking.csv")
+    return tmp_path
+
+
+def _edit(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    assert old in text, old
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def test_the_shipped_ledger_passes_its_check():
+    assert ledger.check() == []
+
+
+def test_the_ledger_ships_in_the_zip():
+    for name in ("scripts/ledger.py", "ledger/withholding.csv", "ledger/tracking.csv", "ledger/README.md"):
+        assert name in build_zip.FILES
+
+
+def test_withholding_cells_rederive_from_the_row():
+    got = ledger.lookup(["IE00B4L5Y983"], today=dt.date(2026, 12, 9))["IE00B4L5Y983"]
+    w = got["withholding"]
+    assert w["cell"] == "12.1% (FY to 2026-06)"          # 257,495 / 2,130,931
+    assert w["drag"] == "0.20pp (FY to 2026-06)"         # / avg(111,685,951, 145,614,080)
+    assert w["working"] == "USD 257,495 ÷ USD 2,130,931 (thousands)"
+    assert w["pages"] == "124 200 242" and not w["stale"]
+
+
+def test_every_share_class_of_a_sub_fund_reads_its_row():
+    a = ledger.lookup(["IE00B4L5Y983", "IE00BKBF6H24"])
+    assert a["IE00B4L5Y983"]["withholding"]["cell"] == a["IE00BKBF6H24"]["withholding"]["cell"]
+
+
+def test_tracking_is_fund_minus_index_at_the_coarser_precision():
+    t = ledger.lookup(["IE00B0M62Q58"], year=2025)["IE00B0M62Q58"]["tracking"]
+    assert t["cell"] == "−0.34pp" and t["working"] == "20.75 − 21.09"
+    assert ledger.tracking_cell({"fund_return": "21.2", "index_return": "21.09"}) == "+0.1pp"
+
+
+def test_an_isin_not_in_the_ledger_is_null_so_it_is_fetched():
+    got = ledger.lookup(["IE00BJ0KDQ92"])["IE00BJ0KDQ92"]
+    assert got == {"withholding": None, "tracking": None}
+
+
+def test_an_old_reading_is_flagged_stale():
+    w = ledger.lookup(["IE00B0M62Q58"], today=dt.date(2027, 12, 1))["IE00B0M62Q58"]["withholding"]
+    assert w["stale"]
+
+
+def test_a_misread_rate_is_caught(copy):
+    _edit(copy / "withholding.csv", ",138354,16827,", ",138354,96827,")
+    assert any("misread" in p for p in ledger.check())
+
+
+def test_a_bad_isin_is_caught(copy):
+    _edit(copy / "withholding.csv", "IE00B0M62Q58", "IE00B0M62Q59")
+    assert any("not a valid ISIN" in p for p in ledger.check())
+
+
+def test_figures_are_as_printed(copy):
+    _edit(copy / "withholding.csv", ",138354,", ",138,354,")
+    assert ledger.check()  # a comma inside a figure breaks the row
+
+
+def test_no_invented_publication_date(copy):
+    _edit(copy / "withholding.csv", ",not stated,", ",sometime,")
+    assert any("published" in p for p in ledger.check())
+
+
+def test_one_isin_one_row_per_year(copy):
+    text = (copy / "tracking.csv").read_text(encoding="utf-8")
+    last = text.strip().splitlines()[-1]
+    (copy / "tracking.csv").write_text(text + last + "\n", encoding="utf-8")
+    assert any("two rows" in p for p in ledger.check())
+
+
+def test_no_dividends_is_not_applicable():
+    row = {"dividend_income": "0", "withholding_tax": "0", "fy_end": "2026-03-31",
+           "net_assets_open": "1", "net_assets_close": "1"}
+    assert ledger.withholding_cells(row)["rate"] == "Not applicable — no dividend income"
+
+
+def test_a_first_part_year_has_no_drag():
+    row = {"dividend_income": "100", "withholding_tax": "12", "fy_end": "2026-03-31",
+           "net_assets_open": "0", "net_assets_close": "1000"}
+    cells = ledger.withholding_cells(row)
+    assert cells["rate"] == "12.0% (FY to 2026-03)"
+    assert cells["drag"] == "Not available — first part year"

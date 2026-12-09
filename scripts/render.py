@@ -46,6 +46,7 @@ MODE_LABELS = {
     "Any broker + Portfolio (Mode C)": "Portfolio, from your export",
     "Portfolio sync + Portfolio (Mode C)": "Portfolio, from your Trading 212 export",
     "Earnings recap": "Earnings recap", "Head-to-head": "Head-to-head",
+    "Fund finder": "Fund finder",
 }
 # Tables whose rows are sentences read as a list on a phone: (lead column,
 # main column, columns after it). Every cell is kept; only the shape changes.
@@ -73,7 +74,8 @@ TYPE_CELLS = {"Filing risk": "📄 Filing", "Thesis": "📝 Thesis"}
 # METHOD lines a reader must see even with METHOD hidden (RULES.md Part IV v9)
 WARNING_LABELS = ("Conflict", "Source conflict", "Stale", "Stale source", "Fallback", "Fallbacks")
 TLDR_LABELS = ("Scorecard:", "Changed:", "Red flags:", "Filters:", "Position:", "Thesis:",
-               "Results:", "Estimates:", "Outlook:", "Overlap:")
+               "Results:", "Estimates:", "Outlook:", "Overlap:",
+               "Found:", "TER range:")
 # A head-to-head scorecard cell: the result, then the value in brackets
 # (references/head-to-head.md). Only the result gets its icon; no side is marked.
 _SIDE_RESULT = re.compile(r"^(?P<result>Met|Not met|Not available)(?: \((?P<value>.+)\)|(?P<rest> — .+))?$")
@@ -205,7 +207,57 @@ def _as_list(name: str, lines: list[str]) -> list[str]:
     return out
 
 
-def _result(result: str) -> list[str]:
+# The fund finder's Funds table has eleven columns: on a phone each row is a
+# card instead (references/fund-finder.md -> How it reads). Every cell is
+# kept, in the table's order; "show the tables" prints the table itself.
+FINDER_CARD_COLUMNS = ["Issuer", "Fund", "ISIN"]
+
+
+_SHORT = {"Not comparable — swap-based": "not comparable (swap)",
+          "Not applicable — no dividend income": "n/a (no dividends)"}
+
+
+def _short(cell: str) -> str:
+    """A card's cell: the value, or `n/a` — the reason is in the table view."""
+    if cell in _SHORT:
+        return _SHORT[cell]
+    return "n/a" if cell.startswith("Not available") or cell in ("", "—") else cell
+
+
+def _fund_cards(lines: list[str]) -> list[str]:
+    header, body = _cells(lines[0]), [_cells(ln) for ln in lines[1:]]
+    body = [r for r in body if not set("".join(r)) <= set("-: ")]
+    col = {h: i for i, h in enumerate(header)}
+    tracking = next((h for h in header if h.startswith("Tracking difference")), "")
+    out: list[str] = []
+    for r in body:
+        get = lambda h: r[col[h]] if h in col and col[h] < len(r) else ""  # noqa: E731
+        if get("Issuer") == "None":
+            out.append("- None found")
+            continue
+        name = get("Fund")
+        if not name.lower().startswith(get("Issuer").lower()):
+            name = f"{get('Issuer')} · {name}"
+        costs = [f"TER {_short(get('TER'))}",
+                 f"{tracking.replace('Tracking difference', 'tracking')} {_short(get(tracking))}",
+                 f"dividend withholding {_short(get('Dividend withholding'))}"]
+        facts, missing = [], []
+        for label, h in (("domicile", "Domicile"), ("replication", "Replication"),
+                         ("fund size", "Fund size"), ("inception", "Inception")):
+            if _short(get(h)) == "n/a":
+                missing.append(label)
+            else:
+                facts.append(f"since {get(h)}" if h == "Inception" else get(h))
+        tail = " · ".join(facts)
+        if missing:
+            tail += (" · " if tail else "") + "n/a: " + ", ".join(missing)
+        out += [f"- **{name}** · {get('Class')} · {get('ISIN')}  ",
+                "  " + " · ".join(costs) + "  ",
+                f"  *{tail}*"]
+    return out
+
+
+def _result(result: str, cards: bool = True) -> list[str]:
     lines = result.splitlines()
     out: list[str] = []
     tldr: list[str] = []
@@ -232,7 +284,12 @@ def _result(result: str) -> list[str]:
             while j < len(lines) and lines[j].strip().startswith("|"):
                 block.append(lines[j])
                 j += 1
-            out += _as_list(name, block) if name in LIST_TABLES else _table(block)
+            if cards and name == "Funds" and _cells(block[0])[:3] == FINDER_CARD_COLUMNS:
+                out += _fund_cards(block)
+            elif name in LIST_TABLES:
+                out += _as_list(name, block)
+            else:
+                out += _table(block)
             i = j
             continue
         if nxt == "none":  # a heading with nothing under it, as the spec prints it
@@ -321,7 +378,7 @@ def _missing(context: str) -> str:
     return f"*Not available: {missing}*"
 
 
-def render(text: str) -> str:
+def render(text: str, cards: bool = True) -> str:
     sections = contract.split_sections(text)
     result = sections.get("RESULT", "")
     mode = re.search(r"^\s*Mode:\s*(.+)$", result, re.MULTILINE)
@@ -337,7 +394,7 @@ def render(text: str) -> str:
     if missing:
         out += ["", missing]
     if result.strip():
-        out += _result(result)
+        out += _result(result, cards)
     else:
         out += ["", "Nothing was printed because a check stopped the run; "
                     'say **"show proof"** to see which check and why.']
@@ -555,7 +612,7 @@ def report(text: str, tables: bool = False) -> str:
         told = story(text)
         if told:
             return told
-    return render(text)
+    return render(text, cards=not tables)
 
 
 def main(argv: list[str]) -> int:
