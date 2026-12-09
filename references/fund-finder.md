@@ -114,6 +114,23 @@ figures are never filled in from the database that listed it.
 
 ## What each row reads
 
+**The ledger first.** `python3 scripts/ledger.py lookup <ISIN>... --year
+<YYYY>` prints, for every candidate it holds, the withholding and tracking
+cells already measured from issuer documents (`data/README.md`), with their
+working, document, printed pages and dates. Those cells print as the script
+gives them and are never fetched again; a row whose reading is flagged
+`stale` (more than 18 months after its fiscal year) is fetched afresh.
+Only what the ledger lacks is read below. A figure measured in this run is
+offered on `Next:` as a ledger addition (`data/README.md` → Adding a row),
+never written without the user asking.
+
+**At most 8 share classes are fetched per run**, beyond what the ledger
+answers, in the table's order (Order, below). The rest go to `Not included`
+as `Not briefed this run — say "continue"`; "continue" briefs the next 8,
+from the same discovery, with no new search. Every share class costs a
+factsheet and often a KID, and a list of 20 would spend a plan's limits on
+one question. `Coverage` counts both.
+
 Quick-brief depth (etf-brief → Mode A → Quick brief): the factsheet first,
 the KID only for a figure the factsheet lacks, plus the fund's annual
 report for the withholding cell. No full holdings files, no previous KID,
@@ -127,7 +144,15 @@ One footing for every row, as in a head-to-head:
   index). A fund whose documents give only a trailing year to another month
   end prints `Not available — factsheet gives 12 months to 2026-09-30 only`;
   two periods are never mixed in one column. A fund younger than the year
-  prints `Not available — launched 2025-06-12`.
+  prints `Not available — launched 2025-06-12`. A fiscal-year tracking
+  figure from an annual report is another period, and never fills this
+  column.
+- **Precision.** Fund and index returns come from one document, at that
+  document's precision, and the difference is printed at the coarser of
+  the two. Where an issuer prints a figure at two decimals in one document
+  and one in another, the two-decimal one is read (iShares: the factsheet
+  PDF, not the product page). A one-decimal difference is named on
+  `Tracking basis:`.
 - **TER** from the KID or factsheet, share class matched; a 0.00% is
   re-verified (`SKILL.md` → Validation).
 - **Dividend withholding** is the fund-level figure of etf-brief → Mode A →
@@ -147,6 +172,37 @@ One footing for every row, as in a head-to-head:
   converted, added or differenced.
 - **Inception** is the share class's launch date, as the factsheet states
   it.
+
+### Where each issuer's figures are (checked 2026-12-09)
+
+Routes that worked on a live run, so a run starts at the right document
+rather than searching. A route that fails prints `Not available — <route>
+not reachable`, and the next run tries it again.
+
+| Issuer | Calendar-year returns | Annual report | Lines read |
+|---|---|---|---|
+| iShares | factsheet PDF `…/gls-download/literature/fact-sheet/<ticker>-…-fund-fact-sheet-en-<cc>.pdf`, CALENDAR YEAR PERFORMANCE, two decimals (the product page prints one) | `blackrock.com/gls-download/literature/annual-report/<umbrella>-annual-report-en-<dd>-<mon>-<yy>.pdf` (`ishares-iii-plc-…-30-jun-26`, `ishares-plc-…-28-feb-26`) | Operating income note → `Dividend income`; Taxation note → `Non-reclaimable overseas income withholding tax`. The face income statement prints only Operating income and Taxation: never read the rate from those two |
+| State Street SPDR | product page, calendar-year table: `Fund Net` against `Index` | `ssga.com/library-content/products/fund-docs/etfs/emea/1-GENERIC-EN-AR-IRISH-SPDR-I.pdf` (always the latest) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax on investment income` |
+| Xtrackers | factsheet prints none ("Historical Performance (online)"): `Not available` without the browser | listed on etf.dws.com → Reports and accounts; the PDF refused a fetch on 2026-12-09: browser route | — |
+| Invesco | UK page shows 12 months to May only: `Not available` | not mapped | — |
+| UBS, Amundi, HSBC, Vanguard, others | not mapped: find the factsheet by ISIN | not mapped | — |
+
+**Reading an umbrella report.** These run to 1,000 pages and four million
+characters, more than one fetch returns. Take the sub-fund's page from the
+contents, then jump to it: WebFetch reads 100,000 characters from an
+`offset`, and these reports run 2,500 to 4,500 characters a printed page,
+so offset ≈ (page − first page of the part read) × characters per page
+plus that part's offset. Ask for the exact lines above, as printed, with
+the printed page; a reply that names another page moves the next offset.
+In the browser, the same pdf.js route as factsheets (`references/no-browser.md`).
+Three or four reads find a sub-fund. Every page read goes in `PROOF`.
+
+**Issuer documents on other sites.** An issuer's own document hosted
+elsewhere — a factsheet or annual report copied to dokumenty.analizy.pl,
+swissfunddata.ch or fww.info — may be read when the issuer's site does not
+serve it, if its title, ISIN and date are the issuer's. `Fallbacks:` names
+the host. A third party's own data page (justETF, extraETF, test.de,
+finanzen.net) is never a document, whatever it copies.
 
 ## Order
 
@@ -207,6 +263,7 @@ this list:
 | `Not UCITS` · `Not exchange-traded` | Which funds count, 1 |
 | `Closing or merging: <notice>, <date>` | Which funds count, 3 |
 | `Not confirmed — no KID or factsheet retrieved` | Confirming a candidate |
+| `Not briefed this run — say "continue"` | over the 8 fetched per run (What each row reads) |
 
 Sorted like `Funds`, by `Candidate` then `ISIN`. Nothing left out: one row,
 `| None | — | — |`.
@@ -271,6 +328,8 @@ Share classes:     unhedged only — 3 hedged classes not shown (say "include
                    hedged") | hedged included
 Tracking basis:    calendar year [YYYY] for every row; rows without it are
                    Not available, never another period
+Ledger:            n rows from data/ (scripts/ledger.py), m fetched this run
+                   | none held
 Withholding basis: fund level — withholding tax ÷ gross dividend income in
                    each sub-fund's last audited annual report; the
                    investor's own tax is out of scope
@@ -307,6 +366,12 @@ figure re-derived from the rows.
 - [ ] TL;DR: at most two lines, labelled `Found:` and `TER range:`, each
       figure re-derivable from `Funds`
 - [ ] The user's holdings files not opened
+- [ ] `scripts/ledger.py lookup` run first; ledger cells printed as given,
+      only the rest fetched, at most 8 share classes fetched
+- [ ] Tracking returns from one document per row, at its precision; an
+      iShares figure from the factsheet PDF
+- [ ] A document read off the issuer's site is the issuer's own, and
+      `Fallbacks:` names the host
 
 ## Frequency
 

@@ -1607,3 +1607,33 @@ shows in the TER.
 - **The investor's own tax stays out of scope**, unchanged: tax on
   distributions or sales, reclaims, and how any country treats Acc or Dist.
 - No Buffett scorecard row reads it; the thresholds are unchanged.
+
+## The shared ledger, after the first live run, 2026-12-09
+
+**DECIDED 2026-12-09.** The first live fund-finder run ("which ETFs track
+MSCI World?") printed `Not available` for every withholding cell: a web
+search found no annual report, and an umbrella report runs to four million
+characters. The owner asked for every problem it exposed to be fixed.
+
+- **Routes, not searches.** iShares and State Street publish annual reports
+  at addresses a run can name in advance (`references/fund-finder.md` →
+  Where each issuer's figures are), and a fetch can jump to a printed page
+  by character offset. Read that way the same night: iShares Core MSCI World
+  12.1% (FY to June 2026), iShares MSCI World 12.2% (FY to February 2026),
+  State Street SPDR MSCI World 12.6% (FY to March 2026).
+- **A shared ledger (`data/`, `scripts/ledger.py`).** A closed year's
+  withholding and calendar-year tracking never change, so one reading
+  serves every user for a year. Every value is as printed, with its
+  document, printed pages and dates; the script does all arithmetic and
+  checks every row. This is also the cost fix: the finder fetches only
+  what the ledger lacks, and at most 8 share classes a run ("continue" for
+  the rest), so a 20-fund list no longer spends a plan's limits.
+- **Precision.** iShares' product page prints one decimal (+0.1pp); its
+  factsheet PDF prints two (+0.07pp). The two-decimal document is read.
+- **Copies on other sites.** An issuer's own document hosted elsewhere may
+  be read, named on `Fallbacks:`; a third party's data page never.
+- **Cards.** A gap reads `n/a` on a phone card, with the missing fields
+  named; the reason stays in the table view and in CONTEXT.
+- **Not mapped yet:** Xtrackers' annual report refused a fetch (browser
+  route), UBS, Amundi, HSBC, Invesco and Vanguard reports. Each mapped
+  issuer is a row in the routes table and a row per sub-fund in the ledger.

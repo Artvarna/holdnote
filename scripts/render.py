@@ -213,6 +213,17 @@ def _as_list(name: str, lines: list[str]) -> list[str]:
 FINDER_CARD_COLUMNS = ["Issuer", "Fund", "ISIN"]
 
 
+_SHORT = {"Not comparable — swap-based": "not comparable (swap)",
+          "Not applicable — no dividend income": "n/a (no dividends)"}
+
+
+def _short(cell: str) -> str:
+    """A card's cell: the value, or `n/a` — the reason is in the table view."""
+    if cell in _SHORT:
+        return _SHORT[cell]
+    return "n/a" if cell.startswith("Not available") or cell in ("", "—") else cell
+
+
 def _fund_cards(lines: list[str]) -> list[str]:
     header, body = _cells(lines[0]), [_cells(ln) for ln in lines[1:]]
     body = [r for r in body if not set("".join(r)) <= set("-: ")]
@@ -227,13 +238,22 @@ def _fund_cards(lines: list[str]) -> list[str]:
         name = get("Fund")
         if not name.lower().startswith(get("Issuer").lower()):
             name = f"{get('Issuer')} · {name}"
-        costs = [f"TER {get('TER')}", f"{tracking.replace('Tracking difference', 'tracking')} "
-                 f"{get(tracking)}", f"dividend withholding {get('Dividend withholding')}"]
-        facts = [get("Domicile"), get("Replication"), get("Fund size"),
-                 f"since {get('Inception')}"]
+        costs = [f"TER {_short(get('TER'))}",
+                 f"{tracking.replace('Tracking difference', 'tracking')} {_short(get(tracking))}",
+                 f"dividend withholding {_short(get('Dividend withholding'))}"]
+        facts, missing = [], []
+        for label, h in (("domicile", "Domicile"), ("replication", "Replication"),
+                         ("fund size", "Fund size"), ("inception", "Inception")):
+            if _short(get(h)) == "n/a":
+                missing.append(label)
+            else:
+                facts.append(f"since {get(h)}" if h == "Inception" else get(h))
+        tail = " · ".join(facts)
+        if missing:
+            tail += (" · " if tail else "") + "n/a: " + ", ".join(missing)
         out += [f"- **{name}** · {get('Class')} · {get('ISIN')}  ",
                 "  " + " · ".join(costs) + "  ",
-                "  *" + " · ".join(f for f in facts if f) + "*"]
+                f"  *{tail}*"]
     return out
 
 

@@ -2376,10 +2376,11 @@ FINDER_COLUMNS = ["Issuer", "Fund", "ISIN", "Class", "Domicile", "Replication", 
 FINDER_EXCLUDED = ["Candidate", "ISIN", "Reason"]
 FINDER_REASONS = ("Different index: ", 'Hedged share class (say "include hedged")',
                   "Not UCITS", "Not exchange-traded", "Closing or merging: ",
-                  "Not confirmed — no KID or factsheet retrieved")
+                  "Not confirmed — no KID or factsheet retrieved",
+                  'Not briefed this run — say "continue"')
 FINDER_TLDR = ("Found:", "TER range:")
 FINDER_METHOD = ["Index:", "Discovery:", "Confirmed by:", "Order:", "Share classes:",
-                 "Tracking basis:", "Withholding basis:"]
+                 "Tracking basis:", "Ledger:", "Withholding basis:"]
 # Not "leaders": MSCI World ESG Leaders is an index, and a Not included
 # reason quotes it.
 FINDER_WINNER = H2H_WINNER + [r"\bcheapest\b", r"\btop picks?\b", r"\brecommended\b",

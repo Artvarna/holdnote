@@ -58,6 +58,7 @@ METHOD = [
     "Order:             issuer A–Z, then fund, then ISIN; never by a figure (RULES.md rule 6)",
     'Share classes:     unhedged only — 1 hedged class not shown (say "include hedged")',
     "Tracking basis:    calendar year 2025 for every row",
+    "Ledger:            2 rows from data/ (scripts/ledger.py), 2 fetched this run",
     "Withholding basis: fund level — withholding tax ÷ gross dividend income in each "
     "sub-fund's last audited annual report; the investor's own tax is out of scope",
     "Confirmation:      all rows checked",
@@ -233,11 +234,19 @@ def test_the_report_prints_cards_and_the_tables_view_prints_the_table():
     assert "| Issuer | Fund | ISIN |" in tables
 
 
-def test_every_cell_survives_the_cards():
+def test_every_value_survives_the_cards_and_a_gap_reads_n_a():
     cards = render.report(finder())
     for line in FUNDS[3:7]:
         for cell in [c.strip() for c in line.strip("|").split("|")]:
-            assert cell in cards, cell
+            if not cell.startswith("Not "):
+                assert cell in cards, cell
+    assert "dividend withholding not comparable (swap)" in cards
+    gaps = swap(FUNDS, "| USD 13,900m (2026-10-31) | 2019-02-28 |",
+                "| Not available — not in the factsheet | Not available — not stated |")
+    out = render.report(finder(funds=gaps))
+    assert "*Ireland · Physical, sampled · n/a: fund size, inception*" in out
+    assert "Not available —" not in out.split("### Not included")[0].split("### Funds")[1]
+    assert "Not available — not stated" in render.report(finder(funds=gaps), tables=True)
 
 
 def test_the_market_wide_router_sends_finder_questions_to_the_finder():
@@ -250,3 +259,35 @@ def test_the_market_wide_router_sends_finder_questions_to_the_finder():
 def test_no_list_in_the_portfolio_view_is_sorted_by_ter():
     text = (REPO / "references" / "portfolio-view.md").read_text(encoding="utf-8")
     assert "sorted by TER" not in text and "Sort by TER" not in text
+
+
+# -- live-run fixes, 2026-12-09 ---------------------------------------------
+
+
+def test_a_share_class_over_the_run_cap_is_not_briefed_yet():
+    excluded = EXCLUDED[:3] + [
+        '| Fund E Index One | IE00B3YLTY66 | Not briefed this run — say "continue" |', ""]
+    assert problems(finder(excluded=excluded)) == []
+
+
+def test_the_ledger_line_is_required():
+    method = [m for m in METHOD if not m.startswith("Ledger:")]
+    assert any("Ledger:" in p for p in problems(output(TLDR + FUNDS + EXCLUDED, method=method)))
+
+
+def test_the_spec_maps_each_issuer_route_and_caps_the_run():
+    spec = (REPO / "references" / "fund-finder.md").read_text(encoding="utf-8")
+    assert "scripts/ledger.py lookup" in spec
+    assert "At most 8 share classes are fetched per run" in spec
+    assert "1-GENERIC-EN-AR-IRISH-SPDR-I.pdf" in spec
+    assert "Non-reclaimable overseas income withholding tax" in spec
+    assert "never a document" in spec  # third-party data pages
+
+
+def test_ledger_cells_pass_the_finders_cell_check():
+    import ledger
+    for isin, entry in ledger.lookup(["IE00B4L5Y983", "IE00B0M62Q58", "IE00BFY0GT14"],
+                                     year=2025).items():
+        funds = swap(FUNDS, "13.8% (FY to 2026-06)", entry["withholding"]["cell"])
+        funds = swap(funds, "| −0.12pp |", f"| {entry['tracking']['cell']} |")
+        assert problems(finder(funds=funds)) == [], isin
