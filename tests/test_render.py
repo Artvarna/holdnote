@@ -140,3 +140,19 @@ def test_a_figure_ending_a_sentence_or_carrying_a_currency_sign_is_still_one_fig
         "then Apple `4.70%`, NVIDIA `3.40%` and Microsoft `3.14%`."
     assert render._mono("This portfolio's €24,729.83 is") == "This portfolio's `€24,729.83` is"
     assert render._mono("version 1.2.3 · 1,2345") == "version 1.2.3 · 1,2345"
+
+
+def test_whole_numbers_in_a_table_are_figures_but_item_numbers_and_years_are_not():
+    assert render._mono("| Operating income | 300 | -40 | 2019 |") == "| Operating income | `300` | `-40` | 2019 |"
+    assert render._mono("Filing: 8-K, Item 2.02 Results") == "Filing: 8-K, Item 2.02 Results"
+    assert render._mono("USD 900–950 million") == "USD `900–950` million"
+    assert render.unmono(render._mono("| x | 300 | -40 |")) == "| x | 300 | -40 |"
+
+
+def test_every_section_the_renderer_prints_has_an_icon():
+    import test_head_to_head as h, test_price_move as pm, test_earnings_recap as er
+    for draft in (BRIEF, CHECKLIST, h.funds(), h.stocks(), pm.stock(), er.output()):
+        for tables in (False, True):
+            heads = [ln for ln in render.report(draft, tables=tables).splitlines() if ln.startswith("### ")]
+            for head in heads:
+                assert not head[4].isascii(), head  # an icon, not a bare name

@@ -1762,3 +1762,8 @@ and rule 6 stay.
   Everything else is in "show the tables".
 - **"new"** marks a figure a fund is too new to have; it replaces the
   launch date in the compact view, which "show the tables" still prints.
+
+- **Final touches (2026-12-10):** whole numbers in a table cell (`300`,
+  `-40`) and "900–950 million" print in monospace like every other figure,
+  so a column reads evenly; an 8-K "Item 2.02" and a lone year stay plain.
+  Every section the renderer prints now has an icon, and a test holds it.

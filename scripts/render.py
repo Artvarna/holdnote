@@ -72,7 +72,9 @@ SECTION_ICONS = {
     "Management said": "🎙️", "Results": "📊", "Estimates": "🗒️", "Allocation": "⚖️",
     "Holdings": "📦", "Look-through": "🔬", "Hidden bets": "🕵️", "Countries": "🌍",
     "Sectors": "🏭", "Currencies": "💱", "Stocks": "📈", "Thesis": "📝", "Tripwires": "🪤",
-    "Trades": "🧾", "Twin": "🪞",
+    "Trades": "🧾", "Twin": "🪞", "Against estimates": "📐", "Company outlook": "🔭",
+    "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
+    "Contribution": "🧮", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
 }
 # Routes that answer "which one?": the report says out loud that Holdnote does not pick
 NO_PICK_MODES = {"Fund finder", "Head-to-head"}
@@ -551,19 +553,26 @@ def _missing(context: str) -> str:
 # Bare small integers (years, counts, "S&P 500"), dates, ISINs and anything
 # already in backticks stay as they are; the value itself never changes.
 FIGURE = re.compile(
-    r"(?<![\w`.,/−+\-])"
+    r"(?<![\w`.,/−+\-])(?<!Item )(?<!item )"  # 8-K Item 2.02 is a name, not a figure
     r"(?:[−+]|-(?=\d))?[€$£]?"
-    r"(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d+(?=\s?(?:%|pp|pts|bn\b|m\b|x\b)))"
+    r"(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+"
+    r"|\d+(?:–\d+)?(?=\s?(?:%|pp|pts|bn\b|m\b|x\b|million\b|billion\b)))"
     r"(?:–\d+(?:\.\d+)?)?"  # a range, 15.2–24.0%, stays one figure
     r"(?:%|pp|bn\b|m\b|x\b)?"
     r"(?![\w`%]|[.,/]\d|-\d)")  # a full stop or comma after a figure is fine
 PLAIN_LINES = ("#", "➡️", "🔖", "---", "| ---")
+# A table cell that is only a whole number (300, -40), but not a lone year
+WHOLE = re.compile(r"(?!(?:19|20)\d\d$)[−+\-]?\d+")
 
 
 def _mono(line: str) -> str:
     """One line with every figure in backticks, outside existing code."""
     if line.lstrip().startswith(PLAIN_LINES):
         return line
+    if line.startswith("|"):  # a table row: a cell that is a whole number is a figure too
+        cells = line.split("|")
+        cells = [f" `{c.strip()}` " if WHOLE.fullmatch(c.strip()) else c for c in cells]
+        line = "|".join(cells)
     parts = line.split("`")
     for i in range(0, len(parts), 2):  # even parts are outside backticks
         parts[i] = FIGURE.sub(lambda m: f"`{m.group(0)}`", parts[i])
@@ -575,7 +584,8 @@ def unmono(text: str) -> str:
     """The report with its figures out of their backticks again (for tests
     and anything that compares the report with the draft's cells)."""
     return re.sub(r"`([^`\n]+)`",
-                  lambda m: m.group(1) if FIGURE.fullmatch(m.group(1)) else m.group(0), text)
+                  lambda m: m.group(1) if FIGURE.fullmatch(m.group(1)) or WHOLE.fullmatch(m.group(1))
+                  else m.group(0), text)
 
 def _monos(lines: list[str]) -> list[str]:
     return [lines[0]] + [_mono(ln) for ln in lines[1:]]
