@@ -87,14 +87,16 @@ full evidence: every source, its date, and the arithmetic behind each figure.
   from their factsheet top 10.
 - **Trading 212 history exports get a full sync**, including shared accounts
   (an ownership cutoff, FIFO across it) and the 2026 BGN → EUR switch.
-- **A shared ledger of measured figures.** A fund's dividend withholding
-  and calendar-year tracking never change once the year is closed, so each
-  is read once from the issuer's own annual report or factsheet and kept in
+- **A shared ledger of measured figures.** A fund's dividend withholding and
+  calendar-year tracking never change once the year is closed, so each is
+  read once from the issuer's own annual report or factsheet and kept in
   `ledger/`, with the document, printed pages and dates. Every user gets
-  them instantly. Measured so far, latest fiscal years: Vanguard FTSE All-World
-  11.4%, HSBC, iShares and State Street MSCI World 12.0–12.6%, Vanguard
-  S&P 500 14.0% of dividends lost to withholding. Found a figure in a report? [Add a
-  reading](../../issues/new?template=ledger.yml).
+  them instantly. Dividends lost to withholding, latest fiscal years, by
+  fund name: HSBC MSCI World 12.0%, iShares Core MSCI World 12.1%, iShares
+  MSCI World 12.2%, State Street SPDR ACWI IMI 12.7%, State Street SPDR MSCI
+  World 12.6%, Vanguard FTSE All-World 11.4%, Vanguard S&P 500 14.0%
+  (`python3 scripts/ledger.py table` prints the current list). Found a
+  figure in a report? [Add a reading](../../issues/new?template=ledger.yml).
 - **A checker holds every report to its rules** before you see it: no
   recommendations, no forecasts, no number without a source and a date.
 

@@ -41,4 +41,9 @@ Difference = fund − index, at the coarser of the two precisions.
 ## Adding a row
 
 Read the figure from the issuer's own document, add the row, run `python3
-scripts/ledger.py check`, and open a pull request naming the document.
+scripts/ledger.py check`, and open a pull request naming the document. Edit
+the CSV with a csv-aware tool: `lines` holds commas and is quoted. A new
+withholding row also gets its line in the README and in
+`references/fund-finder.md` → What the ledger holds, by fund name; the
+tests fail until it does. `python3 scripts/ledger.py table` prints every
+row's cells.

@@ -2,6 +2,7 @@
 
     python3 scripts/ledger.py lookup IE00B4L5Y983 IE00BFY0GT14 [--year 2025]
     python3 scripts/ledger.py check
+    python3 scripts/ledger.py table
 
 `lookup` prints, for each ISIN, the fund finder's cells from the ledger:
 the dividend withholding rate and drag (references/etf-brief.md -> Dividend
@@ -137,6 +138,16 @@ def lookup(isins: list[str], year: int | None = None, today: dt.date | None = No
     return out
 
 
+def table() -> str:
+    """Every withholding row's cells, as a markdown table, by fund name A-Z."""
+    rows = sorted(_rows(WITHHOLDING), key=lambda r: (r["sub_fund"].casefold(), r["fy_end"]))
+    out = ["| Fund | ISINs | Dividend withholding | Drag | Pages |", "|---|---|---|---|---|"]
+    for r in rows:
+        cells = withholding_cells(r)
+        out.append(f"| {r['sub_fund']} | {r['isins']} | {cells['rate']} | {cells['drag']} | {r['pages']} |")
+    return "\n".join(out)
+
+
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _PUBLISHED = re.compile(r"^(?:\d{4}-\d{2}(?:-\d{2})?|not stated)$")
 _RETURN = re.compile(r"^-?\d+(?:\.\d+)?$")
@@ -222,6 +233,9 @@ def main(argv: list[str]) -> int:
         problems = check()
         print("\n".join(problems) if problems else "ok")
         return 1 if problems else 0
+    if len(argv) >= 2 and argv[1] == "table":
+        print(table())
+        return 0
     if len(argv) >= 3 and argv[1] == "lookup":
         args = argv[2:]
         year = None
@@ -236,7 +250,7 @@ def main(argv: list[str]) -> int:
         print(json.dumps(lookup(args, year), ensure_ascii=False, indent=2))
         return 0
     print(__doc__.strip().splitlines()[2])
-    print("usage: python3 scripts/ledger.py lookup <ISIN>... [--year YYYY] | check")
+    print("usage: python3 scripts/ledger.py lookup <ISIN>... [--year YYYY] | check | table")
     return 2
 
 

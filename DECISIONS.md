@@ -1656,8 +1656,14 @@ FTSE All-World and Amundi Core MSCI World.
   each figure came from; `ledger.py check` refuses a row without it.
 - **Vanguard's `Taxation` line is read as withholding.** An Irish UCITS
   pays no Irish tax on its income, so the line is tax suffered abroad;
-  Note 5 itself was not reached in this run, and the row says
-  `Statement of Operations: … Taxation`, not more.
+  Note 5 itself is out of a fetch's reach (the fetched copy ends near
+  printed page 877; the notes start at 974), so the row says
+  `Statement of Operations: … Taxation`, not more. The browser can reach
+  it; until then the reading stays as labelled.
+- **Lists of ledger figures are by fund name.** The README and the
+  routes table first listed them lowest rate first, which is the ordering
+  rule 6 (v18) forbids; they are alphabetical now, and a test fails if
+  either drifts from the ledger.
 - **The S&P 500 check.** A fund of US shares alone came out at 14.0%, just
   under the 15% US treaty rate; world funds land at 11–13% because they
   also hold markets that withhold less. The method agrees with what the

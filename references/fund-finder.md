@@ -121,7 +121,8 @@ working, document, printed pages and dates. Those cells print as the script
 gives them and are never fetched again; a row whose reading is flagged
 `stale` (more than 18 months after its fiscal year) is fetched afresh.
 Only what the ledger lacks is read below. With no shell to run the script
-(the phone, the web), the two CSV files in `ledger/` are read directly and
+(the phone, the web), the two CSV files in `ledger/` are read directly (the
+`lines` column is quoted: it holds commas) and
 the same arithmetic is done by hand — rate = withholding ÷ dividends to one
 decimal, tracking = fund − index at the coarser precision — with both
 addends in `PROOF`. A figure measured in this run is
@@ -189,7 +190,7 @@ not reachable`, and the next run tries it again.
 |---|---|---|---|
 | iShares | factsheet PDF `…/gls-download/literature/fact-sheet/<ticker>-…-fund-fact-sheet-en-<cc>.pdf`, CALENDAR YEAR PERFORMANCE, two decimals (the product page prints one) | `blackrock.com/gls-download/literature/annual-report/<umbrella>-annual-report-en-<dd>-<mon>-<yy>.pdf` (`ishares-iii-plc-…-30-jun-26`, `ishares-plc-…-28-feb-26`) | Operating income note → `Dividend income`; Taxation note → `Non-reclaimable overseas income withholding tax`. The face income statement prints only Operating income and Taxation: never read the rate from those two |
 | State Street SPDR | product page, calendar-year table: `Fund Net` against `Index` | `ssga.com/library-content/products/fund-docs/etfs/emea/1-GENERIC-EN-AR-IRISH-SPDR-I.pdf` (always the latest) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax on investment income` |
-| Vanguard | the `…_INT_OFF_ETF_EN.pdf` factsheet on fund-docs.vanguard.com prints calendar years (`01 Jan 2025 - 31 Dec 2025`); the `_NETH_`, `_CH_` and other country editions print 12 months to the factsheet's month, which never fills the column | `fund-docs.vanguard.com/etf-annual-report.pdf` (always the latest, Vanguard Funds plc, year to 30 June; ~4 million characters, contents on the first read) | per-fund Statement of Operations → `Dividend Income`, `Taxation`; Statement of Assets and Liabilities → net assets |
+| Vanguard | the `…_INT_OFF_ETF_EN.pdf` factsheet on fund-docs.vanguard.com prints calendar years (`01 Jan 2025 - 31 Dec 2025`); the `_NETH_`, `_CH_` and other country editions print 12 months to the factsheet's month, which never fills the column | `fund-docs.vanguard.com/etf-annual-report.pdf` (always the latest, Vanguard Funds plc, year to 30 June; ~4 million characters, contents on the first read). A fetch's copy ends near printed page 877, before the notes (p. 974): the per-fund statements are reachable, Note 5 Taxation is not | per-fund Statement of Operations → `Dividend Income`, `Taxation`; Statement of Assets and Liabilities → net assets |
 | HSBC | not mapped | `assetmanagement.hsbc.co.uk/api/v1/download/document/<isin, lower case>/gb/en/annual%20report` (HSBC ETFs PLC, year to 31 December) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax` (MSCI World: pp. 198–199) |
 | Amundi | monthly factsheet PDF on amundietf.<cc>, calendar-year table (`Portafoglio`/`Portfolio` against `Indice`/`Index`). Its printed difference row (`Scostamento`, `Spread`) is worked from unrounded returns and can differ by 0.01 from the printed returns' difference: the ledger takes the returns | Amundi ETF ICAV: not mapped | — |
 | Xtrackers | factsheet prints none ("Historical Performance (online)"): `Not available` without the browser | etf.dws.com → Reports and accounts; the issuer PDF and its copies (justETF, avl-investmentfonds) refused a fetch on 2026-12-10: browser route | — |
@@ -197,11 +198,12 @@ not reachable`, and the next run tries it again.
 | Invesco | UK page shows 12 months to May only: `Not available` | not mapped; its MSCI World and S&P 500 funds are swap-based, so their withholding is `Not comparable` anyway | — |
 | Others | find the factsheet by ISIN | not mapped | — |
 
-**What the ledger holds (2026-12-10).** Dividend withholding, latest fiscal
-year: Vanguard FTSE All-World 11.4%, HSBC MSCI World 12.0%, iShares Core
-MSCI World 12.1%, iShares MSCI World 12.2%, State Street SPDR MSCI World
-12.6% and ACWI IMI 12.7%, Vanguard S&P 500 14.0%. `python3
-scripts/ledger.py lookup` is the current list; this line is not.
+**What the ledger holds (2026-12-10).** Dividend withholding, latest
+fiscal year, by fund name: HSBC MSCI World 12.0%, iShares Core MSCI World
+12.1%, iShares MSCI World 12.2%, State Street SPDR ACWI IMI 12.7%, State
+Street SPDR MSCI World 12.6%, Vanguard FTSE All-World 11.4%, Vanguard S&P
+500 14.0%. `python3 scripts/ledger.py table` is the current list; this
+line is not.
 
 **Reading an umbrella report.** These run to 1,000 pages and four million
 characters, more than one fetch returns. Take the sub-fund's page from the
