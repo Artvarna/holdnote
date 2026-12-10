@@ -76,7 +76,7 @@ def test_show_the_tables_prints_every_table_from_the_same_draft(draft):
     assert out == view.render(draft)
     import card
     for name in card.tables(contract.split_sections(draft)["RESULT"]):
-        assert f"### ▌ {name}\n" in out
+        assert render._section(name) + "\n" in out
 
 
 def test_a_brief_keeps_its_tables():
@@ -97,20 +97,19 @@ def test_the_command_line_takes_tables(draft, tmp_path, capsys):
     assert render.main(["render.py", str(path)]) == 0
     assert "The biggest company is" in capsys.readouterr().out
     assert render.main(["render.py", "--tables", str(path)]) == 0
-    assert "### ▌ Look-through" in capsys.readouterr().out
+    assert render._section("Look-through") in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("mode,title,label", [
-    ("Any broker + Portfolio (Mode C)", "## Your portfolio", "*Portfolio, from your export · "),
-    ("Portfolio (Mode C)", "## Your portfolio", "*Portfolio · "),
+    ("Any broker + Portfolio (Mode C)", "## Your portfolio", "💼 **HOLDNOTE** · Portfolio, from your export · "),
+    ("Portfolio (Mode C)", "## Your portfolio", "💼 **HOLDNOTE** · Portfolio · "),
 ])
 def test_a_users_portfolio_is_titled_in_words(draft, mode, title, label):
     # "Any broker + Portfolio (Mode C)" printed as the title until 2026-12-03
     mine = draft.replace("Mode: Demo + Portfolio (Mode C)", f"Mode: {mode}")
     for out in (view.report(mine), view.render(mine)):
-        assert out.splitlines()[0].startswith("💼 ━━ **HOLDNOTE**")
+        assert out.splitlines()[0].startswith(label)
         assert out.splitlines()[1] == title
-        assert out.splitlines()[2].startswith(label)
     told = view.report(mine)
     assert "Your €" in told and "You own it" in told
     assert "This portfolio" not in told

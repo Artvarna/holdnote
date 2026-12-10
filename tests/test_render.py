@@ -31,7 +31,7 @@ def test_every_result_table_survives_under_a_plain_heading():
     # Headings carry no emoji since 2026-10-21: the icons stay in result cells.
     out = view.render(BRIEF)
     for name in contract.result_tables(contract.split_sections(BRIEF)["RESULT"]):
-        assert re.search(rf"^### ▌ {re.escape(name)}$", out, re.MULTILINE), name
+        assert re.search(rf"^{re.escape(render._section(name))}$", out, re.MULTILINE), name
 
 
 def test_no_number_is_invented_and_none_is_lost():
@@ -50,11 +50,11 @@ def test_results_become_icons_and_the_scorecard_folds_its_label():
     assert "| 📄 Filing | Supply concentration in one region | 10-K FY2025, Item 1A | 🆕 New |" in out
 
 
-def test_tldr_is_a_box_and_status_is_one_quiet_line():
+def test_tldr_is_a_box_and_the_header_is_one_line():
     out = view.render(BRIEF).splitlines()
-    assert out[0].startswith("📈 ━━ **HOLDNOTE** ━━")  # the masthead, with the mode's icon
+    # one header line: the mode's icon, the brand, the route, the date, the units
+    assert out[0] == "📈 **HOLDNOTE** · Stock brief · 2026-10-11 · USD millions"
     assert out[1] == "## AAA · Company A Inc."
-    assert out[2] == "*Stock brief · data as of 2026-10-11 · USD millions*"
     assert "Complete" not in view.render(BRIEF)
     assert "> 🎩 **Scorecard** 4 of 6 met · 1 not met · 1 not available  " in out
 
@@ -72,14 +72,14 @@ def test_warnings_surface_and_routine_method_lines_do_not():
     draft = BRIEF.replace("Columns suppressed: none\n",
                           "Columns suppressed: none\nConflict: price 229.28 [Nasdaq] vs 230.48 [Yahoo]\n")
     out = view.render(draft)
-    assert "### ▌ ⚠️ Check first" in out
+    assert "### ⚠️ Check first" in out
     assert "- **Conflict:** price 229.28 [Nasdaq] vs 230.48 [Yahoo]" in out
     assert "Detail tables" not in out and "Columns suppressed" not in out
 
 
 def test_the_checklist_renders_its_filters():
     out = view.render(CHECKLIST)
-    assert "### ▌ Four filters" in out and "### ▌ Your position" in out
+    assert render._section("Four filters") in out and render._section("Your position") in out
     assert "> 🧰 **Filters** 2 yes · 1 not sure · scorecard 4 of 6 met  " in out
     assert "| 2. Lasting economics | Moat Met, Capital efficiency Met | Met |" in out  # Answer stays words
 
@@ -88,7 +88,7 @@ def test_a_halt_says_so_and_points_to_proof():
     halted = ("STATUS: Halted - weight sum 97.2 outside 99.9-100.1\n\nCONTEXT\nData as of: 2026-10-11\n\n"
               "METHOD\nBuild: test\n\nPROOF\nsum 97.2\n\nSOURCES\n- local file x.csv n/a — local file\n")
     out = view.render(halted)
-    assert out.splitlines()[2].startswith("⛔ **Stopped** · weight sum 97.2")
+    assert out.splitlines()[1].startswith("⛔ **Stopped** · weight sum 97.2")
     assert 'say **"show proof"** to see which check' in out
 
 
@@ -97,11 +97,11 @@ def test_reworded_risk_gets_its_own_icon():
     assert "✏️ Reworded" in view.render(draft)
 
 
-def test_status_line_keeps_only_the_first_units_clause():
+def test_the_header_keeps_only_the_first_units_clause():
     draft = BRIEF.replace("Currency / units: USD millions · reported, not adjusted",
                           "Currency / units: USD millions; cash never summed across currencies")
-    line = view.render(draft).splitlines()[2]
-    assert line == "*Stock brief · data as of 2026-10-11 · USD millions*"
+    line = view.render(draft).splitlines()[0]
+    assert line == "📈 **HOLDNOTE** · Stock brief · 2026-10-11 · USD millions"
 
 
 # Terminal numbers (2026-12-10): every figure in monospace, nothing else.
@@ -124,7 +124,7 @@ def test_years_dates_counts_names_and_isins_stay_plain():
     head, foot = out.split("\n---\n")
     assert "`" not in foot  # the footer and disclaimer are untouched
     assert all("`" not in ln for ln in head.splitlines()
-               if ln.startswith(("#", "➡️")) or ln.startswith(render.RULE[:2]))
+               if ln.startswith(("#", "➡️", "📈 **HOLDNOTE**")))
 
 
 def test_monospace_changes_no_value():

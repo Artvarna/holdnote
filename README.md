@@ -69,26 +69,29 @@ full evidence: every source, its date, and the arithmetic behind each figure.
 
 ### What an answer looks like
 
-Every answer has the same look: a masthead with the mode's icon, a summary
-box, one icon per line and every number in monospace. It is plain text, so it reads the same on a
-phone, on the web and in Claude Code. Here is a fund finder, cut short:
+Every answer has the same clean shape: one header line, the answer in a
+box, then short sections with an icon each. Numbers print in monospace so
+they stand out. It is plain text, so it reads the same on a phone, on the
+web and in Claude Code. A fund finder, cut short:
 
 ```
-🔎 ━━ HOLDNOTE ━━━━━━━━━━━━
+🔎 HOLDNOTE · Fund finder · 2026-12-10
 ## FTSE All-World · UCITS ETFs tracking it
 > 🔎 Found 6 share classes of 4 funds from 4 issuers
 > 💸 TER range 0.07% to 0.15%
 
-▌Vanguard FTSE All-World · Dist · Acc
-💸 ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱ 0.14% a year     ← figures print in monospace
-🎯 −0.06 pts vs index, 2025
-🧾 11.4% of dividends to foreign tax · FY to 2026-06
+| Fund      | 💸 Fee       | 🎯 vs index 2025 | 🧾 Div. tax |
+| Invesco   | ▰▰▰▰▰ 0.15% | −0.09 pts        | —           |
+| iShares   | ▰▰▱▱▱ 0.07% | new              | new         |
+| Vanguard  | ▰▰▰▰▰ 0.14% | −0.06 pts        | 11.4%       |
+| Xtrackers | ▰▰▱▱▱ 0.07% | new              | new         |
 
+🔖 ISINs · Vanguard · Dist IE00B3RBWM25 · Acc IE00BK5BQT80 …
 🤝 No pick — your call
 ```
 
 Funds are listed A to Z. A bar shows only how big a fee is, so nothing
-marks a winner. Say "show the tables" for the full table.
+marks a winner. Say "show the tables" for every detail.
 
 ## How it works
 

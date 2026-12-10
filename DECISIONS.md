@@ -1742,3 +1742,23 @@ the report no longer repeats:
   demo Next line.
 
 No figure, warning or table was removed; only words that repeated them.
+
+## A cleaner layout, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner still found the answers too
+complicated and chose a compact table, asking for extra elements that make
+it easier to understand. Replaces the masthead, ruled heads and per-fund
+blocks of "Ledger + icons" above; the TL;DR box, icons, monospace figures
+and rule 6 stay.
+
+- **One header line:** `🔎 **HOLDNOTE** · Fund finder · 2026-12-10`, with
+  the units for routes that have them. A note on the date (the demo's
+  frozen snapshot) goes under the title; a stop goes under the header.
+- **Section heads carry an icon** (🎩 Buffett scorecard, 🔢 Key numbers,
+  🆚 Side by side, 📋 Funds …) instead of the ▌ rule.
+- **Fund finder:** a four-column table (fund, 💸 fee with a five-cell bar,
+  🎯 tracking, 🧾 withholding), a one-line legend, each `—` explained,
+  ISINs as a list by share class, and `Not included` as one line of counts.
+  Everything else is in "show the tables".
+- **"new"** marks a figure a fund is too new to have; it replaces the
+  launch date in the compact view, which "show the tables" still prints.

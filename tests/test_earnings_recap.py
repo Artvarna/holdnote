@@ -270,7 +270,7 @@ def test_the_render_keeps_every_table_and_reads_statements_as_a_list():
     out = view.render(output())
     for name in ("Results", "Segments", "Against estimates", "Company outlook",
                  "Management said", "Share price around the release"):
-        assert f"### ▌ {name}" in out
+        assert render._section(name) in out
     assert "- **Services** — Says services subscriptions" in out
     assert "Earnings recap" in out
     assert "> 📊 **Results** revenue 1,200" in out

@@ -287,13 +287,16 @@ Sorted like `Funds`, by `Candidate` then `ISIN`. Nothing left out: one row,
 `| None | — | — |`.
 
 **How it reads.** Eleven columns do not fit a phone, so the report
-prints `Funds` as one block per fund (`scripts/render.py`): its share
-classes on one line, then 💸 the fee with a bar scaled to the table's
-highest TER, 🎯 tracking, 🧾 withholding, 🏦 facts and 🔖 ISINs. Share
-classes that print the same value share it; ones that differ are shown
-each with its class. Every cell is kept, the funds stay in the table's
-order, and no bar, icon or bold marks one fund over another. "Show the tables" prints the table itself from the
-same draft. The draft and the checker always hold the table.
+prints `Funds` as a compact table (`scripts/render.py`): one row per fund
+with 💸 its fee (and a five-cell bar scaled to the highest fee), 🎯 its
+tracking difference and 🧾 its dividend withholding; a one-line legend;
+the reason for any `—`; then each fund's ISINs by share class. `new`
+means too new to measure. When every fund is named "issuer + the index",
+the issuer alone names it. `Not included` prints as one line of counts by
+reason. Domicile, replication, size, inception and the names left out are
+in "show the tables", which prints the full tables from the same draft.
+Funds keep the table's order, and no bar, icon or bold marks one fund over
+another. The draft and the checker always hold the full table.
 
 ## Output
 
