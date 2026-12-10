@@ -179,7 +179,7 @@ One footing for every row, as in a head-to-head:
 - **Inception** is the share class's launch date, as the factsheet states
   it.
 
-### Where each issuer's figures are (checked 2026-12-09)
+### Where each issuer's figures are (checked 2026-12-10)
 
 Routes that worked on a live run, so a run starts at the right document
 rather than searching. A route that fails prints `Not available — <route>
@@ -189,9 +189,19 @@ not reachable`, and the next run tries it again.
 |---|---|---|---|
 | iShares | factsheet PDF `…/gls-download/literature/fact-sheet/<ticker>-…-fund-fact-sheet-en-<cc>.pdf`, CALENDAR YEAR PERFORMANCE, two decimals (the product page prints one) | `blackrock.com/gls-download/literature/annual-report/<umbrella>-annual-report-en-<dd>-<mon>-<yy>.pdf` (`ishares-iii-plc-…-30-jun-26`, `ishares-plc-…-28-feb-26`) | Operating income note → `Dividend income`; Taxation note → `Non-reclaimable overseas income withholding tax`. The face income statement prints only Operating income and Taxation: never read the rate from those two |
 | State Street SPDR | product page, calendar-year table: `Fund Net` against `Index` | `ssga.com/library-content/products/fund-docs/etfs/emea/1-GENERIC-EN-AR-IRISH-SPDR-I.pdf` (always the latest) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax on investment income` |
-| Xtrackers | factsheet prints none ("Historical Performance (online)"): `Not available` without the browser | listed on etf.dws.com → Reports and accounts; the PDF refused a fetch on 2026-12-09: browser route | — |
-| Invesco | UK page shows 12 months to May only: `Not available` | not mapped | — |
-| UBS, Amundi, HSBC, Vanguard, others | not mapped: find the factsheet by ISIN | not mapped | — |
+| Vanguard | the `…_INT_OFF_ETF_EN.pdf` factsheet on fund-docs.vanguard.com prints calendar years (`01 Jan 2025 - 31 Dec 2025`); the `_NETH_`, `_CH_` and other country editions print 12 months to the factsheet's month, which never fills the column | `fund-docs.vanguard.com/etf-annual-report.pdf` (always the latest, Vanguard Funds plc, year to 30 June; ~4 million characters, contents on the first read) | per-fund Statement of Operations → `Dividend Income`, `Taxation`; Statement of Assets and Liabilities → net assets |
+| HSBC | not mapped | `assetmanagement.hsbc.co.uk/api/v1/download/document/<isin, lower case>/gb/en/annual%20report` (HSBC ETFs PLC, year to 31 December) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax` (MSCI World: pp. 198–199) |
+| Amundi | monthly factsheet PDF on amundietf.<cc>, calendar-year table (`Portafoglio`/`Portfolio` against `Indice`/`Index`). Its printed difference row (`Scostamento`, `Spread`) is worked from unrounded returns and can differ by 0.01 from the printed returns' difference: the ledger takes the returns | Amundi ETF ICAV: not mapped | — |
+| Xtrackers | factsheet prints none ("Historical Performance (online)"): `Not available` without the browser | etf.dws.com → Reports and accounts; the issuer PDF and its copies (justETF, avl-investmentfonds) refused a fetch on 2026-12-10: browser route | — |
+| UBS | the annual report's tracking-difference table, per share class, for the calendar year (UBS (Irl) ETF plc's year ends 31 December) | copies on swissfunddata.ch refused a fetch on 2026-12-10: browser route | tracking table; Statement of Comprehensive Income |
+| Invesco | UK page shows 12 months to May only: `Not available` | not mapped; its MSCI World and S&P 500 funds are swap-based, so their withholding is `Not comparable` anyway | — |
+| Others | find the factsheet by ISIN | not mapped | — |
+
+**What the ledger holds (2026-12-10).** Dividend withholding, latest fiscal
+year: Vanguard FTSE All-World 11.4%, HSBC MSCI World 12.0%, iShares Core
+MSCI World 12.1%, iShares MSCI World 12.2%, State Street SPDR MSCI World
+12.6% and ACWI IMI 12.7%, Vanguard S&P 500 14.0%. `python3
+scripts/ledger.py lookup` is the current list; this line is not.
 
 **Reading an umbrella report.** These run to 1,000 pages and four million
 characters, more than one fetch returns. Take the sub-fund's page from the

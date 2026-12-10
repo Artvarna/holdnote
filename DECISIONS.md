@@ -1641,3 +1641,31 @@ characters. The owner asked for every problem it exposed to be fixed.
 - **Not mapped yet:** Xtrackers' annual report refused a fetch (browser
   route), UBS, Amundi, HSBC, Invesco and Vanguard reports. Each mapped
   issuer is a row in the routes table and a row per sub-fund in the ledger.
+
+## EU issuers mapped, 2026-12-10
+
+**DECIDED 2026-12-10**, at the owner's ask to upgrade the European mode by
+mapping the big issuers. Routes added for Vanguard, HSBC and Amundi, and
+the ledger gained Vanguard FTSE All-World (11.4%), Vanguard S&P 500 (14.0%)
+and HSBC MSCI World (12.0%), plus calendar-2025 tracking for Vanguard
+FTSE All-World and Amundi Core MSCI World.
+
+- **A `lines` column.** Issuers name the withholding line differently
+  (`Taxation`, `Withholding tax`, `Non-reclaimable overseas income
+  withholding tax`), so every ledger row now says which statement and line
+  each figure came from; `ledger.py check` refuses a row without it.
+- **Vanguard's `Taxation` line is read as withholding.** An Irish UCITS
+  pays no Irish tax on its income, so the line is tax suffered abroad;
+  Note 5 itself was not reached in this run, and the row says
+  `Statement of Operations: … Taxation`, not more.
+- **The S&P 500 check.** A fund of US shares alone came out at 14.0%, just
+  under the 15% US treaty rate; world funds land at 11–13% because they
+  also hold markets that withhold less. The method agrees with what the
+  treaties predict without having been told them.
+- **Amundi's printed difference is not used.** Its factsheet's spread row
+  works from unrounded returns (0.08 where the printed 21.18 − 21.09 make
+  0.09); a ledger figure must be re-derivable from what is printed.
+- **Still not reachable by fetch:** Xtrackers' and UBS's annual reports
+  (the issuer PDF and every copy refused), so both stay on the browser
+  route. UBS's report carries a ready tracking-difference table per share
+  class; reading it in the browser is the next step there.

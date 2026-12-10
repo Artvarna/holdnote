@@ -32,7 +32,7 @@ TRACKING = DATA / "tracking.csv"
 
 W_COLUMNS = ["sub_fund", "umbrella", "isins", "fy_end", "currency", "units",
              "dividend_income", "withholding_tax", "net_assets_open", "net_assets_close",
-             "source_url", "pages", "published", "retrieved"]
+             "source_url", "pages", "lines", "published", "retrieved"]
 T_COLUMNS = ["isin", "year", "fund_return", "index_return", "index_name", "source_url",
              "source_title", "published", "retrieved"]
 STALE_MONTHS = 18  # a withholding row older than this after its year end is flagged
@@ -119,6 +119,7 @@ def lookup(isins: list[str], year: int | None = None, today: dt.date | None = No
                            f"{r['currency']} {int(r['dividend_income']):,}"
                            + (" (thousands)" if r["units"] == "1000" else ""),
                 "sub_fund": r["sub_fund"], "source": r["source_url"], "pages": r["pages"],
+                "lines": r["lines"],
                 "published": r["published"], "retrieved": r["retrieved"],
                 "stale": _stale(r, today),
             }
@@ -188,6 +189,8 @@ def check() -> list[str]:
                                 f"{MAX_RATE}% is a misread, not a finding")
         if not r["source_url"].startswith("https://"):
             problems.append(f"{where}: source_url is not an https address")
+        if not r.get("lines", "").strip():
+            problems.append(f"{where}: lines must name the statement and line each figure was read from")
         if not re.fullmatch(r"\d+(?: \d+)*", r["pages"]):
             problems.append(f"{where}: pages {r['pages']!r} are not printed page numbers")
         if _DATE.match(r["fy_end"]) and _DATE.match(r["retrieved"]) and r["retrieved"] < r["fy_end"]:

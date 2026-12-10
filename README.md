@@ -91,9 +91,9 @@ full evidence: every source, its date, and the arithmetic behind each figure.
   and calendar-year tracking never change once the year is closed, so each
   is read once from the issuer's own annual report or factsheet and kept in
   `ledger/`, with the document, printed pages and dates. Every user gets
-  them instantly. Measured so far: the Irish MSCI World funds of iShares and
-  State Street lost 12.1–12.6% of their dividends to withholding in their
-  latest fiscal years. Found a figure in a report? [Add a
+  them instantly. Measured so far, latest fiscal years: Vanguard FTSE All-World
+  11.4%, HSBC, iShares and State Street MSCI World 12.0–12.6%, Vanguard
+  S&P 500 14.0% of dividends lost to withholding. Found a figure in a report? [Add a
   reading](../../issues/new?template=ledger.yml).
 - **A checker holds every report to its rules** before you see it: no
   recommendations, no forecasts, no number without a source and a date.

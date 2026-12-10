@@ -112,3 +112,29 @@ def test_a_first_part_year_has_no_drag():
     cells = ledger.withholding_cells(row)
     assert cells["rate"] == "12.0% (FY to 2026-03)"
     assert cells["drag"] == "Not available — first part year"
+
+
+def test_every_row_names_the_lines_it_was_read_from(copy):
+    text = (copy / "withholding.csv").read_text(encoding="utf-8")
+    first = text.splitlines()[1]
+    cells = first.split(",")
+    cells[12] = ""
+    (copy / "withholding.csv").write_text(text.replace(first, ",".join(cells), 1), encoding="utf-8")
+    assert any("lines must name" in p for p in ledger.check())
+
+
+def test_a_us_only_fund_lands_just_under_the_us_treaty_rate():
+    """A sanity check on the method, not on any rule: S&P 500 near 15%, world funds lower."""
+    got = ledger.lookup(["IE00BFMXXD54", "IE00BK5BQT80", "IE00B4X9L533"])
+    rate = lambda i: float(got[i]["withholding"]["cell"].split("%")[0])  # noqa: E731
+    assert 13.0 <= rate("IE00BFMXXD54") <= 15.0
+    assert rate("IE00BK5BQT80") < rate("IE00BFMXXD54")
+    assert rate("IE00B4X9L533") < rate("IE00BFMXXD54")
+
+
+def test_new_issuer_routes_are_mapped():
+    spec = (REPO / "references" / "fund-finder.md").read_text(encoding="utf-8")
+    for route in ("fund-docs.vanguard.com/etf-annual-report.pdf",
+                  "api/v1/download/document/<isin, lower case>/gb/en/annual%20report",
+                  "_INT_OFF_ETF_EN.pdf", "Scostamento"):
+        assert route in spec, route
