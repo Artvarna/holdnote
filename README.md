@@ -80,11 +80,11 @@ phone, on the web and in Claude Code. Here is a fund finder, cut short:
 > 💸 TER range 0.07% to 0.15%
 
 ▌Vanguard FTSE All-World · Dist · Acc
-💸 ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱ 0.14% fee a year       ← figures print in monospace
-🎯 −0.06 pts vs the index in 2025
-🧾 11.4% of dividends lost to foreign tax (FY to 2026-06)
+💸 ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱ 0.14% a year     ← figures print in monospace
+🎯 −0.06 pts vs index, 2025
+🧾 11.4% of dividends to foreign tax · FY to 2026-06
 
-🤝 No pick — the choice is yours
+🤝 No pick — your call
 ```
 
 Funds are listed A to Z. A bar shows only how big a fee is, so nothing

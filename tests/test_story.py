@@ -52,12 +52,12 @@ def test_every_figure_is_a_cell_of_the_draft(draft):
         assert n.replace(",", "") in printed, f"{n} is not in the draft"
 
 
-def test_the_story_names_every_table_and_keeps_every_warning(draft):
+def test_the_story_counts_its_tables_and_keeps_every_warning(draft):
     out = view.report(draft)
     result = contract.split_sections(draft)["RESULT"]
     import card
-    for name in card.tables(result):
-        assert name in out.split("*The tables: ", 1)[1]
+    n = len(card.tables(result))
+    assert f"*{render._count(n, 'table').capitalize()} behind this · say **\"show the tables\"***" in out
     for w in render._warnings(contract.split_sections(draft)["METHOD"]):
         assert render._plain(w) in out
     assert '"show the tables"' in out

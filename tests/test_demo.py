@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 import contract  # noqa: E402
 import demo  # noqa: E402
+import render  # noqa: E402
 import fund_holdings as fh  # noqa: E402
 
 DATA = REPO / "demo" / "data"
@@ -127,14 +128,13 @@ def test_demo_prints_a_report_that_passes_the_contract(run):
     assert contract.output_problems(draft) == []
     assert out.splitlines()[1] == "## Demo portfolio"
     assert "demo snapshot, frozen — not today's prices" in out
-    # The story names every table it carries; "show the tables" prints them
-    names = out.split("*The tables: ", 1)[1].split(" · ", 1)[0].split(", ")
-    assert names == demo.DEFAULT
+    # The story counts the tables it carries; "show the tables" prints them
+    assert f"*{render._count(len(demo.DEFAULT), 'table').capitalize()} behind this" in out
     assert "Currencies" not in out
     _, tables, _ = run("--show-tables")
     for table in demo.DEFAULT:
         assert f" {table}\n" in tables
-    assert "Not financial advice." in out
+    assert "Not financial advice" in out
     assert 'say "set up Holdnote"' in out
 
 

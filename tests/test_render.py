@@ -65,14 +65,14 @@ def test_every_report_ends_with_the_disclaimer_and_proof_hint():
         assert out.rstrip().endswith(f"*{render.DISCLAIMER}*")
         assert "Not financial advice" in render.DISCLAIMER
         assert "Buffett" not in render.DISCLAIMER  # removed from every report 2026-10-21
-        assert 'say **"show proof"**' in out
+        assert '**"show proof"** for the working' in out
 
 
 def test_warnings_surface_and_routine_method_lines_do_not():
     draft = BRIEF.replace("Columns suppressed: none\n",
                           "Columns suppressed: none\nConflict: price 229.28 [Nasdaq] vs 230.48 [Yahoo]\n")
     out = view.render(draft)
-    assert "### ▌ ⚠️ Check before relying on this" in out
+    assert "### ▌ ⚠️ Check first" in out
     assert "- **Conflict:** price 229.28 [Nasdaq] vs 230.48 [Yahoo]" in out
     assert "Detail tables" not in out and "Columns suppressed" not in out
 

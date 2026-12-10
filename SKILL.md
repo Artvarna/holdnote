@@ -268,7 +268,7 @@ run it again until it prints `ok`. If no shell can run the checker, print
 anyway and add `Self-check: not run — <reason>` to `METHOD`. Then collapse `SOURCES` to its summary
 line (unless `PROOF` prints), run `python3 scripts/render.py <file>`, and
 print **its** output, not the draft. A portfolio answer comes out as a short
-story with the tables named at its end; "show the tables" is
+story that ends with how many tables it rests on; "show the tables" is
 `python3 scripts/render.py --tables <file>` on the same draft, never a new
 run. Print it as it comes: that is the report design every user
 sees, the same every time, with the disclaimer at its foot. Keep the draft:

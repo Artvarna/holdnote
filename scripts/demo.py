@@ -263,9 +263,8 @@ def build(tables_wanted: list[str], proof: bool) -> tuple[str, str]:
         "Earnings dates:    company-announced only, never estimated",
         f"Confirmation: {confirm}",
         "Columns suppressed: none",
-        "Next: attach your broker's export or a screenshot and ask \"what do I own?\" "
-        "for your own portfolio, or say \"set up Holdnote\"; say \"make a card\" for "
-        "an image of this one to share",
+        "Next: attach your broker's export and ask \"what do I own?\", or say "
+        "\"set up Holdnote\"; \"make a card\" to share this one",
         "",
     ]
     proof_block = ["PROOF", *fund_proof, *stock_proof,

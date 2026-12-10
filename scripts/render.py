@@ -35,8 +35,7 @@ for folder in (HERE, HERE.parent / "tests"):
 
 import contract  # noqa: E402
 
-DISCLAIMER = ("Not financial advice. Research from public documents; check the originals "
-              "before acting.")
+DISCLAIMER = "Not financial advice · built from public documents; check the originals."
 
 # What the line under the title calls each route (RULES.md Part IV, Mode line)
 MODE_LABELS = {
@@ -139,7 +138,7 @@ def _title(text: str, mode: str) -> str:
     return f"## {names.get(mode.split(' + ')[0], mode or 'Holdnote')}"
 
 
-def _status(sections: dict[str, str], mode: str) -> str:
+def _status(sections: dict[str, str], mode: str, units: bool = True) -> str:
     """One quiet line under the title: what ran, as of when, in what units.
 
     A complete run needs no badge; only a stop is announced, and first."""
@@ -148,7 +147,7 @@ def _status(sections: dict[str, str], mode: str) -> str:
     asof = _field(context, "Data as of")
     # The units' first clause only. The full field stays in the draft, which
     # "show proof" prints.
-    units = (_field(context, "Currency / units") or _field(context, "Currency/units"))
+    units = (_field(context, "Currency / units") or _field(context, "Currency/units")) if units else ""
     units = units.split(";")[0].split(" · ")[0].strip()
     label = MODE_LABELS.get(mode, mode.split(" + ")[0].split(" (")[0])
     bits = [b for b in (label, f"data as of {asof}" if asof else "", units) if b]
@@ -322,15 +321,15 @@ def _fund_cards(lines: list[str]) -> list[str]:
         out += ([""] if out else []) + [f"**▌{name}** · {classes}  "]
         ter = _per_class(rows, get, "TER")
         bar = _bar(ter, top) if " (" not in ter else ""
-        out.append(f"💸 {bar + ' ' if bar else ''}{ter} fee a year  ")
+        out.append(f"💸 {bar + ' ' if bar else ''}{ter} a year  ")
         td = _per_class(rows, get, tracking, _why)
         if td[:1] in "+−-0" and td.endswith("pp"):
-            out.append(f"🎯 {td.replace('pp', ' pts')} vs the index in {year}  ")
+            out.append(f"🎯 {td.replace('pp', ' pts')} vs index, {year}  ")
         else:
             out.append(f"🎯 tracking {year}: {td.replace('pp', ' pts')}  ")
         wht = _per_class(rows, get, "Dividend withholding", _why)
         m = re.match(r"^(\d+(?:\.\d+)?%) \((FY to [\d-]+)\)$", wht)
-        out.append(f"🧾 {m[1]} of dividends lost to foreign tax ({m[2]})  " if m
+        out.append(f"🧾 {m[1]} of dividends to foreign tax · {m[2]}  " if m
                    else f"🧾 tax on dividends: {wht}  ")
         facts, missing = [], []
         for label, h in (("domicile", "Domicile"), ("replication", "Replication"),
@@ -370,7 +369,8 @@ def _result(result: str, cards: bool = True) -> list[str]:
         if nxt.startswith("|"):
             name, sub = _heading(line)
             out += ["", f"### {HEAD}{name}"]
-            if sub:
+            finder_cards = cards and name == "Funds" and _cells(nxt)[:3] == FINDER_CARD_COLUMNS
+            if sub and not finder_cards:  # the cards say it already
                 out.append(f"*{sub[0].upper() + sub[1:]}*")
             out.append("")
             j = i + 1
@@ -431,9 +431,9 @@ def _footer(sections: dict[str, str]) -> str:
         sources = "your export only"
     else:
         rows = [ln for ln in body if ln.startswith("|")][2:] or [ln for ln in body if ln.startswith("- ")]
-        sources = f"{len(rows)} sources" if rows else "no sources"
+        sources = _count(len(rows), "source") if rows else "no sources"
     parts = [f"Build {build.group(1).strip()}" if build else "", sources,
-             'say **"show proof"** for method, working and sources']
+             '**"show proof"** for the working']
     return "*" + " · ".join(p for p in parts if p) + "*"
 
 
@@ -513,13 +513,16 @@ def render(text: str, cards: bool = True) -> str:
     mode = re.search(r"^\s*Mode:\s*(.+)$", result, re.MULTILINE)
     mode = mode.group(1).strip() if mode else ""
     out = [_masthead(mode), _title(text, mode)]
-    status = _status(sections, mode)
+    # A finder's cards put each unit on its figure and each gap's reason on
+    # its card, so the units clause and the "Not available" line would repeat.
+    finder_cards = cards and mode.split(" + ")[0] == "Fund finder"
+    status = _status(sections, mode, units=not finder_cards)
     if status:
         out.append(status)
     lede = _lede(sections, mode)
     if lede:
         out += ["", lede]
-    missing = _missing(sections.get("CONTEXT", ""))
+    missing = "" if finder_cards else _missing(sections.get("CONTEXT", ""))
     if missing:
         out += ["", missing]
     if result.strip():
@@ -529,9 +532,9 @@ def render(text: str, cards: bool = True) -> str:
                     'say **"show proof"** to see which check and why.']
     warnings = _warnings(sections.get("METHOD", ""))
     if warnings:
-        out += ["", "### ▌ ⚠️ Check before relying on this", ""] + [f"- {w}" for w in warnings]
+        out += ["", "### ▌ ⚠️ Check first", ""] + [f"- {w}" for w in warnings]
     if mode.split(" + ")[0] in NO_PICK_MODES:
-        out += ["", "🤝 **No pick** — the choice is yours"]
+        out += ["", "🤝 **No pick** — your call"]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]
@@ -696,8 +699,7 @@ def story(text: str) -> str | None:
     # 4. Overlap between funds, in the spec's own meaning of shared weight
     if c.overlap:
         pair, n, shared = c.overlap
-        lines.append(f"🔗 {pair} share {int(n):,} companies; **{shared:.2f}%** of each fund "
-                     "is the same companies.")
+        lines.append(f"🔗 {pair} share {int(n):,} companies, **{shared:.2f}%** of each fund.")
 
     # 5. Each holding against its target, as the Allocation prints them
     if alloc and c.holdings:
@@ -729,8 +731,7 @@ def story(text: str) -> str | None:
     if warnings:
         sections_out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "")
                                 for i, w in enumerate(warnings)]
-    names = list(t)
-    sections_out += ["", f"*The tables: {', '.join(names)} · say **\"show the tables\"***"]
+    sections_out += ["", f"*{_count(len(t), 'table').capitalize()} behind this · say **\"show the tables\"***"]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         sections_out += ["", f"➡️ **Next** · {nxt}"]

@@ -235,8 +235,8 @@ def test_the_report_prints_one_block_per_fund_and_the_tables_view_prints_the_tab
     # Fund A's two share classes share one block, in the table's order
     assert "**▌Issuer A · Fund A Index One** · Dist · Acc" in cards
     assert "**▌Issuer B · Fund B Index One** · Acc" in cards
-    assert "🎯 −0.06 pts vs the index in 2025" in cards
-    assert "🧾 14.4% of dividends lost to foreign tax (FY to 2026-03)" in cards
+    assert "🎯 −0.06 pts vs index, 2025" in cards
+    assert "🧾 14.4% of dividends to foreign tax · FY to 2026-03" in cards
     assert "🧾 tax on dividends: not comparable (swap)" in cards
     assert "`IE00B441G979` Dist · `IE00B4L5Y983` Acc" in cards
     assert "| Issuer |" not in cards
@@ -246,7 +246,7 @@ def test_the_report_prints_one_block_per_fund_and_the_tables_view_prints_the_tab
 
 def test_fee_bars_scale_to_the_highest_ter_and_mark_no_fund():
     cards = view.report(finder())
-    bars = re.findall(r"💸 ([▰▱]+) (\S+%) fee a year", cards)
+    bars = re.findall(r"💸 ([▰▱]+) (\S+%) a year", cards)
     assert [ter for _, ter in bars] == ["0.20%", "0.12%", "0.45%"]  # table order, not fee order
     assert all(len(b) == 15 for b, _ in bars)
     assert bars[2][0] == "▰" * 15  # the highest fills the bar
@@ -273,7 +273,7 @@ def test_every_value_survives_the_cards_and_a_gap_reads_n_a_with_its_reason():
 def test_every_answer_has_the_masthead_and_a_finder_says_it_does_not_pick():
     out = view.report(finder())
     assert out.splitlines()[0].startswith("🔎 ━━ **HOLDNOTE**")
-    assert "🤝 **No pick** — the choice is yours" in out
+    assert "🤝 **No pick** — your call" in out
     assert "### ▌ Funds" in out and "### ▌ Not included" in out
 
 
@@ -342,3 +342,12 @@ def test_a_ledger_reading_has_an_issue_form():
     form = (REPO / ".github" / "ISSUE_TEMPLATE" / "ledger.yml").read_text(encoding="utf-8")
     assert "as printed" in form and "printed page" in form
     assert "ledger.yml" in (REPO / "references" / "fund-finder.md").read_text(encoding="utf-8")
+
+
+def test_the_cards_do_not_repeat_what_each_card_says():
+    cards = view.report(finder())
+    tables = view.report(finder(), tables=True)
+    assert "*Not available:" not in cards and "*Tracking " not in cards
+    status = cards.splitlines()[2]
+    assert status.startswith("*Fund finder · data as of ") and status.count(" · ") == 1
+    assert "*Tracking " in tables  # the tables view keeps its caption

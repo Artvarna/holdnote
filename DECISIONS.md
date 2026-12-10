@@ -1722,3 +1722,23 @@ font, so weight, spacing and monospace are the only levers.
 - **No value changes.** `render.unmono()` takes the backticks off again;
   the tests compare the report with the draft through it, and a test holds
   that a second pass adds nothing.
+
+## Less text in every answer, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner asked to delete unnecessary text. What
+the report no longer repeats:
+
+- **Footer:** "say "show proof" for method, working and sources" became
+  `"show proof" for the working`, and "1 sources" now reads "one source".
+  The disclaimer keeps both of its points (not financial advice, built
+  from public documents) in fewer words.
+- **Fund finder cards:** no table caption, no units clause and no "Not
+  available" line, because each card already carries its units and the
+  reason for each gap. The tables view keeps all three. The card wording is
+  shorter too ("a year", "vs index, 2025", "to foreign tax · FY to …").
+- **Portfolio story:** ends with a count of its tables instead of their
+  names; the overlap sentence is one clause.
+- **Shorter labels:** "Check first", "No pick — your call", and a shorter
+  demo Next line.
+
+No figure, warning or table was removed; only words that repeated them.
