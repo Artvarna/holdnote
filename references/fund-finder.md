@@ -287,9 +287,12 @@ Sorted like `Funds`, by `Candidate` then `ISIN`. Nothing left out: one row,
 `| None | — | — |`.
 
 **How it reads.** Eleven columns do not fit a phone, so the report
-prints `Funds` as one short card per row — name, class and ISIN, then its
-costs, then its facts — every cell kept, in the table's order
-(`scripts/render.py`). "Show the tables" prints the table itself from the
+prints `Funds` as one block per fund (`scripts/render.py`): its share
+classes on one line, then 💸 the fee with a bar scaled to the table's
+highest TER, 🎯 tracking, 🧾 withholding, 🏦 facts and 🔖 ISINs. Share
+classes that print the same value share it; ones that differ are shown
+each with its class. Every cell is kept, the funds stay in the table's
+order, and no bar, icon or bold marks one fund over another. "Show the tables" prints the table itself from the
 same draft. The draft and the checker always hold the table.
 
 ## Output

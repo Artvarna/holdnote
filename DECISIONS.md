@@ -1686,3 +1686,23 @@ table is readable from its factsheet's copies although its own site needs
 a script. It also met a fee cut mid-flight: BlackRock's pages gave the
 iShares FTSE All-World TER as 0.12% in October and 0.07% in late November;
 the newest prints and the `Conflict:` line names both.
+
+## The answer look: Ledger + icons, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner found the answers plain and tiring to
+read, and chose a mix of two proposed looks: the brand's ledger frame and
+icon labels. Every report now opens with a `HOLDNOTE` masthead carrying
+the mode's icon; section heads are ruled (`▌`); the TL;DR box gives each
+label an icon (🔎 Found, 💸 TER range, 🎩 Scorecard, 🔗 Overlap …); a
+comparison route (fund finder, head-to-head) closes with "🤝 No pick — the
+choice is yours"; Next gets ➡️.
+
+- **The fund finder groups share classes by fund**, one block each:
+  💸 fee with a bar, 🎯 tracking, 🧾 withholding, 🏦 facts, 🔖 ISINs. A gap
+  reads `n/a (reason)` instead of a bare `n/a`.
+- **Bars show length, never rank.** A fee bar is scaled to the table's
+  highest TER, the funds keep the table's order, and nothing is bolded or
+  coloured per fund (rule 6). A test holds the bars to that.
+- **Text and symbols only**, so the look is the same on a phone, the web
+  and Claude Code; the draft, the checker and "show the tables" are
+  unchanged.

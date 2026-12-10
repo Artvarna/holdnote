@@ -305,11 +305,12 @@ def test_the_users_position_never_enters():
 def test_renders_with_its_answer_first_and_reasons_as_a_list():
     out = render.render(stock())
     lines = out.splitlines()
-    assert lines[0] == "## AAA · Company A Inc."
-    assert lines[1] == "*Why it moved · data as of 2026-10-21 · USD*"
-    assert lines[3] == ("**AAA -4.31%** · S&P 500 -0.85% · "
+    assert lines[0].startswith("🧭 ━━ **HOLDNOTE**")
+    assert lines[1] == "## AAA · Company A Inc."
+    assert lines[2] == "*Why it moved · data as of 2026-10-21 · USD*"
+    assert lines[4] == ("**AAA -4.31%** · S&P 500 -0.85% · "
                         "2026-10-16 close to 2026-10-20 close")
-    assert "### Reported reasons" in out
+    assert "### ▌ Reported reasons" in out
     assert "*As published by the named sources — not Holdnote's view*" in out
     # sentences read as a list on a phone; every cell is kept
     assert ("- **Reuters** · 2026-10-17 — Reports shares fell after the revenue outlook "

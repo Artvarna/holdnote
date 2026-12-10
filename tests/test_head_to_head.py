@@ -281,8 +281,8 @@ def test_the_render_keeps_both_columns_and_marks_only_results():
     assert "⚪ Not available — index factsheet not fetched" in render.render(reasoned)
     for name in ("Buffett scorecard", "Side by side", "Overlap", "Shared holdings",
                  "Countries and sectors"):
-        assert f"### {name}" in out
-    assert "> **Overlap** 74.8% shared weight" in out
+        assert f"### ▌ {name}" in out
+    assert "> 🔗 **Overlap** 74.8% shared weight" in out
 
 
 def test_the_spec_and_routing_name_the_mode():
