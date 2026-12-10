@@ -70,7 +70,7 @@ full evidence: every source, its date, and the arithmetic behind each figure.
 ### What an answer looks like
 
 Every answer has the same look: a masthead with the mode's icon, a summary
-box, and one icon per line. It is plain text, so it reads the same on a
+box, one icon per line and every number in monospace. It is plain text, so it reads the same on a
 phone, on the web and in Claude Code. Here is a fund finder, cut short:
 
 ```
@@ -80,7 +80,7 @@ phone, on the web and in Claude Code. Here is a fund finder, cut short:
 > 💸 TER range 0.07% to 0.15%
 
 ▌Vanguard FTSE All-World · Dist · Acc
-💸 ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱ 0.14% fee a year
+💸 ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱ 0.14% fee a year       ← figures print in monospace
 🎯 −0.06 pts vs the index in 2025
 🧾 11.4% of dividends lost to foreign tax (FY to 2026-06)
 

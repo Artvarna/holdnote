@@ -7,7 +7,7 @@ scripts/check_output.py, kept in the run journal, quoted by "show proof".
 This script turns it into the chat view, the same way every time, in the
 "Ledger + icons" look (chosen 2026-12-10): a HOLDNOTE masthead with the
 mode's icon, one status line, the TL;DR in a box with an icon per label,
-ruled section heads (▌), every RESULT table under its own heading with
+ruled section heads (▌), figures in monospace, every RESULT table under its own heading with
 icons for results, real warnings on one line, and a footer with the build,
 the sources and the disclaimer. It adds no figure the draft lacks and drops
 no table or warning the draft has. RULES.md v17.
@@ -472,6 +472,41 @@ def _missing(context: str) -> str:
     return f"*Not available: {missing}*"
 
 
+# Figures in monospace ("terminal numbers", chosen 2026-12-10): a percentage,
+# a pp or pts gap, a decimal, a thousands figure or an amount in m/bn/x.
+# Bare small integers (years, counts, "S&P 500"), dates, ISINs and anything
+# already in backticks stay as they are; the value itself never changes.
+FIGURE = re.compile(
+    r"(?<![\w`.,/−+\-])"
+    r"(?:[−+]|-(?=\d))?[€$£]?"
+    r"(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d+(?=\s?(?:%|pp|pts|bn\b|m\b|x\b)))"
+    r"(?:–\d+(?:\.\d+)?)?"  # a range, 15.2–24.0%, stays one figure
+    r"(?:%|pp|bn\b|m\b|x\b)?"
+    r"(?![\w`%]|[.,/]\d|-\d)")  # a full stop or comma after a figure is fine
+PLAIN_LINES = ("#", "➡️", "🔖", "---", "| ---")
+
+
+def _mono(line: str) -> str:
+    """One line with every figure in backticks, outside existing code."""
+    if line.lstrip().startswith(PLAIN_LINES):
+        return line
+    parts = line.split("`")
+    for i in range(0, len(parts), 2):  # even parts are outside backticks
+        parts[i] = FIGURE.sub(lambda m: f"`{m.group(0)}`", parts[i])
+    return "`".join(parts)
+
+
+
+def unmono(text: str) -> str:
+    """The report with its figures out of their backticks again (for tests
+    and anything that compares the report with the draft's cells)."""
+    return re.sub(r"`([^`\n]+)`",
+                  lambda m: m.group(1) if FIGURE.fullmatch(m.group(1)) else m.group(0), text)
+
+def _monos(lines: list[str]) -> list[str]:
+    return [lines[0]] + [_mono(ln) for ln in lines[1:]]
+
+
 def render(text: str, cards: bool = True) -> str:
     sections = contract.split_sections(text)
     result = sections.get("RESULT", "")
@@ -500,6 +535,7 @@ def render(text: str, cards: bool = True) -> str:
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]
+    out = _monos(out)
     out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(out).rstrip() + "\n"
 
@@ -698,6 +734,7 @@ def story(text: str) -> str | None:
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         sections_out += ["", f"➡️ **Next** · {nxt}"]
+    sections_out = _monos(sections_out)
     sections_out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(sections_out).rstrip() + "\n"
 

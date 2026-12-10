@@ -17,6 +17,11 @@ sys.path.insert(0, str(REPO / "tests"))
 import contract  # noqa: E402
 import demo  # noqa: E402
 import render  # noqa: E402
+
+
+class view:  # the report with figures read out of their monospace again
+    report = staticmethod(lambda *a, **k: render.unmono(render.report(*a, **k)))
+    render = staticmethod(lambda *a, **k: render.unmono(render.render(*a, **k)))
 import test_brief_layout as tb  # noqa: E402
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -33,7 +38,7 @@ def body(out: str) -> str:
 
 
 def test_a_portfolio_answer_opens_as_a_story(draft):
-    out = render.report(draft)
+    out = view.report(draft)
     assert "### " not in body(out)  # no table headings
     assert re.search(r"is spread across \*\*[\d,]+ companies\*\*, through two funds and two stocks", out)
     assert re.search(r"The biggest company is \*\*.+ at \d+\.\d{2}%\*\*", out)
@@ -41,14 +46,14 @@ def test_a_portfolio_answer_opens_as_a_story(draft):
 
 
 def test_every_figure_is_a_cell_of_the_draft(draft):
-    out = body(render.report(draft))
+    out = body(view.report(draft))
     printed = {n.replace(",", "") for n in NUMBER.findall(draft)}
     for n in NUMBER.findall(out):
         assert n.replace(",", "") in printed, f"{n} is not in the draft"
 
 
 def test_the_story_names_every_table_and_keeps_every_warning(draft):
-    out = render.report(draft)
+    out = view.report(draft)
     result = contract.split_sections(draft)["RESULT"]
     import card
     for name in card.tables(result):
@@ -59,16 +64,16 @@ def test_the_story_names_every_table_and_keeps_every_warning(draft):
 
 
 def test_no_word_of_judgement(draft):
-    assert contract.banned_hits(render.report(draft)) == []
-    low = render.report(draft).lower()
+    assert contract.banned_hits(view.report(draft)) == []
+    low = view.report(draft).lower()
     for word in ("too much", "risky", "concentrated", "overweight", "underweight",
                  "rebalance", "diversified", "you should"):
         assert word not in low
 
 
 def test_show_the_tables_prints_every_table_from_the_same_draft(draft):
-    out = render.report(draft, tables=True)
-    assert out == render.render(draft)
+    out = view.report(draft, tables=True)
+    assert out == view.render(draft)
     import card
     for name in card.tables(contract.split_sections(draft)["RESULT"]):
         assert f"### ▌ {name}\n" in out
@@ -77,7 +82,7 @@ def test_show_the_tables_prints_every_table_from_the_same_draft(draft):
 def test_a_brief_keeps_its_tables():
     brief = tb.brief(tb.FULL + tb.NOTES)
     assert render.story(brief) is None
-    assert render.report(brief) == render.render(brief)
+    assert view.report(brief) == view.render(brief)
 
 
 def test_a_halt_keeps_the_table_view(draft):
@@ -102,11 +107,11 @@ def test_the_command_line_takes_tables(draft, tmp_path, capsys):
 def test_a_users_portfolio_is_titled_in_words(draft, mode, title, label):
     # "Any broker + Portfolio (Mode C)" printed as the title until 2026-12-03
     mine = draft.replace("Mode: Demo + Portfolio (Mode C)", f"Mode: {mode}")
-    for out in (render.report(mine), render.render(mine)):
+    for out in (view.report(mine), view.render(mine)):
         assert out.splitlines()[0].startswith("💼 ━━ **HOLDNOTE**")
         assert out.splitlines()[1] == title
         assert out.splitlines()[2].startswith(label)
-    told = render.report(mine)
+    told = view.report(mine)
     assert "Your €" in told and "You own it" in told
     assert "This portfolio" not in told
 
@@ -124,7 +129,7 @@ def test_a_long_holding_line_is_cut_and_says_where_the_rest_are(draft):
     shown = render.HOLDINGS_SHOWN
     try:
         render.HOLDINGS_SHOWN = 2
-        out = render.report(draft)
+        out = view.report(draft)
     finally:
         render.HOLDINGS_SHOWN = shown
     line = next(ln for ln in out.splitlines() if ln.startswith("⚖️ By holding:"))
@@ -133,7 +138,7 @@ def test_a_long_holding_line_is_cut_and_says_where_the_rest_are(draft):
 
 
 def test_each_story_line_opens_with_its_icon(draft):
-    out = body(render.report(draft))
+    out = body(view.report(draft))
     for icon, start in (("🧺", "This portfolio"), ("🏢", "The biggest company"),
                         ("🏙️", "Next is"), ("🌍", "By country"), ("🏭", "By sector"),
                         ("🔗", "SPYI and SPY5"), ("⚖️", "By holding")):

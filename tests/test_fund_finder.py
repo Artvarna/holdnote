@@ -17,6 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import contract  # noqa: E402
 import render  # noqa: E402
 
+
+class view:  # the report with figures read out of their monospace again
+    report = staticmethod(lambda *a, **k: render.unmono(render.report(*a, **k)))
+    render = staticmethod(lambda *a, **k: render.unmono(render.render(*a, **k)))
+
 REPO = Path(__file__).resolve().parent.parent
 
 TLDR = [
@@ -195,7 +200,7 @@ def test_method_lines_are_required():
 
 
 def test_the_render_names_the_mode_and_keeps_every_row():
-    out = render.render(finder())
+    out = view.render(finder())
     assert "Fund finder" in out
     assert "> 🔎 **Found** 4 share classes of 3 funds from 3 issuers" in out
     for isin in ("IE00B4L5Y983", "IE00B441G979", "IE00BFY0GT14", "LU0274208692"):
@@ -226,7 +231,7 @@ def test_a_fund_with_no_dividends_is_not_applicable():
 
 
 def test_the_report_prints_one_block_per_fund_and_the_tables_view_prints_the_table():
-    cards = render.report(finder())
+    cards = view.report(finder())
     # Fund A's two share classes share one block, in the table's order
     assert "**▌Issuer A · Fund A Index One** · Dist · Acc" in cards
     assert "**▌Issuer B · Fund B Index One** · Acc" in cards
@@ -235,12 +240,12 @@ def test_the_report_prints_one_block_per_fund_and_the_tables_view_prints_the_tab
     assert "🧾 tax on dividends: not comparable (swap)" in cards
     assert "`IE00B441G979` Dist · `IE00B4L5Y983` Acc" in cards
     assert "| Issuer |" not in cards
-    tables = render.report(finder(), tables=True)
+    tables = view.report(finder(), tables=True)
     assert "| Issuer | Fund | ISIN |" in tables
 
 
 def test_fee_bars_scale_to_the_highest_ter_and_mark_no_fund():
-    cards = render.report(finder())
+    cards = view.report(finder())
     bars = re.findall(r"💸 ([▰▱]+) (\S+%) fee a year", cards)
     assert [ter for _, ter in bars] == ["0.20%", "0.12%", "0.45%"]  # table order, not fee order
     assert all(len(b) == 15 for b, _ in bars)
@@ -250,7 +255,7 @@ def test_fee_bars_scale_to_the_highest_ter_and_mark_no_fund():
 
 
 def test_every_value_survives_the_cards_and_a_gap_reads_n_a_with_its_reason():
-    cards = render.report(finder())
+    cards = view.report(finder())
     for line in FUNDS[3:7]:
         for cell in [c.strip() for c in line.strip("|").split("|")]:
             if cell.startswith("Not ") or cell.endswith("pp") or "(FY to" in cell:
@@ -259,14 +264,14 @@ def test_every_value_survives_the_cards_and_a_gap_reads_n_a_with_its_reason():
     gaps = swap(FUNDS, "| USD 13,900m (2026-10-31) | 2019-02-28 |",
                 "| Not available — not in the factsheet | Not available — not stated |")
     gaps = swap(gaps, "| −0.06pp |", "| Not available — launched 2025-06-12 |")
-    out = render.report(finder(funds=gaps))
+    out = view.report(finder(funds=gaps))
     assert "🏦 *Ireland · Physical, sampled · n/a: fund size, inception*" in out
     assert "🎯 tracking 2025: n/a (launched 2025-06-12)" in out
-    assert "Not available — not stated" in render.report(finder(funds=gaps), tables=True)
+    assert "Not available — not stated" in view.report(finder(funds=gaps), tables=True)
 
 
 def test_every_answer_has_the_masthead_and_a_finder_says_it_does_not_pick():
-    out = render.report(finder())
+    out = view.report(finder())
     assert out.splitlines()[0].startswith("🔎 ━━ **HOLDNOTE**")
     assert "🤝 **No pick** — the choice is yours" in out
     assert "### ▌ Funds" in out and "### ▌ Not included" in out

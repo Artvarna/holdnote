@@ -15,6 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import contract  # noqa: E402
 import render  # noqa: E402
 
+
+class view:  # the report with figures read out of their monospace again
+    report = staticmethod(lambda *a, **k: render.unmono(render.report(*a, **k)))
+    render = staticmethod(lambda *a, **k: render.unmono(render.render(*a, **k)))
+
 REPO = Path(__file__).resolve().parent.parent
 
 TLDR = [
@@ -262,7 +267,7 @@ def test_outlook_and_management_said_print_only_in_a_recap():
 
 
 def test_the_render_keeps_every_table_and_reads_statements_as_a_list():
-    out = render.render(output())
+    out = view.render(output())
     for name in ("Results", "Segments", "Against estimates", "Company outlook",
                  "Management said", "Share price around the release"):
         assert f"### ▌ {name}" in out

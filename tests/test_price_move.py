@@ -15,6 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import contract  # noqa: E402
 import render  # noqa: E402
 
+
+class view:  # the report with figures read out of their monospace again
+    report = staticmethod(lambda *a, **k: render.unmono(render.report(*a, **k)))
+    render = staticmethod(lambda *a, **k: render.unmono(render.render(*a, **k)))
+
 REPO = Path(__file__).resolve().parent.parent
 
 MOVE = [
@@ -303,7 +308,7 @@ def test_the_users_position_never_enters():
 
 
 def test_renders_with_its_answer_first_and_reasons_as_a_list():
-    out = render.render(stock())
+    out = view.render(stock())
     lines = out.splitlines()
     assert lines[0].startswith("🧭 ━━ **HOLDNOTE**")
     assert lines[1] == "## AAA · Company A Inc."
@@ -323,7 +328,7 @@ def test_the_render_keeps_every_figure_of_result():
     import re
     number = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
     draft = contract.split_sections(etf())["RESULT"]
-    body = render.render(etf()).split("\n---\n")[0]
+    body = view.render(etf()).split("\n---\n")[0]
     assert set(number.findall(draft)) <= set(number.findall(body))
     assert set(number.findall(body)) <= set(number.findall(etf()))
 
@@ -345,10 +350,10 @@ def test_skill_routes_why_questions_to_price_move():
 def test_an_empty_conflict_line_is_not_a_warning():
     # METHOD prints `Conflict: none` on every run (RULES.md Part IV); the
     # report showed it as a warning until 2026-10-21.
-    assert "⚠️" not in render.render(stock())
+    assert "⚠️" not in view.render(stock())
     flagged = stock().replace("Conflict:          none",
                               "Conflict:          AAA end 95.40 [Nasdaq] vs 95.90 [Yahoo] gap 0.52% CONFLICT")
-    out = render.render(flagged)
+    out = view.render(flagged)
     assert "- **Conflict:** AAA end 95.40 [Nasdaq] vs 95.90 [Yahoo] gap 0.52% CONFLICT" in out
 
 

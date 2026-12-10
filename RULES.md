@@ -242,7 +242,8 @@ and the run journal keeps. What the user reads is the *report*,
 every `RESULT` table with icons for its results, the warnings `METHOD`
 must surface, and a footer with the build, the sources and the
 disclaimer, in one look for every route since 2026-12-10 (a `HOLDNOTE`
-masthead with the mode's icon, ruled section heads, an icon per line;
+masthead with the mode's icon, ruled section heads, an icon per line, every figure in
+monospace;
 text and symbols only, and no icon, bar or bold marks one item over
 another). The renderer adds no figure the draft lacks and drops no table
 or warning it has; a rule here that a reader must see something is met when

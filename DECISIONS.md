@@ -1706,3 +1706,19 @@ choice is yours"; Next gets ➡️.
 - **Text and symbols only**, so the look is the same on a phone, the web
   and Claude Code; the draft, the checker and "show the tables" are
   unchanged.
+
+## Typography: terminal numbers, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner asked for new typography and chose
+"terminal numbers": every figure in the report prints in monospace
+(`` `0.14%` ``, `` `−0.06` ``, `` `USD 4,781m` `` reads USD `4,781m`), so
+numbers stand out from words and line up in tables. The chat picks the
+font, so weight, spacing and monospace are the only levers.
+
+- **What counts as a figure:** a percentage, a pp gap, a decimal, a
+  thousands figure, an amount in m/bn/x, and a range of them (`15.2–24.0%`).
+- **What stays plain:** years, dates, small counts, index names
+  (S&P 500), ISINs, headings, the Next line and the footer.
+- **No value changes.** `render.unmono()` takes the backticks off again;
+  the tests compare the report with the draft through it, and a test holds
+  that a second pass adds nothing.
