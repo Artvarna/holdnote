@@ -7,6 +7,7 @@ run (RULES.md rule 15).
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import contract  # noqa: E402
 import render  # noqa: E402
+
+
+class view:  # the report with figures read out of their monospace again
+    report = staticmethod(lambda *a, **k: render.unmono(render.report(*a, **k)))
+    render = staticmethod(lambda *a, **k: render.unmono(render.render(*a, **k)))
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -194,9 +200,9 @@ def test_method_lines_are_required():
 
 
 def test_the_render_names_the_mode_and_keeps_every_row():
-    out = render.render(finder())
+    out = view.render(finder())
     assert "Fund finder" in out
-    assert "> **Found** 4 share classes of 3 funds from 3 issuers" in out
+    assert "> 🔎 **Found** 4 share classes of 3 funds from 3 issuers" in out
     for isin in ("IE00B4L5Y983", "IE00B441G979", "IE00BFY0GT14", "LU0274208692"):
         assert isin in out
 
@@ -224,29 +230,56 @@ def test_a_fund_with_no_dividends_is_not_applicable():
     assert problems(finder(funds=funds)) == []
 
 
-def test_the_report_prints_cards_and_the_tables_view_prints_the_table():
-    cards = render.report(finder())
-    assert "- **Fund B Index One**" not in cards  # issuer named when the fund name lacks it
-    assert "- **Issuer B · Fund B Index One** · Acc · IE00BFY0GT14" in cards
-    assert "TER 0.12% · tracking 2025 −0.06pp · dividend withholding 14.4% (FY to 2026-03)" in cards
-    assert "| Issuer |" not in cards
-    tables = render.report(finder(), tables=True)
-    assert "| Issuer | Fund | ISIN |" in tables
+def test_the_report_prints_a_compact_table_and_the_tables_view_prints_the_full_one():
+    out = view.report(finder())
+    assert "| Fund | 💸 Fee | 🎯 vs index 2025 | 🧾 Div. tax |" in out
+    # Fund A's two share classes share one row; a value that differs names its class
+    assert "| **Issuer A · Fund A Index One** | ▰▰▱▱▱ 0.20% | Dist −0.10 pts · Acc −0.12 pts | 13.8% |" in out
+    assert "| **Issuer B · Fund B Index One** | ▰▱▱▱▱ 0.12% | −0.06 pts | 14.4% |" in out
+    assert "| **Issuer C · Fund C Index One Swap** | ▰▰▰▰▰ 0.45% | +0.08 pts | swap |" in out
+    assert "- Issuer A · Fund A Index One · Dist `IE00B441G979` · Acc `IE00B4L5Y983`" in out
+    assert "*💸 yearly fee · 🎯 2025 gap to the index, after costs · 🧾 dividends lost to foreign tax*" in out
+    assert "| Issuer | Fund | ISIN |" not in out
+    assert "| Issuer | Fund | ISIN |" in view.report(finder(), tables=True)
 
 
-def test_every_value_survives_the_cards_and_a_gap_reads_n_a():
-    cards = render.report(finder())
-    for line in FUNDS[3:7]:
+def test_fee_bars_scale_to_the_highest_ter_and_mark_no_fund():
+    out = view.report(finder())
+    bars = re.findall(r"\| ([▰▱]+) (\S+%) \|", out)
+    assert [ter for _, ter in bars] == ["0.20%", "0.12%", "0.45%"]  # table order, not fee order
+    assert all(len(b) == 5 for b, _ in bars)
+    assert bars[2][0] == "▰" * 5  # the highest fills the bar
+    assert bars[1][0].count("▰") == 1  # 0.12 / 0.45 * 5 = 1
+    rows = [ln for ln in out.splitlines() if ln.startswith("| **")]
+    assert all(ln.count("**") == 2 for ln in rows)  # every name bold alike, nothing else
+
+
+def test_a_short_name_is_the_issuer_when_every_fund_is_issuer_plus_the_index():
+    names = swap(swap(FUNDS, "Fund A Index One", "Issuer A Index One"), "Fund B Index One", "Issuer B Index One")
+    names = swap(names, "Fund C Index One Swap", "Issuer C Index One")
+    out = view.report(finder(funds=names))
+    assert "| **Issuer A** |" in out and "- Issuer C · Acc `LU0274208692`" in out
+
+
+def test_a_gap_shows_new_or_a_dash_with_its_reason_and_the_tables_keep_every_cell():
+    gaps = swap(FUNDS, "| −0.06pp |", "| Not available — launched 2025-06-12 |")
+    gaps = swap(gaps, "| 14.4% (FY to 2026-03) |", "| Not available — annual report not mapped |")
+    out = view.report(finder(funds=gaps))
+    assert "| **Issuer B · Fund B Index One** | ▰▱▱▱▱ 0.12% | new | — |" in out
+    assert "new = too new to measure*" in out
+    assert "*— Issuer B · Fund B Index One div. tax: annual report not mapped*" in out
+    tables = view.report(finder(funds=gaps), tables=True)
+    for line in gaps[3:7]:
         for cell in [c.strip() for c in line.strip("|").split("|")]:
-            if not cell.startswith("Not "):
-                assert cell in cards, cell
-    assert "dividend withholding not comparable (swap)" in cards
-    gaps = swap(FUNDS, "| USD 13,900m (2026-10-31) | 2019-02-28 |",
-                "| Not available — not in the factsheet | Not available — not stated |")
-    out = render.report(finder(funds=gaps))
-    assert "*Ireland · Physical, sampled · n/a: fund size, inception*" in out
-    assert "Not available —" not in out.split("### Not included")[0].split("### Funds")[1]
-    assert "Not available — not stated" in render.report(finder(funds=gaps), tables=True)
+            assert cell in tables, cell
+
+
+def test_every_answer_has_the_header_and_a_finder_says_it_does_not_pick():
+    out = view.report(finder())
+    assert out.splitlines()[0] == "🔎 **HOLDNOTE** · Fund finder · 2026-12-09"
+    assert "🤝 **No pick** — your call" in out
+    assert render._section("Funds") in out and render._section("Not included") in out
+    assert "1 on another index · 1 hedged · names in **\"show the tables\"**" in out
 
 
 def test_the_market_wide_router_sends_finder_questions_to_the_finder():
@@ -314,3 +347,11 @@ def test_a_ledger_reading_has_an_issue_form():
     form = (REPO / ".github" / "ISSUE_TEMPLATE" / "ledger.yml").read_text(encoding="utf-8")
     assert "as printed" in form and "printed page" in form
     assert "ledger.yml" in (REPO / "references" / "fund-finder.md").read_text(encoding="utf-8")
+
+
+def test_the_compact_view_does_not_repeat_what_the_table_says():
+    out = view.report(finder())
+    tables = view.report(finder(), tables=True)
+    assert "*Not available:" not in out and "*Tracking " not in out
+    assert out.splitlines()[0].count(" · ") == 2  # no units: each figure carries its own
+    assert "*Tracking " in tables  # the tables view keeps its caption

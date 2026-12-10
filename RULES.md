@@ -241,15 +241,24 @@ and the run journal keeps. What the user reads is the *report*,
 `scripts/render.py`'s view of that same draft: one status line, the TL;DR,
 every `RESULT` table with icons for its results, the warnings `METHOD`
 must surface, and a footer with the build, the sources and the
-disclaimer. The renderer adds no figure the draft lacks and drops no table
+disclaimer, in one look for every route since 2026-12-10 (one header line with the mode's icon,
+`HOLDNOTE`, the route and the date; an icon per section head; every figure
+in bold, with ▲ or ▼ for the direction of a change, never for good or bad;
+text and symbols only, and no icon, bar or bold marks one item over
+another). The renderer adds no figure the draft lacks and drops no table
 or warning it has; a rule here that a reader must see something is met when
 the report shows it. One exception, since 2026-12-03: a complete portfolio
 answer (Mode C, alone or after Demo, Any broker or Portfolio sync) opens as
 a **story** — a few sentences built only from the draft's cells, exactly as
-printed, with no word of judgement (rule 6) — then every warning, then the
-name of every table, which "show the tables" prints from the same draft
-(`render.py --tables`), never a fresh run. A halt, a brief or any other
-route keeps the tables. "Show proof" prints the draft's `METHOD`, `PROOF` and
+printed, with no word of judgement (rule 6) — then every warning, then how
+many tables it rests on, which "show the tables" prints from the same draft
+(`render.py --tables`), never a fresh run. Since 2026-12-10 every other
+complete answer is a **summary**: the answer box, every gap and warning,
+and only the tables that answer the question (the scorecard of a brief,
+the results of a recap, the reported reasons of a price move, the side by
+side of a head-to-head, the funds of a finder; the first table elsewhere),
+then how many more tables there are, which "show the tables" prints in
+full from the same draft. A halt keeps its tables. "Show proof" prints the draft's `METHOD`, `PROOF` and
 full `SOURCES`. Every report ends with the disclaimer: not financial
 advice, research from public documents.
 

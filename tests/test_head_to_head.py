@@ -15,6 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import contract  # noqa: E402
 import render  # noqa: E402
 
+
+class view:  # the report with figures read out of their monospace again
+    report = staticmethod(lambda *a, **k: render.unmono(render.report(*a, **k)))
+    render = staticmethod(lambda *a, **k: render.unmono(render.render(*a, **k)))
+
 REPO = Path(__file__).resolve().parent.parent
 
 FUND_TLDR = [
@@ -272,17 +277,17 @@ def test_method_lines_are_required():
 
 
 def test_the_render_keeps_both_columns_and_marks_only_results():
-    out = render.render(funds())
+    out = view.render(funds())
     assert "## FFA vs FFB · Fund A (Acc) vs Fund B (Acc)" in out
     assert "Head-to-head" in out
     assert "❌ 0.22%" in out and "✅ 0.20%" in out
     reasoned = funds(score=swap(FUND_SCORECARD, "Met (16.9%)",
                                 "Not available — index factsheet not fetched"))
-    assert "⚪ Not available — index factsheet not fetched" in render.render(reasoned)
+    assert "⚪ Not available — index factsheet not fetched" in view.render(reasoned)
     for name in ("Buffett scorecard", "Side by side", "Overlap", "Shared holdings",
                  "Countries and sectors"):
-        assert f"### {name}" in out
-    assert "> **Overlap** 74.8% shared weight" in out
+        assert render._section(name) in out
+    assert "> 🔗 **Overlap** 74.8% shared weight" in out
 
 
 def test_the_spec_and_routing_name_the_mode():

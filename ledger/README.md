@@ -21,10 +21,11 @@ One row per sub-fund and fiscal year, from its audited annual report.
 | `isins` | every unhedged share-class ISIN of the sub-fund confirmed on an issuer document, space-separated |
 | `fy_end` | the fiscal year's last day |
 | `currency`, `units` | as the statements print them (`1000` for USD'000) |
-| `dividend_income` | gross dividend income: the Operating income note's dividend line (iShares) or the statement's Dividend income line (SSGA) |
-| `withholding_tax` | the Taxation note's "Non-reclaimable overseas income withholding tax" (iShares) or "Withholding tax on investment income" (SSGA), without the minus sign |
+| `dividend_income` | gross dividend income, from the line `lines` names |
+| `withholding_tax` | the withholding line `lines` names, without the minus sign |
 | `net_assets_open`, `net_assets_close` | net assets attributable to holders at the start and end of the year |
 | `source_url`, `pages` | the report and the printed pages each figure was read from |
+| `lines` | the statement or note and the line names each figure was read from, as printed (`Statement of Operations: Dividend Income, Taxation`) |
 | `published`, `retrieved` | the report's date (`YYYY-MM-DD`, `YYYY-MM` where only the month is printed, or `not stated`) and the reading's |
 
 Rate = withholding ÷ dividends; drag = withholding ÷ the average of the two
@@ -40,4 +41,9 @@ Difference = fund − index, at the coarser of the two precisions.
 ## Adding a row
 
 Read the figure from the issuer's own document, add the row, run `python3
-scripts/ledger.py check`, and open a pull request naming the document.
+scripts/ledger.py check`, and open a pull request naming the document. Edit
+the CSV with a csv-aware tool: `lines` holds commas and is quoted. A new
+withholding row also gets its line in the README and in
+`references/fund-finder.md` → What the ledger holds, by fund name; the
+tests fail until it does. `python3 scripts/ledger.py table` prints every
+row's cells.

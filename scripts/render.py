@@ -4,8 +4,11 @@
 
 The draft is the strict RULES.md Part IV output: six sections, checked by
 scripts/check_output.py, kept in the run journal, quoted by "show proof".
-This script turns it into the chat view, the same way every time: one status
-line, the TL;DR in a box, every RESULT table under its own heading with
+This script turns it into the chat view, the same way every time, in the
+"clean" look (chosen 2026-12-10): one header line with the
+mode's icon, the route and the date, the TL;DR in a box with an icon per
+label, an icon per section head, figures in bold with ▲/▼ on changes,
+every RESULT table under its own heading with
 icons for results, real warnings on one line, and a footer with the build,
 the sources and the disclaimer. It adds no figure the draft lacks and drops
 no table or warning the draft has. RULES.md v17.
@@ -33,8 +36,7 @@ for folder in (HERE, HERE.parent / "tests"):
 
 import contract  # noqa: E402
 
-DISCLAIMER = ("Not financial advice. Research from public documents; check the originals "
-              "before acting.")
+DISCLAIMER = "Not financial advice · built from public documents; check the originals."
 
 # What the line under the title calls each route (RULES.md Part IV, Mode line)
 MODE_LABELS = {
@@ -48,6 +50,60 @@ MODE_LABELS = {
     "Earnings recap": "Earnings recap", "Head-to-head": "Head-to-head",
     "Fund finder": "Fund finder",
 }
+# The look (2026-12-10, "clean"). One header line with the mode's icon, the
+# answer box, then sections headed by an icon each. Decoration only: no icon
+# or bar ever marks one row over another (RULES.md rule 6).
+MODE_ICONS = {
+    "Why it moved": "🧭", "Stock brief": "📈", "Quick brief": "⚡", "Fund brief": "📘",
+    "Buffett checklist": "🎩", "Market": "🌐", "Index construction": "🧱",
+    "Portfolio": "💼", "Synthetic portfolio": "🧪", "Earnings recap": "📊",
+    "Head-to-head": "🆚", "Fund finder": "🔎", "Thesis journal": "📝",
+    "Decision Mirror": "🪞", "Thesis Watchdog": "🐕",
+}
+TLDR_ICONS = {
+    "Scorecard": "🎩", "Changed": "🔁", "Red flags": "🚩", "Filters": "🧰", "Position": "📍",
+    "Thesis": "📝", "Results": "📊", "Estimates": "🗒️", "Outlook": "🔭", "Overlap": "🔗",
+    "Found": "🔎", "TER range": "💸",
+}
+SECTION_ICONS = {
+    "Buffett scorecard": "🎩", "Graham lens": "🔍", "Key numbers": "🔢", "What changed": "🔁",
+    "Red flags": "🚩", "Segments": "🧩", "Buffett notes": "📝", "Side by side": "🆚",
+    "Overlap": "🔗", "Shared holdings": "🧷", "Countries and sectors": "🌍", "Funds": "📋",
+    "Not included": "➖", "Move": "🧭", "Reported reasons": "🗞️", "Dated events": "📅",
+    "Management said": "🎙️", "Results": "📊", "Estimates": "🗒️", "Allocation": "⚖️",
+    "Holdings": "📦", "Look-through": "🔬", "Hidden bets": "🕵️", "Countries": "🌍",
+    "Sectors": "🏭", "Currencies": "💱", "Stocks": "📈", "Thesis": "📝", "Tripwires": "🪤",
+    "Trades": "🧾", "Twin": "🪞", "Against estimates": "📐", "Company outlook": "🔭",
+    "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
+    "Contribution": "🧮", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
+}
+# The summary (2026-12-10): the report shows the answer box and only the
+# tables that answer the question; the rest wait behind "show the tables",
+# which prints every table from the same draft. Routes not listed show
+# their first table. None = every table (already short).
+SUMMARY_TABLES = {
+    "Stock brief": ["Buffett scorecard"],
+    "Quick brief": None,
+    "Buffett checklist": ["Four filters", "Your position"],
+    "Head-to-head": ["Side by side"],
+    "Earnings recap": ["Results"],
+    "Why it moved": ["Reported reasons"],
+    "Fund finder": ["Funds", "Not included"],
+}
+# Routes that answer "which one?": the report says out loud that Holdnote does not pick
+NO_PICK_MODES = {"Fund finder", "Head-to-head"}
+
+
+def _icon(mode: str) -> str:
+    label = MODE_LABELS.get(mode, mode.split(" + ")[0].split(" (")[0]) or "Holdnote"
+    return next((v for k, v in MODE_ICONS.items() if label.startswith(k)), "📒")
+
+
+def _section(name: str) -> str:
+    icon = SECTION_ICONS.get(name, "")
+    return f"### {icon} {name}" if icon else f"### {name}"
+
+
 # Tables whose rows are sentences read as a list on a phone: (lead column,
 # main column, columns after it). Every cell is kept; only the shape changes.
 LIST_TABLES = {
@@ -110,23 +166,29 @@ def _title(text: str, mode: str) -> str:
     return f"## {names.get(mode.split(' + ')[0], mode or 'Holdnote')}"
 
 
-def _status(sections: dict[str, str], mode: str) -> str:
-    """One quiet line under the title: what ran, as of when, in what units.
+def _date_note(sections: dict[str, str]) -> list[str]:
+    """A note the draft puts on its date (a demo's frozen snapshot), under the title."""
+    note = _field(sections.get("CONTEXT", ""), "Data as of").partition(" · ")[2]
+    return [f"*{note}*"] if note else []
 
-    A complete run needs no badge; only a stop is announced, and first."""
+
+def _header(sections: dict[str, str], mode: str, units: bool = True) -> str:
+    """The first line: 🔎 **HOLDNOTE** · route · as of · units. A complete run
+    needs no badge; only a stop is announced, on the line under it."""
     status = sections.get("STATUS", "").strip()
     context = sections.get("CONTEXT", "")
     asof = _field(context, "Data as of")
     # The units' first clause only. The full field stays in the draft, which
     # "show proof" prints.
-    units = (_field(context, "Currency / units") or _field(context, "Currency/units"))
+    units = (_field(context, "Currency / units") or _field(context, "Currency/units")) if units else ""
     units = units.split(";")[0].split(" · ")[0].strip()
     label = MODE_LABELS.get(mode, mode.split(" + ")[0].split(" (")[0])
-    bits = [b for b in (label, f"data as of {asof}" if asof else "", units) if b]
-    line = "*" + " · ".join(bits) + "*" if bits else ""
+    date, _, note = asof.partition(" · ")  # a note on the date gets its own line
+    bits = [b for b in (f"{_icon(mode)} **HOLDNOTE**", label, date, units) if b]
+    line = " · ".join(bits)
     if not status.lower().startswith("complete"):
         stop = f"⛔ **Stopped** · {status.removeprefix('Halted - ').removeprefix('halted - ')}"
-        return stop + ("  \n" + line if line else "")
+        return line + "  \n" + stop
     return line
 
 
@@ -210,7 +272,7 @@ def _as_list(name: str, lines: list[str]) -> list[str]:
 # The fund finder's Funds table has eleven columns: on a phone each row is a
 # card instead (references/fund-finder.md -> How it reads). Every cell is
 # kept, in the table's order; "show the tables" prints the table itself.
-FINDER_CARD_COLUMNS = ["Issuer", "Fund", "ISIN"]
+FINDER_COLUMNS = ["Issuer", "Fund", "ISIN"]
 
 
 _SHORT = {"Not comparable — swap-based": "not comparable (swap)",
@@ -224,40 +286,162 @@ def _short(cell: str) -> str:
     return "n/a" if cell.startswith("Not available") or cell in ("", "—") else cell
 
 
-def _fund_cards(lines: list[str]) -> list[str]:
+BAR = 15  # cells in a fee bar: the highest TER in the table fills it
+
+
+def _bar(value: str, top: Decimal, size: int = BAR) -> str:
+    """▰▰▰▱▱ for a TER, scaled to the table's highest. Length only: no colour,
+    no mark, and the rows keep the table's order (RULES.md rule 6)."""
+    try:
+        v = Decimal(value.rstrip("%"))
+    except InvalidOperation:
+        return ""
+    if top <= 0:
+        return ""
+    full = max(1, int((v / top * size).to_integral_value())) if v > 0 else 0
+    return "▰" * full + "▱" * (size - full)
+
+
+def _why(cell: str) -> str:
+    """A gap with its reason, short: `n/a (launched 2026-05-07)`."""
+    if cell in _SHORT:
+        return _SHORT[cell]
+    if cell.startswith("Not available — "):
+        return f"n/a ({cell.removeprefix('Not available — ')})"
+    return _short(cell)
+
+
+def _per_class(rows: list[list[str]], get, h: str, show=_short) -> str:
+    """One value when every share class prints the same, else each with its class."""
+    vals = [(show(get(r, h)), get(r, "Class")) for r in rows]
+    if len({v for v, _ in vals}) == 1:
+        return vals[0][0]
+    return " · ".join(f"{c}: {v}" for v, c in vals)
+
+
+def _fund_table(lines: list[str]) -> list[str]:
+    """The fund finder's Funds table, compact: one row per fund with its fee
+    (and a bar scaled to the highest fee), tracking and dividend withholding;
+    a legend; any gap's reason; then each fund's ISINs by share class.
+    Domicile, size and the rest stay in "show the tables". Funds keep the
+    table's order: issuer, fund, ISIN (RULES.md rule 6)."""
     header, body = _cells(lines[0]), [_cells(ln) for ln in lines[1:]]
     body = [r for r in body if not set("".join(r)) <= set("-: ")]
     col = {h: i for i, h in enumerate(header)}
+    get = lambda r, h: r[col[h]] if h in col and col[h] < len(r) else ""  # noqa: E731
+    if body and get(body[0], "Issuer") == "None":
+        return ["- None found"]
     tracking = next((h for h in header if h.startswith("Tracking difference")), "")
-    out: list[str] = []
+    year = tracking.removeprefix("Tracking difference").strip()
+    ters = []
     for r in body:
-        get = lambda h: r[col[h]] if h in col and col[h] < len(r) else ""  # noqa: E731
-        if get("Issuer") == "None":
-            out.append("- None found")
-            continue
-        name = get("Fund")
-        if not name.lower().startswith(get("Issuer").lower()):
-            name = f"{get('Issuer')} · {name}"
-        costs = [f"TER {_short(get('TER'))}",
-                 f"{tracking.replace('Tracking difference', 'tracking')} {_short(get(tracking))}",
-                 f"dividend withholding {_short(get('Dividend withholding'))}"]
-        facts, missing = [], []
-        for label, h in (("domicile", "Domicile"), ("replication", "Replication"),
-                         ("fund size", "Fund size"), ("inception", "Inception")):
-            if _short(get(h)) == "n/a":
-                missing.append(label)
+        try:
+            ters.append(Decimal(get(r, "TER").rstrip("%")))
+        except InvalidOperation:
+            pass
+    top = max(ters) if ters else Decimal(0)
+    groups: list[list[list[str]]] = []
+    for r in body:
+        if groups and (get(groups[-1][0], "Issuer"), get(groups[-1][0], "Fund")) == (get(r, "Issuer"), get(r, "Fund")):
+            groups[-1].append(r)
+        else:
+            groups.append([r])
+    # Every fund tracks the same index, so when each name is "issuer + one
+    # shared rest" the issuer alone names it.
+    rests = {get(g[0], "Fund")[len(get(g[0], "Issuer")):].strip()
+             for g in groups if get(g[0], "Fund").lower().startswith(get(g[0], "Issuer").lower())}
+    by_issuer = len(rests) == 1 and all(
+        get(g[0], "Fund").lower().startswith(get(g[0], "Issuer").lower()) for g in groups)
+    issuers = [get(g[0], "Issuer") for g in groups]
+    by_issuer = by_issuer and len(set(issuers)) == len(issuers)
+
+    def name(g):
+        f, i = get(g[0], "Fund"), get(g[0], "Issuer")
+        if by_issuer:
+            return i
+        return f if f.lower().startswith(i.lower()) else f"{i} · {f}"
+
+    def cell(raw: str, kind: str) -> tuple[str, str]:
+        """(what the table shows, the reason behind a — if any)."""
+        if raw == "Not comparable — swap-based":
+            return "swap", ""
+        if raw == "Not applicable — no dividend income":
+            return "no dividends", ""
+        if raw.startswith("Not available"):
+            why = raw.removeprefix("Not available").lstrip(" —")
+            return ("new", "") if why.startswith("launched") else ("—", why or "not available")
+        if kind == "td" and raw.endswith("pp"):
+            return raw[:-2] + " pts", ""
+        if kind == "wht":
+            return raw.split(" (FY")[0], ""
+        return raw, ""
+
+    rows, gaps, used_new = [], [], False
+    for g in groups:
+        out_cells = [f"**{name(g)}**"]
+        ter = _per_class(g, get, "TER")
+        bar = _bar(ter, top, 5) if " (" not in ter and ": " not in ter else ""
+        out_cells.append(f"{bar} {ter}".strip())
+        for h, kind, label in ((tracking, "td", f"tracking {year}"),
+                               ("Dividend withholding", "wht", "div. tax")):
+            vals = [(cell(get(r, h), kind), get(r, "Class")) for r in g]
+            if len({v for (v, _), _ in vals}) == 1:
+                (shown, why), _ = vals[0]
             else:
-                facts.append(f"since {get(h)}" if h == "Inception" else get(h))
-        tail = " · ".join(facts)
-        if missing:
-            tail += (" · " if tail else "") + "n/a: " + ", ".join(missing)
-        out += [f"- **{name}** · {get('Class')} · {get('ISIN')}  ",
-                "  " + " · ".join(costs) + "  ",
-                f"  *{tail}*"]
+                shown = " · ".join(f"{c} {v}" for (v, _), c in vals)
+                why = "; ".join(f"{c}: {w}" for (_, w), c in vals if w)
+            used_new = used_new or "new" in shown.split()
+            if why:
+                gaps.append(f"{name(g)} {label}: {why}")
+            out_cells.append(shown)
+        rows.append(out_cells)
+    out = [_row(["Fund", "💸 Fee", f"🎯 vs index {year}", "🧾 Div. tax"]), _row(["---"] * 4)]
+    out += [_row(r) for r in rows]
+    legend = ["💸 yearly fee", f"🎯 {year} gap to the index, after costs",
+              "🧾 dividends lost to foreign tax"]
+    if used_new:
+        legend.append("new = too new to measure")
+    out += ["", "*" + " · ".join(legend) + "*" + ("  " if gaps else "")]
+    if gaps:
+        out.append("*— " + " · ".join(gaps) + "*")
+    out += ["", "**🔖 ISINs**", ""]
+    for g in groups:
+        out.append(f"- {name(g)} · " + " · ".join(f"{get(r, 'Class')} `{get(r, 'ISIN')}`" for r in g))
     return out
 
 
-def _result(result: str, cards: bool = True) -> list[str]:
+# How a reason left a candidate out, in a word or two (the compact view).
+_LEFT_OUT = (("Different index", "on another index"), ("Hedged", "hedged"),
+             ("Not UCITS", "not UCITS"), ("Not exchange-traded", "not exchange-traded"),
+             ("Closing or merging", "closing or merging"), ("Not confirmed", "not confirmed"),
+             ("Not briefed this run", 'not checked yet, say "continue"'))
+
+
+def _left_out(lines: list[str]) -> list[str]:
+    """The finder's Not included table as one line of counts by reason."""
+    header, body = _cells(lines[0]), [_cells(ln) for ln in lines[1:]]
+    body = [r for r in body if not set("".join(r)) <= set("-: ")]
+    ri = header.index("Reason") if "Reason" in header else len(header) - 1
+    counts: dict[str, int] = {}
+    for r in body:
+        reason = r[ri] if ri < len(r) else ""
+        if reason in ("", "—", "None") or r[0] == "None":
+            continue
+        word = next((w for k, w in _LEFT_OUT if reason.startswith(k)), reason)
+        counts[word] = counts.get(word, 0) + 1
+    if not counts:
+        return ["*none*"]
+    later = 'not checked yet, say "continue"'  # the one with an action goes last
+    counts = dict(sorted(counts.items(), key=lambda kv: kv[0] == later))
+    return [" · ".join(f"{n} {w}" for w, n in counts.items())
+            + ' · names in **"show the tables"**']
+
+
+def _result(result: str, cards: bool = True, finder: bool = False,
+            keep: list[str] | None = None, hidden: list[str] | None = None) -> list[str]:
+    """Every RESULT table under its heading; with `keep`, only those named
+    (the first one when `keep` is empty), the rest counted in `hidden`."""
+    shown = 0
     lines = result.splitlines()
     out: list[str] = []
     tldr: list[str] = []
@@ -270,13 +454,24 @@ def _result(result: str, cards: bool = True) -> list[str]:
             continue
         if line.startswith(TLDR_LABELS) and not nxt.startswith("|"):
             label, rest = line.split(":", 1)
-            tldr.append(f"> **{label}** {rest.strip()}")
+            icon = TLDR_ICONS.get(label.strip(), "▸")
+            tldr.append(f"> {icon} **{label}** {rest.strip()}")
             i += 1
             continue
         if nxt.startswith("|"):
             name, sub = _heading(line)
-            out += ["", f"### {name}"]
-            if sub:
+            if keep is not None and not (name in keep or (not keep and shown == 0)):
+                j = i + 1
+                while j < len(lines) and lines[j].strip().startswith("|"):
+                    j += 1
+                if hidden is not None:
+                    hidden.append(name)
+                i = j
+                continue
+            shown += 1
+            out += ["", _section(name)]
+            compact = cards and _cells(nxt)[:3] == FINDER_COLUMNS or (cards and name == "Not included")
+            if sub and not compact:  # the compact view says it already
                 out.append(f"*{sub[0].upper() + sub[1:]}*")
             out.append("")
             j = i + 1
@@ -284,8 +479,10 @@ def _result(result: str, cards: bool = True) -> list[str]:
             while j < len(lines) and lines[j].strip().startswith("|"):
                 block.append(lines[j])
                 j += 1
-            if cards and name == "Funds" and _cells(block[0])[:3] == FINDER_CARD_COLUMNS:
-                out += _fund_cards(block)
+            if cards and name == "Funds" and _cells(block[0])[:3] == FINDER_COLUMNS:
+                out += _fund_table(block)
+            elif cards and name == "Not included" and finder:
+                out += _left_out(block)
             elif name in LIST_TABLES:
                 out += _as_list(name, block)
             else:
@@ -294,7 +491,10 @@ def _result(result: str, cards: bool = True) -> list[str]:
             continue
         if nxt == "none":  # a heading with nothing under it, as the spec prints it
             name, sub = _heading(line)
-            out += ["", f"### {name}", "", "*none*"]
+            if keep is not None and name not in keep:
+                i += 2
+                continue
+            out += ["", _section(name), "", "*none*"]
             i += 2
             continue
         out += ["", line]
@@ -337,9 +537,9 @@ def _footer(sections: dict[str, str]) -> str:
         sources = "your export only"
     else:
         rows = [ln for ln in body if ln.startswith("|")][2:] or [ln for ln in body if ln.startswith("- ")]
-        sources = f"{len(rows)} sources" if rows else "no sources"
+        sources = _count(len(rows), "source") if rows else "no sources"
     parts = [f"Build {build.group(1).strip()}" if build else "", sources,
-             'say **"show proof"** for method, working and sources']
+             '**"show proof"** for the working']
     return "*" + " · ".join(p for p in parts if p) + "*"
 
 
@@ -378,32 +578,142 @@ def _missing(context: str) -> str:
     return f"*Not available: {missing}*"
 
 
-def render(text: str, cards: bool = True) -> str:
+# Numbers, bold with arrows (chosen 2026-12-10): every figure in bold; a
+# change carries ▲ or ▼ in place of its sign. A figure is a percentage, a pp
+# or pts gap, a decimal, a thousands figure, an amount in m/bn/x/million, a
+# range of them, or a table cell that is a whole number. Years, dates,
+# counts in prose, names (S&P 500, Item 2.02), ISINs and code stay plain.
+# The arrows show direction only, never good or bad (RULES.md rule 6), and
+# `plain()` reads every value back exactly as a sign and digits.
+FIGURE = re.compile(
+    r"(?<![\w`.,/−+\-])(?<!Item )(?<!item )"  # 8-K Item 2.02 is a name, not a figure
+    r"(?:[−+]|-(?=\d))?[€$£]?"
+    r"(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+"
+    r"|\d+(?:–\d+)?(?=\s?(?:%|pp|pts|bn\b|m\b|x\b|million\b|billion\b)))"
+    r"(?:–\d+(?:\.\d+)?)?"  # a range, 15.2–24.0%, stays one figure
+    r"(?:%|pp|bn\b|m\b|x\b)?"
+    r"(?![\w`%*]|[.,/]\d|-\d)")  # a full stop or comma after a figure is fine
+PLAIN_LINES = ("#", "➡️", "🔖", "---", "| ---")
+# A table cell that is only a whole number (300, -40), but not a lone year
+WHOLE = re.compile(r"(?!(?:19|20)\d\d$)[−+\-]?\d+")
+# Table columns whose signed numbers are changes, so they get an arrow
+CHANGE_COLUMN = re.compile(r"Change|Difference|QoQ|YoY|Period %|vs ", re.IGNORECASE)
+MINUS = "−"
+
+
+def _figure(s: str, after: str = "", change: bool = False, bold: bool = True) -> str:
+    """One figure styled: ▲ **20.0%**, ▼ **0.09** pts, **−40**, **1,200**."""
+    sign = s[0] if s[:1] in "+−-" else ""
+    body = s[len(sign):]
+    wrap = (lambda x: f"**{x}**") if bold else (lambda x: x)
+    zero = not re.search(r"[1-9]", body)
+    if sign and not zero and (change or sign == "+" or body.endswith(("%", "pp"))
+                              or after.startswith(" pts")):
+        return f"{'▲' if sign == '+' else '▼'} {wrap(body)}"
+    return wrap((MINUS if sign and sign in "−-" else sign) + body)
+
+
+def _style_text(text: str, bold: bool, change: bool = False) -> str:
+    return FIGURE.sub(lambda m: _figure(m.group(0), m.string[m.end():], change, bold), text)
+
+
+def _style(line: str, change_cols: set[int] | None = None) -> str:
+    """One line with every figure bold and every change arrowed, outside
+    code and without nesting bold inside bold."""
+    if line.lstrip().startswith(PLAIN_LINES):
+        return line
+    if line.startswith("|"):  # a table row: style cell by cell, knowing its column
+        cells = line.split("|")
+        out = []
+        for i, c in enumerate(cells):
+            change = bool(change_cols) and i in change_cols
+            v = c.strip()
+            if WHOLE.fullmatch(v):
+                out.append(f" {_figure(v, change=change)} ")
+            else:
+                out.append(_style_line(c, change))
+        return "|".join(out)
+    return _style_line(line)
+
+
+def _style_line(line: str, change: bool = False) -> str:
+    code = line.split("`")
+    for i in range(0, len(code), 2):  # even parts are outside backticks
+        strong = code[i].split("**")
+        for j in range(len(strong)):  # odd parts are already bold: arrows only
+            strong[j] = _style_text(strong[j], bold=j % 2 == 0, change=change)
+        code[i] = "**".join(strong)
+    return "`".join(code)
+
+
+def plain(text: str) -> str:
+    """The report with its figures as plain signs and digits again (for
+    tests and anything that compares the report with the draft's cells).
+    A minus prints as −, whichever dash the draft used."""
+    def back(m: re.Match) -> str:
+        arrow, inner = m.group(1), m.group(2)
+        if not re.fullmatch(r"[−+\-]?[€$£]?\d[\d,.–]*(?:%|pp|bn|m|x)?", inner):
+            return m.group(0)
+        return ({"▲ ": "+", "▼ ": MINUS}.get(arrow or "", "")) + inner
+    text = re.sub(r"(▲ |▼ )?\*\*([^*\n]+?)\*\*", back, text)
+    text = re.sub(r"(▲ |▼ )([\d€$£][^\s|*]*)",
+                  lambda m: ({"▲ ": "+", "▼ ": MINUS}[m.group(1)] + m.group(2)), text)
+    return re.sub(r"(?<![\w\d.,/-])-(?=\d)", MINUS, text)
+
+
+unmono = plain  # the earlier name, kept for the tests
+
+
+def _monos(lines: list[str]) -> list[str]:
+    out, change_cols = [lines[0]], None
+    for k, ln in enumerate(lines[1:], start=1):
+        nxt = lines[k + 1] if k + 1 < len(lines) else ""
+        if ln.startswith("|") and nxt.startswith("| ---"):  # a header row
+            change_cols = {i for i, c in enumerate(ln.split("|")) if CHANGE_COLUMN.search(c)}
+            out.append(ln)
+            continue
+        if not ln.startswith("|"):
+            change_cols = None
+        out.append(_style(ln, change_cols))
+    return out
+
+
+def render(text: str, cards: bool = True, summary: bool = False) -> str:
     sections = contract.split_sections(text)
     result = sections.get("RESULT", "")
     mode = re.search(r"^\s*Mode:\s*(.+)$", result, re.MULTILINE)
     mode = mode.group(1).strip() if mode else ""
-    out = [_title(text, mode)]
-    status = _status(sections, mode)
-    if status:
-        out.append(status)
+    # A finder's compact table puts each unit on its figure and each gap's
+    # reason under the table, so the units and "Not available" would repeat.
+    finder_cards = cards and mode.split(" + ")[0] == "Fund finder"
+    out = [_header(sections, mode, units=not finder_cards), _title(text, mode), *_date_note(sections)]
     lede = _lede(sections, mode)
     if lede:
         out += ["", lede]
-    missing = _missing(sections.get("CONTEXT", ""))
+    missing = "" if finder_cards else _missing(sections.get("CONTEXT", ""))
     if missing:
         out += ["", missing]
     if result.strip():
-        out += _result(result, cards)
+        label = MODE_LABELS.get(mode, mode.split(" + ")[0].split(" (")[0])
+        keep = SUMMARY_TABLES.get(label, []) if summary else None
+        hidden: list[str] = []
+        out += _result(result, cards, finder=mode.split(" + ")[0] == "Fund finder",
+                       keep=keep, hidden=hidden)
+        if hidden:
+            out += ["", f"*{_count(len(hidden), 'more table').capitalize()}"
+                        f" · say **\"show the tables\"***"]
     else:
         out += ["", "Nothing was printed because a check stopped the run; "
                     'say **"show proof"** to see which check and why.']
     warnings = _warnings(sections.get("METHOD", ""))
     if warnings:
-        out += ["", "#### ⚠️ Check before relying on this", ""] + [f"- {w}" for w in warnings]
+        out += ["", "### ⚠️ Check first", ""] + [f"- {w}" for w in warnings]
+    if mode.split(" + ")[0] in NO_PICK_MODES:
+        out += ["", "🤝 **No pick** — your call"]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
-        out += ["", f"**Next** · {nxt}"]
+        out += ["", f"➡️ **Next** · {nxt}"]
+    out = _monos(out)
     out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(out).rstrip() + "\n"
 
@@ -523,15 +833,15 @@ def story(text: str) -> str | None:
     else:
         money = "This portfolio" if c.demo else "Your portfolio"
     if c.companies:
-        lines.append(f"{money} is spread across **{c.companies:,} companies**, through {what}.")
+        lines.append(f"🧺 {money} is spread across **{c.companies:,} companies**, through {what}.")
     else:
-        lines.append(f"{money} is held in {what}.")
+        lines.append(f"🧺 {money} is held in {what}.")
 
     # 2. The biggest company, and every route to it
     if c.rows:
         top, cells, total_pct = c.rows[0]
         routes = [(col, cell) for col, cell in zip(c.columns, cells) if cell not in ("-", "—", "")]
-        lead = f"The biggest company is **{name(top)} at {total_pct:.2f}%**."
+        lead = f"🏢 The biggest company is **{name(top)} at {total_pct:.2f}%**."
         owner = "It is owned" if c.demo else "You own it"
         if len(routes) > 1:
             lead += (f" {owner} {NUMBER_WORDS[len(routes)] if len(routes) < 11 else len(routes)}"
@@ -545,7 +855,7 @@ def story(text: str) -> str | None:
         if rest:
             first, *more = rest
             n0, v0 = first.rsplit(" ", 1)
-            nxt = f"Next is **{n0} at {v0}**"
+            nxt = f"🏙️ Next is **{n0} at {v0}**"
             lines.append(nxt + (f", then {_list(more)}." if more else "."))
         if c.partial:
             lines.append("*" + ("Some funds could not be looked through" if "NOT LOOKED" in
@@ -553,7 +863,7 @@ def story(text: str) -> str | None:
                          + ", so each company's real share is at least this.*")
 
     # 3. Where and what
-    for table, label in (("Countries", "By country"), ("Sectors", "By sector")):
+    for table, label in (("Countries", "🌍 By country"), ("Sectors", "🏭 By sector")):
         if card._available(t, table):
             top3 = _top_named(t[table], 3)
             if top3:
@@ -564,8 +874,7 @@ def story(text: str) -> str | None:
     # 4. Overlap between funds, in the spec's own meaning of shared weight
     if c.overlap:
         pair, n, shared = c.overlap
-        lines.append(f"{pair} share {int(n):,} companies; **{shared:.2f}%** of each fund "
-                     "is the same companies.")
+        lines.append(f"🔗 {pair} share {int(n):,} companies, **{shared:.2f}%** of each fund.")
 
     # 5. Each holding against its target, as the Allocation prints them
     if alloc and c.holdings:
@@ -577,17 +886,14 @@ def story(text: str) -> str | None:
             if r[ti].lower() == "total" or r[wi] in ("", "-"):
                 continue
             target = r[gi] if gi is not None and r[gi] not in ("", "-", "—") else ""
-            bits.append(f"{r[ti]} {r[wi]}%" + (f" (target {target})" if target else ""))
+            bits.append(f"{r[ti]} {r[wi]}%" + (f" (target {target}%)" if target else ""))
         if len(bits) > HOLDINGS_SHOWN:
             more = len(bits) - HOLDINGS_SHOWN
             bits = bits[:HOLDINGS_SHOWN] + [f"{more} more in Allocation"]
         if bits:
-            lines.append("By holding: " + " · ".join(bits) + ".")
+            lines.append("⚖️ By holding: " + " · ".join(bits) + ".")
 
-    sections_out = [_title(text, mode)]
-    status = _status(sections, mode)
-    if status:
-        sections_out.append(status)
+    sections_out = [_header(sections, mode), _title(text, mode), *_date_note(sections)]
     missing = _missing(sections.get("CONTEXT", ""))
     if missing:
         sections_out += ["", missing]
@@ -597,22 +903,23 @@ def story(text: str) -> str | None:
     if warnings:
         sections_out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "")
                                 for i, w in enumerate(warnings)]
-    names = list(t)
-    sections_out += ["", f"*The tables: {', '.join(names)} · say **\"show the tables\"***"]
+    sections_out += ["", f"*{_count(len(t), 'table').capitalize()} behind this · say **\"show the tables\"***"]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
-        sections_out += ["", f"**Next** · {nxt}"]
+        sections_out += ["", f"➡️ **Next** · {nxt}"]
+    sections_out = _monos(sections_out)
     sections_out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(sections_out).rstrip() + "\n"
 
 
 def report(text: str, tables: bool = False) -> str:
-    """What the user reads: the story where one applies, else every table."""
+    """What the user reads: the story where one applies, else the summary;
+    with `tables`, every table in full."""
     if not tables:
         told = story(text)
         if told:
             return told
-    return render(text, cards=not tables)
+    return render(text, cards=not tables, summary=not tables)
 
 
 def main(argv: list[str]) -> int:

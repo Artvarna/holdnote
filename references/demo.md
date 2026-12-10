@@ -59,7 +59,7 @@ whether they read on:
    file-sending tool, else its outputs folder). One line with them:
    `This is a made-up demo portfolio. Here's what Holdnote found, and how it did against a lazy twin who just bought an index fund:`
 2. **The report**: print the script's output as it is — a short story,
-   the tables named at its end. "Show the tables" reruns the same command
+   a count of its tables at its end. "Show the tables" reruns the same command
    with `--show-tables`.
 3. **One closing line**:
    `Want yours? Attach your broker's export or a screenshot and ask "what do I own?" or "me vs my lazy twin". Say "make a card" to get these images for your own portfolio.`

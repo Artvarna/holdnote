@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 import contract  # noqa: E402
 import demo  # noqa: E402
+import render  # noqa: E402
 import fund_holdings as fh  # noqa: E402
 
 DATA = REPO / "demo" / "data"
@@ -125,16 +126,15 @@ def test_demo_prints_a_report_that_passes_the_contract(run):
     code, out, draft = run()
     assert code == 0, out
     assert contract.output_problems(draft) == []
-    assert out.startswith("## Demo portfolio\n")
+    assert out.splitlines()[1] == "## Demo portfolio"
     assert "demo snapshot, frozen — not today's prices" in out
-    # The story names every table it carries; "show the tables" prints them
-    names = out.split("*The tables: ", 1)[1].split(" · ", 1)[0].split(", ")
-    assert names == demo.DEFAULT
+    # The story counts the tables it carries; "show the tables" prints them
+    assert f"*{render._count(len(demo.DEFAULT), 'table').capitalize()} behind this" in out
     assert "Currencies" not in out
     _, tables, _ = run("--show-tables")
     for table in demo.DEFAULT:
         assert f" {table}\n" in tables
-    assert "Not financial advice." in out
+    assert "Not financial advice" in out
     assert 'say "set up Holdnote"' in out
 
 
@@ -159,7 +159,7 @@ def test_lookthrough_counts_a_stock_held_directly_and_through_funds(run):
 
 def test_hidden_bets_show_what_no_single_holding_does(run):
     _, out, draft = run("--show-tables")
-    assert "### Hidden bets" in out
+    assert render._section("Hidden bets") in out
     tables = contract.result_tables(contract.split_sections(draft)["RESULT"])
     rows = next(v for k, v in tables.items() if k.startswith("Hidden bets"))
     amazon = next(r for r in rows if r[0].startswith("Amazon"))
@@ -198,14 +198,14 @@ def test_draft_keeps_full_sources_and_proof_while_report_shows_one_line(run):
 def test_tables_can_be_picked_and_proof_shown(run):
     code, out, draft = run("--tables", "Holdings", "--proof")
     assert code == 0, out
-    assert "### Holdings" in out and "Allocation" not in out.split("---")[0].split("Holdings", 1)[0]
+    assert render._section("Holdings") in out and "Allocation" not in out.split("---")[0].split("Holdings", 1)[0]
     assert "Tables: Holdings (demo, asked: Holdings)" in draft
 
 
 def test_all_tables(run):
     code, out, _ = run("--tables", "all", "--show-tables")
     assert code == 0, out
-    assert "### Currencies" in out
+    assert render._section("Currencies") in out
 
 
 def test_a_report_for_another_portfolio_is_refused(run, tmp_path, monkeypatch):

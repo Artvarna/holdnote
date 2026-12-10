@@ -67,6 +67,32 @@ the checked tables; say **"show the tables"** for the tables themselves.
 Every report ends with one line of sources; say **"show proof"** for the
 full evidence: every source, its date, and the arithmetic behind each figure.
 
+### What an answer looks like
+
+Every answer has the same clean shape: one header line, the answer in a
+box, then short sections with an icon each. Numbers print in bold, and a
+change shows ▲ or ▼ for its direction. It is plain text, so it reads the same on a phone, on the
+web and in Claude Code. A fund finder, cut short:
+
+```
+🔎 HOLDNOTE · Fund finder · 2026-12-10
+## FTSE All-World · UCITS ETFs tracking it
+> 🔎 Found 6 share classes of 4 funds from 4 issuers
+> 💸 TER range 0.07% to 0.15%
+
+| Fund      | 💸 Fee       | 🎯 vs index 2025 | 🧾 Div. tax |
+| Invesco   | ▰▰▰▰▰ 0.15% | ▼ 0.09 pts       | —           |
+| iShares   | ▰▰▱▱▱ 0.07% | new              | new         |
+| Vanguard  | ▰▰▰▰▰ 0.14% | ▼ 0.06 pts       | 11.4%       |
+| Xtrackers | ▰▰▱▱▱ 0.07% | new              | new         |
+
+🔖 ISINs · Vanguard · Dist IE00B3RBWM25 · Acc IE00BK5BQT80 …
+🤝 No pick — your call
+```
+
+Funds are listed A to Z. A bar shows only how big a fee is, so nothing
+marks a winner. Say "show the tables" for every detail.
+
 ## How it works
 
 - **Any broker.** Give it your app's export (CSV or Excel, positions or a
@@ -87,14 +113,16 @@ full evidence: every source, its date, and the arithmetic behind each figure.
   from their factsheet top 10.
 - **Trading 212 history exports get a full sync**, including shared accounts
   (an ownership cutoff, FIFO across it) and the 2026 BGN → EUR switch.
-- **A shared ledger of measured figures.** A fund's dividend withholding
-  and calendar-year tracking never change once the year is closed, so each
-  is read once from the issuer's own annual report or factsheet and kept in
+- **A shared ledger of measured figures.** A fund's dividend withholding and
+  calendar-year tracking never change once the year is closed, so each is
+  read once from the issuer's own annual report or factsheet and kept in
   `ledger/`, with the document, printed pages and dates. Every user gets
-  them instantly. Measured so far: the Irish MSCI World funds of iShares and
-  State Street lost 12.1–12.6% of their dividends to withholding in their
-  latest fiscal years. Found a figure in a report? [Add a
-  reading](../../issues/new?template=ledger.yml).
+  them instantly. Dividends lost to withholding, latest fiscal years, by
+  fund name: HSBC MSCI World 12.0%, iShares Core MSCI World 12.1%, iShares
+  MSCI World 12.2%, State Street SPDR ACWI IMI 12.7%, State Street SPDR MSCI
+  World 12.6%, Vanguard FTSE All-World 11.4%, Vanguard S&P 500 14.0%
+  (`python3 scripts/ledger.py table` prints the current list). Found a
+  figure in a report? [Add a reading](../../issues/new?template=ledger.yml).
 - **A checker holds every report to its rules** before you see it: no
   recommendations, no forecasts, no number without a source and a date.
 

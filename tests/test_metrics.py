@@ -114,7 +114,7 @@ def test_negative_margins_and_growth_are_allowed():
 def test_metric_tables_render_with_plain_headings():
     out = render.render(full())
     for name in ("Margins", "Expense ratios", "Returns", "Growth"):
-        assert re.search(rf"^### {name}$", out, re.MULTILINE), name
+        assert re.search(rf"^{re.escape(render._section(name))}$", out, re.MULTILINE), name
 
 
 def test_the_spec_defines_every_margin_and_its_source():

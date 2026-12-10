@@ -112,3 +112,96 @@ def test_a_first_part_year_has_no_drag():
     cells = ledger.withholding_cells(row)
     assert cells["rate"] == "12.0% (FY to 2026-03)"
     assert cells["drag"] == "Not available — first part year"
+
+
+def _rewrite(path: Path, change) -> None:
+    """Edit a ledger copy through the csv module: `lines` holds commas."""
+    import csv
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+        fields = list(rows[0].keys())
+    change(rows)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def test_every_row_names_the_lines_it_was_read_from(copy):
+    _rewrite(copy / "withholding.csv", lambda rows: rows[0].update(lines=""))
+    problems = ledger.check()
+    assert any("lines must name" in p for p in problems)
+    assert len(problems) == 1, problems  # nothing else broke
+
+
+def test_the_csv_round_trips_unchanged(copy):
+    before = (copy / "withholding.csv").read_text(encoding="utf-8")
+    _rewrite(copy / "withholding.csv", lambda rows: None)
+    assert (copy / "withholding.csv").read_text(encoding="utf-8") == before
+
+
+def test_a_us_only_fund_lands_just_under_the_us_treaty_rate():
+    """A sanity check on the method, not on any rule: S&P 500 near 15%, world funds lower."""
+    got = ledger.lookup(["IE00BFMXXD54", "IE00BK5BQT80", "IE00B4X9L533"])
+    rate = lambda i: float(got[i]["withholding"]["cell"].split("%")[0])  # noqa: E731
+    assert 13.0 <= rate("IE00BFMXXD54") <= 15.0
+    assert rate("IE00BK5BQT80") < rate("IE00BFMXXD54")
+    assert rate("IE00B4X9L533") < rate("IE00BFMXXD54")
+
+
+def test_new_issuer_routes_are_mapped():
+    spec = (REPO / "references" / "fund-finder.md").read_text(encoding="utf-8")
+    for route in ("fund-docs.vanguard.com/etf-annual-report.pdf",
+                  "api/v1/download/document/<isin, lower case>/gb/en/annual%20report",
+                  "_INT_OFF_ETF_EN.pdf", "Scostamento"):
+        assert route in spec, route
+
+
+LISTED = {  # short name used in README and fund-finder.md -> an ISIN of that sub-fund
+    "HSBC MSCI World": "IE00B4X9L533",
+    "iShares Core MSCI World": "IE00B4L5Y983",
+    "iShares MSCI World": "IE00B0M62Q58",
+    "State Street SPDR ACWI IMI": "IE00B3YLTY66",
+    "State Street SPDR MSCI World": "IE00BFY0GT14",
+    "Vanguard FTSE All-World": "IE00BK5BQT80",
+    "Vanguard S&P 500": "IE00BFMXXD54",
+}
+
+
+@pytest.mark.parametrize("doc", ["README.md", "references/fund-finder.md"])
+def test_listed_figures_match_the_ledger_and_are_by_name(doc):
+    import re
+    text = re.sub(r"\s+", " ", (REPO / doc).read_text(encoding="utf-8"))
+    got = ledger.lookup(list(LISTED.values()))
+    positions = []
+    for name, isin in LISTED.items():
+        rate = got[isin]["withholding"]["cell"].split(" ")[0]
+        needle = f"{name} {rate}"
+        assert needle in text, f"{doc}: {needle!r} not found or out of date"
+        positions.append(text.index(needle))
+    assert positions == sorted(positions), f"{doc}: ledger figures not listed by fund name"
+
+
+def test_every_withholding_row_is_listed():
+    held = {i for r in ledger._rows(ledger.WITHHOLDING) for i in r["isins"].split()}
+    assert {v for v in LISTED.values()} <= held
+    subfunds = {r["sub_fund"] for r in ledger._rows(ledger.WITHHOLDING)}
+    assert len(subfunds) == len(LISTED), "a new ledger row needs its README and spec line"
+
+
+def test_the_table_is_by_fund_name():
+    lines = ledger.table().splitlines()[2:]
+    names = [ln.split("|")[1].strip().casefold() for ln in lines]
+    assert names == sorted(names)
+
+
+def test_vanguard_share_classes_of_one_sub_fund_share_its_withholding():
+    got = ledger.lookup(["IE00B3RBWM25", "IE00BK5BQT80"])
+    assert got["IE00B3RBWM25"]["withholding"]["cell"] == got["IE00BK5BQT80"]["withholding"]["cell"]
+
+
+def test_the_ftse_all_world_live_run_passes_the_checker():
+    """The 2026-12-10 live answer, kept as a fixture, must keep passing."""
+    import contract
+    text = (REPO / "tests" / "fixtures" / "finder-ftse-all-world.md").read_text(encoding="utf-8")
+    assert contract.output_problems(text) == []

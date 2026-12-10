@@ -17,6 +17,11 @@ sys.path.insert(0, str(REPO / "tests"))
 import contract  # noqa: E402
 import demo  # noqa: E402
 import render  # noqa: E402
+
+
+class view:  # the report with figures read out of their monospace again
+    report = staticmethod(lambda *a, **k: render.unmono(render.report(*a, **k)))
+    render = staticmethod(lambda *a, **k: render.unmono(render.render(*a, **k)))
 import test_brief_layout as tb  # noqa: E402
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -33,7 +38,7 @@ def body(out: str) -> str:
 
 
 def test_a_portfolio_answer_opens_as_a_story(draft):
-    out = render.report(draft)
+    out = view.report(draft)
     assert "### " not in body(out)  # no table headings
     assert re.search(r"is spread across \*\*[\d,]+ companies\*\*, through two funds and two stocks", out)
     assert re.search(r"The biggest company is \*\*.+ at \d+\.\d{2}%\*\*", out)
@@ -41,43 +46,44 @@ def test_a_portfolio_answer_opens_as_a_story(draft):
 
 
 def test_every_figure_is_a_cell_of_the_draft(draft):
-    out = body(render.report(draft))
+    out = body(view.report(draft))
     printed = {n.replace(",", "") for n in NUMBER.findall(draft)}
     for n in NUMBER.findall(out):
         assert n.replace(",", "") in printed, f"{n} is not in the draft"
 
 
-def test_the_story_names_every_table_and_keeps_every_warning(draft):
-    out = render.report(draft)
+def test_the_story_counts_its_tables_and_keeps_every_warning(draft):
+    out = view.report(draft)
     result = contract.split_sections(draft)["RESULT"]
     import card
-    for name in card.tables(result):
-        assert name in out.split("*The tables: ", 1)[1]
+    n = len(card.tables(result))
+    assert f"*{render._count(n, 'table').capitalize()} behind this · say **\"show the tables\"***" in out
     for w in render._warnings(contract.split_sections(draft)["METHOD"]):
         assert render._plain(w) in out
     assert '"show the tables"' in out
 
 
 def test_no_word_of_judgement(draft):
-    assert contract.banned_hits(render.report(draft)) == []
-    low = render.report(draft).lower()
+    assert contract.banned_hits(view.report(draft)) == []
+    low = view.report(draft).lower()
     for word in ("too much", "risky", "concentrated", "overweight", "underweight",
                  "rebalance", "diversified", "you should"):
         assert word not in low
 
 
 def test_show_the_tables_prints_every_table_from_the_same_draft(draft):
-    out = render.report(draft, tables=True)
-    assert out == render.render(draft)
+    out = view.report(draft, tables=True)
+    assert out == view.render(draft)
     import card
     for name in card.tables(contract.split_sections(draft)["RESULT"]):
-        assert f"### {name}\n" in out
+        assert render._section(name) + "\n" in out
 
 
-def test_a_brief_keeps_its_tables():
+def test_a_brief_is_a_summary_and_show_the_tables_prints_them_all():
     brief = tb.brief(tb.FULL + tb.NOTES)
     assert render.story(brief) is None
-    assert render.report(brief) == render.render(brief)
+    assert view.report(brief) == view.render(brief, summary=True)
+    assert view.report(brief, tables=True) == view.render(brief, cards=False)
 
 
 def test_a_halt_keeps_the_table_view(draft):
@@ -92,20 +98,20 @@ def test_the_command_line_takes_tables(draft, tmp_path, capsys):
     assert render.main(["render.py", str(path)]) == 0
     assert "The biggest company is" in capsys.readouterr().out
     assert render.main(["render.py", "--tables", str(path)]) == 0
-    assert "### Look-through" in capsys.readouterr().out
+    assert render._section("Look-through") in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("mode,title,label", [
-    ("Any broker + Portfolio (Mode C)", "## Your portfolio", "*Portfolio, from your export · "),
-    ("Portfolio (Mode C)", "## Your portfolio", "*Portfolio · "),
+    ("Any broker + Portfolio (Mode C)", "## Your portfolio", "💼 **HOLDNOTE** · Portfolio, from your export · "),
+    ("Portfolio (Mode C)", "## Your portfolio", "💼 **HOLDNOTE** · Portfolio · "),
 ])
 def test_a_users_portfolio_is_titled_in_words(draft, mode, title, label):
     # "Any broker + Portfolio (Mode C)" printed as the title until 2026-12-03
     mine = draft.replace("Mode: Demo + Portfolio (Mode C)", f"Mode: {mode}")
-    for out in (render.report(mine), render.render(mine)):
-        assert out.splitlines()[0] == title
-        assert out.splitlines()[1].startswith(label)
-    told = render.report(mine)
+    for out in (view.report(mine), view.render(mine)):
+        assert out.splitlines()[0].startswith(label)
+        assert out.splitlines()[1] == title
+    told = view.report(mine)
     assert "Your €" in told and "You own it" in told
     assert "This portfolio" not in told
 
@@ -123,9 +129,18 @@ def test_a_long_holding_line_is_cut_and_says_where_the_rest_are(draft):
     shown = render.HOLDINGS_SHOWN
     try:
         render.HOLDINGS_SHOWN = 2
-        out = render.report(draft)
+        out = view.report(draft)
     finally:
         render.HOLDINGS_SHOWN = shown
-    line = next(ln for ln in out.splitlines() if ln.startswith("By holding:"))
+    line = next(ln for ln in out.splitlines() if ln.startswith("⚖️ By holding:"))
     n = len([r for r in card.tables(result)["Allocation"][1:] if r[1].lower() != "total"])
     assert line.count("(target") == 2 and f"{n - 2} more in Allocation" in line
+
+
+def test_each_story_line_opens_with_its_icon(draft):
+    out = body(view.report(draft))
+    for icon, start in (("🧺", "This portfolio"), ("🏢", "The biggest company"),
+                        ("🏙️", "Next is"), ("🌍", "By country"), ("🏭", "By sector"),
+                        ("🔗", "SPYI and SPY5"), ("⚖️", "By holding")):
+        assert any(ln.startswith(f"{icon} {start}") for ln in out.splitlines()), start
+    assert "(target 60.00%)" in out

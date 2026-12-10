@@ -1641,3 +1641,170 @@ characters. The owner asked for every problem it exposed to be fixed.
 - **Not mapped yet:** Xtrackers' annual report refused a fetch (browser
   route), UBS, Amundi, HSBC, Invesco and Vanguard reports. Each mapped
   issuer is a row in the routes table and a row per sub-fund in the ledger.
+
+## EU issuers mapped, 2026-12-10
+
+**DECIDED 2026-12-10**, at the owner's ask to upgrade the European mode by
+mapping the big issuers. Routes added for Vanguard, HSBC and Amundi, and
+the ledger gained Vanguard FTSE All-World (11.4%), Vanguard S&P 500 (14.0%)
+and HSBC MSCI World (12.0%), plus calendar-2025 tracking for Vanguard
+FTSE All-World and Amundi Core MSCI World.
+
+- **A `lines` column.** Issuers name the withholding line differently
+  (`Taxation`, `Withholding tax`, `Non-reclaimable overseas income
+  withholding tax`), so every ledger row now says which statement and line
+  each figure came from; `ledger.py check` refuses a row without it.
+- **Vanguard's `Taxation` line is read as withholding.** An Irish UCITS
+  pays no Irish tax on its income, so the line is tax suffered abroad;
+  Note 5 itself is out of a fetch's reach (the fetched copy ends near
+  printed page 877; the notes start at 974), so the row says
+  `Statement of Operations: … Taxation`, not more. The browser can reach
+  it; until then the reading stays as labelled.
+- **Lists of ledger figures are by fund name.** The README and the
+  routes table first listed them lowest rate first, which is the ordering
+  rule 6 (v18) forbids; they are alphabetical now, and a test fails if
+  either drifts from the ledger.
+- **The S&P 500 check.** A fund of US shares alone came out at 14.0%, just
+  under the 15% US treaty rate; world funds land at 11–13% because they
+  also hold markets that withhold less. The method agrees with what the
+  treaties predict without having been told them.
+- **Amundi's printed difference is not used.** Its factsheet's spread row
+  works from unrounded returns (0.08 where the printed 21.18 − 21.09 make
+  0.09); a ledger figure must be re-derivable from what is printed.
+- **Still not reachable by fetch:** Xtrackers' and UBS's annual reports
+  (the issuer PDF and every copy refused), so both stay on the browser
+  route. UBS's report carries a ready tracking-difference table per share
+  class; reading it in the browser is the next step there.
+
+### Live test, FTSE All-World, 2026-12-10
+
+The first run after the mapping ("which ETFs track the FTSE All-World?")
+passed the checker with six share classes from four issuers and exposed
+two route errors, both fixed: Vanguard's Swiss `CH_RET` factsheets print
+calendar years too (only `NETH` does not), and Invesco's calendar-year
+table is readable from its factsheet's copies although its own site needs
+a script. It also met a fee cut mid-flight: BlackRock's pages gave the
+iShares FTSE All-World TER as 0.12% in October and 0.07% in late November;
+the newest prints and the `Conflict:` line names both.
+
+## The answer look: Ledger + icons, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner found the answers plain and tiring to
+read, and chose a mix of two proposed looks: the brand's ledger frame and
+icon labels. Every report now opens with a `HOLDNOTE` masthead carrying
+the mode's icon; section heads are ruled (`▌`); the TL;DR box gives each
+label an icon (🔎 Found, 💸 TER range, 🎩 Scorecard, 🔗 Overlap …); a
+comparison route (fund finder, head-to-head) closes with "🤝 No pick — the
+choice is yours"; Next gets ➡️.
+
+- **The fund finder groups share classes by fund**, one block each:
+  💸 fee with a bar, 🎯 tracking, 🧾 withholding, 🏦 facts, 🔖 ISINs. A gap
+  reads `n/a (reason)` instead of a bare `n/a`.
+- **Bars show length, never rank.** A fee bar is scaled to the table's
+  highest TER, the funds keep the table's order, and nothing is bolded or
+  coloured per fund (rule 6). A test holds the bars to that.
+- **Text and symbols only**, so the look is the same on a phone, the web
+  and Claude Code; the draft, the checker and "show the tables" are
+  unchanged.
+
+## Typography: terminal numbers, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner asked for new typography and chose
+"terminal numbers": every figure in the report prints in monospace
+(`` `0.14%` ``, `` `−0.06` ``, `` `USD 4,781m` `` reads USD `4,781m`), so
+numbers stand out from words and line up in tables. The chat picks the
+font, so weight, spacing and monospace are the only levers.
+
+- **What counts as a figure:** a percentage, a pp gap, a decimal, a
+  thousands figure, an amount in m/bn/x, and a range of them (`15.2–24.0%`).
+- **What stays plain:** years, dates, small counts, index names
+  (S&P 500), ISINs, headings, the Next line and the footer.
+- **No value changes.** `render.unmono()` takes the backticks off again;
+  the tests compare the report with the draft through it, and a test holds
+  that a second pass adds nothing.
+
+## Less text in every answer, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner asked to delete unnecessary text. What
+the report no longer repeats:
+
+- **Footer:** "say "show proof" for method, working and sources" became
+  `"show proof" for the working`, and "1 sources" now reads "one source".
+  The disclaimer keeps both of its points (not financial advice, built
+  from public documents) in fewer words.
+- **Fund finder cards:** no table caption, no units clause and no "Not
+  available" line, because each card already carries its units and the
+  reason for each gap. The tables view keeps all three. The card wording is
+  shorter too ("a year", "vs index, 2025", "to foreign tax · FY to …").
+- **Portfolio story:** ends with a count of its tables instead of their
+  names; the overlap sentence is one clause.
+- **Shorter labels:** "Check first", "No pick — your call", and a shorter
+  demo Next line.
+
+No figure, warning or table was removed; only words that repeated them.
+
+## A cleaner layout, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner still found the answers too
+complicated and chose a compact table, asking for extra elements that make
+it easier to understand. Replaces the masthead, ruled heads and per-fund
+blocks of "Ledger + icons" above; the TL;DR box, icons, monospace figures
+and rule 6 stay.
+
+- **One header line:** `🔎 **HOLDNOTE** · Fund finder · 2026-12-10`, with
+  the units for routes that have them. A note on the date (the demo's
+  frozen snapshot) goes under the title; a stop goes under the header.
+- **Section heads carry an icon** (🎩 Buffett scorecard, 🔢 Key numbers,
+  🆚 Side by side, 📋 Funds …) instead of the ▌ rule.
+- **Fund finder:** a four-column table (fund, 💸 fee with a five-cell bar,
+  🎯 tracking, 🧾 withholding), a one-line legend, each `—` explained,
+  ISINs as a list by share class, and `Not included` as one line of counts.
+  Everything else is in "show the tables".
+- **"new"** marks a figure a fund is too new to have; it replaces the
+  launch date in the compact view, which "show the tables" still prints.
+
+- **Final touches (2026-12-10):** whole numbers in a table cell (`300`,
+  `-40`) and "900–950 million" print in monospace like every other figure,
+  so a column reads evenly; an 8-K "Item 2.02" and a lone year stay plain.
+  Every section the renderer prints now has an icon, and a test holds it.
+
+## Numbers: bold with arrows, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner wanted the numbers more appealing and
+chose "bold + arrows" over monospace chips. Supersedes "terminal numbers".
+
+- **Every figure is bold** (`**0.15%**`, `**1,200**`, `**€24,729.83**`); a
+  figure already inside bold text is not bolded twice.
+- **A change shows ▲ or ▼ in place of its sign:** a signed percentage, pp
+  or pts gap, or any signed number in a Change, Difference, QoQ, YoY or
+  Period % column. A signed level that is not a change (net income `−40`)
+  keeps a true minus sign and no arrow; a zero gets none.
+- **Direction only.** ▲ means the number went up or is above, ▼ down or
+  below; neither means better or worse, and there is no colour (rule 6).
+- **No value changes.** `render.plain()` turns ▲/▼ back into + and −, and
+  the tests compare the report with the draft through it. Every minus
+  prints as a true minus sign (−).
+
+## Every answer is a summary, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner found the answers too long. Like the
+portfolio story since 2026-12-03, every route's report is now a summary:
+the header, the answer box, every gap and warning, and only the tables
+that answer the question (`SUMMARY_TABLES` in `scripts/render.py`):
+
+| Route | Shown |
+| --- | --- |
+| Stock brief | Buffett scorecard |
+| Buffett checklist | Four filters, Your position |
+| Head-to-head | Side by side |
+| Earnings recap | Results |
+| Why it moved | Reported reasons (the move is the line above it) |
+| Fund finder | Funds, Not included |
+| Quick brief | every table (it is already short) |
+| Any other | its first table |
+
+The rest are counted ("Six more tables · say "show the tables""), and
+"show the tables" prints every table in full from the same draft, never a
+new run. The answer box already carries what the hidden tables add up to
+(scorecard count, what changed, red flags, overlap), and no warning or gap
+is ever hidden.

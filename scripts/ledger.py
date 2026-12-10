@@ -2,6 +2,7 @@
 
     python3 scripts/ledger.py lookup IE00B4L5Y983 IE00BFY0GT14 [--year 2025]
     python3 scripts/ledger.py check
+    python3 scripts/ledger.py table
 
 `lookup` prints, for each ISIN, the fund finder's cells from the ledger:
 the dividend withholding rate and drag (references/etf-brief.md -> Dividend
@@ -32,7 +33,7 @@ TRACKING = DATA / "tracking.csv"
 
 W_COLUMNS = ["sub_fund", "umbrella", "isins", "fy_end", "currency", "units",
              "dividend_income", "withholding_tax", "net_assets_open", "net_assets_close",
-             "source_url", "pages", "published", "retrieved"]
+             "source_url", "pages", "lines", "published", "retrieved"]
 T_COLUMNS = ["isin", "year", "fund_return", "index_return", "index_name", "source_url",
              "source_title", "published", "retrieved"]
 STALE_MONTHS = 18  # a withholding row older than this after its year end is flagged
@@ -119,6 +120,7 @@ def lookup(isins: list[str], year: int | None = None, today: dt.date | None = No
                            f"{r['currency']} {int(r['dividend_income']):,}"
                            + (" (thousands)" if r["units"] == "1000" else ""),
                 "sub_fund": r["sub_fund"], "source": r["source_url"], "pages": r["pages"],
+                "lines": r["lines"],
                 "published": r["published"], "retrieved": r["retrieved"],
                 "stale": _stale(r, today),
             }
@@ -134,6 +136,16 @@ def lookup(isins: list[str], year: int | None = None, today: dt.date | None = No
             }
         out[isin] = entry
     return out
+
+
+def table() -> str:
+    """Every withholding row's cells, as a markdown table, by fund name A-Z."""
+    rows = sorted(_rows(WITHHOLDING), key=lambda r: (r["sub_fund"].casefold(), r["fy_end"]))
+    out = ["| Fund | ISINs | Dividend withholding | Drag | Pages |", "|---|---|---|---|---|"]
+    for r in rows:
+        cells = withholding_cells(r)
+        out.append(f"| {r['sub_fund']} | {r['isins']} | {cells['rate']} | {cells['drag']} | {r['pages']} |")
+    return "\n".join(out)
 
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -188,6 +200,8 @@ def check() -> list[str]:
                                 f"{MAX_RATE}% is a misread, not a finding")
         if not r["source_url"].startswith("https://"):
             problems.append(f"{where}: source_url is not an https address")
+        if not r.get("lines", "").strip():
+            problems.append(f"{where}: lines must name the statement and line each figure was read from")
         if not re.fullmatch(r"\d+(?: \d+)*", r["pages"]):
             problems.append(f"{where}: pages {r['pages']!r} are not printed page numbers")
         if _DATE.match(r["fy_end"]) and _DATE.match(r["retrieved"]) and r["retrieved"] < r["fy_end"]:
@@ -219,6 +233,9 @@ def main(argv: list[str]) -> int:
         problems = check()
         print("\n".join(problems) if problems else "ok")
         return 1 if problems else 0
+    if len(argv) >= 2 and argv[1] == "table":
+        print(table())
+        return 0
     if len(argv) >= 3 and argv[1] == "lookup":
         args = argv[2:]
         year = None
@@ -233,7 +250,7 @@ def main(argv: list[str]) -> int:
         print(json.dumps(lookup(args, year), ensure_ascii=False, indent=2))
         return 0
     print(__doc__.strip().splitlines()[2])
-    print("usage: python3 scripts/ledger.py lookup <ISIN>... [--year YYYY] | check")
+    print("usage: python3 scripts/ledger.py lookup <ISIN>... [--year YYYY] | check | table")
     return 2
 
 
