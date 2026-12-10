@@ -53,7 +53,7 @@ MODE_LABELS = {
 # The look (chosen 2026-12-10: "Ledger + icons"). A masthead in the brand's
 # ledger style, a mode icon, ruled section heads and one icon per kind of
 # number. Decoration only: no icon or bar ever marks one row over another.
-RULE = "━" * 34
+RULE = "━" * 12  # short enough that the masthead stays one line on a phone
 MODE_ICONS = {
     "Why it moved": "🧭", "Stock brief": "📈", "Quick brief": "⚡", "Fund brief": "📘",
     "Buffett checklist": "🎩", "Market": "🌐", "Index construction": "🧱",
@@ -494,7 +494,7 @@ def render(text: str, cards: bool = True) -> str:
                     'say **"show proof"** to see which check and why.']
     warnings = _warnings(sections.get("METHOD", ""))
     if warnings:
-        out += ["", "#### ⚠️ Check before relying on this", ""] + [f"- {w}" for w in warnings]
+        out += ["", "### ▌ ⚠️ Check before relying on this", ""] + [f"- {w}" for w in warnings]
     if mode.split(" + ")[0] in NO_PICK_MODES:
         out += ["", "🤝 **No pick** — the choice is yours"]
     nxt = _next(sections.get("METHOD", ""))
@@ -619,15 +619,15 @@ def story(text: str) -> str | None:
     else:
         money = "This portfolio" if c.demo else "Your portfolio"
     if c.companies:
-        lines.append(f"{money} is spread across **{c.companies:,} companies**, through {what}.")
+        lines.append(f"🧺 {money} is spread across **{c.companies:,} companies**, through {what}.")
     else:
-        lines.append(f"{money} is held in {what}.")
+        lines.append(f"🧺 {money} is held in {what}.")
 
     # 2. The biggest company, and every route to it
     if c.rows:
         top, cells, total_pct = c.rows[0]
         routes = [(col, cell) for col, cell in zip(c.columns, cells) if cell not in ("-", "—", "")]
-        lead = f"The biggest company is **{name(top)} at {total_pct:.2f}%**."
+        lead = f"🏢 The biggest company is **{name(top)} at {total_pct:.2f}%**."
         owner = "It is owned" if c.demo else "You own it"
         if len(routes) > 1:
             lead += (f" {owner} {NUMBER_WORDS[len(routes)] if len(routes) < 11 else len(routes)}"
@@ -641,7 +641,7 @@ def story(text: str) -> str | None:
         if rest:
             first, *more = rest
             n0, v0 = first.rsplit(" ", 1)
-            nxt = f"Next is **{n0} at {v0}**"
+            nxt = f"🏙️ Next is **{n0} at {v0}**"
             lines.append(nxt + (f", then {_list(more)}." if more else "."))
         if c.partial:
             lines.append("*" + ("Some funds could not be looked through" if "NOT LOOKED" in
@@ -649,7 +649,7 @@ def story(text: str) -> str | None:
                          + ", so each company's real share is at least this.*")
 
     # 3. Where and what
-    for table, label in (("Countries", "By country"), ("Sectors", "By sector")):
+    for table, label in (("Countries", "🌍 By country"), ("Sectors", "🏭 By sector")):
         if card._available(t, table):
             top3 = _top_named(t[table], 3)
             if top3:
@@ -660,7 +660,7 @@ def story(text: str) -> str | None:
     # 4. Overlap between funds, in the spec's own meaning of shared weight
     if c.overlap:
         pair, n, shared = c.overlap
-        lines.append(f"{pair} share {int(n):,} companies; **{shared:.2f}%** of each fund "
+        lines.append(f"🔗 {pair} share {int(n):,} companies; **{shared:.2f}%** of each fund "
                      "is the same companies.")
 
     # 5. Each holding against its target, as the Allocation prints them
@@ -673,12 +673,12 @@ def story(text: str) -> str | None:
             if r[ti].lower() == "total" or r[wi] in ("", "-"):
                 continue
             target = r[gi] if gi is not None and r[gi] not in ("", "-", "—") else ""
-            bits.append(f"{r[ti]} {r[wi]}%" + (f" (target {target})" if target else ""))
+            bits.append(f"{r[ti]} {r[wi]}%" + (f" (target {target}%)" if target else ""))
         if len(bits) > HOLDINGS_SHOWN:
             more = len(bits) - HOLDINGS_SHOWN
             bits = bits[:HOLDINGS_SHOWN] + [f"{more} more in Allocation"]
         if bits:
-            lines.append("By holding: " + " · ".join(bits) + ".")
+            lines.append("⚖️ By holding: " + " · ".join(bits) + ".")
 
     sections_out = [_masthead(mode), _title(text, mode)]
     status = _status(sections, mode)

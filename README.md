@@ -67,6 +67,29 @@ the checked tables; say **"show the tables"** for the tables themselves.
 Every report ends with one line of sources; say **"show proof"** for the
 full evidence: every source, its date, and the arithmetic behind each figure.
 
+### What an answer looks like
+
+Every answer has the same look: a masthead with the mode's icon, a summary
+box, and one icon per line. It is plain text, so it reads the same on a
+phone, on the web and in Claude Code. Here is a fund finder, cut short:
+
+```
+🔎 ━━ HOLDNOTE ━━━━━━━━━━━━
+## FTSE All-World · UCITS ETFs tracking it
+> 🔎 Found 6 share classes of 4 funds from 4 issuers
+> 💸 TER range 0.07% to 0.15%
+
+▌Vanguard FTSE All-World · Dist · Acc
+💸 ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱ 0.14% fee a year
+🎯 −0.06 pts vs the index in 2025
+🧾 11.4% of dividends lost to foreign tax (FY to 2026-06)
+
+🤝 No pick — the choice is yours
+```
+
+Funds are listed A to Z. A bar shows only how big a fee is, so nothing
+marks a winner. Say "show the tables" for the full table.
+
 ## How it works
 
 - **Any broker.** Give it your app's export (CSV or Excel, positions or a

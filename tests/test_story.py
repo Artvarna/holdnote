@@ -127,6 +127,15 @@ def test_a_long_holding_line_is_cut_and_says_where_the_rest_are(draft):
         out = render.report(draft)
     finally:
         render.HOLDINGS_SHOWN = shown
-    line = next(ln for ln in out.splitlines() if ln.startswith("By holding:"))
+    line = next(ln for ln in out.splitlines() if ln.startswith("⚖️ By holding:"))
     n = len([r for r in card.tables(result)["Allocation"][1:] if r[1].lower() != "total"])
     assert line.count("(target") == 2 and f"{n - 2} more in Allocation" in line
+
+
+def test_each_story_line_opens_with_its_icon(draft):
+    out = body(render.report(draft))
+    for icon, start in (("🧺", "This portfolio"), ("🏢", "The biggest company"),
+                        ("🏙️", "Next is"), ("🌍", "By country"), ("🏭", "By sector"),
+                        ("🔗", "SPYI and SPY5"), ("⚖️", "By holding")):
+        assert any(ln.startswith(f"{icon} {start}") for ln in out.splitlines()), start
+    assert "(target 60.00%)" in out

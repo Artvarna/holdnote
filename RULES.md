@@ -241,7 +241,10 @@ and the run journal keeps. What the user reads is the *report*,
 `scripts/render.py`'s view of that same draft: one status line, the TL;DR,
 every `RESULT` table with icons for its results, the warnings `METHOD`
 must surface, and a footer with the build, the sources and the
-disclaimer. The renderer adds no figure the draft lacks and drops no table
+disclaimer, in one look for every route since 2026-12-10 (a `HOLDNOTE`
+masthead with the mode's icon, ruled section heads, an icon per line;
+text and symbols only, and no icon, bar or bold marks one item over
+another). The renderer adds no figure the draft lacks and drops no table
 or warning it has; a rule here that a reader must see something is met when
 the report shows it. One exception, since 2026-12-03: a complete portfolio
 answer (Mode C, alone or after Demo, Any broker or Portfolio sync) opens as
