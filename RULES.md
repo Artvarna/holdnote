@@ -243,7 +243,7 @@ every `RESULT` table with icons for its results, the warnings `METHOD`
 must surface, and a footer with the build, the sources and the
 disclaimer, in one look for every route since 2026-12-10 (one header line with the mode's icon,
 `HOLDNOTE`, the route and the date; an icon per section head; every figure
-in monospace;
+in bold, with ▲ or ▼ for the direction of a change, never for good or bad;
 text and symbols only, and no icon, bar or bold marks one item over
 another). The renderer adds no figure the draft lacks and drops no table
 or warning it has; a rule here that a reader must see something is met when

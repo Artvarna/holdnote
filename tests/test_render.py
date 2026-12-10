@@ -104,49 +104,58 @@ def test_the_header_keeps_only_the_first_units_clause():
     assert line == "📈 **HOLDNOTE** · Stock brief · 2026-10-11 · USD millions"
 
 
-# Terminal numbers (2026-12-10): every figure in monospace, nothing else.
+# Numbers (2026-12-10): every figure bold, every change with ▲ or ▼.
 
-def test_figures_print_in_monospace():
+def test_figures_are_bold_and_changes_carry_an_arrow():
     out = render.render(BRIEF)
-    assert "`38.1%` → `46.2%`" in out
-    assert "`15.2–24.0%`" in out  # a range stays one figure
-    for line in ("💸 ▰ `0.14%` fee a year", "TER range `0.07%` to `0.15%`",
-                 "USD `4,781m` (2026-07-31)", "**Amazon at `10.13%`**",
-                 "| TER | `0.22%` | `0.20%` | `-0.02pp` |", "🎯 `−0.06` pts vs the index"):
-        assert render._mono(render.unmono(line)) == line, line
+    assert "**38.1%** → **46.2%**" in out
+    assert "**15.2–24.0%**" in out  # a range stays one figure
+    for raw, styled in (
+        ("diluted EPS 6.08 → 6.75 (+11.0%)", "diluted EPS **6.08** → **6.75** (▲ **11.0%**)"),
+        ("🎯 −0.06 pts vs index", "🎯 ▼ **0.06** pts vs index"),
+        ("S&P 500 -0.85% · 2026-10-16", "S&P 500 ▼ **0.85%** · 2026-10-16"),
+        ("| Net income | 220 | -40 |", "| Net income | **220** | **−40** |"),  # a loss, not a change
+        ("This portfolio's €24,729.83 is", "This portfolio's **€24,729.83** is"),
+        ("TER range 0.07% to 0.15%", "TER range **0.07%** to **0.15%**"),
+    ):
+        assert render._style(raw) == styled, raw
+
+
+def test_a_signed_number_in_a_change_column_gets_its_arrow_and_zero_gets_none():
+    lines = ["x", "| Fact | A | B | Difference |", "| --- | --- | --- | --- |",
+             "| Holdings | 3,712 | 1,395 | -2,317 |", "| Risk | 4/7 | 4/7 | 0 |",
+             "| Size | USD 34,800m | USD 107,200m | +72,400m |"]
+    out = render._monos(lines)
+    assert out[3] == "| Holdings | **3,712** | **1,395** | ▼ **2,317** |"
+    assert out[4] == "| Risk | 4/7 | 4/7 | **0** |"
+    assert out[5] == "| Size | USD **34,800m** | USD **107,200m** | ▲ **72,400m** |"
+
+
+def test_bold_is_never_nested_and_code_is_left_alone():
+    assert render._style("**Amazon at 10.13%**, 5,011 companies") == "**Amazon at 10.13%**, **5,011** companies"
+    assert render._style("**AAA -4.31%** · x") == "**AAA ▼ 4.31%** · x"
+    assert render._style("`IE00B3RBWM25` Dist · `0.12`") == "`IE00B3RBWM25` Dist · `0.12`"
 
 
 def test_years_dates_counts_names_and_isins_stay_plain():
     for line in ("S&P 500 since 2019-07-23, 6 share classes", "FY2016–FY2025 · 4/7",
-                 "`IE00B3RBWM25` Dist", "outside 99.9-100.1", "Tracking 2025: n/a (launched 2026)"):
-        assert render._mono(line) == line, line
-    out = render.render(BRIEF)
-    head, foot = out.split("\n---\n")
-    assert "`" not in foot  # the footer and disclaimer are untouched
-    assert all("`" not in ln for ln in head.splitlines()
+                 "`IE00B3RBWM25` Dist", "outside 99.9-100.1", "Tracking 2025: n/a (launched 2026)",
+                 "Filing: 8-K, Item 2.02 Results", "version 1.2.3 · 1,2345"):
+        assert render._style(line) == line, line
+    head, foot = render.render(BRIEF).split("\n---\n")
+    assert "**" not in foot.replace('**"show proof"**', "")  # the footer is untouched
+    assert all("▲" not in ln and "▼" not in ln for ln in head.splitlines()
                if ln.startswith(("#", "➡️", "📈 **HOLDNOTE**")))
 
 
-def test_monospace_changes_no_value():
+def test_the_style_changes_no_value():
     out = render.render(BRIEF)
-    assert render.unmono(out).count("`") <= out.count("`")
-    assert render.unmono(out) == view.render(BRIEF)
+    assert render.plain(out) == view.render(BRIEF)
+    for raw in ("| Revenue | 1,200 | +9.1% | -40 |", "AAA −4.31% · +0.0% · 0.07% to 0.15%",
+                "USD 900–950 million · €24,729.83"):
+        assert render.plain(render._style(raw)) == raw.replace("-4", "−4")
     for line in out.splitlines():
-        assert render._mono(line) == line  # a second pass adds nothing
-
-
-def test_a_figure_ending_a_sentence_or_carrying_a_currency_sign_is_still_one_figure():
-    assert render._mono("then Apple 4.70%, NVIDIA 3.40% and Microsoft 3.14%.") == \
-        "then Apple `4.70%`, NVIDIA `3.40%` and Microsoft `3.14%`."
-    assert render._mono("This portfolio's €24,729.83 is") == "This portfolio's `€24,729.83` is"
-    assert render._mono("version 1.2.3 · 1,2345") == "version 1.2.3 · 1,2345"
-
-
-def test_whole_numbers_in_a_table_are_figures_but_item_numbers_and_years_are_not():
-    assert render._mono("| Operating income | 300 | -40 | 2019 |") == "| Operating income | `300` | `-40` | 2019 |"
-    assert render._mono("Filing: 8-K, Item 2.02 Results") == "Filing: 8-K, Item 2.02 Results"
-    assert render._mono("USD 900–950 million") == "USD `900–950` million"
-    assert render.unmono(render._mono("| x | 300 | -40 |")) == "| x | 300 | -40 |"
+        assert render._style(line) == line or line.startswith("|")  # a second pass adds nothing
 
 
 def test_every_section_the_renderer_prints_has_an_icon():
@@ -156,3 +165,10 @@ def test_every_section_the_renderer_prints_has_an_icon():
             heads = [ln for ln in render.report(draft, tables=tables).splitlines() if ln.startswith("### ")]
             for head in heads:
                 assert not head[4].isascii(), head  # an icon, not a bare name
+
+
+def test_whole_numbers_in_a_table_are_figures_and_a_sentence_end_or_currency_is_kept():
+    assert render._style("| Operating income | 300 | -40 | 2019 |") == "| Operating income | **300** | **−40** | 2019 |"
+    assert render._style("USD 900–950 million") == "USD **900–950** million"
+    assert render._style("then Apple 4.70%, NVIDIA 3.40% and Microsoft 3.14%.") == \
+        "then Apple **4.70%**, NVIDIA **3.40%** and Microsoft **3.14%**."

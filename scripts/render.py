@@ -6,8 +6,9 @@ The draft is the strict RULES.md Part IV output: six sections, checked by
 scripts/check_output.py, kept in the run journal, quoted by "show proof".
 This script turns it into the chat view, the same way every time, in the
 "clean" look (chosen 2026-12-10): one header line with the
-mode's icon, one status line, the TL;DR in a box with an icon per label,
-ruled section heads (▌), figures in monospace, every RESULT table under its own heading with
+mode's icon, the route and the date, the TL;DR in a box with an icon per
+label, an icon per section head, figures in bold with ▲/▼ on changes,
+every RESULT table under its own heading with
 icons for results, real warnings on one line, and a footer with the build,
 the sources and the disclaimer. It adds no figure the draft lacks and drops
 no table or warning the draft has. RULES.md v17.
@@ -548,10 +549,13 @@ def _missing(context: str) -> str:
     return f"*Not available: {missing}*"
 
 
-# Figures in monospace ("terminal numbers", chosen 2026-12-10): a percentage,
-# a pp or pts gap, a decimal, a thousands figure or an amount in m/bn/x.
-# Bare small integers (years, counts, "S&P 500"), dates, ISINs and anything
-# already in backticks stay as they are; the value itself never changes.
+# Numbers, bold with arrows (chosen 2026-12-10): every figure in bold; a
+# change carries ▲ or ▼ in place of its sign. A figure is a percentage, a pp
+# or pts gap, a decimal, a thousands figure, an amount in m/bn/x/million, a
+# range of them, or a table cell that is a whole number. Years, dates,
+# counts in prose, names (S&P 500, Item 2.02), ISINs and code stay plain.
+# The arrows show direction only, never good or bad (RULES.md rule 6), and
+# `plain()` reads every value back exactly as a sign and digits.
 FIGURE = re.compile(
     r"(?<![\w`.,/−+\-])(?<!Item )(?<!item )"  # 8-K Item 2.02 is a name, not a figure
     r"(?:[−+]|-(?=\d))?[€$£]?"
@@ -559,36 +563,90 @@ FIGURE = re.compile(
     r"|\d+(?:–\d+)?(?=\s?(?:%|pp|pts|bn\b|m\b|x\b|million\b|billion\b)))"
     r"(?:–\d+(?:\.\d+)?)?"  # a range, 15.2–24.0%, stays one figure
     r"(?:%|pp|bn\b|m\b|x\b)?"
-    r"(?![\w`%]|[.,/]\d|-\d)")  # a full stop or comma after a figure is fine
+    r"(?![\w`%*]|[.,/]\d|-\d)")  # a full stop or comma after a figure is fine
 PLAIN_LINES = ("#", "➡️", "🔖", "---", "| ---")
 # A table cell that is only a whole number (300, -40), but not a lone year
 WHOLE = re.compile(r"(?!(?:19|20)\d\d$)[−+\-]?\d+")
+# Table columns whose signed numbers are changes, so they get an arrow
+CHANGE_COLUMN = re.compile(r"Change|Difference|QoQ|YoY|Period %|vs ", re.IGNORECASE)
+MINUS = "−"
 
 
-def _mono(line: str) -> str:
-    """One line with every figure in backticks, outside existing code."""
+def _figure(s: str, after: str = "", change: bool = False, bold: bool = True) -> str:
+    """One figure styled: ▲ **20.0%**, ▼ **0.09** pts, **−40**, **1,200**."""
+    sign = s[0] if s[:1] in "+−-" else ""
+    body = s[len(sign):]
+    wrap = (lambda x: f"**{x}**") if bold else (lambda x: x)
+    zero = not re.search(r"[1-9]", body)
+    if sign and not zero and (change or sign == "+" or body.endswith(("%", "pp"))
+                              or after.startswith(" pts")):
+        return f"{'▲' if sign == '+' else '▼'} {wrap(body)}"
+    return wrap((MINUS if sign and sign in "−-" else sign) + body)
+
+
+def _style_text(text: str, bold: bool, change: bool = False) -> str:
+    return FIGURE.sub(lambda m: _figure(m.group(0), m.string[m.end():], change, bold), text)
+
+
+def _style(line: str, change_cols: set[int] | None = None) -> str:
+    """One line with every figure bold and every change arrowed, outside
+    code and without nesting bold inside bold."""
     if line.lstrip().startswith(PLAIN_LINES):
         return line
-    if line.startswith("|"):  # a table row: a cell that is a whole number is a figure too
+    if line.startswith("|"):  # a table row: style cell by cell, knowing its column
         cells = line.split("|")
-        cells = [f" `{c.strip()}` " if WHOLE.fullmatch(c.strip()) else c for c in cells]
-        line = "|".join(cells)
-    parts = line.split("`")
-    for i in range(0, len(parts), 2):  # even parts are outside backticks
-        parts[i] = FIGURE.sub(lambda m: f"`{m.group(0)}`", parts[i])
-    return "`".join(parts)
+        out = []
+        for i, c in enumerate(cells):
+            change = bool(change_cols) and i in change_cols
+            v = c.strip()
+            if WHOLE.fullmatch(v):
+                out.append(f" {_figure(v, change=change)} ")
+            else:
+                out.append(_style_line(c, change))
+        return "|".join(out)
+    return _style_line(line)
 
 
+def _style_line(line: str, change: bool = False) -> str:
+    code = line.split("`")
+    for i in range(0, len(code), 2):  # even parts are outside backticks
+        strong = code[i].split("**")
+        for j in range(len(strong)):  # odd parts are already bold: arrows only
+            strong[j] = _style_text(strong[j], bold=j % 2 == 0, change=change)
+        code[i] = "**".join(strong)
+    return "`".join(code)
 
-def unmono(text: str) -> str:
-    """The report with its figures out of their backticks again (for tests
-    and anything that compares the report with the draft's cells)."""
-    return re.sub(r"`([^`\n]+)`",
-                  lambda m: m.group(1) if FIGURE.fullmatch(m.group(1)) or WHOLE.fullmatch(m.group(1))
-                  else m.group(0), text)
+
+def plain(text: str) -> str:
+    """The report with its figures as plain signs and digits again (for
+    tests and anything that compares the report with the draft's cells).
+    A minus prints as −, whichever dash the draft used."""
+    def back(m: re.Match) -> str:
+        arrow, inner = m.group(1), m.group(2)
+        if not re.fullmatch(r"[−+\-]?[€$£]?\d[\d,.–]*(?:%|pp|bn|m|x)?", inner):
+            return m.group(0)
+        return ({"▲ ": "+", "▼ ": MINUS}.get(arrow or "", "")) + inner
+    text = re.sub(r"(▲ |▼ )?\*\*([^*\n]+?)\*\*", back, text)
+    text = re.sub(r"(▲ |▼ )([\d€$£][^\s|*]*)",
+                  lambda m: ({"▲ ": "+", "▼ ": MINUS}[m.group(1)] + m.group(2)), text)
+    return re.sub(r"(?<![\w\d.,/-])-(?=\d)", MINUS, text)
+
+
+unmono = plain  # the earlier name, kept for the tests
+
 
 def _monos(lines: list[str]) -> list[str]:
-    return [lines[0]] + [_mono(ln) for ln in lines[1:]]
+    out, change_cols = [lines[0]], None
+    for k, ln in enumerate(lines[1:], start=1):
+        nxt = lines[k + 1] if k + 1 < len(lines) else ""
+        if ln.startswith("|") and nxt.startswith("| ---"):  # a header row
+            change_cols = {i for i, c in enumerate(ln.split("|")) if CHANGE_COLUMN.search(c)}
+            out.append(ln)
+            continue
+        if not ln.startswith("|"):
+            change_cols = None
+        out.append(_style(ln, change_cols))
+    return out
 
 
 def render(text: str, cards: bool = True) -> str:

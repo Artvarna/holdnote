@@ -312,7 +312,7 @@ def test_renders_with_its_answer_first_and_reasons_as_a_list():
     lines = out.splitlines()
     assert lines[0] == "🧭 **HOLDNOTE** · Why it moved · 2026-10-21 · USD"
     assert lines[1] == "## AAA · Company A Inc."
-    assert lines[3] == ("**AAA -4.31%** · S&P 500 -0.85% · "
+    assert lines[3] == ("**AAA −4.31%** · S&P 500 −0.85% · "
                         "2026-10-16 close to 2026-10-20 close")
     assert render._section("Reported reasons") in out
     assert "*As published by the named sources — not Holdnote's view*" in out
@@ -326,10 +326,11 @@ def test_renders_with_its_answer_first_and_reasons_as_a_list():
 def test_the_render_keeps_every_figure_of_result():
     import re
     number = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
-    draft = contract.split_sections(etf())["RESULT"]
-    body = view.render(etf()).split("\n---\n")[0]
+    dash = lambda x: x.replace("−", "-")  # noqa: E731  the report prints a true minus
+    draft = dash(contract.split_sections(etf())["RESULT"])
+    body = dash(view.render(etf()).split("\n---\n")[0])
     assert set(number.findall(draft)) <= set(number.findall(body))
-    assert set(number.findall(body)) <= set(number.findall(etf()))
+    assert set(number.findall(body)) <= set(number.findall(dash(etf())))
 
 
 def test_rule_7_allows_reported_reasons_only_here():

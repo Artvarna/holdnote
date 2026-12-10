@@ -1767,3 +1767,20 @@ and rule 6 stay.
   `-40`) and "900–950 million" print in monospace like every other figure,
   so a column reads evenly; an 8-K "Item 2.02" and a lone year stay plain.
   Every section the renderer prints now has an icon, and a test holds it.
+
+## Numbers: bold with arrows, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner wanted the numbers more appealing and
+chose "bold + arrows" over monospace chips. Supersedes "terminal numbers".
+
+- **Every figure is bold** (`**0.15%**`, `**1,200**`, `**€24,729.83**`); a
+  figure already inside bold text is not bolded twice.
+- **A change shows ▲ or ▼ in place of its sign:** a signed percentage, pp
+  or pts gap, or any signed number in a Change, Difference, QoQ, YoY or
+  Period % column. A signed level that is not a change (net income `−40`)
+  keeps a true minus sign and no arrow; a zero gets none.
+- **Direction only.** ▲ means the number went up or is above, ▼ down or
+  below; neither means better or worse, and there is no colour (rule 6).
+- **No value changes.** `render.plain()` turns ▲/▼ back into + and −, and
+  the tests compare the report with the draft through it. Every minus
+  prints as a true minus sign (−).

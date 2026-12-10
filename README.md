@@ -70,8 +70,8 @@ full evidence: every source, its date, and the arithmetic behind each figure.
 ### What an answer looks like
 
 Every answer has the same clean shape: one header line, the answer in a
-box, then short sections with an icon each. Numbers print in monospace so
-they stand out. It is plain text, so it reads the same on a phone, on the
+box, then short sections with an icon each. Numbers print in bold, and a
+change shows ▲ or ▼ for its direction. It is plain text, so it reads the same on a phone, on the
 web and in Claude Code. A fund finder, cut short:
 
 ```
@@ -81,9 +81,9 @@ web and in Claude Code. A fund finder, cut short:
 > 💸 TER range 0.07% to 0.15%
 
 | Fund      | 💸 Fee       | 🎯 vs index 2025 | 🧾 Div. tax |
-| Invesco   | ▰▰▰▰▰ 0.15% | −0.09 pts        | —           |
+| Invesco   | ▰▰▰▰▰ 0.15% | ▼ 0.09 pts       | —           |
 | iShares   | ▰▰▱▱▱ 0.07% | new              | new         |
-| Vanguard  | ▰▰▰▰▰ 0.14% | −0.06 pts        | 11.4%       |
+| Vanguard  | ▰▰▰▰▰ 0.14% | ▼ 0.06 pts       | 11.4%       |
 | Xtrackers | ▰▰▱▱▱ 0.07% | new              | new         |
 
 🔖 ISINs · Vanguard · Dist IE00B3RBWM25 · Acc IE00BK5BQT80 …
