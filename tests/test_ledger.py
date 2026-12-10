@@ -193,3 +193,15 @@ def test_the_table_is_by_fund_name():
     lines = ledger.table().splitlines()[2:]
     names = [ln.split("|")[1].strip().casefold() for ln in lines]
     assert names == sorted(names)
+
+
+def test_vanguard_share_classes_of_one_sub_fund_share_its_withholding():
+    got = ledger.lookup(["IE00B3RBWM25", "IE00BK5BQT80"])
+    assert got["IE00B3RBWM25"]["withholding"]["cell"] == got["IE00BK5BQT80"]["withholding"]["cell"]
+
+
+def test_the_ftse_all_world_live_run_passes_the_checker():
+    """The 2026-12-10 live answer, kept as a fixture, must keep passing."""
+    import contract
+    text = (REPO / "tests" / "fixtures" / "finder-ftse-all-world.md").read_text(encoding="utf-8")
+    assert contract.output_problems(text) == []

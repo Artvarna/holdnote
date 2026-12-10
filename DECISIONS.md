@@ -1675,3 +1675,14 @@ FTSE All-World and Amundi Core MSCI World.
   (the issuer PDF and every copy refused), so both stay on the browser
   route. UBS's report carries a ready tracking-difference table per share
   class; reading it in the browser is the next step there.
+
+### Live test, FTSE All-World, 2026-12-10
+
+The first run after the mapping ("which ETFs track the FTSE All-World?")
+passed the checker with six share classes from four issuers and exposed
+two route errors, both fixed: Vanguard's Swiss `CH_RET` factsheets print
+calendar years too (only `NETH` does not), and Invesco's calendar-year
+table is readable from its factsheet's copies although its own site needs
+a script. It also met a fee cut mid-flight: BlackRock's pages gave the
+iShares FTSE All-World TER as 0.12% in October and 0.07% in late November;
+the newest prints and the `Conflict:` line names both.
