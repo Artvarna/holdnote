@@ -172,3 +172,28 @@ def test_whole_numbers_in_a_table_are_figures_and_a_sentence_end_or_currency_is_
     assert render._style("USD 900–950 million") == "USD **900–950** million"
     assert render._style("then Apple 4.70%, NVIDIA 3.40% and Microsoft 3.14%.") == \
         "then Apple **4.70%**, NVIDIA **3.40%** and Microsoft **3.14%**."
+
+
+
+# The summary (2026-12-10): the answer box and the tables that answer the question.
+
+def test_a_brief_shows_its_scorecard_and_counts_the_rest():
+    out = view.report(BRIEF)
+    heads = [ln for ln in out.splitlines() if ln.startswith("### ")]
+    assert heads == [render._section("Buffett scorecard")]
+    full = view.report(BRIEF, tables=True)
+    rest = [ln for ln in full.splitlines() if ln.startswith("### ")
+            and ln not in heads and "Check first" not in ln]
+    assert f"*{render._count(len(rest), 'more table').capitalize()} · say **\"show the tables\"***" in out
+    for line in ("> 🎩 **Scorecard**", "> 🔁 **Changed**", "> 🚩 **Red flags**", "*Not available:"):
+        assert line in out  # the answer box and every gap stay
+    for w in render._warnings(contract.split_sections(BRIEF)["METHOD"]):
+        assert w in out  # and every warning
+
+
+def test_each_route_keeps_the_tables_that_answer_it():
+    import test_head_to_head as h, test_price_move as pm, test_earnings_recap as er
+    for draft, kept in ((h.funds(), ["Side by side"]), (pm.stock(), ["Reported reasons"]),
+                        (er.output(), ["Results"]), (CHECKLIST, ["Four filters", "Your position"])):
+        heads = [ln for ln in view.report(draft).splitlines() if ln.startswith("### ") and "Check first" not in ln]
+        assert heads == [render._section(k) for k in kept], heads

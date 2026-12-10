@@ -77,6 +77,19 @@ SECTION_ICONS = {
     "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
     "Contribution": "🧮", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
 }
+# The summary (2026-12-10): the report shows the answer box and only the
+# tables that answer the question; the rest wait behind "show the tables",
+# which prints every table from the same draft. Routes not listed show
+# their first table. None = every table (already short).
+SUMMARY_TABLES = {
+    "Stock brief": ["Buffett scorecard"],
+    "Quick brief": None,
+    "Buffett checklist": ["Four filters", "Your position"],
+    "Head-to-head": ["Side by side"],
+    "Earnings recap": ["Results"],
+    "Why it moved": ["Reported reasons"],
+    "Fund finder": ["Funds", "Not included"],
+}
 # Routes that answer "which one?": the report says out loud that Holdnote does not pick
 NO_PICK_MODES = {"Fund finder", "Head-to-head"}
 
@@ -424,7 +437,11 @@ def _left_out(lines: list[str]) -> list[str]:
             + ' · names in **"show the tables"**']
 
 
-def _result(result: str, cards: bool = True, finder: bool = False) -> list[str]:
+def _result(result: str, cards: bool = True, finder: bool = False,
+            keep: list[str] | None = None, hidden: list[str] | None = None) -> list[str]:
+    """Every RESULT table under its heading; with `keep`, only those named
+    (the first one when `keep` is empty), the rest counted in `hidden`."""
+    shown = 0
     lines = result.splitlines()
     out: list[str] = []
     tldr: list[str] = []
@@ -443,6 +460,15 @@ def _result(result: str, cards: bool = True, finder: bool = False) -> list[str]:
             continue
         if nxt.startswith("|"):
             name, sub = _heading(line)
+            if keep is not None and not (name in keep or (not keep and shown == 0)):
+                j = i + 1
+                while j < len(lines) and lines[j].strip().startswith("|"):
+                    j += 1
+                if hidden is not None:
+                    hidden.append(name)
+                i = j
+                continue
+            shown += 1
             out += ["", _section(name)]
             compact = cards and _cells(nxt)[:3] == FINDER_COLUMNS or (cards and name == "Not included")
             if sub and not compact:  # the compact view says it already
@@ -465,6 +491,9 @@ def _result(result: str, cards: bool = True, finder: bool = False) -> list[str]:
             continue
         if nxt == "none":  # a heading with nothing under it, as the spec prints it
             name, sub = _heading(line)
+            if keep is not None and name not in keep:
+                i += 2
+                continue
             out += ["", _section(name), "", "*none*"]
             i += 2
             continue
@@ -649,7 +678,7 @@ def _monos(lines: list[str]) -> list[str]:
     return out
 
 
-def render(text: str, cards: bool = True) -> str:
+def render(text: str, cards: bool = True, summary: bool = False) -> str:
     sections = contract.split_sections(text)
     result = sections.get("RESULT", "")
     mode = re.search(r"^\s*Mode:\s*(.+)$", result, re.MULTILINE)
@@ -665,7 +694,14 @@ def render(text: str, cards: bool = True) -> str:
     if missing:
         out += ["", missing]
     if result.strip():
-        out += _result(result, cards, finder=mode.split(" + ")[0] == "Fund finder")
+        label = MODE_LABELS.get(mode, mode.split(" + ")[0].split(" (")[0])
+        keep = SUMMARY_TABLES.get(label, []) if summary else None
+        hidden: list[str] = []
+        out += _result(result, cards, finder=mode.split(" + ")[0] == "Fund finder",
+                       keep=keep, hidden=hidden)
+        if hidden:
+            out += ["", f"*{_count(len(hidden), 'more table').capitalize()}"
+                        f" · say **\"show the tables\"***"]
     else:
         out += ["", "Nothing was printed because a check stopped the run; "
                     'say **"show proof"** to see which check and why.']
@@ -877,12 +913,13 @@ def story(text: str) -> str | None:
 
 
 def report(text: str, tables: bool = False) -> str:
-    """What the user reads: the story where one applies, else every table."""
+    """What the user reads: the story where one applies, else the summary;
+    with `tables`, every table in full."""
     if not tables:
         told = story(text)
         if told:
             return told
-    return render(text, cards=not tables)
+    return render(text, cards=not tables, summary=not tables)
 
 
 def main(argv: list[str]) -> int:

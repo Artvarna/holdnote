@@ -79,10 +79,11 @@ def test_show_the_tables_prints_every_table_from_the_same_draft(draft):
         assert render._section(name) + "\n" in out
 
 
-def test_a_brief_keeps_its_tables():
+def test_a_brief_is_a_summary_and_show_the_tables_prints_them_all():
     brief = tb.brief(tb.FULL + tb.NOTES)
     assert render.story(brief) is None
-    assert view.report(brief) == view.render(brief)
+    assert view.report(brief) == view.render(brief, summary=True)
+    assert view.report(brief, tables=True) == view.render(brief, cards=False)
 
 
 def test_a_halt_keeps_the_table_view(draft):

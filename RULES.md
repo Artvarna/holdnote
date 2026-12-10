@@ -252,8 +252,13 @@ answer (Mode C, alone or after Demo, Any broker or Portfolio sync) opens as
 a **story** — a few sentences built only from the draft's cells, exactly as
 printed, with no word of judgement (rule 6) — then every warning, then how
 many tables it rests on, which "show the tables" prints from the same draft
-(`render.py --tables`), never a fresh run. A halt, a brief or any other
-route keeps the tables. "Show proof" prints the draft's `METHOD`, `PROOF` and
+(`render.py --tables`), never a fresh run. Since 2026-12-10 every other
+complete answer is a **summary**: the answer box, every gap and warning,
+and only the tables that answer the question (the scorecard of a brief,
+the results of a recap, the reported reasons of a price move, the side by
+side of a head-to-head, the funds of a finder; the first table elsewhere),
+then how many more tables there are, which "show the tables" prints in
+full from the same draft. A halt keeps its tables. "Show proof" prints the draft's `METHOD`, `PROOF` and
 full `SOURCES`. Every report ends with the disclaimer: not financial
 advice, research from public documents.
 

@@ -1784,3 +1784,27 @@ chose "bold + arrows" over monospace chips. Supersedes "terminal numbers".
 - **No value changes.** `render.plain()` turns ▲/▼ back into + and −, and
   the tests compare the report with the draft through it. Every minus
   prints as a true minus sign (−).
+
+## Every answer is a summary, 2026-12-10
+
+**DECIDED 2026-12-10.** The owner found the answers too long. Like the
+portfolio story since 2026-12-03, every route's report is now a summary:
+the header, the answer box, every gap and warning, and only the tables
+that answer the question (`SUMMARY_TABLES` in `scripts/render.py`):
+
+| Route | Shown |
+| --- | --- |
+| Stock brief | Buffett scorecard |
+| Buffett checklist | Four filters, Your position |
+| Head-to-head | Side by side |
+| Earnings recap | Results |
+| Why it moved | Reported reasons (the move is the line above it) |
+| Fund finder | Funds, Not included |
+| Quick brief | every table (it is already short) |
+| Any other | its first table |
+
+The rest are counted ("Six more tables · say "show the tables""), and
+"show the tables" prints every table in full from the same draft, never a
+new run. The answer box already carries what the hidden tables add up to
+(scorecard count, what changed, red flags, overlap), and no warning or gap
+is ever hidden.
