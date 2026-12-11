@@ -66,6 +66,7 @@ me/profile.md      preferences, circle of competence, default lenses
 me/holdings.csv    holdings from any broker (references/any-broker.md)
 me/theses/         one file per thesis, never edited
 me/watch.md        Thesis Watchdog tripwires, written only by scripts/watchdog.py
+me/cases/          Agent mode case files and their index, written by scripts/cases.py
 me/transactions.csv  dated trades from any broker, for the Decision Mirror
 me/log/            the run journal
 me/funds.md        GitHub only: the funds the Action fetches
