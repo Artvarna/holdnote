@@ -39,3 +39,7 @@ dist/
 # Local-only on the PC: run journal and files set aside for deletion
 /log/
 _to_delete/
+
+# Agent mode case files: the write lock and half-written files, never committed
+me/cases/.lock
+me/cases/*.tmp

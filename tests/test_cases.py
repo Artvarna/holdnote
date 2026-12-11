@@ -44,9 +44,23 @@ def fill(cwd, n=1, findings="The new KID puts the ongoing charge at **0.12%**.",
     path.write_text(cases.render(case), encoding="utf-8")
 
 
-def close(cwd, verdict, n=1, closed="2026-12-14 08:06"):
-    return run(["close", "--cases", "cases", "--id", str(n), "--verdict", verdict,
-                "--closed", closed], cwd)
+KID_TEXT = ("Key Information Document\nWhat are the costs?\n"
+            "Management fees and other administrative or operating costs  0.12%\n")
+
+
+def evidence(cwd, text=KID_TEXT, name="vusa-kid.txt"):
+    """The text of the document the agent re-read, as close --evidence takes it."""
+    path = cwd / name
+    path.write_text(text, encoding="utf-8")
+    return name
+
+
+def close(cwd, verdict, n=1, closed="2026-12-14 08:06", proof=()):
+    args = ["close", "--cases", "cases", "--id", str(n), "--verdict", verdict,
+            "--closed", closed]
+    for e in proof:
+        args += ["--evidence", e]
+    return run(args, cwd)
 
 
 def check(cwd):
@@ -120,7 +134,10 @@ def test_alert_needs_a_quoted_locator_and_a_proposed_action(tmp_path):
     assert code == 1 and "proposed action" in out
     fill(tmp_path, action="Draft thesis change: note the higher charge.")
     code, out = close(tmp_path, "Alert")
+    assert code == 1 and "--evidence" in out
+    code, out = close(tmp_path, "Alert", proof=[evidence(tmp_path)])
     assert code == 0, out
+    assert "Quote found in: vusa-kid.txt." in out
     assert 'Push: yes' in out and "Case #001 · VUSA: The new KID" in out
     assert "Waiting for your decision: Approved, Edited, Dismissed." in out
     assert cases.read_case(tmp_path / "cases", 1).fields["Your decision"] == "pending"
@@ -140,7 +157,7 @@ def test_blind_needs_only_what_failed(tmp_path):
 def test_cases_the_user_started_never_push(tmp_path):
     open_case(tmp_path, trigger="check: \"VUSA pays no dividends\"")
     fill(tmp_path, action="Correction to the claim: ...")
-    code, out = close(tmp_path, "Alert")
+    code, out = close(tmp_path, "Alert", proof=[evidence(tmp_path)])
     assert code == 0, out
     assert "Push: no - a case you started answers in the chat." in out
 
@@ -159,7 +176,7 @@ def test_a_closed_case_edited_afterwards_breaks_its_seal(tmp_path):
 def test_decide_appends_and_keeps_the_seal(tmp_path):
     open_case(tmp_path)
     fill(tmp_path, action="Draft thesis change: note the higher charge.")
-    close(tmp_path, "Alert")
+    assert close(tmp_path, "Alert", proof=[evidence(tmp_path)])[0] == 0
     code, out = run(["decide", "--cases", "cases", "--id", "#001", "--decision", "Edited",
                      "--date", "2026-12-14", "--note", "kept 0.10% as the limit"], tmp_path)
     assert code == 0, out
@@ -240,3 +257,96 @@ def test_new_files_ship_in_the_zip():
     import build_zip
     for path in ("scripts/cases.py", "references/case-files.md", "templates/me/cases/index.md"):
         assert path in build_zip.FILES
+
+
+# --------------------------------------------------------------------------
+# Hardening: found by trying to break the first version
+# --------------------------------------------------------------------------
+
+
+def test_alert_quote_must_be_in_the_evidence(tmp_path):
+    open_case(tmp_path)
+    fill(tmp_path, action="Draft thesis change: note the higher charge.")
+    code, out = close(tmp_path, "Alert", proof=[evidence(tmp_path, text="A different KID.")])
+    assert code == 1 and "the quote is not in the evidence text" in out
+    code, out = close(tmp_path, "Alert", proof=["missing.txt"])
+    assert code == 1 and "no such file" in out
+    assert not cases.read_case(tmp_path / "cases", 1).closed
+
+
+def test_alert_quote_match_ignores_spacing_case_and_curly_quotes(tmp_path):
+    open_case(tmp_path)
+    fill(tmp_path, action="Draft thesis change: note the higher charge.",
+         source_row=SOURCE.replace('"Management', "\u201cMANAGEMENT").replace(
+             '0.12%"', "0.12%\u201d"))
+    code, out = close(tmp_path, "Alert", proof=[evidence(tmp_path)])
+    assert code == 0, out
+
+
+def test_a_junk_quote_is_not_a_quote(tmp_path):
+    open_case(tmp_path)
+    fill(tmp_path, action="Draft thesis change: ...",
+         source_row="| 1 | KID | 2026-12-12 | 2026-12-14 | y | x |")
+    code, out = close(tmp_path, "Alert", proof=[evidence(tmp_path, text="x y")])
+    assert code == 1 and "at least 12 characters" in out
+
+
+def test_source_dates_must_be_possible(tmp_path):
+    open_case(tmp_path)
+    fill(tmp_path, source_row=SOURCE.replace("2026-12-12", "2031-01-01"))
+    code, out = close(tmp_path, "Heads-up")
+    assert code == 1 and "after it was read" in out
+    fill(tmp_path, source_row=SOURCE.replace("2026-12-14 |", "2026-12-20 |"))
+    code, out = close(tmp_path, "Heads-up")
+    assert code == 1 and "after the case closed" in out
+    fill(tmp_path)
+    assert close(tmp_path, "Heads-up")[0] == 0
+
+
+def test_isin_check_digit_is_checked(tmp_path):
+    code, out = open_case(tmp_path, holdings=("VUSA:IE00B3XXRP08",))
+    assert code == 1 and "check digit" in out
+    assert not (tmp_path / "cases" / "001.md").exists()
+
+
+def test_a_number_is_never_handed_out_twice(tmp_path):
+    open_case(tmp_path)
+    open_case(tmp_path)
+    folder = tmp_path / "cases"
+    (folder / "002.md").unlink()
+    index = folder / "index.md"
+    index.write_text("".join(line for line in index.read_text(encoding="utf-8")
+                             .splitlines(keepends=True) if not line.startswith("| #002")),
+                     encoding="utf-8")
+    code, out = open_case(tmp_path)
+    assert code == 0 and "Case #003 opened" in out
+
+
+def test_runs_opening_cases_at_once_lose_nothing(tmp_path):
+    procs = [subprocess.Popen([sys.executable, str(REPO / "scripts" / "cases.py"), "open",
+                               "--cases", "cases", "--trigger", f"event: run {i}",
+                               "--holding", "VUSA:IE00B3XXRP09", "--question", "q",
+                               "--opened", "2026-12-14 08:00"],
+                              cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+             for i in range(12)]
+    assert all(p.wait() == 0 for p in procs)
+    folder = tmp_path / "cases"
+    assert sorted(p.name for p in folder.glob("[0-9]*.md")) == [f"{n:03d}.md"
+                                                                for n in range(1, 13)]
+    triggers = {cases.read_case(folder, n).fields["Trigger"] for n in range(1, 13)}
+    assert triggers == {f"event: run {i}" for i in range(12)}
+    assert check(tmp_path) == (0, "ok\n")
+    assert not (folder / ".lock").exists()
+
+
+def test_a_lock_left_by_a_crashed_run_is_taken_over(tmp_path):
+    import os
+    import time
+    folder = tmp_path / "cases"
+    folder.mkdir()
+    lock = folder / ".lock"
+    lock.write_text("12345", encoding="utf-8")
+    old = time.time() - cases.LOCK_STALE - 5
+    os.utime(lock, (old, old))
+    code, out = open_case(tmp_path)
+    assert code == 0, out

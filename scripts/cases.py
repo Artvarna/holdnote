@@ -30,14 +30,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import re
 import sys
+import time
+import unicodedata
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from ledger import isin_valid  # noqa: E402  (the ISO 6166 check digit)
 from watchdog import _escape, _split  # noqa: E402  (the same Markdown table cells)
 
 
@@ -88,6 +93,10 @@ DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 CASE_FILE = re.compile(r"^(\d{3,})\.md$")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 HEADLINE_LEN = 100
+MIN_QUOTE = 12  # characters: a quote shorter than this proves nothing
+LAST_NUMBER = re.compile(r"<!-- cases\.py: last number (\d+) -->")
+LOCK_WAIT = 10.0  # seconds to wait for another run to finish writing
+LOCK_STALE = 120.0  # seconds after which a lock left by a crashed run is taken over
 
 
 def case_id(n: int) -> str:
@@ -273,11 +282,39 @@ def parse_sources(text: str) -> list[dict]:
     return rows
 
 
-def verdict_needs(case: Case, verdict: str) -> None:
+def normalise(text: str) -> str:
+    """Text as compared for a quote: no surrounding quote marks, case or spacing."""
+    text = unicodedata.normalize("NFKC", text)
+    for a, b in (("\u201c", '"'), ("\u201d", '"'), ("\u2018", "'"), ("\u2019", "'"),
+                 ("\u2013", "-"), ("\u2014", "-"), ("\u00a0", " ")):
+        text = text.replace(a, b)
+    text = text.strip().strip('"\'').strip()
+    return re.sub(r"\s+", " ", text).lower()
+
+
+def quoted(sources: list[dict]) -> list[dict]:
+    """The rows that carry a usable quote: a locator and at least MIN_QUOTE characters."""
+    return [r for r in sources if r["Locator"] and len(normalise(r["Quote"])) >= MIN_QUOTE]
+
+
+def check_source_dates(sources: list[dict], closed: str) -> None:
+    """A source cannot be dated after it was read, or read after the case closed."""
+    day = closed[:10] if closed else ""
+    for r in sources:
+        if r["Dated"] > r["Retrieved"]:
+            raise Refused(f"Sources row {r['#']}: dated {r['Dated']}, after it was read on "
+                          f"{r['Retrieved']}")
+        if day and r["Retrieved"] > day:
+            raise Refused(f"Sources row {r['#']}: read on {r['Retrieved']}, after the case "
+                          f"closed on {day}")
+
+
+def verdict_needs(case: Case, verdict: str, closed: str = "") -> None:
     """Refuse a verdict the case's own text does not support (references/case-files.md)."""
     findings = content(case.sections["Findings"])
     action = content(case.sections["Proposed action"])
     sources = case.sources()
+    check_source_dates(sources, closed or case.fields.get("Closed", ""))
     if not findings:
         raise Refused(f"{verdict} needs findings: what was checked and what it showed"
                       + (" (for Blind: what failed)" if verdict == "Blind" else ""))
@@ -292,10 +329,35 @@ def verdict_needs(case: Case, verdict: str) -> None:
     if verdict == "Alert":
         if not action:
             raise Refused("an Alert needs a proposed action for the user to approve")
-        if not any(r["Locator"] and r["Quote"] for r in sources):
+        if not quoted(sources):
             raise Refused("an Alert needs a source re-read and quoted: its locator (page, "
-                          "section or line) and the exact line. If it cannot be read with "
-                          "certainty, close as Heads-up and say \"couldn't verify\"")
+                          f"section or line) and the exact line, at least {MIN_QUOTE} "
+                          "characters. If it cannot be read with certainty, close as "
+                          "Heads-up and say \"couldn't verify\"")
+
+
+def check_evidence(case: Case, evidence: list[str]) -> list[str]:
+    """For an Alert: every quote must be found in the re-read document's text.
+
+    The format alone cannot tell a real quote from an invented one, so close takes
+    the text the agent re-read (--evidence) and looks for each quote in it."""
+    if not evidence:
+        raise Refused("an Alert needs --evidence: the text of the document you re-read, so "
+                      "the quote can be checked against it. If you cannot provide it, close "
+                      "as Heads-up and say \"couldn't verify\"")
+    texts = []
+    for e in evidence:
+        path = Path(e)
+        if not path.is_file():
+            raise Refused(f"--evidence {e}: no such file")
+        texts.append(normalise(path.read_text(encoding="utf-8", errors="replace")))
+    missing = [r["#"] for r in case.sources() if normalise(r["Quote"])
+               and not any(normalise(r["Quote"]) in t for t in texts)]
+    if missing:
+        raise Refused("Sources row " + ", ".join(missing) + ": the quote is not in the "
+                      "evidence text. Re-read the document; if the line cannot be found, "
+                      "close as Heads-up and say \"couldn't verify\"")
+    return [Path(e).name for e in evidence]
 
 
 def seal(case: Case) -> str:
@@ -330,8 +392,46 @@ def read_case(folder: Path, n: int) -> Case:
 
 def write(path: Path, text: str) -> None:
     # Path.write_text takes newline= only from Python 3.10; the skill runs on 3.9.
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
+    # Write beside it, then swap it in: a crash mid-write never leaves half a file.
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+    os.replace(tmp, path)
+
+
+@contextmanager
+def case_lock(folder: Path):
+    """One writer at a time: the daily watch and a chat can both open cases.
+
+    Without it two runs pick the same number and one case is lost or its index
+    row describes the other case. A lock older than LOCK_STALE is from a run that
+    crashed, and is taken over."""
+    folder.mkdir(parents=True, exist_ok=True)
+    lock = folder / ".lock"
+    deadline = time.monotonic() + LOCK_WAIT
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - lock.stat().st_mtime > LOCK_STALE:
+                    lock.unlink()
+                    continue
+            except FileNotFoundError:
+                continue
+            if time.monotonic() > deadline:
+                raise Refused(f"{lock} is held by another run; try again in a moment")
+            time.sleep(0.05)
+    try:
+        os.write(fd, str(os.getpid()).encode())
+        os.close(fd)
+        yield
+    finally:
+        try:
+            lock.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def load_index(folder: Path) -> list[dict]:
@@ -363,10 +463,21 @@ def load_index(folder: Path) -> list[dict]:
     return rows
 
 
-def index_text(rows: list[dict]) -> str:
-    lines = [INDEX_HEADER.rstrip("\n"), "",
-             "| " + " | ".join(INDEX_COLUMNS) + " |",
-             "|" + "|".join("---" for _ in INDEX_COLUMNS) + "|"]
+def last_number(folder: Path) -> int:
+    """The highest number ever handed out, kept even if that case is deleted."""
+    path = folder / "index.md"
+    if not path.is_file():
+        return 0
+    m = LAST_NUMBER.search(path.read_text(encoding="utf-8"))
+    return int(m.group(1)) if m else 0
+
+
+def index_text(rows: list[dict], last: int = 0) -> str:
+    lines = [INDEX_HEADER.rstrip("\n"), ""]
+    if last:
+        lines += [f"<!-- cases.py: last number {last} -->", ""]
+    lines += ["| " + " | ".join(INDEX_COLUMNS) + " |",
+              "|" + "|".join("---" for _ in INDEX_COLUMNS) + "|"]
     lines += ["| " + " | ".join(_escape(r[c]) for c in INDEX_COLUMNS) + " |" for r in rows]
     return "\n".join(lines) + "\n"
 
@@ -383,14 +494,15 @@ def put_row(folder: Path, row: dict) -> None:
     rows = [r for r in load_index(folder) if r["ID"] != row["ID"]]
     rows.append(row)
     rows.sort(key=lambda r: parse_id(r["ID"]))
-    write(folder / "index.md", index_text(rows))
+    last = max([last_number(folder)] + [parse_id(r["ID"]) for r in rows])
+    write(folder / "index.md", index_text(rows, last))
 
 
 def next_number(folder: Path) -> int:
     used = [parse_id(r["ID"]) for r in load_index(folder)]
     if folder.is_dir():
         used += [int(m.group(1)) for p in folder.iterdir() if (m := CASE_FILE.match(p.name))]
-    return max(used, default=0) + 1
+    return max(used + [last_number(folder)], default=0) + 1
 
 
 # --------------------------------------------------------------------------
@@ -407,12 +519,26 @@ def holding_cell(raw: list[str]) -> str:
             raise Refused(f"holding {item!r}: {ticker!r} is not a ticker")
         if isin and not ISIN.match(isin):
             raise Refused(f"holding {item!r}: {isin!r} is not an ISIN")
+        if isin and not isin_valid(isin):
+            raise Refused(f"holding {item!r}: {isin!r} fails the ISIN check digit - "
+                          "likely a typo, and a case about the wrong fund")
         parts.append(f"{ticker} · {isin}" if isin else ticker)
     if not parts:
         raise Refused("a case needs at least one --holding")
     return "; ".join(parts)
 
 
+def locked(command):
+    """Run a writing command while holding the cases folder's lock."""
+    def run(a):
+        with case_lock(Path(a.cases)):
+            return command(a)
+    run.__name__ = command.__name__
+    run.__doc__ = command.__doc__
+    return run
+
+
+@locked
 def cmd_open(a) -> str:
     folder = Path(a.cases)
     opened = a.opened or now_stamp()
@@ -436,6 +562,7 @@ def cmd_open(a) -> str:
             f"cases.py close --id {n} --verdict <Silent|Heads-up|Alert|Blind>.")
 
 
+@locked
 def cmd_close(a) -> str:
     folder = Path(a.cases)
     n = parse_id(a.id)
@@ -449,7 +576,8 @@ def cmd_close(a) -> str:
     if closed < case.fields["Opened"]:
         raise Refused(f"closed {closed} is before it was opened, {case.fields['Opened']}")
     case.sections = {k: content(v) for k, v in case.sections.items()}
-    verdict_needs(case, a.verdict)
+    verdict_needs(case, a.verdict, closed)
+    checked = check_evidence(case, a.evidence) if a.verdict == "Alert" else []
     case.fields.update({"Verdict": a.verdict, "Closed": closed,
                         "Your decision": PENDING if case.sections["Proposed action"]
                         else NO_DECISION})
@@ -457,6 +585,8 @@ def cmd_close(a) -> str:
     put_row(folder, index_row(case, seal(case)))
     tickers = ", ".join(p.split("·")[0].strip() for p in case.fields["Holdings"].split(";"))
     out = [f"Case {case_id(n)} closed: {a.verdict}."]
+    if checked:
+        out.append("Quote found in: " + ", ".join(checked) + ".")
     if pushes(case):
         out.append(f"Push: yes, in the run's one bundled push - "
                    f"\"Case {case_id(n)} · {tickers}: {case.headline()}\"")
@@ -473,6 +603,7 @@ def cmd_close(a) -> str:
     return "\n".join(out)
 
 
+@locked
 def cmd_decide(a) -> str:
     folder = Path(a.cases)
     n = parse_id(a.id)
@@ -603,6 +734,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--id", required=True)
     c.add_argument("--verdict", required=True, choices=VERDICTS)
     c.add_argument("--closed", help="YYYY-MM-DD HH:MM (default: now)")
+    c.add_argument("--evidence", action="append", default=[],
+                   help="for an Alert: a text file of the document re-read; repeat for each")
 
     d = sub.add_parser("decide", help="record the user's decision on a closed case")
     d.add_argument("--cases", required=True)

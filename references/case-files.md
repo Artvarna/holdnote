@@ -31,9 +31,19 @@ keeps the numbering, the index and the seal right.
 
 One running number per user, never reused: `#001`, `#002`, … (three digits
 at least; `#1000` follows `#999`). The next number is one above the highest
-in the index or in the folder, so a deleted file never frees its number. A
+in the index or in the folder, or the highest ever handed out, which the
+index keeps in a `<!-- cases.py: last number N -->` line: deleting the newest
+case and its index row still never frees its number. A
 case is about one question, not one holding: a daily watch run that checks
 four funds is one case with four holdings.
+
+`open`, `close` and `decide` take a lock (`me/cases/.lock`) while they write,
+so a daily watch and a chat opening cases at the same moment get different
+numbers. A lock older than two minutes is from a run that crashed and is taken
+over. The lock only covers one machine: two copies of `me/cases/` on different
+machines (a cloud run and the PC) can still hand out the same number before
+they sync, and `check` reports it as "case number used twice". Run the daily
+watch from one place.
 
 ## The file
 
@@ -107,11 +117,18 @@ never sends a push, because they are already there.
 |---|---|---|
 | `Silent` | checked; nothing a thesis watches changed | findings, at least one dated source, no proposed action |
 | `Heads-up` | something changed but no tripwire is hit, or a document could not be read with certainty ("couldn't verify") | findings, at least one dated source |
-| `Alert` | a tripwire is hit, or a fact a thesis rests on is no longer true | findings, a proposed action, and a source with its locator (page, section or line) and the quoted line — re-read before closing |
+| `Alert` | a tripwire is hit, or a fact a thesis rests on is no longer true | findings, a proposed action, a source with its locator (page, section or line) and a quoted line of at least 12 characters, and `--evidence`: the re-read document's text, in which every quote is found |
 | `Blind` | the fetch or the run failed, or the newest data is too old to check against | findings saying what failed; sources may be empty |
 
+For every verdict, each source's `Dated` is on or before its `Retrieved`,
+and `Retrieved` is on or before the day the case closes: a document cannot be
+read before it was published, or after the case was decided.
+
 **Check before you shout.** An `Alert` is refused without a quoted line and
-its locator. If the document cannot be read with certainty, the verdict is
+its locator, and `close` checks each quote against the document's text
+(`--evidence`, one file per document re-read, e.g. text extracted from the KID).
+The match ignores case, spacing and curly quotes, nothing else. If the line
+cannot be found, or the document cannot be read with certainty, the verdict is
 `Heads-up` with "couldn't verify" in the findings, never `Alert`: a false
 alarm costs more trust than a late one.
 
@@ -157,7 +174,8 @@ after #012, then only the files they point to.
 python3 <skill>/scripts/cases.py open --cases me/cases \
   --trigger "event: new KID for VUSA" --holding "VUSA:IE00B3XXRP09" \
   --question "Does the new ongoing charge hit a tripwire?"
-python3 <skill>/scripts/cases.py close --cases me/cases --id 14 --verdict Alert
+python3 <skill>/scripts/cases.py close --cases me/cases --id 14 --verdict Alert \
+  --evidence data/kids/VUSA-2026-12.txt
 python3 <skill>/scripts/cases.py decide --cases me/cases --id 14 --decision Approved
 python3 <skill>/scripts/cases.py list --cases me/cases --since 12
 python3 <skill>/scripts/cases.py check --cases me/cases
@@ -165,7 +183,9 @@ python3 <skill>/scripts/cases.py check --cases me/cases
 
 `open` prints the new file's path; the agent then writes `Plan`,
 `Findings`, `Sources` and `Proposed action` in it and runs `close`, which
-refuses a case that does not meet its verdict's needs and says why. `list`
+refuses a case that does not meet its verdict's needs and says why.
+Holdings are checked as they are opened: an ISIN that fails its check digit
+is refused, since a typo would make a case about the wrong fund. `list`
 takes `--holding`, `--since`, `--open` and `--pending`. `check` prints `ok`
 or one problem per line. Exit codes: 0 done, 1 refused (the reason on
 stdout), 2 usage.
