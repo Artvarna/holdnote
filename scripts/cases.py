@@ -36,6 +36,7 @@ import sys
 import time
 import unicodedata
 from contextlib import contextmanager
+from functools import partial
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -96,7 +97,6 @@ HEADLINE_LEN = 100
 MIN_QUOTE = 12  # characters: a quote shorter than this proves nothing
 LAST_NUMBER = re.compile(r"<!-- cases\.py: last number (\d+) -->")
 LOCK_WAIT = 10.0  # seconds to wait for another run to finish writing
-LOCK_STALE = 120.0  # seconds after which a lock left by a crashed run is taken over
 
 
 def case_id(n: int) -> str:
@@ -404,34 +404,47 @@ def case_lock(folder: Path):
     """One writer at a time: the daily watch and a chat can both open cases.
 
     Without it two runs pick the same number and one case is lost or its index
-    row describes the other case. A lock older than LOCK_STALE is from a run that
-    crashed, and is taken over."""
-    folder.mkdir(parents=True, exist_ok=True)
-    lock = folder / ".lock"
+    row describes the other case. The operating system holds the lock on
+    ``.lock`` and drops it when the process ends, so a run that crashes never
+    leaves the folder locked. The file itself stays; it is not committed."""
+    f = open(folder / ".lock", "a+")
     deadline = time.monotonic() + LOCK_WAIT
-    while True:
-        try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            break
-        except FileExistsError:
-            try:
-                if time.time() - lock.stat().st_mtime > LOCK_STALE:
-                    lock.unlink()
-                    continue
-            except FileNotFoundError:
-                continue
-            if time.monotonic() > deadline:
-                raise Refused(f"{lock} is held by another run; try again in a moment")
-            time.sleep(0.05)
     try:
-        os.write(fd, str(os.getpid()).encode())
-        os.close(fd)
-        yield
-    finally:
+        while True:
+            try:
+                _lock(f)
+                break
+            except OSError:
+                if time.monotonic() > deadline:
+                    raise Refused(f"{folder / '.lock'} is held by another run; try again "
+                                  "in a moment")
+                time.sleep(0.05)
         try:
-            lock.unlink()
-        except FileNotFoundError:
-            pass
+            yield
+        finally:
+            _unlock(f)
+    finally:
+        f.close()
+
+
+if os.name == "nt":
+    import msvcrt
+
+    def _lock(f) -> None:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+
+    def _unlock(f) -> None:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+else:
+    import fcntl
+
+    def _lock(f) -> None:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def _unlock(f) -> None:
+        fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def load_index(folder: Path) -> list[dict]:
@@ -528,17 +541,25 @@ def holding_cell(raw: list[str]) -> str:
     return "; ".join(parts)
 
 
-def locked(command):
-    """Run a writing command while holding the cases folder's lock."""
+def locked(command, create: bool = False):
+    """Run a writing command while holding the cases folder's lock.
+
+    Only ``open`` creates the folder: a mistyped --cases on close or decide is
+    refused rather than leaving an empty folder behind."""
     def run(a):
-        with case_lock(Path(a.cases)):
+        folder = Path(a.cases)
+        if create:
+            folder.mkdir(parents=True, exist_ok=True)
+        elif not folder.is_dir():
+            raise Refused(f"no cases folder at {folder}")
+        with case_lock(folder):
             return command(a)
     run.__name__ = command.__name__
     run.__doc__ = command.__doc__
     return run
 
 
-@locked
+@partial(locked, create=True)
 def cmd_open(a) -> str:
     folder = Path(a.cases)
     opened = a.opened or now_stamp()

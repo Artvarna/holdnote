@@ -39,8 +39,9 @@ four funds is one case with four holdings.
 
 `open`, `close` and `decide` take a lock (`me/cases/.lock`) while they write,
 so a daily watch and a chat opening cases at the same moment get different
-numbers. A lock older than two minutes is from a run that crashed and is taken
-over. The lock only covers one machine: two copies of `me/cases/` on different
+numbers. The operating system holds the lock and drops it when a run ends,
+crashed or not, so a crash never leaves the folder locked. The lock only
+covers one machine: two copies of `me/cases/` on different
 machines (a cloud run and the PC) can still hand out the same number before
 they sync, and `check` reports it as "case number used twice". Run the daily
 watch from one place.

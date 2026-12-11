@@ -336,17 +336,34 @@ def test_runs_opening_cases_at_once_lose_nothing(tmp_path):
     triggers = {cases.read_case(folder, n).fields["Trigger"] for n in range(1, 13)}
     assert triggers == {f"event: run {i}" for i in range(12)}
     assert check(tmp_path) == (0, "ok\n")
-    assert not (folder / ".lock").exists()
 
 
-def test_a_lock_left_by_a_crashed_run_is_taken_over(tmp_path):
-    import os
-    import time
+def test_a_lock_file_left_behind_does_not_block(tmp_path):
     folder = tmp_path / "cases"
     folder.mkdir()
-    lock = folder / ".lock"
-    lock.write_text("12345", encoding="utf-8")
-    old = time.time() - cases.LOCK_STALE - 5
-    os.utime(lock, (old, old))
+    (folder / ".lock").write_text("12345", encoding="utf-8")  # a run that crashed
     code, out = open_case(tmp_path)
     assert code == 0, out
+
+
+def test_a_held_lock_makes_a_writer_wait_then_refuse(tmp_path, monkeypatch):
+    folder = tmp_path / "cases"
+    folder.mkdir()
+    monkeypatch.setattr(cases, "LOCK_WAIT", 0.2)
+    with cases.case_lock(folder):
+        holder = subprocess.Popen(
+            [sys.executable, "-c", "import sys, time; sys.path.insert(0, sys.argv[1]); "
+             "import cases; from pathlib import Path; "
+             "cases.LOCK_WAIT = 0.2\n"
+             "try:\n    cases.case_lock(Path(sys.argv[2])).__enter__(); print('got it')\n"
+             "except cases.Refused as e:\n    print('refused:', e)",
+             str(REPO / "scripts"), str(folder)],
+            stdout=subprocess.PIPE, text=True)
+        out, _ = holder.communicate(timeout=30)
+    assert out.startswith("refused:") and "held by another run" in out
+
+
+def test_close_and_decide_refuse_a_missing_folder(tmp_path):
+    code, out = close(tmp_path, "Silent")
+    assert code == 1 and "no cases folder" in out
+    assert not (tmp_path / "cases").exists()
