@@ -329,7 +329,9 @@ def read_case(folder: Path, n: int) -> Case:
 
 
 def write(path: Path, text: str) -> None:
-    path.write_text(text, encoding="utf-8", newline="\n")
+    # Path.write_text takes newline= only from Python 3.10; the skill runs on 3.9.
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def load_index(folder: Path) -> list[dict]:
