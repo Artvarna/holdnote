@@ -208,9 +208,11 @@ def test_mirror_card_draws_percentages_and_no_amount(tmp_path):
     assert proc.returncode == 0, proc.stdout
     drawn = (tmp_path / "out" / "mirror-card.svg").read_text()
     assert data["gap_pct"].replace("-", "\u2212", 1) in drawn and "DEMO · SYNTHETIC" in drawn  # a true minus sign
+    # Only the drawn words: the inlined fonts' base64 can spell "EUR" by chance
+    text = _drawn_text(drawn)
     for amount in [data["picks_eur"], data["waiting_eur"], *data["holdings"].values()]:
-        assert amount.lstrip("-") not in drawn, amount
-    assert "EUR" not in drawn and "€" not in drawn
+        assert amount.lstrip("-") not in text, amount
+    assert "EUR" not in text and "€" not in text
 
 
 def test_wide_mirror_card_is_x_shaped_with_percentages_only(tmp_path):

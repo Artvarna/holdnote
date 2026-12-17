@@ -119,7 +119,7 @@ much depends on where the fund is domiciled — the same US dividends reach
 an Irish fund and a Luxembourg fund under different tax treaties — and the
 loss never appears in the TER. It is a cost inside the fund, paid by every
 holder alike, which is why it is reported here (v2.3; `DECISIONS.md` →
-Dividend withholding is a fund cost).
+Dividend withholding is a fund cost, in the GitHub repo only).
 
 **The ledger first.** `python3 scripts/ledger.py lookup <ISIN>` prints the
 figure where Holdnote's shared ledger already holds it (`ledger/README.md`),

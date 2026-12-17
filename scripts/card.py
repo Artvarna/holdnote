@@ -45,35 +45,49 @@ W, H = 1080, 1350
 PAD = 64
 REPO = "github.com/Artvarna/holdnote"
 
-# Art direction: Holdnote's brand. Obsidian page, sand ink, the browline
-# glasses in the header; Outfit for headlines and the big figures, Inter for
-# the small type and tables; one accent (sand) with darker steps of it for
-# the parts of a bar. Sand on obsidian is 7.9:1, MUTED on obsidian 4.6:1.
-PAPER = "#161616"
-INK = "#C2A284"
-MUTED = "#8C7863"
-RULE = "#38322C"
-PANEL = "#221F1C"
-SAND = "#C2A284"
-ON_SAND = "#161616"
-TRACK = "#2C2824"
+# Art direction: Holdnote's brand book (paper, Dark chocolate, Claude orange).
+# Share images are the brand's ad surface, so they sit on Dark chocolate with
+# paper type; Claude orange is the one accent, for large fills only, with
+# chocolate type on it. Instrument Sans for words, IBM Plex Mono for figures
+# and the capitalised labels. Contrast: paper on chocolate 16.0:1, MUTED 8.0:1,
+# ACCENT_TEXT 7.8:1 (7.1:1 on PANEL), chocolate on orange 5.7:1.
+PAPER = "#22150F"        # the page: Dark chocolate
+INK = "#F6F3EE"          # paper
+MUTED = "#C5A89B"        # chocolate-300
+RULE = "#3E281D"         # chocolate-700
+PANEL = "#2E1D15"        # a panel one step up from the page
+ACCENT = "#D97757"       # Claude orange: fills and large shapes only
+ON_ACCENT = "#22150F"    # chocolate type on orange
+ACCENT_TEXT = "#E39A7E"  # orange for words on chocolate (the dark theme's accent-text)
+TRACK = "#3E281D"
 # Parts of a bar, largest first; the folded Other is REST
-SEGMENTS = ["#C2A284", "#9C8269", "#77644F", "#5A4D3F", "#433A31"]
-REST = "#2C2824"
-LOGO = HERE.parent / "assets" / "card" / "glasses.png"
-LOGO_RATIO = 480 / 184  # width / height of glasses.png
+SEGMENTS = ["#D97757", "#DCCAC1", "#A98270", "#865E4B", "#624132"]
+REST = "#3E281D"
+# The logo, paper on chocolate, from the brand kit. Without the file the
+# plain wordmark is set in type instead (never a redrawn clip).
+LOGO = HERE.parent / "assets" / "card" / "holdnote-logo-paper.png"
+
+
+def _logo_ratio() -> float:
+    """Width / height of the logo file, read from its PNG header."""
+    try:
+        head = LOGO.read_bytes()[16:24]
+        return int.from_bytes(head[:4], "big") / int.from_bytes(head[4:], "big")
+    except (OSError, ZeroDivisionError):
+        return 0.0
+
 
 FONTS = HERE.parent / "assets" / "fonts"
 # key -> (file, SVG family, weight, style)
 FACES = {
-    "sans": ("Inter_400Regular.ttf", "BB Sans", 400, "normal"),
-    "sans-bold": ("Inter_600SemiBold.ttf", "BB Sans", 600, "normal"),
-    "display": ("Outfit_700Bold.ttf", "BB Display", 700, "normal"),
-    "display-semi": ("Outfit_600SemiBold.ttf", "BB Display", 600, "normal"),
+    "sans": ("InstrumentSans_400Regular.ttf", "Instrument Sans", 400, "normal"),
+    "sans-bold": ("InstrumentSans_600SemiBold.ttf", "Instrument Sans", 600, "normal"),
+    "display": ("InstrumentSans_600SemiBold.ttf", "Instrument Sans", 600, "normal"),
+    "display-semi": ("InstrumentSans_500Medium.ttf", "Instrument Sans", 500, "normal"),
+    "mono": ("IBMPlexMono_500Medium.ttf", "IBM Plex Mono", 500, "normal"),
 }
-FALLBACK = {"BB Serif": "Georgia, 'Times New Roman', serif",
-            "BB Display": "'Helvetica Neue', Arial, sans-serif",
-            "BB Sans": "'Helvetica Neue', Arial, sans-serif"}
+FALLBACK = {"Instrument Sans": "system-ui, 'Helvetica Neue', Arial, sans-serif",
+            "IBM Plex Mono": "ui-monospace, Menlo, Consolas, monospace"}
 
 
 class Missing(Exception):
@@ -367,7 +381,7 @@ def _date(iso: str) -> str:
 def _section(ops: list, x: float, y: float, w: float, title: str) -> None:
     """A section heading as factsheets set them: bold, sentence case, a rule under."""
     ops.append(Text(x, y, title, 19, "sans-bold", INK))
-    ops.append(Rect(x, y + 12, w, 1.5, SAND))
+    ops.append(Rect(x, y + 12, w, 1.5, SEGMENTS[4]))
 
 
 def _bucket_column(ops: list, x: float, y: float, w: float, title: str,
@@ -379,11 +393,11 @@ def _bucket_column(ops: list, x: float, y: float, w: float, title: str,
     for label, value in buckets:
         value_s = pct(value)
         ops.append(Text(x, ry, fonts.fit(label, 17, w * 0.62), 17, "sans", INK))
-        ops.append(Text(x + w, ry, value_s, 17, "sans-bold", INK, "end"))
-        bar_x, bar_w = x + w * 0.64, w * 0.36 - fonts.width("00.00%", 17, "sans-bold") - 14
+        ops.append(Text(x + w, ry, value_s, 16, "mono", INK, "end"))
+        bar_x, bar_w = x + w * 0.64, w * 0.36 - fonts.width("00.00%", 16, "mono") - 14
         ops.append(Rect(bar_x, ry - 9, bar_w, 6, TRACK))
         ops.append(Rect(bar_x, ry - 9, max(float(value / biggest) * bar_w, 2), 6,
-                        REST if label == "Other" else SAND))
+                        REST if label == "Other" else ACCENT))
         ops.append(Rect(x, ry + 10, w, 1, RULE))
         ry += 30
     return ry
@@ -411,31 +425,41 @@ def _hero_lines(card: Card) -> tuple[str, str] | None:
             f"{len(routes)} holdings", _and(parts).capitalize()[0] + _and(parts)[1:])
 
 
+def _logo(ops: list, x: float, y: float, h: float) -> float:
+    """The Holdnote logo with its top at y and its ink h tall; returns its width.
+    The logo already spells the name (the clip is the h of "holdnote"), so
+    nothing is set beside it. Without the kit's file, the plain wordmark."""
+    ratio = _logo_ratio()
+    if ratio:
+        ops.append(Picture(x, y, h * ratio, h, LOGO))
+        return h * ratio
+    size = round(h * 1.32)
+    ops.append(Text(x, y + h, "holdnote", size, "display-semi", INK, spacing=-size * 0.012))
+    return Fonts().width("holdnote", size, "display-semi", -size * 0.012)
+
+
 def _header(ops: list, fonts: "Fonts", title: str, as_of: str, badge: str | None) -> None:
-    """The brand line (glasses + Holdnote), the date, an optional badge, and
-    the card's title in large type."""
+    """The logo, the date, an optional badge, and the card's title in large type."""
     right = W - PAD
-    gh = 26
-    if LOGO.exists():
-        ops.append(Picture(PAD, 44, gh * LOGO_RATIO, gh, LOGO))
-    ops.append(Text(PAD + gh * LOGO_RATIO + 14, 66, "Holdnote", 26, "display-semi", SAND))
+    _logo(ops, PAD, 42, 30)
     ops.append(Text(right, 64, f"As of {as_of}", 18, "sans", MUTED, "end"))
     if badge:
-        bw = fonts.width(badge, 13, "sans-bold", 1.2) + 28
-        ops.append(Rect(right - bw, 84, bw, 30, SAND, 15))
-        ops.append(Text(right - 14, 104, badge, 13, "sans-bold", ON_SAND, "end", 1.2))
-    ops.append(Text(PAD, 172, title, 58, "display", SAND, spacing=-1))
+        bw = fonts.width(badge, 13, "mono", 0.8) + 28
+        ops.append(Rect(right - bw, 84, bw, 30, ACCENT, 15))
+        ops.append(Text(right - 14, 104, badge, 13, "mono", ON_ACCENT, "end", 0.8))
+    ops.append(Text(PAD, 172, title, 58, "display", INK, spacing=-1))
 
 
 def _figure(ops: list, fonts: "Fonts", x: float, y: float, w: float, h: float,
             title: str, value: str, caption: str = "", value_size: int = 34) -> None:
-    """A sand panel with a big figure: the numbers people screenshot."""
-    ops.append(Rect(x, y, w, h, SAND, 18))
-    ops.append(Text(x + 22, y + 32, fonts.fit(title.upper(), 13, w - 40, "sans-bold"), 13,
-                    "sans-bold", ON_SAND, spacing=1.2))
-    ops.append(Text(x + 22, y + 32 + value_size + 14, value, value_size, "display", ON_SAND))
+    """A panel with a big figure: the numbers people screenshot. Panels stay
+    chocolate so orange is kept for one accent per card (the label)."""
+    ops.append(Rect(x, y, w, h, PANEL, 18))
+    ops.append(Text(x + 22, y + 32, fonts.fit(title.upper(), 13, w - 40, "mono"), 13,
+                    "mono", ACCENT_TEXT, spacing=0.6))
+    ops.append(Text(x + 22, y + 32 + value_size + 14, value, value_size, "mono", INK, spacing=-1))
     if caption:
-        ops.append(Text(x + 22, y + h - 18, fonts.fit(caption, 15, w - 28), 15, "sans", ON_SAND))
+        ops.append(Text(x + 22, y + h - 18, fonts.fit(caption, 15, w - 28), 15, "sans", MUTED))
 
 
 def layout(card: Card, fonts: Fonts) -> list[Text | Rect]:
@@ -472,12 +496,12 @@ def layout(card: Card, fonts: Fonts) -> list[Text | Rect]:
         lx, ly = PAD, y + 80
         for i, (name, v) in enumerate(held):
             label = fonts.fit(nice(name), 16, 220)
-            item = fonts.width(label, 16) + fonts.width(pct(v), 16, "sans-bold") + 50
+            item = fonts.width(label, 16) + fonts.width(pct(v), 15, "mono") + 50
             if lx + item > right:
                 lx, ly = PAD, ly + 26
             ops.append(Rect(lx, ly - 11, 11, 11, SEGMENTS[i % len(SEGMENTS)]))
             ops.append(Text(lx + 18, ly, label, 16, "sans", INK))
-            ops.append(Text(lx + 18 + fonts.width(label, 16) + 8, ly, pct(v), 16, "sans-bold", INK))
+            ops.append(Text(lx + 18 + fonts.width(label, 16) + 8, ly, pct(v), 15, "mono", INK))
             lx += item
         y = ly + 28
 
@@ -528,9 +552,9 @@ def layout(card: Card, fonts: Fonts) -> list[Text | Rect]:
         shown = cells if cols else []
         for j, c in enumerate(shown):
             x = PAD + 40 + name_w + col_w * (j + 1)
-            ops.append(Text(x, ry, f"{c}%" if num(c) is not None else "–", 18, "sans",
+            ops.append(Text(x, ry, f"{c}%" if num(c) is not None else "–", 17, "mono",
                             INK if num(c) is not None else MUTED, "end"))
-        ops.append(Text(right, ry, pct(total), 18, "sans-bold", INK, "end"))
+        ops.append(Text(right, ry, pct(total), 17, "mono", INK, "end"))
         ops.append(Rect(PAD, ry + 12, room, 1, RULE))
         ry += 32
     y = ry + 4
@@ -539,7 +563,7 @@ def layout(card: Card, fonts: Fonts) -> list[Text | Rect]:
     lines = _hero_lines(card)
     if lines:
         ops.append(Rect(PAD, y, room, 72, PANEL, 14))
-        ops.append(Rect(PAD, y + 14, 4, 44, SAND, 2))
+        ops.append(Rect(PAD, y + 14, 4, 44, ACCENT, 2))
         ops.append(Text(PAD + 20, y + 30, fonts.fit(lines[0], 17, room - 40), 17, "sans-bold", INK))
         ops.append(Text(PAD + 20, y + 56, fonts.fit(lines[1], 17, room - 40), 17, "sans", INK))
         y += 72 + 40
@@ -564,7 +588,7 @@ def layout(card: Card, fonts: Fonts) -> list[Text | Rect]:
                                            14, room), 14, "sans", MUTED))
     ops.append(Text(PAD, H - 48, "For research only, not financial advice. Made with Holdnote, "
                     "free and open source.", 14, "sans", MUTED))
-    ops.append(Text(right, H - 48, REPO, 14, "sans-bold", SAND, "end"))
+    ops.append(Text(right, H - 48, REPO, 14, "sans-bold", ACCENT_TEXT, "end"))
     return ops
 
 
@@ -573,7 +597,7 @@ def _font_faces() -> str:
     same in any browser; a viewer that ignores them falls back to FALLBACK."""
     import base64
     rules = []
-    for file, family, weight, style in FACES.values():
+    for file, family, weight, style in dict.fromkeys(FACES.values()):
         path = FONTS / file
         if path.exists():
             data = base64.b64encode(path.read_bytes()).decode("ascii")
@@ -668,13 +692,13 @@ def mirror_layout(summary: dict, fonts: "Fonts") -> list[Text | Rect]:
 
     # The headline: the one number people share
     y = 288
-    ops.append(Rect(PAD, y, room, 300, SAND, 24))
-    ops.append(Text(PAD + 40, y + 52, "ME MINUS MY TWIN", 15, "sans-bold", ON_SAND, spacing=1.6))
+    ops.append(Rect(PAD, y, room, 300, ACCENT, 24))
+    ops.append(Text(PAD + 40, y + 52, "ME MINUS MY TWIN", 15, "mono", ON_ACCENT, spacing=0.8))
     shown = summary["gap_pct"]
     if shown.startswith("-"):
         shown = "\u2212" + shown[1:]  # a true minus sign, as wide as the plus
-    ops.append(Text(PAD + 34, y + 206, shown, 160, "display", ON_SAND, spacing=-4))
-    ops.append(Text(PAD + 40, y + 262, f"of {summary['basis']}", 21, "sans", ON_SAND))
+    ops.append(Text(PAD + 34, y + 206, shown, 150, "mono", ON_ACCENT, spacing=-6))
+    ops.append(Text(PAD + 40, y + 262, f"of {summary['basis']}", 21, "sans", ON_ACCENT))
     y += 300 + 36
 
     # Where it came from
@@ -686,8 +710,8 @@ def mirror_layout(summary: dict, fonts: "Fonts") -> list[Text | Rect]:
     for i, (title, value) in enumerate(parts):
         px = PAD + i * (bw + gap)
         ops.append(Rect(px, y, bw, 104, PANEL, 18))
-        ops.append(Text(px + 24, y + 34, title.upper(), 13, "sans-bold", MUTED, spacing=1.2))
-        ops.append(Text(px + 24, y + 82, _minus(value) if value else "-", 36, "display", INK))
+        ops.append(Text(px + 24, y + 34, title.upper(), 13, "mono", MUTED, spacing=0.6))
+        ops.append(Text(px + 24, y + 82, _minus(value) if value else "-", 34, "mono", INK))
     y += 104 + 44
 
     # By holding: a bar either side of zero
@@ -705,15 +729,15 @@ def mirror_layout(summary: dict, fonts: "Fonts") -> list[Text | Rect]:
             ops.append(Text(PAD, ry, fonts.fit(name, 18, 180), 18, "sans", INK))
             length = float(abs(v) / scale) * half
             x = mid if v >= 0 else mid - length
-            ops.append(Rect(x, ry - 14, max(length, 2), 16, SAND if v >= 0 else SEGMENTS[2]))
-            ops.append(Text(right, ry, _minus(raw), 18, "sans-bold", INK, "end"))
+            ops.append(Rect(x, ry - 14, max(length, 2), 16, ACCENT if v >= 0 else SEGMENTS[2]))
+            ops.append(Text(right, ry, _minus(raw), 17, "mono", INK, "end"))
             ry += 36
         ops.append(Rect(mid, y + 34, 1, ry - y - 46, RULE))
         y = ry + 8
         name, v, raw = rows[0]
         y += 24
         ops.append(Rect(PAD, y, room, 72, PANEL, 14))
-        ops.append(Rect(PAD, y + 14, 4, 44, SAND, 2))
+        ops.append(Rect(PAD, y + 14, 4, 44, ACCENT, 2))
         ops.append(Text(PAD + 20, y + 30, fonts.fit(f"Largest single holding: {name}, {_minus(raw)}. "
                                                     f"Picks gap in total: {_minus(summary['picks_pct'])}.",
                                                     17, room - 40), 17, "sans-bold", INK))
@@ -736,7 +760,7 @@ def mirror_layout(summary: dict, fonts: "Fonts") -> list[Text | Rect]:
                     14, "sans", MUTED))
     ops.append(Text(PAD, H - 48, "For research only, not financial advice. Made with Holdnote, "
                     "free and open source.", 14, "sans", MUTED))
-    ops.append(Text(right, H - 48, REPO, 14, "sans-bold", SAND, "end"))
+    ops.append(Text(right, H - 48, REPO, 14, "sans-bold", ACCENT_TEXT, "end"))
     return ops
 
 
@@ -776,7 +800,7 @@ def _minus(s: str) -> str:
 
 def _wrap(fonts: "Fonts", text: str, size: int, room: float, face: str = "sans") -> list[str]:
     lines, cur = [], ""
-    for word in text.split():
+    for word in text.split(" "):  # a no-break space keeps "S&P 500" whole
         trial = f"{cur} {word}".strip()
         if fonts.width(trial, size, face) <= room or not cur:
             cur = trial
@@ -796,17 +820,14 @@ def _fit(fonts: "Fonts", lines: list[str], size: int, room: float, face: str = "
 
 def _brand(ops: list, x: float, y: float, h: float, demo: bool, right: float,
            badge: str | None = None, fonts: "Fonts | None" = None) -> None:
-    if LOGO.exists():
-        ops.append(Picture(x, y, h * LOGO_RATIO, h, LOGO))
-    ops.append(Text(x + h * LOGO_RATIO + h * 0.4, y + h - 3, "Holdnote", round(h * 1.05),
-                    "display-semi", SAND))
+    _logo(ops, x, y, h)
     label = "DEMO · SYNTHETIC" if demo else badge
     if label:
         size = max(12, round(h * 0.42))
-        bw = (fonts or Fonts()).width(label, size, "sans-bold", 1.2) + size * 2
-        ops.append(Rect(right - bw, y - 2, bw, h + 4, SAND, (h + 4) / 2))
-        ops.append(Text(right - size, y + h / 2 + size * 0.36, label, size, "sans-bold",
-                        ON_SAND, "end", 1.2))
+        bw = (fonts or Fonts()).width(label, size, "mono", 0.8) + size * 2
+        ops.append(Rect(right - bw, y - 2, bw, h + 4, ACCENT, (h + 4) / 2))
+        ops.append(Text(right - size, y + h / 2 + size * 0.36, label, size, "mono",
+                        ON_ACCENT, "end", 0.8))
 
 
 def _mirror_sentence(summary: dict) -> tuple[list[str], str]:
@@ -862,14 +883,14 @@ def mirror_story_layout(summary: dict, fonts: "Fonts") -> list:
     size = _fit(fonts, lines, 124, room, spacing=-3)
     y = 470
     for ln in lines:
-        ops.append(Text(x, y, ln, size, "display", SAND, spacing=-3))
+        ops.append(Text(x, y, ln, size, "display", INK, spacing=-3))
         y += round(size * 1.04)
     box = 330
-    ops.append(Rect(x, y - size * 0.55 + 40, room, box, SAND, 40))
+    ops.append(Rect(x, y - size * 0.55 + 40, room, box, ACCENT, 40))
     by = y - size * 0.55 + 40
-    fsize = _fit(fonts, [figure], 290, room - 80, spacing=-10, floor=120)
-    ops.append(Text(x + 40, by + box / 2 + fsize * 0.36, figure, fsize, "display", ON_SAND,
-                    spacing=-10))
+    fsize = _fit(fonts, [figure], 290, room - 80, face="mono", spacing=-8, floor=120)
+    ops.append(Text(x + 40, by + box / 2 + fsize * 0.36, figure, fsize, "mono", ON_ACCENT,
+                    spacing=-8))
     y = by + box + 70
     twin, history = _mirror_facts(summary)
     for ln in _wrap(fonts, twin, 34, room)[:3]:
@@ -879,15 +900,15 @@ def mirror_story_layout(summary: dict, fonts: "Fonts") -> list:
     ops.append(Rect(x, y, room, 1, RULE))
     y += 84
     for label, value in _mirror_rows(summary):
-        ops.append(Text(x, y, fonts.fit(label, 50, room - 260, "display-semi"), 50, "display-semi", SAND))
-        ops.append(Text(right, y, value, 50, "display", SAND, "end"))
+        ops.append(Text(x, y, fonts.fit(label, 50, room - 260, "display-semi"), 50, "display-semi", INK))
+        ops.append(Text(right, y, value, 46, "mono", INK, "end"))
         y += 80
     for ln in _wrap(fonts, history, 28, room)[:2]:
         ops.append(Text(x, y, ln, 28, "sans", MUTED))
         y += 38
     ops.append(Text(x, 1586, f"{_date(summary['from'])} to {_date(summary['as_of'])}. "
                     "Shares of the money I put in. Not financial advice.", 24, "sans", MUTED))
-    ops.append(Text(x, 1630, "Made with Holdnote  ·  " + REPO, 26, "sans-bold", SAND))
+    ops.append(Text(x, 1630, "Made with Holdnote  ·  " + REPO, 26, "sans-bold", ACCENT_TEXT))
     return ops
 
 
@@ -897,16 +918,16 @@ def mirror_wide_layout(summary: dict, fonts: "Fonts") -> list:
     _brand(ops, pad, 52, 26, summary.get("demo"), WW - pad)
     lines, figure = _mirror_sentence(summary)
     size = _fit(fonts, lines, 84, 540, spacing=-2)
-    ops.append(Text(pad, 210, lines[0], size, "display", SAND, spacing=-2))
-    ops.append(Text(pad, 210 + round(size * 1.02), lines[1], size, "display", SAND, spacing=-2))
+    ops.append(Text(pad, 210, lines[0], size, "display", INK, spacing=-2))
+    ops.append(Text(pad, 210 + round(size * 1.02), lines[1], size, "display", INK, spacing=-2))
     bx, bw = 640, WW - pad - 640
-    ops.append(Rect(bx, 120, bw, 260, SAND, 32))
-    fsize = _fit(fonts, [figure], 176, bw - 56, spacing=-6, floor=90)
-    ops.append(Text(bx + 28, 250 + fsize * 0.36, figure, fsize, "display", ON_SAND, spacing=-6))
+    ops.append(Rect(bx, 120, bw, 260, ACCENT, 32))
+    fsize = _fit(fonts, [figure], 176, bw - 56, face="mono", spacing=-5, floor=90)
+    ops.append(Text(bx + 28, 250 + fsize * 0.36, figure, fsize, "mono", ON_ACCENT, spacing=-5))
     y = 455
     for label, value in _mirror_rows(summary):
-        ops.append(Text(pad, y, fonts.fit(label, 38, 340, "display-semi"), 38, "display-semi", SAND))
-        ops.append(Text(560, y, value, 38, "display", SAND, "end"))
+        ops.append(Text(pad, y, fonts.fit(label, 38, 340, "display-semi"), 38, "display-semi", INK))
+        ops.append(Text(560, y, value, 36, "mono", INK, "end"))
         y += 58
     twin, history = _mirror_facts(summary)
     ty = 432
@@ -916,7 +937,7 @@ def mirror_wide_layout(summary: dict, fonts: "Fonts") -> list:
     ops.append(Rect(pad, 585, WW - 2 * pad, 1, RULE))
     ops.append(Text(pad, 628, f"{_date(summary['from'])} to {_date(summary['as_of'])}  ·  "
                     "not financial advice", 18, "sans", MUTED))
-    ops.append(Text(WW - pad, 628, "Made with Holdnote  ·  " + REPO, 19, "sans-bold", SAND, "end"))
+    ops.append(Text(WW - pad, 628, "Made with Holdnote  ·  " + REPO, 19, "sans-bold", ACCENT_TEXT, "end"))
     return ops
 
 
@@ -955,17 +976,17 @@ def portfolio_story_layout(card: Card, fonts: "Fonts") -> list:
     things = f"{held} thing{'s' if held != 1 else ''}."
     size = _fit(fonts, ["I bought", things], 128, room, spacing=-3)
     y = 470
-    ops.append(Text(x, y, "I bought", size, "display", SAND, spacing=-3))
+    ops.append(Text(x, y, "I bought", size, "display", INK, spacing=-3))
     y += round(size * 1.04)
     ops.append(Text(x, y, things, size, "display", MUTED, spacing=-3))
     y += 70
     if count:
         box = 340
-        ops.append(Rect(x, y, room, box, SAND, 40))
-        ops.append(Text(x + 44, y + 66, "I OWN", 30, "sans-bold", ON_SAND, spacing=3))
-        fsize = _fit(fonts, [count], 220, room - 88, spacing=-8, floor=110)
-        ops.append(Text(x + 38, y + 252, count, fsize, "display", ON_SAND, spacing=-8))
-        ops.append(Text(right - 44, y + 304, "companies", 38, "sans-bold", ON_SAND, "end"))
+        ops.append(Rect(x, y, room, box, ACCENT, 40))
+        ops.append(Text(x + 44, y + 66, "I OWN", 30, "mono", ON_ACCENT, spacing=1.5))
+        fsize = _fit(fonts, [count], 220, room - 88, face="mono", spacing=-7, floor=110)
+        ops.append(Text(x + 38, y + 252, count, fsize, "mono", ON_ACCENT, spacing=-7))
+        ops.append(Text(right - 44, y + 304, "companies", 38, "sans-bold", ON_ACCENT, "end"))
         y += box + 110
     else:
         y += 60
@@ -976,10 +997,10 @@ def portfolio_story_layout(card: Card, fonts: "Fonts") -> list:
             biggest = card.top[0][1] or Decimal(1)
             for name, v in card.top[:5]:
                 ops.append(Text(x, y, fonts.fit(short_name(name), 40, room - 220, "display-semi"),
-                                40, "display-semi", SAND))
-                ops.append(Text(right, y, pct(v), 40, "display", SAND, "end"))
+                                40, "display-semi", INK))
+                ops.append(Text(right, y, pct(v), 38, "mono", INK, "end"))
                 ops.append(Rect(x, y + 18, room, 10, TRACK, 5))
-                ops.append(Rect(x, y + 18, max(float(v / biggest) * room, 10), 10, SAND, 5))
+                ops.append(Rect(x, y + 18, max(float(v / biggest) * room, 10), 10, ACCENT, 5))
                 y += 96
             hero = None
     if hero:
@@ -989,7 +1010,7 @@ def portfolio_story_layout(card: Card, fonts: "Fonts") -> list:
         y += 66
         hs = _fit(fonts, lines, 50, room, "display-semi", floor=34)
         for ln in lines:
-            ops.append(Text(x, y, ln, hs, "display-semi", SAND))
+            ops.append(Text(x, y, ln, hs, "display-semi", INK))
             y += round(hs * 1.25)
         if len(routes) > 1:
             y += 4
@@ -1001,13 +1022,13 @@ def portfolio_story_layout(card: Card, fonts: "Fonts") -> list:
             y += 100
             for i, (label, v) in enumerate(routes[:4]):
                 ops.append(Rect(x, y - 24, 24, 24, SEGMENTS[i % len(SEGMENTS)], 5))
-                ops.append(Text(x + 42, y, _route_label(label), 34, "sans", SAND))
-                ops.append(Text(right, y, pct(v), 34, "sans-bold", SAND, "end"))
+                ops.append(Text(x + 42, y, _route_label(label), 34, "sans", INK))
+                ops.append(Text(right, y, pct(v), 32, "mono", INK, "end"))
                 y += 50
     note = ("Funds read to their factsheet top 10. Not financial advice." if card.partial
             else "Shares of the portfolio's market value. Not financial advice.")
     ops.append(Text(x, 1586, fonts.fit(note, 24, room), 24, "sans", MUTED))
-    ops.append(Text(x, 1630, "Made with Holdnote  ·  " + REPO, 26, "sans-bold", SAND))
+    ops.append(Text(x, 1630, "Made with Holdnote  ·  " + REPO, 26, "sans-bold", ACCENT_TEXT))
     return ops
 
 
@@ -1018,15 +1039,15 @@ def portfolio_wide_layout(card: Card, fonts: "Fonts") -> list:
            card.partial_label if card.partial and not card.demo else None)
     held, count, hero = _portfolio_story_bits(card)
     things = f"{held} thing{'s' if held != 1 else ''}."
-    ops.append(Text(pad, 205, "I bought", 84, "display", SAND, spacing=-2))
+    ops.append(Text(pad, 205, "I bought", 84, "display", INK, spacing=-2))
     ops.append(Text(pad, 292, things, 84, "display", MUTED, spacing=-2))
     bx, bw = 640, WW - pad - 640
     if count:
-        ops.append(Text(pad, 379, "I own", 84, "display", SAND, spacing=-2))
-        ops.append(Rect(bx, 120, bw, 260, SAND, 32))
-        fsize = _fit(fonts, [count], 170, bw - 56, spacing=-6, floor=90)
-        ops.append(Text(bx + 28, 230 + fsize * 0.36, count, fsize, "display", ON_SAND, spacing=-6))
-        ops.append(Text(WW - pad - 26, 356, "companies", 28, "sans-bold", ON_SAND, "end"))
+        ops.append(Text(pad, 379, "I own", 84, "display", INK, spacing=-2))
+        ops.append(Rect(bx, 120, bw, 260, ACCENT, 32))
+        fsize = _fit(fonts, [count], 170, bw - 56, face="mono", spacing=-5, floor=90)
+        ops.append(Text(bx + 28, 230 + fsize * 0.36, count, fsize, "mono", ON_ACCENT, spacing=-5))
+        ops.append(Text(WW - pad - 26, 356, "companies", 28, "sans-bold", ON_ACCENT, "end"))
     if hero:
         name, routes, total = hero
         line = (f"Biggest bet: {name}, {pct(total)} of everything, through {len(routes)} holdings."
@@ -1034,12 +1055,12 @@ def portfolio_wide_layout(card: Card, fonts: "Fonts") -> list:
         line = line.replace(f"{name}, ", f"{name}: ", 1)
         ty = 470
         for ln in _wrap(fonts, line, 34, WW - 2 * pad, "display-semi")[:2]:
-            ops.append(Text(pad, ty, ln, 34, "display-semi", SAND))
+            ops.append(Text(pad, ty, ln, 34, "display-semi", INK))
             ty += 46
     ops.append(Rect(pad, 585, WW - 2 * pad, 1, RULE))
     ops.append(Text(pad, 628, "Shares of the portfolio's market value  ·  not financial advice",
                     18, "sans", MUTED))
-    ops.append(Text(WW - pad, 628, "Made with Holdnote  ·  " + REPO, 19, "sans-bold", SAND, "end"))
+    ops.append(Text(WW - pad, 628, "Made with Holdnote  ·  " + REPO, 19, "sans-bold", ACCENT_TEXT, "end"))
     return ops
 
 

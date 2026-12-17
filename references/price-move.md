@@ -29,7 +29,7 @@ drop", "any reason X jumped this week", "is there news on X".
   down") is Mode C, which reports moves; its `METHOD` `Next:` line offers a
   Price move on its largest mover. A "why" about an index or the market
   ("why did the S&P 500 fall") is Market-wide, which reports the move and
-  no reasons (`DECISIONS.md`, Price move). "Which stocks drove the S&P 500"
+  no reasons (`DECISIONS.md` → Price move, in the GitHub repo only). "Which stocks drove the S&P 500"
   is Market-wide's Contribution table, arithmetic only.
 - **The period** comes from `references/market-context.md` → Period
   resolution: no period or "today" is the last complete session; "this
