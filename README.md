@@ -1,6 +1,18 @@
-# Holdnote
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/holdnote-logo-paper.svg">
+    <img src="assets/readme/holdnote-logo-chocolate.svg" width="300" alt="holdnote">
+  </picture>
+</h1>
 
-A free Claude skill that researches ETFs, stocks and your own portfolio, from
+<h3 align="center">Know what you hold.</h3>
+
+**Read the filing, not the feed.** Holdnote is the AI agent that does your
+investing homework. It reads the real filings and fund documents, keeps your
+reasons on file, and tells you the moment they stop being true. It never
+trades, and it has nothing to sell you.
+
+It's a free Claude skill for ETFs, stocks and your own portfolio, from
 **any broker**, using **primary sources**: SEC filings, issuer factsheets,
 KIDs, annual reports and full fund holdings files. It reports what they say,
 with every number traceable.
@@ -10,7 +22,7 @@ Dist share classes kept apart, the EU KID's risk indicator, and the dividend
 withholding each fund pays, measured from its own annual report.
 
 <p align="center">
-  <img src="assets/readme/holdnote-overview.png" width="760" alt="Holdnote on its built-in demo portfolio: 5,965 companies looked through across 2 funds and 2 stocks, Amazon at 9.41% through 3 holdings, and the Decision Mirror at -5.70% against a lazy twin">
+  <img src="assets/readme/holdnote-overview.png" width="760" alt="Holdnote on its built-in demo portfolio: 5,011 companies looked through across 2 funds and 2 stocks, Amazon at 10.13% through 3 holdings, and the Decision Mirror at -5.70% against a lazy twin">
 </p>
 
 ## Install in one minute
