@@ -381,7 +381,7 @@ def _date(iso: str) -> str:
 def _section(ops: list, x: float, y: float, w: float, title: str) -> None:
     """A section heading as factsheets set them: bold, sentence case, a rule under."""
     ops.append(Text(x, y, title, 19, "sans-bold", INK))
-    ops.append(Rect(x, y + 12, w, 1.5, ACCENT))
+    ops.append(Rect(x, y + 12, w, 1.5, SEGMENTS[4]))
 
 
 def _bucket_column(ops: list, x: float, y: float, w: float, title: str,
