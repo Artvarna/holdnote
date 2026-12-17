@@ -800,7 +800,7 @@ def _minus(s: str) -> str:
 
 def _wrap(fonts: "Fonts", text: str, size: int, room: float, face: str = "sans") -> list[str]:
     lines, cur = [], ""
-    for word in text.split():
+    for word in text.split(" "):  # a no-break space keeps "S&P 500" whole
         trial = f"{cur} {word}".strip()
         if fonts.width(trial, size, face) <= room or not cur:
             cur = trial
