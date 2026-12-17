@@ -63,6 +63,7 @@ FILES = {
     "assets/fonts/InstrumentSans_600SemiBold.ttf": "assets/fonts/InstrumentSans_600SemiBold.ttf",
     "assets/fonts/IBMPlexMono_500Medium.ttf": "assets/fonts/IBMPlexMono_500Medium.ttf",
     "assets/fonts/OFL.txt": "assets/fonts/OFL.txt",
+    "assets/card/holdnote-logo-paper.png": "assets/card/holdnote-logo-paper.png",
     "tests/contract.py": "scripts/contract.py",
     "references/buffett.md": "references/buffett.md",
     "references/buffett-scorecard.md": "references/buffett-scorecard.md",
