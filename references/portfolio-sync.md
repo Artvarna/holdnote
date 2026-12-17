@@ -315,7 +315,8 @@ as the measurement.
 
 **Seeding the holder pool.** The export is a window; it does not reach the
 holder's cash any more than it reaches their opening positions. So the
-opening balance is declared, not derived, in `DECISIONS.md`:
+opening balance is declared, not derived, in `DECISIONS.md` (in the GitHub repo only; not
+implemented yet: the importer has no cash ledger, so it is always `unknown`):
 
 ```
 HOLDER_CASH_AT_OWN_FROM: unknown        # or e.g. 500.00 EUR
@@ -335,7 +336,7 @@ the balance at each purchase. The sensitivity table in that section gives
 the measured spread.
 
 A declared figure is a sourced number like any other: it comes from a
-statement, and `DECISIONS.md` carries the statement's date. Never infer it
+statement, and the design log carries the statement's date. Never infer it
 by back-solving from the shortfall — that fits the balance to the answer and
 then reports the answer as measured.
 
@@ -736,7 +737,7 @@ figure back-solved to make the gap vanish.
 indeterminate ÷ (mine + indeterminate)  >  INDETERMINATE_HALT_ABOVE
 ```
 
-by cost, from `DECISIONS.md` (default `5%`). Above it, halt: print every
+by cost, from the design log (default `5%`; not implemented yet). Above it, halt: print every
 section but `RESULT`, per the halt shape above. Below it, print
 everything, with weights as ranges per the next paragraph. The threshold is
 a judgement about when a report stops being worth reading, not a
@@ -911,7 +912,7 @@ or
 
 ```
 STATUS: Halted - cash provenance: indeterminate 28.9% of maximum claim
-        against threshold 5% (INDETERMINATE_HALT_ABOVE, DECISIONS.md).
+        against threshold 5% (INDETERMINATE_HALT_ABOVE, design log).
 Withheld: position tables, weights, portfolio.md rewrite.
 ```
 

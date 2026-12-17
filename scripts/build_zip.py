@@ -20,7 +20,6 @@ ZIP = REPO / "dist" / "holdnote.zip"
 
 # repo path -> path inside the zip's holdnote/ folder
 FILES = {
-    "DECISIONS.md": "DECISIONS.md",
     "DISCLAIMER.md": "DISCLAIMER.md",
     "LICENSE": "LICENSE",
     "RULES.md": "RULES.md",
@@ -59,13 +58,10 @@ FILES = {
     "demo/mirror/values.json": "demo/mirror/values.json",
     "scripts/render.py": "scripts/render.py",
     "scripts/card.py": "scripts/card.py",
-    "assets/fonts/Fraunces_600SemiBold.ttf": "assets/fonts/Fraunces_600SemiBold.ttf",
-    "assets/fonts/Fraunces_600SemiBold_Italic.ttf": "assets/fonts/Fraunces_600SemiBold_Italic.ttf",
-    "assets/fonts/Inter_400Regular.ttf": "assets/fonts/Inter_400Regular.ttf",
-    "assets/fonts/Inter_600SemiBold.ttf": "assets/fonts/Inter_600SemiBold.ttf",
-    "assets/fonts/Outfit_600SemiBold.ttf": "assets/fonts/Outfit_600SemiBold.ttf",
-    "assets/fonts/Outfit_700Bold.ttf": "assets/fonts/Outfit_700Bold.ttf",
-    "assets/card/glasses.png": "assets/card/glasses.png",
+    "assets/fonts/InstrumentSans_400Regular.ttf": "assets/fonts/InstrumentSans_400Regular.ttf",
+    "assets/fonts/InstrumentSans_500Medium.ttf": "assets/fonts/InstrumentSans_500Medium.ttf",
+    "assets/fonts/InstrumentSans_600SemiBold.ttf": "assets/fonts/InstrumentSans_600SemiBold.ttf",
+    "assets/fonts/IBMPlexMono_500Medium.ttf": "assets/fonts/IBMPlexMono_500Medium.ttf",
     "assets/fonts/OFL.txt": "assets/fonts/OFL.txt",
     "tests/contract.py": "scripts/contract.py",
     "references/buffett.md": "references/buffett.md",

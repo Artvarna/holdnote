@@ -156,7 +156,7 @@ longer period it covers the period's last session only. `METHOD` says so,
 and `CONTEXT` → `Not available` carries `contribution for multi-day
 periods; last session shown`, because a reader who stops at the header
 must not take a one-session table for the period's attribution — how to
-attribute a multi-session move is not decided (`DECISIONS.md`).
+attribute a multi-session move is not decided (`DECISIONS.md`, in the GitHub repo only).
 
 **This mode does not open `portfolio.md`.** No weights, no position sizes,
 no weight × move contribution in pp, no mention of which listed names the
