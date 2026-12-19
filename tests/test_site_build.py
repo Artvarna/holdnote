@@ -34,7 +34,18 @@ def test_committed_site_matches_the_build(tmp_path):
     for f in out.rglob("*"):
         if f.is_file() and f.name != "funds.json":
             committed = SITE / "public" / f.relative_to(out)
-            assert committed.exists() and committed.read_bytes() == f.read_bytes(), f"rebuild site/public: {f.relative_to(out)}"
+            assert committed.exists(), f"rebuild site/public: {f.relative_to(out)}"
+            old, new = committed.read_bytes(), f.read_bytes()
+            if f.suffix == ".html":  # prerender.py fills #dc-root after the build
+                old = re.sub(rb'<div id="dc-root"><!--prerender-->.*?<!--/prerender--></div>', b'<div id="dc-root"></div>', old, flags=re.S)
+            assert old == new, f"rebuild site/public: {f.relative_to(out)}"
+
+
+def test_interactive_pages_are_prerendered():
+    for name in ["index", "xray", "thesis"]:
+        page = (SITE / "public" / f"{name}.html").read_text()
+        root = re.search(r'<div id="dc-root"><!--prerender-->(.*?)<!--/prerender--></div>', page, re.S)
+        assert root and "<h1" in root.group(1) and "{{" not in root.group(1), f"run site/tools/prerender.py ({name})"
 
 
 def test_templates_are_valid_json(tmp_path):

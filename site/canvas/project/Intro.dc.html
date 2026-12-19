@@ -70,7 +70,10 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { done: false };
+    let done = false;
+    // With reduced motion the curtain has no animation, so it never reports its end: start without it.
+    try { done = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    this.state = { done: done };
   }
   renderVals() {
     const embedded = this.props.embedded === true;

@@ -135,9 +135,11 @@ class Component extends DCLogic {
   pc(v, d) { return (v > 0 && v < 0.05 ? '<0.1' : v.toFixed(d === undefined ? 1 : d)) + '%'; }
   importText(text) {
     var d = this.state.data;
-    if (!d) return;
+    if (!d) { this.setState({ importNote: 'The fund data is still loading. Try again in a moment.' }); return; }
+    if (!String(text || '').trim()) { this.setState({ importNote: 'That file is empty.' }); return; }
     var res = HX.parse(text);
-    if (res.mode === 'none' || !res.rows.length) { this.setState({ importNote: 'That file has no column with each holding\u2019s value. Type your amounts instead.' }); return; }
+    if (res.mode === 'none') { this.setState({ importNote: 'Couldn\u2019t find a column with each holding\u2019s ISIN or ticker and its value. Try your broker\u2019s positions or holdings export, or type your funds in.' }); return; }
+    if (!res.rows.length) { this.setState({ importNote: 'That file has the right columns but no holdings in it.' }); return; }
     var byIsin = {}, byTicker = {};
     d.funds.forEach(function (f) { f.isins.forEach(function (i) { byIsin[i] = f.ticker; }); f.tickers.forEach(function (t) { byTicker[t] = f.ticker; }); });
     var sums = {}, unknown = [], known = 0, all = 0;

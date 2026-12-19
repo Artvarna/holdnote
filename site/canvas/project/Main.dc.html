@@ -109,7 +109,6 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 </style>
 </helmet>
 <div style="background: #ede3de; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip; hanging-punctuation: first">
-<dc-import name="Intro" embedded="{{ true }}" hint-size="100%,0px"></dc-import>
 
 <header style="max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="#top" aria-label="Holdnote home" style="display: flex"><img src="/_blob/7704236adee7fcc63845502792cc1fb6" alt="Holdnote" style="height: 28px; width: auto; display: block"></a>
@@ -122,6 +121,9 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 <a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">GitHub</a>
 </nav>
 </header>
+<main>
+<dc-import name="Intro" embedded="{{ true }}" hint-size="100%,0px"></dc-import>
+
 
 <section id="top" style="--hn-intro: 2.9s; max-width: 1200px; margin: 0 auto; padding: 40px 40px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
 <div style="flex: 1 1 500px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
@@ -265,7 +267,7 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 <p style="margin: 0">Most people who invest in ETFs can't really explain what they own. What's actually inside this fund? Why is this one cheaper than that one? Why did it drop today?</p>
 <p style="margin: 0">The answers exist. They're in factsheets, KIDs and filings that almost nobody reads. Holdnote reads them for you and answers in plain words, with the source attached.</p>
 <p style="margin: 0">It started in Varna as a small research script for one portfolio. It has shipped more than a dozen releases since October, and every one is in the <a href="https://github.com/Artvarna/holdnote/releases">changelog on GitHub</a>.</p>
-<p style="margin: 0">It's free, it's open source, and it will never trade for you. Found something wrong or confusing? Tell us on <a href="https://x.com/Artvarna010">X</a> or open an issue on <a href="https://github.com/Artvarna/holdnote">GitHub</a>. Every message gets read.</p>
+<p style="margin: 0">It's free, it's open source, and it will never trade for you. Found something wrong or confusing? Email <a href="mailto:hello@holdnote.app">hello@holdnote.app</a>, tell us on <a href="https://x.com/Artvarna010">X</a> or open an issue on <a href="https://github.com/Artvarna/holdnote">GitHub</a>. Every message gets read.</p>
 <p style="margin: 8px 0 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: #22150f">Read the filing, not the feed.</p>
 <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Artvarna, founder</span><svg aria-hidden="true" viewBox="0 0 160 18" style="width: 150px; height: 17px; display: block"><path class="hn-sig" pathLength="1" d="M3 12 C 18 3, 30 16, 46 9 S 74 3, 92 11 S 126 15, 157 5" fill="none" stroke="#d97757" stroke-width="3" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg><span style="font-size: 15px; color: #624132">Varna, Bulgaria</span></div>
 </article>
@@ -275,7 +277,7 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 <section id="faq" class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 104px 40px; display: flex; flex-direction: column; gap: 40px">
 <h2 class="hn-r" style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em">Questions people ask</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 32px 64px; max-width: 960px">
-<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is it actually free?</h3><p style="margin: 0; color: #624132">The skill is, and it's open source under the MIT licence. You just need Claude. If paid extras come later, the skill stays free and nobody can pay to be recommended.</p></div>
+<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is it actually free?</h3><p style="margin: 0; color: #624132">The skill is, and it's open source under the MIT licence. You need a paid Claude plan (Pro or higher), because skills run on Claude's code execution. If paid extras come later, the skill stays free and nobody can pay to be recommended.</p></div>
 <div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does it work with my broker?</h3><p style="margin: 0; color: #624132">Probably. Upload an export file or a screenshot of your holdings from any app.</p></div>
 <div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does anyone see my portfolio?</h3><p style="margin: 0; color: #624132">No. Holdnote runs inside your own Claude account, so your data never reaches us. More in the <a href="Privacy.dc.html">privacy policy</a>.</p></div>
 <div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is this financial advice?</h3><p style="margin: 0; color: #624132">No. It never tells you what to buy or sell, and it can't trade. Please read the <a href="Disclaimer.dc.html">investment disclaimer</a>.</p></div>
@@ -287,8 +289,8 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 <div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 100px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 48px 80px; align-items: start; position: relative">
 <div class="hn-r" style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start"><h2 style="margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 0.95; font-weight: 600; letter-spacing: -0.04em">Know what you <span style="position: relative; display: inline-block; white-space: nowrap">hold.<span class="hn-uline" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.04em; height: 0.09em; background: #d97757; transform-origin: left"></span></span></h2><p style="margin: 0; font-size: 18px; color: #dccac1">Setting it up takes a couple of minutes.</p><a href="https://github.com/Artvarna/holdnote" class="hn-btn2" style="background: #d97757; color: #22150f; text-decoration: none; padding: 16px 26px; border-radius: 8px; font-weight: 600; font-size: 18px; min-height: 56px; box-sizing: border-box; display: inline-flex; align-items: center">Get Holdnote on GitHub</a></div>
 <ol class="hn-r" style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 18px; font-size: 18px; color: #f6f3ee; align-self: end">
-<li>Download the latest release from <a href="https://github.com/Artvarna/holdnote/releases" style="color: #e39a7e">GitHub</a>.</li>
-<li>Upload it as a skill in Claude's settings. In Claude Code, put the folder in your skills folder.</li>
+<li>Download <a href="https://github.com/Artvarna/holdnote/releases/latest/download/holdnote.zip" style="color: #e39a7e">holdnote.zip</a> from the latest release on GitHub.</li>
+<li>In Claude's settings, turn on <em>Code execution and file creation</em> and upload the zip under <em>Skills</em>. In Claude Code, run <code style="font-family: 'IBM Plex Mono', monospace; font-size: .9em; overflow-wrap: anywhere">/plugin install holdnote --marketplace Artvarna/holdnote</code> instead.</li>
 <li>
 <div style="display: flex; flex-direction: column; gap: 10px"><span>Type this to try it on a demo portfolio:</span>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #3e281d; border-radius: 8px; padding: 6px 6px 6px 16px; max-width: 360px"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #f6f3ee">Holdnote demo</code>
@@ -300,6 +302,7 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 </div>
 </section>
 
+</main>
 <dc-import name="Footer" hint-size="100%,360px"></dc-import>
 </div>
 </x-dc>

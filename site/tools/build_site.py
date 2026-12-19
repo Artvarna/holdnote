@@ -165,12 +165,22 @@ def head_meta(page, route):
     return meta
 
 
-INTRO_STATE = "this.state = { done: false };"
+LD_JSON = '<script type="application/ld+json">%s</script>' % json.dumps({
+    "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Holdnote",
+    "url": SITE + "/", "applicationCategory": "FinanceApplication", "operatingSystem": "Claude",
+    "description": "A free, open-source Claude skill that reads fund documents and filings for you, "
+                   "keeps a note of why you bought something, and tells you when that reason stops being true.",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+    "license": "https://opensource.org/licenses/MIT",
+    "author": {"@type": "Organization", "name": "Artvarna", "url": SITE + "/"},
+    "sameAs": ["https://github.com/Artvarna/holdnote"],
+}, separators=(",", ":"))
+
+INTRO_STATE = "this.state = { done: done };"
 INTRO_STATE_SITE = (
-    "let seen = false;\n"
-    "    // Play the intro only for visitors arriving from outside the site.\n"
-    "    try { seen = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}\n"
-    "    this.state = { done: seen };"
+    "// On the live site, play the intro only for visitors arriving from outside it.\n"
+    "    try { done = done || (!!document.referrer && new URL(document.referrer).origin === location.origin); } catch (e) {}\n"
+    "    this.state = { done: done };"
 )
 
 
@@ -187,6 +197,9 @@ def build(project, uploads, out):
             die("missing upload " + uid)
         shutil.copyfile(src, os.path.join(out, served.lstrip("/")))
     shutil.copyfile(os.path.join(HERE, "dc-lite.js"), os.path.join(out, "assets/js/dc-lite.js"))
+    static = os.path.join(HERE, "..", "static")  # files served as they are (icons)
+    for name in sorted(os.listdir(static)) if os.path.isdir(static) else []:
+        shutil.copyfile(os.path.join(static, name), os.path.join(out, name))
     with open(os.path.join(HERE, "preact.min.js"), encoding="utf-8") as f:
         preact = f.read()
     with open(os.path.join(out, "assets/js/preact.min.js"), "w", encoding="utf-8") as f:
@@ -210,10 +223,12 @@ def build(project, uploads, out):
         head = [
             "<!doctype html>", '<html lang="en">', "<head>",
             head_meta(page, route),
-            '<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">' if icon else "",
+            '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">\n'
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">' if icon else "",
             '<link rel="preload" href="/assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>',
             '<link rel="stylesheet" href="/assets/fonts.css">',
             rewrite("\n".join(css)),
+            LD_JSON if stem == "Main" else "",
             "</head>", "<body>",
         ]
         if page["static"]:
@@ -238,7 +253,12 @@ def build(project, uploads, out):
                 for comp, code in js:
                     f.write("(function () {\n%s\nDCLite.define(%s, Component);\n})();\n" % (rewrite(code).strip(), json.dumps(comp)))
                 f.write("DCLite.mount(%s);\n" % json.dumps(stem))
-            parts = ['<div id="dc-root"></div>']
+            parts = []
+            if stem != "Main":
+                parts.append('<noscript><p style="margin: 0; padding: 12px 20px; background: #22150f; color: #f6f3ee; '
+                             'font: 15px/1.5 \'Instrument Sans\', system-ui, sans-serif; text-align: center">'
+                             'This tool runs in your browser and needs JavaScript. Turn it on to use it.</p></noscript>')
+            parts.append('<div id="dc-root"></div>')
             for comp, nodes in data:
                 payload = json.dumps(nodes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
                 parts.append('<script type="application/json" data-dc="%s">%s</script>' % (comp, payload))

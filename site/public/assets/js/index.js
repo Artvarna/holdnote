@@ -2,10 +2,12 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    let seen = false;
-    // Play the intro only for visitors arriving from outside the site.
-    try { seen = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-    this.state = { done: seen };
+    let done = false;
+    // With reduced motion the curtain has no animation, so it never reports its end: start without it.
+    try { done = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    // On the live site, play the intro only for visitors arriving from outside it.
+    try { done = done || (!!document.referrer && new URL(document.referrer).origin === location.origin); } catch (e) {}
+    this.state = { done: done };
   }
   renderVals() {
     const embedded = this.props.embedded === true;

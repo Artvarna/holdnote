@@ -5,7 +5,8 @@ The Holdnote website: a static site with no server, no cookies and no analytics.
 ```
 site/public/      what gets deployed (Cloudflare Pages output folder)
 site/canvas/      the design source: one .dc.html per page, plus its uploads
-site/tools/       build_site.py turns the canvas into site/public
+site/tools/       build_site.py turns the canvas into site/public; prerender.py fills it in
+site/static/      icons served as they are
 site/fetch-data.sh  copies the newest fund facts in at deploy time
 ```
 
@@ -16,7 +17,11 @@ upload into `site/canvas/uploads/`, named by its id), then:
 
 ```
 python3 site/tools/build_site.py site/canvas/project site/canvas/uploads site/public
+python3 site/tools/prerender.py site/public
 ```
+
+The second step (Playwright and Chrome) fills each interactive page with its
+first render, so it reads without JavaScript and for crawlers.
 
 Static pages (legal pages) become plain HTML. The home page, Portfolio X-ray
 and Thesis builder ship their markup as JSON templates that
