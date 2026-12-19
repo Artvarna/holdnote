@@ -122,7 +122,7 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 <button type="button" class="hn-btn" onClick="{{ download }}" style="font: inherit; font-size: 17px; font-weight: 600; background: #22150f; color: #f6f3ee; border: 0; border-radius: 8px; padding: 14px 24px; min-height: 52px; cursor: pointer">Download {{ fileName }}</button>
 <button type="button" class="hn-btn2" onClick="{{ copy }}" style="min-height: 52px; font-size: 17px">{{ copyLabel }}</button>
 </div>
-<p style="margin: 0; font-size: 15px; color: #624132">Then attach it in Claude and ask Holdnote to save it to your thesis journal. It will offer to watch each line for you.</p>
+<p style="margin: 0; font-size: 15px; color: #624132">Then attach the file in Claude and say <strong style="color: #22150f">Holdnote, save this thesis</strong>. It keeps your words exactly as written and offers to watch each line for you every week.</p>
 </div>
 </sc-if>
 </div>
@@ -146,7 +146,13 @@ var STEPS = [
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 0, a: {}, done: false, status: '', copied: false };
+    // A link such as /thesis#t=VWCE (Holdnote sends these) fills in the ticker.
+    var a = {};
+    try {
+      var m = (location.hash || '').match(/^#(?:t=)?([A-Za-z0-9.\-]{1,12})$/);
+      if (m) a.ticker = decodeURIComponent(m[1]).toUpperCase();
+    } catch (e) {}
+    this.state = { step: 0, a: a, done: false, status: '', copied: false };
   }
   focusAnswer() {
     setTimeout(function () {

@@ -61,6 +61,37 @@ not.
 old one. The old file stays exactly as written; that is the point of the
 module.
 
+## Saving a thesis written elsewhere
+
+The user attaches or pastes a thesis they have already written and asks to
+save it — "Holdnote, save this thesis", or the file alone. Most come from the
+Thesis builder at holdnote.app: its file follows the template below, reads
+`Price: not recorded`, and its scorecard line ends `(written on the Holdnote
+website)`. The questions were answered there, so they are not asked again.
+
+1. **Read it.** A `# [TICKER] — thesis` title and a `Written:` line are
+   needed; without them, ask once for the ticker and the date it was written.
+2. **Name the instrument.** The ticker or ISIN must be one fund or company.
+   When it could be more than one, ask which, once.
+3. **Save it exactly as written**, to `me/theses/[TICKER]-[Written date].md`:
+   the user's words, their `Written:` date, `Price: not recorded` and the
+   scorecard line all stay as they are. Never fill a `not answered`, fix a
+   word or reword a line: it is their thesis, and rule 12's date is the date
+   they wrote it. If that file name is taken, add `-2`. Commit with the
+   message `Thesis: [TICKER] [date] (imported)` and push, then say in one line
+   that it is saved. Without write access, the rule above applies: print it,
+   and say plainly it is not saved.
+4. **Make it watchable**, below, exactly as for a thesis written here.
+
+The file is never changed afterwards. Today's price and scorecard are a
+brief, offered on the `Next:` line (`Next: say "quick brief on [TICKER]" for
+today's price and scorecard`), not lines added to it.
+
+To write a new thesis away from Claude, on a phone or in a quiet moment, the
+same eight questions are at `python3 <skill>/scripts/site_link.py thesis
+[TICKER]`, a link that opens the Thesis builder with the ticker filled in.
+Offer it only when the user asks for a way to write it later or elsewhere.
+
 Template:
 
 ```

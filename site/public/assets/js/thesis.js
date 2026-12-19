@@ -14,7 +14,13 @@ var STEPS = [
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 0, a: {}, done: false, status: '', copied: false };
+    // A link such as /thesis#t=VWCE (Holdnote sends these) fills in the ticker.
+    var a = {};
+    try {
+      var m = (location.hash || '').match(/^#(?:t=)?([A-Za-z0-9.\-]{1,12})$/);
+      if (m) a.ticker = decodeURIComponent(m[1]).toUpperCase();
+    } catch (e) {}
+    this.state = { step: 0, a: a, done: false, status: '', copied: false };
   }
   focusAnswer() {
     setTimeout(function () {

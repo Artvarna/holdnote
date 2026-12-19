@@ -114,13 +114,64 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { data: null, failed: false, rows: EXAMPLE.map(function (e) { return mkRow(e[0], e[1]); }), isExample: true,
-      ccy: '€', cmpA: 'VWCE', cmpB: 'CSPX', importNote: '' };
+      ccy: '€', cmpA: 'VWCE', cmpB: 'CSPX', importNote: '', copied: '' };
   }
   componentDidMount() {
     var self = this;
     fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { self.setState({ data: d }); })
+      .then(function (d) { self.setState({ data: d }, function () { self.fromLink(); }); })
       .catch(function () { self.setState({ failed: true }); });
+    this.onHash = function () { self.fromLink(); };
+    window.addEventListener('hashchange', this.onHash);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('hashchange', this.onHash);
+    clearTimeout(this.copyTimer);
+  }
+  index(d) {
+    var byIsin = {}, byTicker = {};
+    d.funds.forEach(function (f) { f.isins.forEach(function (i) { byIsin[i] = f.ticker; }); f.tickers.forEach(function (t) { byTicker[t] = f.ticker; }); });
+    return { find: function (id) { id = String(id || '').trim().toUpperCase(); return byIsin[id] || byTicker[id] || ''; } };
+  }
+  // A link such as /xray#VWCE=6000&CSPX=2500&ccy=EUR&vs=CSPX,VUSA fills the page.
+  // The part after # never leaves the browser, so the funds stay on this device.
+  fromLink() {
+    var d = this.state.data, h = (location.hash || '').replace(/^#/, '');
+    if (!d || !h || h === 'compare') return;
+    var idx = this.index(d), sums = {}, order = [], unknown = [], next = {};
+    var CCY = { EUR: '\u20ac', GBP: '\u00a3', USD: '$', BGN: '\u043b\u0432' };
+    h.split('&').forEach(function (part) {
+      var kv = part.split('='), k, v;
+      try { k = decodeURIComponent(kv[0] || '').trim(); v = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')).trim(); } catch (e) { return; }
+      if (!k) return;
+      var K = k.toUpperCase();
+      if (K === 'CCY') { if (CCY[v.toUpperCase()]) next.ccy = CCY[v.toUpperCase()]; return; }
+      if (K === 'VS') {
+        var pair = v.split(',').map(function (x) { return idx.find(x); });
+        if (pair[0] && pair[1]) { next.cmpA = pair[0]; next.cmpB = pair[1]; }
+        return;
+      }
+      var t = idx.find(K);
+      if (!t) { if (unknown.indexOf(K) < 0) unknown.push(K); return; }
+      var n = v ? HX.num(v) : 0;
+      if (order.indexOf(t) < 0) order.push(t);
+      sums[t] = (sums[t] || 0) + (isFinite(n) && n > 0 ? n : 0);
+    });
+    if (order.length) {
+      next.rows = order.map(function (t) { return mkRow(t, sums[t] ? String(Math.round(sums[t] * 100) / 100) : ''); });
+      next.isExample = false;
+      next.importNote = 'Opened from a Holdnote link.' + (unknown.length ? ' Not covered yet: ' + unknown.slice(0, 5).join(', ') + '.' : '');
+    } else if (unknown.length) {
+      next.importNote = 'None of the funds in that link are among the 23 yet: ' + unknown.slice(0, 5).join(', ') + '.';
+    }
+    if (Object.keys(next).length) this.setState(next);
+  }
+  copyPrompt(which, text) {
+    var self = this;
+    try { if (navigator.clipboard) navigator.clipboard.writeText(text); } catch (e) {}
+    clearTimeout(this.copyTimer);
+    this.setState({ copied: which });
+    this.copyTimer = setTimeout(function () { self.setState({ copied: '' }); }, 2000);
   }
   coName(name) {
     var n = String(name || '').replace(/\s+(Co\.?|Company|Corp\.?|Corporation|Inc\.?|Ltd\.?|Limited|plc|PLC|AG|NV|SA|SE|Holding|Holdings)(?=\s|$)/g, '').trim();
@@ -140,11 +191,10 @@ class Component extends DCLogic {
     var res = HX.parse(text);
     if (res.mode === 'none') { this.setState({ importNote: 'Couldn\u2019t find a column with each holding\u2019s ISIN or ticker and its value. Try your broker\u2019s positions or holdings export, or type your funds in.' }); return; }
     if (!res.rows.length) { this.setState({ importNote: 'That file has the right columns but no holdings in it.' }); return; }
-    var byIsin = {}, byTicker = {};
-    d.funds.forEach(function (f) { f.isins.forEach(function (i) { byIsin[i] = f.ticker; }); f.tickers.forEach(function (t) { byTicker[t] = f.ticker; }); });
+    var idx = this.index(d);
     var sums = {}, unknown = [], known = 0, all = 0;
     res.rows.forEach(function (r) {
-      var t = byIsin[r.isin] || byTicker[r.ticker];
+      var t = idx.find(r.isin) || idx.find(r.ticker);
       all += r.value;
       if (t) { sums[t] = (sums[t] || 0) + r.value; known += r.value; }
       else { var l = r.ticker || r.name || r.isin; if (r.value > 0 && unknown.indexOf(l) < 0) unknown.push(l); }
@@ -178,6 +228,14 @@ class Component extends DCLogic {
       pickFile: function (e) { self.readFile(e.target.files && e.target.files[0]); e.target.value = ''; },
       hasImportNote: !!s.importNote, importNote: s.importNote,
       cmpA: s.cmpA, cmpB: s.cmpB,
+      deepPrompt: 'Holdnote, x-ray my portfolio',
+      deepCopy: function () { self.copyPrompt('deep', 'Holdnote, x-ray my portfolio'); },
+      deepBtn: s.copied === 'deep' ? 'Copied' : 'Copy', deepBg: s.copied === 'deep' ? '#d97757' : '#f6f3ee',
+      deepLabel: s.copied === 'deep' ? 'Copied' : 'Copy the prompt: Holdnote, x-ray my portfolio',
+      vsPrompt: 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
+      vsCopy: function () { self.copyPrompt('vs', 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB); },
+      vsBtn: s.copied === 'vs' ? 'Copied' : 'Copy', vsBg: s.copied === 'vs' ? '#d97757' : '#f6f3ee',
+      vsLabel: s.copied === 'vs' ? 'Copied' : 'Copy the prompt: Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
       setA: function (e) { self.setState({ cmpA: e.target.value }); },
       setB: function (e) { self.setState({ cmpB: e.target.value }); },
       options: [], ready: false, notReady: true, facts: [], companies: [], countries: [],
