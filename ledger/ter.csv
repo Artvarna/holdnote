@@ -1,0 +1,26 @@
+# Ongoing charge (TER / OCF) per catalogue fund, in % a year, copied as the issuer's own page or factsheet prints it.
+# Read by scripts/site_data.py for the website's Portfolio X-ray. "retrieved" is the day it was read.
+isin,ter,source_url,source_title,published,retrieved
+IE00BK5BQT80,0.14,https://fund-docs.vanguard.com/FTSE_All-World_UCITS_ETF_USD_Accumulating_9679_INT_OFF_ETF_EN.pdf?domicile=IE,Vanguard FTSE All-World UCITS ETF (USD) Accumulating factsheet (Ongoing Charges Figure),2026-11-30,2026-12-19
+IE00B3XXRP09,0.07,https://www.vanguard.co.uk/professional/product/etf/equity/9503/IE00B3XXRP09,Vanguard S&P 500 UCITS ETF (USD) Distributing product page (OCF),not stated,2026-12-19
+IE00BK5BQV03,0.12,https://www.vanguard.co.uk/professional/product/etf/equity/9675/IE00BK5BQV03,Vanguard FTSE Developed World UCITS ETF (USD) Accumulating product page (OCF),2026-11-30,2026-12-19
+IE00B8GKDB10,0.29,https://www.vanguard.co.uk/professional/product/etf/equity/9677/IE00B8GKDB10,Vanguard FTSE All-World High Dividend Yield UCITS ETF product page (OCF; page shows the Acc class of the same fund),not stated,2026-12-19
+IE00B4L5Y983,0.20,https://www.ishares.com/uk/individual/en/products/251882/,iShares Core MSCI World UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00B5BMR087,0.07,https://www.ishares.com/uk/individual/en/products/253743/,iShares Core S&P 500 UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE0031442068,0.07,https://www.ishares.com/uk/individual/en/products/251900/,iShares Core S&P 500 UCITS ETF (Dist) product page (Total Expense Ratio),not stated,2026-12-19
+IE00B6R52259,0.20,https://www.ishares.com/uk/individual/en/products/251850/,iShares MSCI ACWI UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00B53SZB19,0.30,https://www.ishares.com/uk/individual/en/products/253741/,iShares NASDAQ 100 UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00BKM4GZ66,0.18,https://www.ishares.com/uk/individual/en/products/264659/,iShares Core MSCI EM IMI UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00B4K48X80,0.12,https://www.ishares.com/uk/individual/en/products/251861/,iShares Core MSCI Europe UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00BF4RFH31,0.35,https://www.ishares.com/uk/individual/en/products/296576/,iShares MSCI World Small Cap UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE0005042456,0.07,https://www.ishares.com/uk/individual/en/products/251795/,iShares Core FTSE 100 UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00B3WJKG14,0.15,https://www.ishares.com/uk/individual/en/products/280510/,iShares S&P 500 Information Technology Sector UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00B1XNHC34,0.65,https://www.ishares.com/uk/individual/en/products/251911/,iShares Global Clean Energy Transition UCITS ETF product page (Total Expense Ratio),not stated,2026-12-19
+IE00BFY0GT14,0.12,https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-sppw-gy.pdf,State Street SPDR MSCI World UCITS ETF (Acc) factsheet (TER),not stated,2026-12-19
+IE00B3YLTY66,0.17,https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spyi-gy.pdf,SPDR MSCI ACWI IMI UCITS ETF (Acc) factsheet (TER),not stated,2026-12-19
+IE00B6YX5C33,0.03,https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spy5-gy.pdf,State Street SPDR S&P 500 UCITS ETF (Dist) factsheet (TER),not stated,2026-12-19
+IE00B6YX5D40,0.35,https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spyd-gy.pdf,State Street SPDR S&P U.S. Dividend Aristocrats UCITS ETF (Dist) factsheet (TER),not stated,2026-12-19
+IE00B5M1WJ87,0.30,https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spyw-gy.pdf,SPDR S&P Euro Dividend Aristocrats UCITS ETF (Dist) factsheet (TER),not stated,2026-12-19
+LU0908500753,0.07,https://www.amundietf.fr/pdfDocuments/download/f04d5830-6b93-4a11-8984-d2d9c2069cc8/MonthlyFactsheet_4568866_CL102079_FRA_FRA_ETF_INSTITUTIONNEL_20260731.pdf,Amundi Core STOXX Europe 600 UCITS ETF Acc monthly factsheet (management and other administrative or operating costs),2026-07-31,2026-12-19
+IE000BI8OT95,0.12,https://www.amundietf.fr/pdfDocuments/monthly-factsheet/IE000BI8OT95/FRA/FRA/RETAIL/ETF,Amundi Core MSCI World UCITS ETF Acc monthly factsheet (management and other administrative or operating costs),2026-09-30,2026-12-19
+IE0003XJA0J9,0.07,https://www.amundietf.fr/pdfDocuments/download/4e259d10-11d3-475a-ac7a-4276f2bb6faf/MonthlyFactsheet_4582904_CL115194_FRA_FRA_ETF_INSTITUTIONNEL_20260731.pdf,Amundi Prime All Country World UCITS ETF Acc monthly factsheet (management and other administrative or operating costs),2026-07-31,2026-12-19
