@@ -206,9 +206,11 @@ after its Action's first run, and week-on-week changes a week after that.
 
 ## Support, privacy and security
 
+- **Website:** [holdnote.app](https://holdnote.app), with a free Portfolio X-ray, ETF overlap checker and Thesis builder that run in your browser
+- **Contact:** [hello@holdnote.app](mailto:hello@holdnote.app)
 - **Help and bug reports:** say **"Holdnote, report a problem"** and it fills in a GitHub issue for you, or open one yourself: [GitHub issues](https://github.com/Artvarna/holdnote/issues/new/choose)
 - **Privacy:** Holdnote collects nothing. See [PRIVACY.md](PRIVACY.md)
-- **Security problems:** report them privately, see [SECURITY.md](SECURITY.md)
+- **Security problems:** report them privately at [security@holdnote.app](mailto:security@holdnote.app) or see [SECURITY.md](SECURITY.md)
 
 ## Repo layout
 
