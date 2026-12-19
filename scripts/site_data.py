@@ -114,9 +114,15 @@ def source_page(source: fh.Source) -> str:
     return source.url
 
 
-def fund_facts(fund: fh.Fund, exp: fh.Exposure, sectors: dict[str, Decimal]) -> dict:
+def fund_facts(fund: fh.Fund, exps: dict[str, fh.Exposure], sectors: dict[str, Decimal]) -> dict:
+    """Top 10 rows are [name, weight, company id]: the id is the same for one
+    company in every fund (the CUSIP issuer for US/CA, else the ISIN), so the
+    website can add one company up across funds; the name is the one every
+    fund shows it under (Vanguard's issuer names first, as the report does)."""
+    exp = exps[fund.ticker]
     ranked = sorted(exp.weights.items(), key=lambda kv: (-kv[1], kv[0]))
-    top = [[exp.issuer_names.get(k) or exp.names[k], _r(w)] for k, w in ranked[:TOP_N]]
+    order = fh.name_order()
+    top = [[fh.name_for(k, exps, order), _r(w), k] for k, w in ranked[:TOP_N]]
 
     countries = fh.fund_countries(fund)
     kept: list[list] = []
@@ -190,7 +196,7 @@ def build(holdings_dir: Path, catalogue: Path, ter_path: Path | None) -> tuple[d
                 "value": float(ter["ter"]), "source": ter["source_url"],
                 "title": ter.get("source_title", ""), "published": ter.get("published", ""),
             },
-            **fund_facts(fund, exps[ticker], sectors),
+            **fund_facts(fund, exps, sectors),
         }
         out_funds.append(entry)
 

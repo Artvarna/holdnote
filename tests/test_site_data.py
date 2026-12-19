@@ -65,6 +65,10 @@ def test_fund_facts_and_aliases(tmp_path, holdings_dir):
     assert vusa["tickers"] == ["VUAA", "VUSA"]
     assert len(vusa["top10"]) <= 10
     assert vusa["top10"] == sorted(vusa["top10"], key=lambda r: -r[1])
+    # one company, one id and one name in every fund
+    nvda_v = next(r for r in vusa["top10"] if r[2] == "cusip:67066G")
+    nvda_s = next(r for r in funds["SPPW"]["top10"] if r[2] == "cusip:67066G")
+    assert nvda_v[0] == nvda_s[0]
     # a Vanguard file states no sector: they are borrowed, so some are named
     assert any(name != "Sector not stated" for name, _ in vusa["sectors"])
     assert funds["SPPW"]["ter"]["value"] == 0.12
