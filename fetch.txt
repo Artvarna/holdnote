@@ -1,0 +1,28 @@
+VWCE: VWCE-2026-12-19.json - 3929 rows, 3493 equity, as of 2026-11-30
+VUSA: VUSA-2026-12-19.json - 512 rows, 503 equity, as of 2026-11-30
+VHVG: VHVG-2026-12-19.json - 1965 rows, 1902 equity, as of 2026-11-30
+VHYL: VHYL-2026-12-19.json - 2722 rows, 2375 equity, as of 2026-11-30
+SWDA: SWDA-2026-12-19.json - 1246 rows, 1213 equity, as of 2026-12-17
+CSPX: CSPX-2026-12-19.json - 510 rows, 504 equity, as of 2026-12-17
+IUSA: IUSA-2026-12-19.json - 510 rows, 504 equity, as of 2026-12-17
+SSAC: SSAC-2026-12-19.json - 1752 rows, 1608 equity, as of 2026-12-17
+CNDX: CNDX-2026-12-19.json - 108 rows, 101 equity, as of 2026-12-17
+EIMI: EIMI-2026-12-19.json - 2850 rows, 2814 equity, as of 2026-12-17
+SMEA: SMEA-2026-12-19.json - 409 rows, 376 equity, as of 2026-12-17
+WSML: WSML-2026-12-19.json - 3593 rows, 3561 equity, as of 2026-12-17
+ISF: ISF-2026-12-19.json - 107 rows, 101 equity, as of 2026-12-17
+IUIT: IUIT-2026-12-19.json - 83 rows, 76 equity, as of 2026-12-17
+INRG: INRG-2026-12-19.json - 164 rows, 103 equity, as of 2026-12-17
+SPPW: SPPW-2026-12-19.xlsx - 1218 rows, 1199 equity, as of 2026-12-17
+SPYI: SPYI-2026-12-19.xlsx - 5065 rows, 5013 equity, as of 2026-12-17
+SPY5: SPY5-2026-12-19.xlsx - 511 rows, 505 equity, as of 2026-12-17
+SPYD: SPYD-2026-12-19.xlsx - 157 rows, 154 equity, as of 2026-12-17
+SPYW: SPYW-2026-12-19.xlsx - 43 rows, 40 equity, as of 2026-12-17
+MEUD: MEUD-2026-12-19.json - 613 rows, 611 equity, as of 2026-12-16
+MWRD: MWRD-2026-12-19.json - 1213 rows, 1207 equity, as of 2026-12-16
+PRAW: PRAW-2026-12-19.json - 3255 rows, 3231 equity, as of 2026-12-16
+out/funds.json: 23 funds, 253 pairs, 38 KB
+run: https://github.com/Artvarna/holdnote/actions/runs/50494969495
+ref: website 43943a85a5d0320a2f528283a439f85596b5efe5
+utc: 2026-12-19T13:48:17Z
+exit: 0
