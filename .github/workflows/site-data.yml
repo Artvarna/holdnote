@@ -9,8 +9,9 @@
 # (DECISIONS.md, 2026-10-15).
 #
 # The branch holds only the latest run (one force-pushed commit). The website
-# copies funds.json into its own files at deploy, so visitors' browsers never
-# ask GitHub for it.
+# copies funds.json into its own files at deploy (site/fetch-data.sh), so
+# visitors' browsers never ask GitHub for it. With the CF_PAGES_DEPLOY_HOOK
+# secret set, the last step starts that deploy.
 
 name: Site data
 
@@ -37,6 +38,8 @@ jobs:
     if: github.repository == 'Artvarna/holdnote'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      DEPLOY_HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
     steps:
       - uses: actions/checkout@v7
 
@@ -73,3 +76,7 @@ jobs:
           git push -q --force \
             "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" \
             site-data
+
+      - name: Rebuild holdnote.app with the new data
+        if: env.DEPLOY_HOOK != ''
+        run: curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null && echo "Cloudflare Pages rebuild started"

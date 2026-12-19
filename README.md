@@ -223,6 +223,7 @@ ledger/                 measured withholding and tracking figures, each with its
 templates/me/           the blank files setup copies into me/
 tests/                  pytest suite (python3 -m pytest -q)
 DECISIONS.md            why things are the way they are
+site/                   the holdnote.app website (site/README.md)
 ```
 
 Build the skill from a checkout with `python3 scripts/build_zip.py`.
