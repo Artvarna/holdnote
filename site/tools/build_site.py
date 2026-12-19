@@ -28,6 +28,7 @@ PAGES = {  # canvas file stem -> (route, output file)
     "Cookies": ("/cookies", "cookies.html"),
     "Disclaimer": ("/disclaimer", "disclaimer.html"),
     "Legal": ("/legal", "legal.html"),
+    "Contact": ("/contact", "contact.html"),
 }
 ASSETS = {  # upload id -> served path
     "7704236adee7fcc63845502792cc1fb6": "/assets/img/holdnote-logo.svg",
@@ -287,7 +288,7 @@ def extras(out):
         '<p style="margin: 0; font-size: 19px; color: #624132">The link may be old or mistyped. Try one of these instead:</p>'
         '<ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px">'
         '<li><a href="/">Holdnote home</a></li><li><a href="/xray">Portfolio X-ray</a></li>'
-        '<li><a href="/thesis">Thesis builder</a></li><li><a href="https://github.com/Artvarna/holdnote">Holdnote on GitHub</a></li></ul>'
+        '<li><a href="/thesis">Thesis builder</a></li><li><a href="/contact">Contact</a></li></ul>'
         "</article>")
     page = legal[:art.start()] + missing + legal[art.end():]
     page = re.sub(r"<title>.*?</title>", "<title>Page not found · Holdnote</title>", page)

@@ -18,7 +18,7 @@ def build(tmp_path):
 
 def test_every_page_builds(tmp_path):
     out = build(tmp_path)
-    for name in ["index", "xray", "thesis", "privacy", "terms", "cookies", "disclaimer", "legal", "404"]:
+    for name in ["index", "xray", "thesis", "privacy", "terms", "cookies", "disclaimer", "legal", "contact", "404"]:
         page = (out / f"{name}.html").read_text()
         assert "/_blob/" not in page and ".dc.html" not in page
         assert "fonts.googleapis" not in page and "<script>" not in page  # the CSP allows only own files
