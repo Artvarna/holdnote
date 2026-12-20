@@ -135,6 +135,8 @@ EDITS = {
          "Investing.com, the supersector's `PR` historical-data page"),
         ("(`home.treasury.gov`, `TextView?type=daily_treasury_yield_curve`)",
          "(`home.treasury.gov`, the daily par yield curve text view)"),
+        ("Yahoo's chart data with `&events=div` appended",
+         "Yahoo's chart data, asked for dividend events too,"),
         ("<<from>>`https://www.spglobal.com/spdji/<<to>>&language_id=1`,",
          "the performance-data endpoint behind spglobal.com's S&P DJI index pages, asked\n"
          "for one index id at a time,"),
