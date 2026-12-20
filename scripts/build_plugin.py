@@ -77,7 +77,18 @@ EDITS = {
          "documents below, and the\narithmetic is done by hand — rate = withholding ÷ "
          "dividends to one\ndecimal, tracking = fund − index at the coarser precision — "
          "with both\naddends in `PROOF`."),
-        ("/gb/en/annual%20report`", "/gb/en/<\"annual report\", URL-encoded>`"),
+        # Address templates with <slots> read as download commands with
+        # variables (directory policy, v3.0.4): described in words here.
+        ("factsheet PDF `…/gls-download/literature/fact-sheet/<ticker>-…-fund-fact-sheet-en-<cc>.pdf`",
+         "factsheet PDF, linked from the fund's ishares.com product page"),
+        ("`blackrock.com/gls-download/literature/annual-report/<umbrella>-annual-report-en-<dd>-<mon>-<yy>.pdf` "
+         "(`ishares-iii-plc-…-30-jun-26`, `ishares-plc-…-28-feb-26`)",
+         "the umbrella's annual report on blackrock.com, named for the umbrella and "
+         "its year end (iShares III plc to 30 June, iShares plc to 28 February)"),
+        ("the `…_INT_OFF_ETF_EN.pdf` and `…_CH_RET_<lang>.pdf` editions",
+         "the international (`INT_OFF_ETF_EN`) and Swiss retail (`CH_RET`) editions"),
+        ("`assetmanagement.hsbc.co.uk/api/v1/download/document/<isin, lower case>/gb/en/annual%20report`",
+         "the annual report on assetmanagement.hsbc.co.uk, found from the fund's ISIN"),
         ("`python3 scripts/ledger.py table` is the current list; this\nline is not.",
          "Each fund's own annual report is the source; this line is\nnot."),
         ("Ledger:            n rows from ledger/ (scripts/ledger.py), m fetched this run\n"
@@ -94,12 +105,49 @@ EDITS = {
          "## Make it watchable\n\nWatching a thesis for its conditions (the Thesis Watchdog) is part of the\n"
          "full edition. Right after a thesis is saved, say so once in one line;\n"
          "never attempt it by hand.\n\n"),
+        ("The installed skill is\nread-only.", "The skill's own folder is\nread-only."),
     ],
     # The directory's text check reads URL encoding as character codes and
     # `--name` as command options (scan of v3.0.3, 2026-12-20).
     "references/no-browser.md": [
-        ("q=%22results%20of%20operations%22&",
-         "q=<the phrase \"results of operations\" in quotes, URL-encoded>&"),
+        ("`https://efts.sec.gov/LATEST/search-index?keysTyped=<TICKER>` — gives",
+         "EDGAR's company search on efts.sec.gov, searched by the ticker — gives"),
+        ("`https://data.sec.gov/api/xbrl/companyconcept/CIK##########/us-gaap/<Tag>.json` — ask",
+         "the company-concept data on data.sec.gov for the 10-digit CIK and the us-gaap tag — ask"),
+        ("`https://www.sec.gov/Archives/edgar/data/<CIK>/<accn without dashes>/FilingSummary.xml` "
+         "names the `R<n>.htm` page of each statement (MenuCategory `Statements`); each `…/R<n>.htm` "
+         "is one statement",
+         "the filing's `FilingSummary.xml`, in its EDGAR archive folder on sec.gov, names the "
+         "numbered R page of each statement (MenuCategory `Statements`); each R page is one statement"),
+        ("<<from>>`https://efts.sec.gov/LATEST/search-index?q=<<to>>/<file>`",
+         "EDGAR full-text search on efts.sec.gov for the phrase \"results of operations\" in "
+         "quotes, limited to the company's CIK, form 8-K and the date range — each hit names "
+         "its accession number and file, and its items include `2.02`; the `ex99` file is the "
+         "release, in the filing's EDGAR archive folder"),
+        ("statement page (`R<n>.htm`)", "statement page (an R page)"),
+        ("(`…/<primary>.htm`, the largest", "(the primary document, the largest"),
+    ],
+    "references/market-context.md": [
+        ("Investing.com `…/indices/s-p-500-<sector>-historical-data`",
+         "Investing.com, the sector's historical-data page"),
+        ("`stoxx.com/index/<symbol>/` — **no `www`**", "the index's page on stoxx.com — **no `www`**"),
+        ("Investing.com `…/indices/stoxx-600-<name>-pr-historical-data`",
+         "Investing.com, the supersector's `PR` historical-data page"),
+        ("(`home.treasury.gov`, `TextView?type=daily_treasury_yield_curve`)",
+         "(`home.treasury.gov`, the daily par yield curve text view)"),
+        ("<<from>>`https://www.spglobal.com/spdji/<<to>>&language_id=1`,",
+         "the performance-data endpoint behind spglobal.com's S&P DJI index pages, asked\n"
+         "for one index id at a time,"),
+    ],
+    "references/fund-documents.md": [
+        ("`/etfs/<TICKER>/` if it exists", "an `etfs` folder named for the ticker, if it exists"),
+        ("say which file to\n   download", "say which file to\n   save"),
+        ("fund page, \"Downloads\"", "fund page, its documents tab"),
+    ],
+    "references/buffett-scorecard.md": [
+        ("<<from>>(`home.treasury.gov/resource-center/<<to>>the CSV download does not load there",
+         "(on home.treasury.gov, the month's daily par yield curve), read in the browser; "
+         "the CSV file does not load there"),
     ],
     "RULES.md": [
         ("all from the same draft (`render.py --tables`), never a fresh run.",
@@ -255,7 +303,12 @@ def check(out: Path = OUT) -> list[str]:
                               (r"\$\{?[A-Za-z_][A-Za-z0-9_]*", "a shell variable"),
                               (r"(?<![\w-])--[a-z][a-z-]+", "a command option"),
                               (r"\b(npm|npx|pnpm|yarn|pip|pipx|uvx|brew|apt-get|sudo|chmod)\b", "a package manager or shell command"),
-                              (r"\.mcp\.json|SessionStart|PreToolUse|CLAUDE\.md|AGENTS\.md", "a Claude settings or hook name")):
+                              (r"\.mcp\.json|SessionStart|PreToolUse|CLAUDE\.md|AGENTS\.md", "a Claude settings or hook name"),
+                              # Directory policy, v3.0.4: download and install words,
+                              # "URL-encoded", query strings and <slots> in an address.
+                              (r"(?i)\b(download\w*|install\w*|url-encod\w*)", "a download or install word"),
+                              (r"[?&][A-Za-z_]+=", "a query string"),
+                              (r"`[^`\n]*/[^`\n]*<[^`\n]*>[^`\n]*`", "an address with a <slot>")):
             for hit in re.finditer(pattern, text):
                 problems.append(f"{what}: {rel}: {hit.group(0)}")
         for m in re.finditer(r"(?m)^.*\b(python3?|bash|sh|node|npx|uvx|pip|curl|wget) [^\n]*$", text):
