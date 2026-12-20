@@ -89,6 +89,8 @@ EDITS = {
          "the international (`INT_OFF_ETF_EN`) and Swiss retail (`CH_RET`) editions"),
         ("`assetmanagement.hsbc.co.uk/api/v1/download/document/<isin, lower case>/gb/en/annual%20report`",
          "the annual report on assetmanagement.hsbc.co.uk, found from the fund's ISIN"),
+        ("In the browser, the same pdf.js route as factsheets (`references/no-browser.md`).",
+         "In the browser, read it as text the same way as factsheets (`references/no-browser.md`)."),
         ("prints `Funds` as a compact table (`scripts/render.py`): one row per fund",
          "prints `Funds` as a compact table: one row per fund"),
         ("`python3 scripts/ledger.py table` is the current list; this\nline is not.",
@@ -170,6 +172,8 @@ EDITS = {
          "  first and keeps the CSV addresses as fallbacks.",
          "behind the page, with an ISIN per row and weights to five decimals; the\n"
          "  full edition reads that first and keeps the CSV addresses as fallbacks."),
+        ("read as text in the\n  browser by loading pdf.js from cdnjs into the page;",
+         "read as text in the\n  browser;"),
     ],
     "references/brief-layout.md": [
         ("`scripts/check_output.py` holds a brief to this order.",
@@ -347,7 +351,7 @@ def check(out: Path = OUT) -> list[str]:
                               (r"(?i)\b(download\w*|install\w*|url-encod\w*)", "a download or install word"),
                               (r"[?&][A-Za-z_]+=", "a query string"),
                               (r"`[^`\n]*/[^`\n]*<[^`\n]*>[^`\n]*`", "an address with a <slot>"),
-                              (r"\b[\w/]*\.py\b|\bpython3?\b|\bshell\b", "a script name or shell")):
+                              (r"\b[\w/]*\.py\b|\bpython3?\b|\bshell\b|\bpdf\.js\b|\bcdnjs\b", "a script name or shell")):
             for hit in re.finditer(pattern, text):
                 problems.append(f"{what}: {rel}: {hit.group(0)}")
         for m in re.finditer(r"(?m)^.*\b(python3?|bash|sh|node|npx|uvx|pip|curl|wget) [^\n]*$", text):
