@@ -20,7 +20,7 @@ cards) to the full edition on GitHub:
     README.md                    plugin/README.md: the listing's description
     LICENSE
     skills/holdnote/             plugin/SKILL.md as SKILL.md, RULES.md, the
-                                 research references, BUILD
+                                 research references, BUILD.txt
 
 `check()` holds the folder to the directory's automated rules for a
 community plugin (claude.com/docs/plugins/pre-submission-checklist and the
@@ -117,7 +117,9 @@ DESCRIPTION = ("Research ETFs, stocks and indexes from SEC filings, factsheets, 
 NAME = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$")
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
 TEXT = {".md", ".txt", ".json", ".yaml", ".yml"}
-TEXT_NAMES = {"LICENSE", "BUILD"}
+# A file with no extension is refused, except the license (portal, v3.0.2):
+# the version stamp is BUILD.txt here, not BUILD as in the release zip.
+TEXT_NAMES = {"LICENSE"}
 RESERVED = {"claude.md", "claude.local.md", "agents.md"}
 MAX_NON_IMAGE = 500 * 1024
 MAX_ANY = 5 * 1024 * 1024
@@ -140,7 +142,7 @@ def build(out: Path = OUT, version: str | None = None) -> Path:
         ".claude-plugin/icon.png": committed(".claude-plugin/icon.png"),
         "README.md": committed("plugin/README.md"),
         "LICENSE": committed("LICENSE"),
-        f"{SKILL_DIR}/BUILD": f"{build_stamp()} · directory edition\n".encode(),
+        f"{SKILL_DIR}/BUILD.txt": f"{build_stamp()} · directory edition\n".encode(),
     }
     for src, dst in SKILL_FILES.items():
         files[f"{SKILL_DIR}/{dst}"] = edited(src, committed(src).decode("utf-8")).encode("utf-8")
