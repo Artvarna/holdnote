@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thesis builder · Holdnote</title>
+<meta name="description" content="Write down why you are buying, one question at a time, before you buy. Download it as a file Holdnote reads and watches for you.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22150f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Thesis builder · Holdnote">
+<meta property="og:description" content="Write down why you are buying, one question at a time, before you buy. Holdnote reads the file later and tells you when a reason stops being true.">
+<meta property="og:image" content="/_blob/891ba3869f37d0a1b17b006c72406925">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/_blob/891ba3869f37d0a1b17b006c72406925">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="icon" type="image/png" href="/_blob/b2441cac7a93e987d70226f5bbfa8e0a">
+<style>
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/3ee7c28d673a65d4dca865edf861eb27) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/3231bd3b8298b91369c691ceda8117d9) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/_blob/8a4975bc1a1486a47edd56d2b334bf74) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/aea3877360e171fa214a308509485ec3) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/57ec2ffb0d493b5e811fa1d4cff8612c) format('woff2')}
+</style>
+<style>
+body{margin:0;background:#ede3de}
+a{color:#a84a2a}a:hover{color:#22150f}
+h1,h2{text-wrap:balance}p{text-wrap:pretty}
+:focus-visible{outline:3px solid #d97757;outline-offset:3px;border-radius:4px}
+.hn-btn{transition:background .2s}.hn-btn:hover{background:#3e281d!important}
+.hn-nav:hover{color:#a84a2a!important}
+.hn-link{font:inherit;background:none;border:0;padding:0;color:#22150f;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.hn-link:hover{color:#a84a2a}
+.hn-field{font:inherit;font-size:19px;line-height:1.45;color:#22150f;background:#fbf9f5;border:1px solid #c5a89b;border-radius:10px;padding:14px 16px;width:100%;box-sizing:border-box;resize:vertical}
+.hn-field:hover{border-color:#865e4b}
+.hn-field:focus{outline:none;border-color:#22150f;box-shadow:0 0 0 3px rgba(217,119,87,.35)}
+.hn-field::placeholder{color:#865e4b}
+.hn-btn2{font:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;background:transparent;color:#22150f;border:1.5px solid #22150f;border-radius:8px;padding:0 16px;min-height:44px;box-sizing:border-box;cursor:pointer;transition:background .2s,color .2s}.hn-btn2:hover{background:#22150f;color:#f6f3ee}.hn-btn2:focus-within{outline:3px solid #d97757;outline-offset:3px}
+.hn-num{font-family:'IBM Plex Mono',monospace;font-weight:500}
+@keyframes hnUp{from{opacity:0;transform:translateY(16px)}}
+@keyframes hnStamp{0%{opacity:0;transform:rotate(-10deg) scale(2.2)}70%{opacity:1;transform:rotate(-10deg) scale(.94)}}
+@keyframes hnIn{from{opacity:0;transform:translateY(8px)}}
+.hn-a{animation:hnUp .8s cubic-bezier(.2,.7,.2,1) both}
+.hn-in{animation:hnIn .35s cubic-bezier(.2,.7,.2,1) both}
+.hn-stamp{animation:hnStamp .45s cubic-bezier(.3,1.3,.5,1) both}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width: 720px){header>div{padding:16px 20px!important}.hn-sec{padding:24px 20px 72px!important;gap:48px!important}}
+</style>
+</helmet>
+<div style="background: #ede3de; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header>
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="Main.dc.html" aria-label="Holdnote home" style="display: flex"><img src="/_blob/7704236adee7fcc63845502792cc1fb6" alt="Holdnote" style="height: 28px; width: auto; display: block"></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500">
+<a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none">Portfolio X-ray</a>
+<a href="Thesis.dc.html" aria-current="page" class="hn-nav" style="color: #a84a2a; text-decoration: none">Thesis builder</a>
+<a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">GitHub</a>
+</nav>
+</div>
+</header>
+
+<main class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 40px 40px 120px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 64px">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<h1 class="hn-a" style="margin: 0; font-size: clamp(52px, 7vw, 96px); line-height: 0.94; font-weight: 600; letter-spacing: -0.045em">Write down why. Before you buy.</h1>
+<p class="hn-a" style="margin: 0; font-size: 20px; line-height: 1.5; max-width: 34ch; animation-delay: .08s">Memory rewrites the reasons once the price moves. Answer in your own words. Holdnote reads the file later and tells you when a reason stops being true.</p>
+
+<form class="hn-a" onSubmit="{{ next }}" style="display: flex; flex-direction: column; gap: 14px; max-width: 500px; margin-top: 12px; animation-delay: .16s">
+<div style="display: flex; align-items: center; gap: 14px">
+<span class="hn-num" style="font-size: 12px; letter-spacing: 0.08em; color: #624132; white-space: nowrap">{{ stepLabel }}</span>
+<div aria-hidden="true" style="flex: 1; height: 4px; background: #dccac1; border-radius: 2px"><div style="height: 4px; background: #d97757; border-radius: 2px; width: {{ progress }}; transition: width .3s ease"></div></div>
+</div>
+<div class="hn-in" style="display: flex; flex-direction: column; gap: 8px">
+<label for="th-answer" style="font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em">{{ q.label }}</label>
+<span style="font-size: 15px; color: #624132">{{ q.hint }}</span>
+<sc-if value="{{ q.short }}" hint-placeholder-val="{{ true }}">
+<input id="th-answer" class="hn-field" value="{{ q.value }}" onInput="{{ q.set }}" placeholder="{{ q.ph }}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="{{ q.cap }}">
+</sc-if>
+<sc-if value="{{ q.long }}" hint-placeholder-val="{{ false }}">
+<textarea id="th-answer" class="hn-field" rows="3" value="{{ q.value }}" onInput="{{ q.set }}" onKeyDown="{{ q.keys }}" placeholder="{{ q.ph }}" aria-describedby="th-keys"></textarea>
+<span id="th-keys" class="hn-num" style="font-size: 12px; font-weight: 400; color: #624132">Ctrl or ⌘ + Enter for next</span>
+</sc-if>
+</div>
+<p role="status" style="margin: 0; min-height: 22px; font-size: 14px; color: #a84a2a">{{ status }}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+<button type="submit" class="hn-btn" style="font: inherit; font-size: 17px; font-weight: 600; background: #22150f; color: #f6f3ee; border: 0; border-radius: 8px; padding: 14px 24px; min-height: 52px; cursor: pointer">{{ nextLabel }}</button>
+<sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button type="button" class="hn-btn2" onClick="{{ back }}" style="min-height: 52px; font-size: 17px">Back</button></sc-if>
+<sc-if value="{{ canSkip }}" hint-placeholder-val="{{ true }}"><button type="button" class="hn-link" onClick="{{ skip }}" style="color: #624132">Skip this one</button></sc-if>
+</div>
+</form>
+</div>
+
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<div style="position: relative; width: min(500px, 100%); padding: 40px 6px 22px 16px; box-sizing: border-box">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 30px; bottom: 0; background: #c5a89b; border-radius: 6px 16px 16px 16px; transform: rotate(3deg)">
+<div style="position: absolute; left: 0; top: -34px; height: 36px; padding: 0 18px; display: flex; align-items: center; background: #c5a89b; border-radius: 12px 12px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">{{ tick }}</div>
+</div>
+<div aria-label="Your thesis so far" style="position: relative; background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; box-shadow: 0 40px 70px -40px rgba(34,21,15,.45); transform: rotate(-1.5deg); padding: clamp(24px, 7%, 40px); display: flex; flex-direction: column; gap: 18px; font-size: 15px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: #624132"><span>THESIS · {{ tick }}</span><span>WRITTEN {{ date }}</span></div>
+<div style="font-size: 1.65em; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">{{ title }}</div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #dccac1">
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ede3de">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: #865e4b">{{ l.k }}</span><span style="color: {{ l.color }}; overflow-wrap: anywhere">{{ l.v }}</span></span>
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; background: {{ l.dot }}; border: {{ l.ring }}; display: inline-flex; align-items: center; justify-content: center; margin-top: 6px"><svg viewBox="0 0 14 14" width="12" height="12"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 16px; border-top: 1px dashed #c5a89b; padding-top: 16px">
+<div style="font-size: 13px; line-height: 1.5; color: #624132">{{ answered }}<br>Saved only when you download it</div>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div class="hn-stamp" style="transform: rotate(-8deg); border: 3px solid #a84a2a; color: #a84a2a; border-radius: 8px; padding: 6px 14px; font-family: 'IBM Plex Mono', monospace; font-size: clamp(15px, 1.8vw, 19px); font-weight: 500; letter-spacing: 0.12em; white-space: nowrap">ON FILE</div>
+</sc-if>
+</div>
+</div>
+</div>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div class="hn-in" style="width: min(484px, 100%); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<button type="button" class="hn-btn" onClick="{{ download }}" style="font: inherit; font-size: 17px; font-weight: 600; background: #22150f; color: #f6f3ee; border: 0; border-radius: 8px; padding: 14px 24px; min-height: 52px; cursor: pointer">Download {{ fileName }}</button>
+<button type="button" class="hn-btn2" onClick="{{ copy }}" style="min-height: 52px; font-size: 17px">{{ copyLabel }}</button>
+</div>
+<p style="margin: 0; font-size: 15px; color: #624132">Then attach the file in Claude and say <strong style="color: #22150f">Holdnote, save this thesis</strong>. It keeps your words exactly as written and offers to watch each line for you every week.</p>
+</div>
+</sc-if>
+</div>
+</main>
+<dc-import name="Footer" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+var STEPS = [
+  { key: 'ticker', label: 'What are you buying?', hint: 'The ticker or ISIN.', ph: 'VWCE', short: true },
+  { key: 'q1', label: 'Do I understand this business?', hint: 'What it sells, to whom, and how it makes money. For a fund, what it holds.', ph: 'In your own words' },
+  { key: 'q2', label: 'Will it still be strong in ten years?', hint: 'What protects it, and what could wear that down.', ph: 'In your own words' },
+  { key: 'q3', label: 'Do I trust the people running it?', hint: 'Why, or why not.', ph: 'In your own words' },
+  { key: 'q4', label: 'Is the price sensible?', hint: 'What you are paying against what you get.', ph: 'In your own words' },
+  { key: 'q5', label: 'What has to be true?', hint: 'Up to three things a filing or a price could show. One per line.', ph: 'Yearly charge stays under 0.20%' },
+  { key: 'q6', label: 'What would prove me wrong?', hint: 'If nothing could, say so.', ph: 'In your own words' },
+  { key: 'q7', label: 'It\u2019s a year from now and this went badly. Why?', hint: 'The most likely reason.', ph: 'In your own words' },
+  { key: 'size', label: 'How big, and for how long?', hint: 'Position size as % of your portfolio, and how long you mean to hold. Optional.', ph: '10%, 15 years', short: true }
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // A link such as /thesis#t=VWCE (Holdnote sends these) fills in the ticker.
+    var a = {};
+    try {
+      var m = (location.hash || '').match(/^#(?:t=)?([A-Za-z0-9.\-]{1,12})$/);
+      if (m) a.ticker = decodeURIComponent(m[1]).toUpperCase();
+    } catch (e) {}
+    this.state = { step: 0, a: a, done: false, status: '', copied: false };
+  }
+  focusAnswer() {
+    setTimeout(function () {
+      var el = document.getElementById('th-answer');
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+    }, 60);
+  }
+  today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  v(k) { return (this.state.a[k] || '').trim(); }
+  file() {
+    var self = this, date = this.today();
+    var tk = this.v('ticker').toUpperCase() || '[TICKER]';
+    var ans = function (k) { return self.v(k) || 'not answered'; };
+    var sz = this.v('size'), m = sz.match(/(\d+(?:[.,]\d+)?)\s*%/) || sz.match(/^(\d+(?:[.,]\d+)?)$/);
+    if (m && !/%/.test(sz)) sz = '';
+    var conds = this.v('q5').split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }).slice(0, 3);
+    var L = [];
+    L.push('# ' + tk + ' \u2014 thesis');
+    L.push('Written: ' + date + '      Price: not recorded      Position size at entry: ' + (m ? m[1] + '%' : 'not answered'));
+    L.push('Intended holding period: ' + (sz ? sz.replace(/(\d+(?:[.,]\d+)?)\s*%\s*,?\s*/, '').trim() || 'not answered' : 'not answered'));
+    L.push('', '## 1. Do I understand this business?', ans('q1'));
+    L.push('', '## 2. Will it still be strong in ten years?', ans('q2'));
+    L.push('', '## 3. Do I trust the people running it?', ans('q3'));
+    L.push('', '## 4. Is the price sensible?', ans('q4'));
+    L.push('Scorecard on ' + date + ': Not available (written on the Holdnote website)');
+    L.push('', '## What has to be true');
+    if (conds.length) conds.forEach(function (c, i) { L.push((i + 1) + '. ' + c); }); else L.push('1. not answered');
+    L.push('', '## What would prove me wrong', this.v('q6') || 'nothing specified', 'Pre-mortem: ' + ans('q7'));
+    return { text: L.join('\n') + '\n', name: (tk.replace(/[^A-Z0-9]/g, '') || 'TICKER') + '-' + date + '.md', date: date };
+  }
+  renderVals() {
+    var self = this, s = this.state, st = STEPS[s.step], last = s.step === STEPS.length - 1;
+    var f = this.file();
+    var go = function (to) { self.setState({ step: Math.max(0, Math.min(STEPS.length - 1, to)), status: '' }); self.focusAnswer(); };
+    var advance = function () {
+      if (st.key === 'ticker' && !self.v('ticker')) { self.setState({ status: 'Add the ticker first.' }); return; }
+      if (last) self.setState({ done: true, status: '' }); else go(s.step + 1);
+    };
+    var keys = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'];
+    var n = keys.filter(function (k) { return self.v(k); }).length;
+    var short = function (k, empty) { var t = self.v(k).replace(/\s*\n+\s*/g, ' \u00b7 '); return t ? (t.length > 90 ? t.slice(0, 88) + '\u2026' : t) : empty; };
+    var line = function (k, label, empty) { var on = !!self.v(k); return { k: label, v: short(k, empty), color: on ? '#22150f' : '#865e4b', dot: on ? '#22150f' : 'transparent', ring: on ? '0' : '1.5px dashed #a98270' }; };
+    var tk = this.v('ticker').toUpperCase();
+    return {
+      step: s.step,
+      stepLabel: (s.step + 1) + ' OF ' + STEPS.length,
+      progress: Math.round((s.step + 1) / STEPS.length * 100) + '%',
+      q: {
+        label: st.label, hint: st.hint, ph: st.ph, short: !!st.short, long: !st.short, cap: st.key === 'ticker' ? 'characters' : 'off',
+        value: s.a[st.key] || '',
+        keys: function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); advance(); } },
+        set: function (e) { var a = Object.assign({}, s.a); a[st.key] = e.target.value; self.setState({ a: a, status: '', done: s.done && !(st.key === 'ticker' && !e.target.value.trim()) }); }
+      },
+      status: s.status,
+      nextLabel: last ? 'Finish' : 'Next',
+      canBack: s.step > 0, canSkip: st.key !== 'ticker' && !last,
+      next: function (e) { e.preventDefault(); advance(); },
+      back: function () { go(s.step - 1); },
+      skip: function () { go(s.step + 1); },
+      tick: tk || 'TICKER', date: f.date,
+      title: tk ? 'Why I own ' + tk : 'Why I own it',
+      lines: [
+        line('q1', 'THE BUSINESS', 'Not answered yet'),
+        line('q2', 'IN TEN YEARS', 'Not answered yet'),
+        line('q5', 'HAS TO BE TRUE', 'Not answered yet'),
+        line('q6', 'PROVES ME WRONG', 'Not answered yet')
+      ],
+      answered: n + ' of 7 answered',
+      done: s.done, fileName: f.name,
+      copyLabel: s.copied ? 'Copied' : 'Copy text',
+      download: function () {
+        try {
+          var url = URL.createObjectURL(new Blob([f.text], { type: 'text/markdown;charset=utf-8' }));
+          var a = document.createElement('a');
+          a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (err) { self.setState({ status: 'Your browser blocked the download. Use Copy text instead.' }); }
+      },
+      copy: function () {
+        var fail = function () { self.setState({ status: 'Copy was blocked by your browser.' }); };
+        try { navigator.clipboard.writeText(f.text).then(function () { self.setState({ copied: true }); setTimeout(function () { self.setState({ copied: false }); }, 1800); }, fail); } catch (err) { fail(); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

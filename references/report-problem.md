@@ -53,3 +53,14 @@ Show the fields only if they ask what's in it. Without a shell, write the
 same fields as a short message they can paste at
 https://github.com/Artvarna/holdnote/issues/new/choose, with the
 never-put-in rule above.
+
+No GitHub account, and they'd rather not make one: the same fields, with the
+same rule, can go by email to hello@holdnote.app. Give the address as a
+`mailto:` link; nothing is sent for them.
+
+## A security problem
+
+Something that could expose a user's files, holdings or account, or let a
+file or page make Holdnote act without being asked, never goes in a public
+issue. Skip the link and give one line instead:
+`Please report this privately: email security@holdnote.app, or use "Report a vulnerability" on the repository's Security tab.`

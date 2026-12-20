@@ -1,0 +1,58 @@
+"""The website build: every page builds, links stay inside the site, nothing loads from elsewhere."""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SITE = REPO / "site"
+
+
+def build(tmp_path):
+    out = tmp_path / "public"
+    subprocess.run([sys.executable, str(SITE / "tools/build_site.py"), str(SITE / "canvas/project"),
+                    str(SITE / "canvas/uploads"), str(out)], check=True, capture_output=True)
+    return out
+
+
+def test_every_page_builds(tmp_path):
+    out = build(tmp_path)
+    for name in ["index", "xray", "thesis", "privacy", "terms", "cookies", "disclaimer", "legal", "contact", "404"]:
+        page = (out / f"{name}.html").read_text()
+        assert "/_blob/" not in page and ".dc.html" not in page
+        assert "fonts.googleapis" not in page and "<script>" not in page  # the CSP allows only own files
+        for src in re.findall(r'(?:src|href)="(/[^"#?]*)', page):
+            target = out / src.lstrip("/")
+            assert target.exists() or (out / (src.lstrip("/") + ".html")).exists() or src == "/", (name, src)
+    for name in ["robots.txt", "sitemap.xml", "_headers", "data/funds.json", "assets/js/dc-lite.js"]:
+        assert (out / name).exists()
+
+
+def test_committed_site_matches_the_build(tmp_path):
+    out = build(tmp_path)
+    for f in out.rglob("*"):
+        if f.is_file() and f.name != "funds.json":
+            committed = SITE / "public" / f.relative_to(out)
+            assert committed.exists(), f"rebuild site/public: {f.relative_to(out)}"
+            old, new = committed.read_bytes(), f.read_bytes()
+            if f.suffix == ".html":  # prerender.py fills #dc-root after the build
+                old = re.sub(rb'<div id="dc-root"><!--prerender-->.*?<!--/prerender--></div>', b'<div id="dc-root"></div>', old, flags=re.S)
+            assert old == new, f"rebuild site/public: {f.relative_to(out)}"
+
+
+def test_interactive_pages_are_prerendered():
+    for name in ["index", "xray", "thesis"]:
+        page = (SITE / "public" / f"{name}.html").read_text()
+        root = re.search(r'<div id="dc-root"><!--prerender-->(.*?)<!--/prerender--></div>', page, re.S)
+        assert root and "<h1" in root.group(1) and "{{" not in root.group(1), f"run site/tools/prerender.py ({name})"
+
+
+def test_templates_are_valid_json(tmp_path):
+    out = build(tmp_path)
+    for name in ["index", "xray", "thesis"]:
+        page = (out / f"{name}.html").read_text()
+        blocks = re.findall(r'<script type="application/json" data-dc="[^"]+">(.*?)</script>', page, re.S)
+        assert blocks
+        for b in blocks:
+            assert isinstance(json.loads(b.replace("<\\/", "</")), list)

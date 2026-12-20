@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Holdnote: the AI agent that does your investing homework</title>
+<meta name="description" content="Holdnote is a free, open-source Claude skill that reads fund documents and filings for you, keeps a note of why you bought something, and tells you when that reason stops being true.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22150f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Holdnote: know what you hold">
+<meta property="og:description" content="The AI agent that does your investing homework. Free and open source, runs inside Claude.">
+<meta property="og:image" content="/_blob/891ba3869f37d0a1b17b006c72406925">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Holdnote: Know what you hold. The AI agent that does your investing homework.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Holdnote: know what you hold">
+<meta name="twitter:description" content="The AI agent that does your investing homework. Free and open source, runs inside Claude.">
+<meta name="twitter:image" content="/_blob/891ba3869f37d0a1b17b006c72406925">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="icon" type="image/png" href="/_blob/b2441cac7a93e987d70226f5bbfa8e0a">
+<style>
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/3ee7c28d673a65d4dca865edf861eb27) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/3231bd3b8298b91369c691ceda8117d9) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/_blob/8a4975bc1a1486a47edd56d2b334bf74) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/aea3877360e171fa214a308509485ec3) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/57ec2ffb0d493b5e811fa1d4cff8612c) format('woff2')}
+</style>
+<style>
+body{margin:0;background:#ede3de}
+a{color:#a84a2a}a:hover{color:#22150f}
+@keyframes hnUp{from{opacity:0;transform:translateY(20px)}}
+@keyframes hnDoc{from{opacity:0;transform:translate(30px,24px) rotate(5deg)}}
+@keyframes hnStamp{0%{opacity:0;transform:rotate(-10deg) scale(2.2)}70%{opacity:1;transform:rotate(-10deg) scale(.94)}}
+@keyframes hnLine{from{transform:scaleX(0)}}
+.hn-a{animation:hnUp .9s cubic-bezier(.2,.7,.2,1) both}.hn-doc{animation:hnDocM 1s cubic-bezier(.2,.7,.2,1) both}
+.hn-stamp{animation:hnStamp .45s cubic-bezier(.3,1.3,.5,1) both}.hn-line{animation:hnLine .9s cubic-bezier(.7,0,.2,1) both;transform-origin:left}
+.hn-btn{transition:background .2s,color .2s}.hn-btn:hover{background:#3e281d!important}.hn-btn2:hover{background:#22150f!important;color:#f6f3ee!important}
+.hn-nav:hover{color:#a84a2a!important}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion: no-preference){.hn-r{animation:hnUp linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+h1,h2{text-wrap:balance}p{text-wrap:pretty}
+.hn-range{accent-color:#d97757;height:28px;cursor:pointer}
+.hn-wm{display:inline-block;overflow:clip;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.hn-wi{display:inline-block;animation:hnWord .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hnWord{from{transform:translateY(115%)}}
+@keyframes hnFloat{50%{transform:translateY(-10px)}}
+@keyframes hnDraw{from{stroke-dashoffset:1}}
+@keyframes hnClipOn{from{opacity:0;transform:translateY(-40px) rotate(-35deg)}}
+@keyframes hnCaret{50%{opacity:0}}
+.hn-caret.hn-solid{animation:none}
+.hn-act{font:inherit;border:0;background:transparent;cursor:pointer;padding:0;transition:background .15s,color .15s}.hn-act:hover{background:#ede3de;color:#22150f}
+.hn-rec{transition:background .15s}.hn-rec:hover{background:#ede3de}
+.hn-chip{font-size:13px;color:#624132;border:1px solid #dccac1;background:#fbf9f5;border-radius:999px;padding:5px 12px}
+@keyframes hnBreath{50%{transform:scale(.86)}}.hn-gen{animation:hnBreath 1.1s ease-in-out infinite}
+.hn-acts-old{opacity:0;transition:opacity .2s}.hn-turn:hover .hn-acts-old{opacity:1}
+.hn-seg{height:4px;border-radius:2px;transition:height .15s}.hn-bar:hover .hn-seg{height:6px}
+.hn-knob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f6f3ee;box-shadow:0 1px 4px rgba(21,13,9,.5);transition:transform .15s;pointer-events:none}.hn-bar:hover .hn-knob{transform:scale(1.15)}.hn-bar:focus-within .hn-knob{box-shadow:0 0 0 3px #d97757}
+.hn-src.hn-below .hn-tip{bottom:auto;top:calc(100% + 8px)}
+.hn-caret{display:inline-block;width:2px;height:1.05em;background:#22150f;margin-left:2px;vertical-align:-.15em;animation:hnCaret .8s steps(2) infinite}
+.hn-tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+@media (hover: none){.hn-float{animation:hnFloat 6s ease-in-out infinite}}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion: no-preference){
+.hn-clipon{animation:hnClipOn linear both;animation-timeline:view();animation-range:entry 20% cover 35%}
+.hn-sig{animation:hnDraw linear both;animation-timeline:view();animation-range:entry 30% cover 50%}
+#start{view-timeline:--hn-start}.hn-trace{animation:hnDraw linear both;animation-timeline:--hn-start;animation-range:entry 0% entry 100%}
+.hn-uline{animation:hnLine linear both;animation-timeline:--hn-start;animation-range:entry 30% entry 90%}
+}}
+
+.hn-armed .hn-roll{transform:translateY(0)!important;transition:none!important}
+
+@media (max-width: 720px){
+.hn-desk{display:none!important}
+.hn-sec{padding-top:64px!important;padding-bottom:64px!important;padding-left:20px!important;padding-right:20px!important}
+header{padding-left:20px!important;padding-right:20px!important}
+#top{padding:16px 20px 64px!important;gap:56px!important}
+.hn-docm{font-size:14px!important;gap:14px!important;padding-top:36px!important}
+.hn-pclip{width:42px!important;top:14px!important;left:50%!important}
+.hn-cw{height:500px!important}.hn-chat{padding:16px 14px 8px!important}.hn-comp{padding:4px 10px 10px!important}.hn-av{display:none!important}.hn-chaps{flex-wrap:nowrap!important;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}.hn-chaps::-webkit-scrollbar{display:none}.hn-chaps button{flex:none}
+.hn-tip{white-space:normal;width:200px;text-align:center}
+}
+.hn-src{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1.5px dotted #a84a2a;cursor:help}
+.hn-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(calc(-50% + var(--tx, 0px)));background:#22150f;color:#f6f3ee;font:500 12px/1.3 'IBM Plex Mono',monospace;white-space:nowrap;padding:6px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.hn-src:hover .hn-tip,.hn-src:focus-visible .hn-tip{opacity:1}
+@keyframes hnBlink{50%{opacity:.2}}.hn-blink{animation:hnBlink 1s steps(2) infinite}
+@keyframes hnIn{from{opacity:0;transform:translateY(8px)}}.hn-in{animation:hnIn .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes hnSpin{to{transform:rotate(360deg)}}.hn-spin{flex:none;width:11px;height:11px;border:2px solid #dccac1;border-top-color:#d97757;border-radius:50%;animation:hnSpin .7s linear infinite}
+@keyframes hnShim{to{background-position:-200% 0}}.hn-shim{align-self:flex-start;background:linear-gradient(90deg,#a98270 30%,#977566 35%,#664c40 40%,#382419 45%,#22150f 50%,#382419 55%,#664c40 60%,#977566 65%,#a98270 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hnShim 1.6s linear infinite}
+@keyframes hnPulse{50%{transform:scale(.6);opacity:.5}}.hn-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22150f;margin-left:3px;vertical-align:-1px;animation:hnPulse .9s ease-in-out infinite}
+.hn-act{width:30px;height:30px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+.hn-chat::-webkit-scrollbar{width:6px}.hn-chat::-webkit-scrollbar-thumb{background:#dccac1;border-radius:3px}
+.hn-q{transition:background .2s,border-color .2s}.hn-q:hover{border-color:#c5a89b!important}
+
+/* polish pass */
+:focus-visible{outline:3px solid #d97757;outline-offset:3px;border-radius:4px}
+.hn-btn,.hn-btn2,button{white-space:nowrap}.hn-src{white-space:normal}
+[style*="Plex Mono"],code,.hn-tip{font-variant-numeric:slashed-zero}
+p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
+@keyframes hnGroup{from{opacity:0}}
+@keyframes hnRise{from{transform:translateY(20px)}}
+@keyframes hnDocM{from{transform:translate(30px,24px) rotate(5deg)}}
+.hn-grp{animation:hnGroup .7s ease-out both}
+.hn-rise{animation:hnRise .9s cubic-bezier(.2,.7,.2,1) both}
+
+</style>
+</helmet>
+<div style="background: #ede3de; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip; hanging-punctuation: first">
+
+<header style="max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#top" aria-label="Holdnote home" style="display: flex"><img src="/_blob/7704236adee7fcc63845502792cc1fb6" alt="Holdnote" style="height: 28px; width: auto; display: block"></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500">
+<a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none">Portfolio X-ray</a>
+<a href="Thesis.dc.html" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">Thesis builder</a>
+<a href="#examples" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">Demo</a>
+<a href="#why" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">Why Holdnote</a>
+<a href="#faq" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">FAQ</a>
+<a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">GitHub</a>
+</nav>
+</header>
+<main>
+<dc-import name="Intro" embedded="{{ true }}" hint-size="100%,0px"></dc-import>
+
+
+<section id="top" style="--hn-intro: 2.9s; max-width: 1200px; margin: 0 auto; padding: 40px 40px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<div style="flex: 1 1 500px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+<h1 style="margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: 0.92; font-weight: 600; letter-spacing: -0.045em"><span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0s)">Know</span></span> <span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.07s)">what</span></span> <span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.14s)">you</span></span> <span style="position: relative; display: inline-block; white-space: nowrap"><span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.21s)">hold.</span></span><span class="hn-line" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.02em; height: 0.09em; background: #d97757; animation-delay: calc(var(--hn-intro) + .9s)"></span></span></h1>
+<p class="hn-a" style="margin: 0; font-size: 21px; line-height: 1.5; max-width: 33ch; animation-delay: calc(var(--hn-intro) + .12s)">Holdnote is a free Claude skill that reads the real fund documents and filings for you, keeps a note of why you bought something, and tells you when that reason stops being true. It never trades and never takes money to recommend anything.</p>
+<div class="hn-a" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; animation-delay: calc(var(--hn-intro) + .2s)">
+<a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 15px 24px; border-radius: 8px; font-weight: 600; font-size: 17px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center">Get it on GitHub</a>
+<a href="#examples" style="color: #22150f; font-weight: 500">See what it answers</a>
+</div>
+<p class="hn-a" style="margin: 0; font-size: 15px; color: #624132; animation-delay: calc(var(--hn-intro) + .28s)">Free and open source. Runs inside Claude.</p>
+</div>
+
+<div class="hn-float" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center">
+<div class="hn-tilt hn-grp" onMouseMove="{{tilt}}" onMouseLeave="{{untilt}}" style="animation-delay: calc(var(--hn-intro) + 0.1s); position: relative; width: min(500px, 100%); padding: 40px 6px 22px 16px; box-sizing: border-box">
+<div class="hn-rise" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 30px; bottom: 0; background: #c5a89b; border-radius: 6px 16px 16px 16px; transform: rotate(3deg); animation-delay: calc(var(--hn-intro) + 0.1s)">
+<div style="position: absolute; left: 0; top: -34px; height: 36px; padding: 0 18px; display: flex; align-items: center; background: #c5a89b; border-radius: 12px 12px 0 0; color: #22150f; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">VOO</div>
+</div>
+<div class="hn-doc hn-docm" style="position: relative; background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; box-shadow: 0 40px 70px -40px rgba(34,21,15,.45); transform: rotate(-1.5deg); padding: clamp(24px, 7%, 40px); display: flex; flex-direction: column; gap: 18px; font-size: 15px; animation-delay: calc(var(--hn-intro) + 0.3s)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: #624132"><span>THESIS · VOO</span><span>CHECKED TODAY, 08:00</span></div>
+<div style="font-size: 1.65em; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Vanguard S&amp;P 500 ETF</div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #dccac1">
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.75s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Expense ratio under 0.10%</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">0.03%</span><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.92s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Tracks the S&amp;P 500</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">yes</span><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.09s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0;"><span>Pays dividends out</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">quarterly</span><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 16px; border-top: 1px dashed #c5a89b; padding-top: 16px">
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.26s); animation-duration: .5s; font-size: 13px; line-height: 1.5; color: #624132">Sources: VOO prospectus, fact sheet<br>Next check: tomorrow, 08:00</div>
+<div class="hn-stamp" style="transform: rotate(-8deg); border: 3px solid #a84a2a; color: #a84a2a; border-radius: 8px; padding: 6px 14px; font-family: 'IBM Plex Mono', monospace; font-size: clamp(15px, 1.8vw, 19px); font-weight: 500; letter-spacing: 0.12em; white-space: nowrap; animation-delay: calc(var(--hn-intro) + 1.45s)">STILL TRUE</div>
+</div>
+</div>
+<svg aria-hidden="true" viewBox="40 15 190 225" class="hn-rise hn-pclip" style="position: absolute; left: 46%; top: 8px; width: 54px; height: auto; transform: rotate(6deg); animation-delay: calc(var(--hn-intro) + 0.7s)"><path d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#22150f" stroke-width="22" stroke-linecap="round"></path></svg>
+</div>
+</div>
+</section>
+
+<section id="examples" style="background: #22150f; color: #f6f3ee">
+<div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 100px 40px 112px; display: flex; flex-direction: column; align-items: center; gap: 36px">
+<div class="hn-r" style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; max-width: 640px">
+<h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em">Watch a chat</h2>
+<p style="margin: 0; color: #dccac1; font-size: 18px">One conversation with Holdnote, start to finish. Hover or tap any underlined number to see where it came from.</p>
+</div>
+<div ref="{{videoRef}}" style="width: min(980px, 100%); display: flex; flex-direction: column; gap: 14px">
+<div style="color: #22150f; background: #f6f3ee; border: 1px solid #3e281d; border-radius: 16px; box-shadow: 0 50px 100px -50px rgba(21,13,9,.85); overflow: hidden">
+<div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #dccac1; background: #f6f1ee">
+<span style="display: flex; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #dccac1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #dccac1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #dccac1"></span></span>
+<span style="font-size: 13px; font-weight: 500; color: #624132; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chatTitle}}</span>
+<span></span>
+</div>
+<div class="hn-cw" style="display: flex; height: 540px">
+<div class="hn-desk" style="display: flex; width: 208px; flex: none; border-right: 1px solid #dccac1; background: #f6f1ee; padding: 14px 10px; box-sizing: border-box; flex-direction: column; gap: 2px; font-size: 13px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 4px 8px 12px"><img src="/_blob/b2441cac7a93e987d70226f5bbfa8e0a" alt="" width="18" height="18" style="display: block"><span style="font-weight: 600; font-size: 14px">Holdnote</span></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; color: #3e281d; background: {{newBg}}"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; background: #d97757; color: #22150f; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1">+</span>New chat</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .1em; color: #865e4b; padding: 14px 8px 6px">RECENTS</div>
+<sc-for list="{{recents}}" as="r" hint-placeholder-count="5"><div class="{{r.cls}} hn-rec" style="padding: 7px 8px; border-radius: 8px; background: {{r.bg}}; color: {{r.color}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.t}}</div></sc-for>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 8px; border-top: 1px solid #dccac1"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; background: #3e281d; color: #f6f3ee; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">S</span><span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-weight: 500">Sam</span><span style="font-size: 11px; color: #865e4b">4 holdings</span></span></div>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative">
+<div ref="{{chatRef}}" class="hn-chat" role="log" aria-live="off" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; font-variant-numeric: tabular-nums; -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.06) 4px, rgba(0,0,0,.22) 8px, rgba(0,0,0,.42) 13px, rgba(0,0,0,.65) 17px, rgba(0,0,0,.84) 21px, rgba(0,0,0,.97) 25px, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.06) 4px, rgba(0,0,0,.22) 8px, rgba(0,0,0,.42) 13px, rgba(0,0,0,.65) 17px, rgba(0,0,0,.84) 21px, rgba(0,0,0,.97) 25px, #000 28px); display: flex; flex-direction: column; padding: 24px 28px 10px; box-sizing: border-box; font-size: 15px; line-height: 1.6; scrollbar-width: thin; scrollbar-color: #dccac1 transparent">
+<div style="margin-top: auto; width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{greet}}" hint-placeholder-val="{{false}}"><div class="hn-in" style="animation-duration: .5s; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 90px; text-align: center"><img src="/_blob/b2441cac7a93e987d70226f5bbfa8e0a" alt="" width="40" height="40" style="display: block"><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.02em">What do you hold?</span><span style="font-size: 14px; color: #865e4b">Name a fund, a stock or a ticker.</span><span style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; transition: opacity .25s; opacity: {{chipOp}}"><span class="hn-chip">Brief a fund</span><span class="hn-chip">Compare two ETFs</span><span class="hn-chip">Check my tripwires</span></span></div></sc-if>
+<sc-for list="{{vmsgs}}" as="m" hint-placeholder-count="2">
+<sc-if value="{{m.isUser}}" hint-placeholder-val="{{true}}"><div class="hn-in" style="animation-duration: .3s; align-self: flex-end; background: #ede3de; border-radius: 18px; padding: 9px 16px; max-width: 78%; line-height: 1.45; overflow-wrap: anywhere">{{m.text}}</div></sc-if>
+<sc-if value="{{m.isBot}}" hint-placeholder-val="{{false}}"><div class="hn-turn" style="display: flex; gap: 12px; align-items: flex-start">
+<span class="{{m.avCls}}" aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px"><img src="/_blob/5ae68f75aea8fa108a38e739030c5a9c" alt="" width="15" height="15" style="display: block"></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{m.thinking}}" hint-placeholder-val="{{false}}"><span class="hn-shim" style="font-size: 14px; line-height: 28px">Thinking</span></sc-if>
+<sc-if value="{{m.showSteps}}" hint-placeholder-val="{{false}}"><div class="hn-in" style="animation-duration: .3s; border: 1px solid #dccac1; background: #fbf9f5; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+<sc-for list="{{m.steps}}" as="s" hint-placeholder-count="2"><div class="hn-in" style="animation-duration: .25s; display: flex; align-items: center; gap: 9px; min-height: 28px; min-width: 0">
+<sc-if value="{{s.pending}}" hint-placeholder-val="{{false}}"><span class="hn-spin" aria-hidden="true"></span></sc-if><sc-if value="{{s.done}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" style="flex: none"><circle cx="8" cy="8" r="7" fill="#22150f"></circle><path d="M5 8.2 7.1 10.2 11 6" fill="none" stroke="#f6f3ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+<span style="color: #624132; flex: none">{{s.verb}}</span><span style="display: inline-flex; align-items: center; gap: 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #f6f1ee; border: 1px solid #ede3de; border-radius: 5px; padding: 1px 7px 1px 5px; min-width: 0"><svg aria-hidden="true" viewBox="0 0 12 14" width="10" height="12" style="flex: none"><path d="M1.5 1.5h5.5l3.5 3.5v7.5h-9z M7 1.5V5h3.5" fill="none" stroke="#a98270" stroke-width="1.2" stroke-linejoin="round"></path></svg><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.f}}</span></span><span class="hn-desk" style="color: #865e4b; font-size: 12px; white-space: nowrap">{{s.h}}</span>
+</div></sc-for>
+</div></sc-if>
+<sc-if value="{{m.showSummary}}" hint-placeholder-val="{{true}}"><div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; color: #865e4b; line-height: 28px"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M3 8.4 6.3 11.5 13 4.8" fill="none" stroke="#865e4b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{{m.summary}}</span><sc-for list="{{m.hosts}}" as="h" hint-placeholder-count="1"><span class="hn-desk" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 1.6; color: #624132; background: #ede3de; border-radius: 999px; padding: 1px 9px">{{h.h}}</span></sc-for></div></sc-if>
+<sc-for list="{{m.blocks}}" as="b" hint-placeholder-count="2">
+<sc-if value="{{b.isText}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 10px; font-size: {{b.size}}; font-weight: {{b.weight}}; color: {{b.color}}; line-height: {{b.lh}}; padding-left: {{b.indent}}"><sc-if value="{{b.dot}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex: none; width: 14px; display: inline-flex; justify-content: center; padding-top: calc(0.8em - 2.5px)"><span style="width: 5px; height: 5px; border-radius: 50%; background: #a84a2a"></span></span></sc-if><sc-if value="{{b.num}}" hint-placeholder-val="{{false}}"><span style="flex: none; min-width: 14px; color: #a84a2a; font-weight: 600">{{b.mark}}</span></sc-if><span style="min-width: 0"><sc-for list="{{b.parts}}" as="p" hint-placeholder-count="2"><sc-if value="{{p.plain}}" hint-placeholder-val="{{true}}">{{p.t}}</sc-if><sc-if value="{{p.bold}}" hint-placeholder-val="{{false}}"><strong style="font-weight: 600">{{p.t}}</strong></sc-if><sc-if value="{{p.cited}}" hint-placeholder-val="{{false}}"><button type="button" class="hn-src" aria-label="{{p.aria}}" onMouseEnter="{{p.tip}}" onFocus="{{p.tip}}"><strong style="font-weight: 600">{{p.t}}</strong><span class="hn-tip" aria-hidden="true">{{p.src}}</span></button></sc-if><sc-if value="{{p.cursor}}" hint-placeholder-val="{{false}}"><span class="hn-dot" aria-hidden="true"></span></sc-if></sc-for></span></div></sc-if>
+<sc-if value="{{b.isTable}}" hint-placeholder-val="{{false}}"><div class="hn-in" style="animation-duration: .3s; border: 1px solid #dccac1; border-radius: 10px; overflow: hidden; font-size: 14px; background: #fbf9f5">
+<sc-for list="{{b.rows}}" as="r" hint-placeholder-count="3"><div class="hn-in" style="animation-duration: .3s; display: grid; grid-template-columns: 1.3fr 1fr 1fr; border-top: {{r.line}}; background: {{r.bg}}"><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3"><span style="padding: 8px 12px; font-weight: {{c.w}}; color: {{c.color}}; font-family: {{c.font}}; font-size: {{c.size}}">{{c.t}}</span></sc-for></div></sc-for>
+</div></sc-if>
+<sc-if value="{{b.isCard}}" hint-placeholder-val="{{false}}"><div class="hn-in" style="animation-duration: .45s; position: relative; border: 1px solid #dccac1; border-radius: 12px; background: #fbf9f5; padding: 14px 16px 16px; max-width: 420px; box-shadow: 0 14px 30px -20px rgba(34,21,15,.45)">
+<div style="display: flex; justify-content: space-between; gap: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .06em; color: #865e4b; padding-bottom: 8px; border-bottom: 1px solid #ede3de"><span>{{b.title}}</span><span>{{b.sub}}</span></div>
+<sc-for list="{{b.rows}}" as="r" hint-placeholder-count="3"><div class="hn-in" style="animation-duration: .3s; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ede3de; font-size: 14px"><span>{{r.l}}</span><span style="display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px">{{r.v}}<svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="7" fill="#22150f"></circle><path d="M5 8.2 7.1 10.2 11 6" fill="none" stroke="#f6f3ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div></sc-for>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 44px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #865e4b; line-height: 1.5; padding-bottom: 2px; order: 2; text-align: right">Next check<br>tomorrow, 08:00</span><sc-if value="{{b.stamp}}" hint-placeholder-val="{{false}}"><div class="hn-stamp" style="display: inline-block; margin-top: 14px; transform: rotate(-6deg); border: 3px solid #a84a2a; color: #a84a2a; border-radius: 8px; padding: 3px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 0.12em">STILL TRUE</div></sc-if></div>
+</div></sc-if>
+</sc-for>
+<sc-if value="{{m.actions}}" hint-placeholder-val="{{true}}"><div class="{{m.actCls}}"><div class="hn-in" style="animation-duration: .4s; display: flex; gap: 2px; color: #865e4b; margin-left: -6px"><button type="button" class="hn-act" onClick="{{m.copy}}" aria-label="{{m.copyLabel}}"><sc-if value="{{m.notCopied}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"></rect><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg></sc-if><sc-if value="{{m.copied}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15"><path d="M3 8.4 6.3 11.5 13 4.8" fill="none" stroke="#22150f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></button><button type="button" class="hn-act" onClick="{{m.up}}" aria-label="Good answer" aria-pressed="{{m.upOn}}" style="color: {{m.upColor}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15"><path d="M5 7v7H2.5V7zM5 7l3-5.2c1 .1 1.6.9 1.4 1.9L9 6h3.6c.9 0 1.6.9 1.4 1.8l-1.1 5A1.5 1.5 0 0 1 11.4 14H5" fill="{{m.upFill}}" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button><button type="button" class="hn-act" onClick="{{m.down}}" aria-label="Bad answer" aria-pressed="{{m.downOn}}" style="color: {{m.downColor}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" style="transform: scaleY(-1)"><path d="M5 7v7H2.5V7zM5 7l3-5.2c1 .1 1.6.9 1.4 1.9L9 6h3.6c.9 0 1.6.9 1.4 1.8l-1.1 5A1.5 1.5 0 0 1 11.4 14H5" fill="{{m.downFill}}" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button><button type="button" class="hn-act" onClick="{{m.redo}}" aria-label="Replay this answer"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15"><path d="M13.5 8A5.5 5.5 0 1 1 11.8 4M12 1.5V4.3H9.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></div></sc-if>
+</div>
+</div></sc-if>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{away}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{toBottom}}" aria-label="Jump to latest message" style="position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid #dccac1; background: #fbf9f5; box-shadow: 0 4px 14px rgba(34,21,15,.15); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="#22150f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-if>
+<div class="hn-comp" style="padding: 6px 28px 18px">
+<div style="max-width: 620px; margin: 0 auto; border: 1px solid #dccac1; border-radius: 18px; background: #fbf9f5; box-shadow: 0 6px 18px -10px rgba(34,21,15,.25); padding: 12px 12px 10px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="min-height: 24px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere"><sc-if value="{{composing}}" hint-placeholder-val="{{false}}"><span>{{composer}}</span><span class="{{caretCls}}" aria-hidden="true"></span><sc-if value="{{composeEmpty}}" hint-placeholder-val="{{false}}"><span style="color: #865e4b; margin-left: 1px">{{placeholder}}</span></sc-if></sc-if><sc-if value="{{idle}}" hint-placeholder-val="{{true}}"><span style="color: #865e4b">{{placeholder}}</span></sc-if></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; border: 1px solid #dccac1; display: inline-flex; align-items: center; justify-content: center; color: #624132; font-size: 18px; line-height: 1">+</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dccac1; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; color: #624132"><img src="/_blob/b2441cac7a93e987d70226f5bbfa8e0a" alt="" width="13" height="13" style="display: block">Holdnote skill</span>
+<span style="flex: 1"></span>
+<sc-if value="{{btnOff}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #ede3de; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="#fbf9f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></sc-if>
+<sc-if value="{{btnSend}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #d97757; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="#22150f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></sc-if>
+<sc-if value="{{btnStop}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #f6f3ee"></span></span></sc-if>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+<div style="display: flex; align-items: center; gap: 14px">
+<button type="button" onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="flex: none; width: 48px; height: 48px; border-radius: 50%; border: none; background: #d97757; color: #22150f; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><sc-if value="{{paused}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M4.5 2.8v10.4L13 8z" fill="#22150f"></path></svg></sc-if><sc-if value="{{ended}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="17" height="17"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8M4.2 1.6v2.9h2.9" fill="none" stroke="#22150f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if><sc-if value="{{playing}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="#22150f"></path></svg></sc-if></button>
+<div class="hn-bar" style="position: relative; flex: 1; min-width: 0; height: 32px"><div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; gap: 4px"><sc-for list="{{segs}}" as="g" hint-placeholder-count="4"><span class="hn-seg" style="flex: {{g.flex}}; background: linear-gradient(90deg, #d97757 {{g.pct}}, #624132 {{g.pct}})"></span></sc-for></div><span aria-hidden="true" class="hn-knob" style="left: {{knob}}"></span><input type="range" aria-label="Chat timeline" aria-valuetext="{{clockText}}" min="0" max="{{tmax}}" step="0.1" value="{{tval}}" onChange="{{seek}}" class="hn-range" style="position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer"></div>
+<span style="flex: none; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #c5a89b; font-variant-numeric: tabular-nums"><span class="hn-desk" style="color: #f6f3ee; font-family: 'Instrument Sans', sans-serif; font-size: 14px; margin-right: 10px">{{curLabel}}</span>{{clock}}</span>
+</div>
+<div role="group" aria-label="Chapters" class="hn-chaps" ref="{{chapsRef}}" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{chapters}}" as="c" hint-placeholder-count="4">
+<sc-if value="{{c.active}}" hint-placeholder-val="{{false}}"><button type="button" aria-current="true" onClick="{{c.go}}" style="font: inherit; font-size: 14px; background: #3e281d; color: #f6f3ee; border: 1px solid #d97757; border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer"><span style="color: #e39a7e; font-family: 'IBM Plex Mono', monospace; margin-right: 6px">{{c.num}}</span>{{c.label}}</button></sc-if>
+<sc-if value="{{c.inactive}}" hint-placeholder-val="{{true}}"><button type="button" class="hn-q" onClick="{{c.go}}" style="font: inherit; font-size: 14px; background: transparent; color: #dccac1; border: 1px solid #3e281d; border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer"><span style="color: #a98270; font-family: 'IBM Plex Mono', monospace; margin-right: 6px">{{c.num}}</span>{{c.label}}</button></sc-if>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #a98270">Simulated chat. The fund figures come from the real fund documents.</p>
+</div>
+</div>
+</section>
+
+<section aria-label="Held at zero" style="background: #d97757; color: #22150f; position: relative; z-index: 1; margin-top: -5vw; clip-path: polygon(0 5vw, 100% 0, 100% calc(100% - 5vw), 0 100%)">
+<div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: calc(96px + 5vw) 40px; display: flex; flex-direction: column; gap: 48px">
+<h2 class="hn-r" style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em">Held at zero.</h2>
+<div ref="{{zeroRef}}" class="{{zeroClass}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 32px 20px; border-top: 2px solid #22150f; padding-top: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.00s"><span style="display: block; height: 1em">9</span><span style="display: block; height: 1em">8</span><span style="display: block; height: 1em">7</span><span style="display: block; height: 1em">6</span><span style="display: block; height: 1em">5</span><span style="display: block; height: 1em">4</span><span style="display: block; height: 1em">3</span><span style="display: block; height: 1em">2</span><span style="display: block; height: 1em">1</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">trades placed for you</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.15s"><span style="display: block; height: 1em">9</span><span style="display: block; height: 1em">8</span><span style="display: block; height: 1em">7</span><span style="display: block; height: 1em">6</span><span style="display: block; height: 1em">5</span><span style="display: block; height: 1em">4</span><span style="display: block; height: 1em">3</span><span style="display: block; height: 1em">2</span><span style="display: block; height: 1em">1</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">funds or brokers paying to be recommended</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em">€<span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.30s"><span style="display: block; height: 1em">9</span><span style="display: block; height: 1em">8</span><span style="display: block; height: 1em">7</span><span style="display: block; height: 1em">6</span><span style="display: block; height: 1em">5</span><span style="display: block; height: 1em">4</span><span style="display: block; height: 1em">3</span><span style="display: block; height: 1em">2</span><span style="display: block; height: 1em">1</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">for the open-source skill</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.45s"><span style="display: block; height: 1em">9</span><span style="display: block; height: 1em">8</span><span style="display: block; height: 1em">7</span><span style="display: block; height: 1em">6</span><span style="display: block; height: 1em">5</span><span style="display: block; height: 1em">4</span><span style="display: block; height: 1em">3</span><span style="display: block; height: 1em">2</span><span style="display: block; height: 1em">1</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">of your data sold, ever</div></div>
+</div>
+</div>
+</section>
+<section id="why" class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 120px 40px 104px; display: flex; justify-content: center">
+<div class="hn-r" style="position: relative; width: min(720px, 100%)">
+<svg aria-hidden="true" viewBox="40 15 190 225" class="hn-clipon" style="position: absolute; left: 48px; top: -34px; width: 52px; height: auto; transform: rotate(-4deg); z-index: 1"><path d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#22150f" stroke-width="22" stroke-linecap="round"></path></svg>
+<article style="background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; padding: clamp(32px, 6vw, 64px); box-shadow: 0 40px 70px -50px rgba(34,21,15,.45); transform: rotate(-0.6deg); display: flex; flex-direction: column; gap: 18px; font-size: 18px; line-height: 1.65">
+<h2 style="margin: 0 0 6px; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Why Holdnote exists</h2>
+<p style="margin: 0">Most people who invest in ETFs can't really explain what they own. What's actually inside this fund? Why is this one cheaper than that one? Why did it drop today?</p>
+<p style="margin: 0">The answers exist. They're in factsheets, KIDs and filings that almost nobody reads. Holdnote reads them for you and answers in plain words, with the source attached.</p>
+<p style="margin: 0">It started in Varna as a small research script for one portfolio. It has shipped more than a dozen releases since October, and every one is in the <a href="https://github.com/Artvarna/holdnote/releases">changelog on GitHub</a>.</p>
+<p style="margin: 0">It's free, it's open source, and it will never trade for you. Found something wrong or confusing? Email <a href="mailto:hello@holdnote.app">hello@holdnote.app</a>, tell us on <a href="https://x.com/Artvarna010">X</a> or open an issue on <a href="https://github.com/Artvarna/holdnote">GitHub</a>. Every message gets read.</p>
+<p style="margin: 8px 0 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: #22150f">Read the filing, not the feed.</p>
+<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Artvarna, founder</span><svg aria-hidden="true" viewBox="0 0 160 18" style="width: 150px; height: 17px; display: block"><path class="hn-sig" pathLength="1" d="M3 12 C 18 3, 30 16, 46 9 S 74 3, 92 11 S 126 15, 157 5" fill="none" stroke="#d97757" stroke-width="3" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg><span style="font-size: 15px; color: #624132">Varna, Bulgaria</span></div>
+</article>
+</div>
+</section>
+
+<section id="faq" class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 104px 40px; display: flex; flex-direction: column; gap: 40px">
+<h2 class="hn-r" style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em">Questions people ask</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 32px 64px; max-width: 960px">
+<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is it actually free?</h3><p style="margin: 0; color: #624132">The skill is, and it's open source under the MIT licence. You need a paid Claude plan (Pro or higher), because skills run on Claude's code execution. If paid extras come later, the skill stays free and nobody can pay to be recommended.</p></div>
+<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does it work with my broker?</h3><p style="margin: 0; color: #624132">Probably. Upload an export file or a screenshot of your holdings from any app.</p></div>
+<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does anyone see my portfolio?</h3><p style="margin: 0; color: #624132">No. Holdnote runs inside your own Claude account, so your data never reaches us. More in the <a href="Privacy.dc.html">privacy policy</a>.</p></div>
+<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is this financial advice?</h3><p style="margin: 0; color: #624132">No. It never tells you what to buy or sell, and it can't trade. Please read the <a href="Disclaimer.dc.html">investment disclaimer</a>.</p></div>
+</div>
+</section>
+
+<section id="start" style="background: #22150f; color: #f6f3ee; position: relative; overflow: clip">
+<svg aria-hidden="true" viewBox="40 15 190 225" style="position: absolute; right: -4%; top: 50%; height: 125%; width: auto; transform: translateY(-50%) rotate(8deg); pointer-events: none"><path class="hn-trace" pathLength="1" d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#3e281d" stroke-width="12" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg>
+<div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 100px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 48px 80px; align-items: start; position: relative">
+<div class="hn-r" style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start"><h2 style="margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 0.95; font-weight: 600; letter-spacing: -0.04em">Know what you <span style="position: relative; display: inline-block; white-space: nowrap">hold.<span class="hn-uline" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.04em; height: 0.09em; background: #d97757; transform-origin: left"></span></span></h2><p style="margin: 0; font-size: 18px; color: #dccac1">Setting it up takes a couple of minutes.</p><a href="https://github.com/Artvarna/holdnote" class="hn-btn2" style="background: #d97757; color: #22150f; text-decoration: none; padding: 16px 26px; border-radius: 8px; font-weight: 600; font-size: 18px; min-height: 56px; box-sizing: border-box; display: inline-flex; align-items: center">Get Holdnote on GitHub</a></div>
+<ol class="hn-r" style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 18px; font-size: 18px; color: #f6f3ee; align-self: end">
+<li>Download <a href="https://github.com/Artvarna/holdnote/releases/latest/download/holdnote.zip" style="color: #e39a7e">holdnote.zip</a> from the latest release on GitHub.</li>
+<li>In Claude's settings, turn on <em>Code execution and file creation</em> and upload the zip under <em>Skills</em>. In Claude Code, run <code style="font-family: 'IBM Plex Mono', monospace; font-size: .9em; overflow-wrap: anywhere">/plugin install holdnote --marketplace Artvarna/holdnote</code> instead.</li>
+<li>
+<div style="display: flex; flex-direction: column; gap: 10px"><span>Type this to try it on a demo portfolio:</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #3e281d; border-radius: 8px; padding: 6px 6px 6px 16px; max-width: 360px"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #f6f3ee">Holdnote demo</code>
+<sc-if value="{{copiedDemo}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{copyDemo}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #d97757; color: #22150f; border: none; border-radius: 6px; padding: 8px 14px; min-height: 44px; cursor: pointer">Copied</button></sc-if>
+<sc-if value="{{notCopiedDemo}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{copyDemo}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #f6f3ee; color: #22150f; border: none; border-radius: 6px; padding: 8px 14px; min-height: 44px; cursor: pointer">Copy</button></sc-if>
+</div></div>
+</li>
+</ol>
+</div>
+</section>
+
+</main>
+<dc-import name="Footer" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4870}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this._reduce = false;
+    try { this._reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    this.buildTimeline();
+    this.state = { copied: false, armed: false, t: typeof IntersectionObserver === 'undefined' ? this.scenes[0].done + 0.3 : 0, playing: false, away: false, copiedTurn: -1, votes: {} };
+    this.tip = (e) => {
+      const b = e.currentTarget; const chat = b.closest && b.closest('.hn-chat'); if (!chat) return;
+      const r = b.getBoundingClientRect(), c = chat.getBoundingClientRect();
+      b.classList.toggle('hn-below', r.top - c.top < 60);
+      const tip = b.querySelector('.hn-tip'); const w = tip ? tip.offsetWidth : 200; const mid = r.left + r.width / 2;
+      let tx = 0; if (mid - w / 2 < c.left + 8) tx = c.left + 8 - (mid - w / 2); else if (mid + w / 2 > c.right - 8) tx = c.right - 8 - (mid + w / 2);
+      b.style.setProperty('--tx', Math.round(tx) + 'px');
+    };
+    this._stuck = true;
+    this.chatRef = (el) => {
+      if (!el || el === this._chat) return;
+      this._chat = el;
+      el.addEventListener('scroll', () => {
+        const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+        if (gap < 40) this._stuck = true;
+        else if (el.scrollTop < (this._lastTop || 0) - 4) this._stuck = false;
+        if (this.state.away === this._stuck) this.setState({ away: !this._stuck });
+      }, { passive: true });
+      this.pin();
+    };
+    this.chapsRef = (el) => { if (el) this._chaps = el; };
+    this.toBottom = () => { this._stuck = true; this.setState({ away: false }); this.pin(); };
+    this.tilt = (e) => {
+      if (this._reduce) return;
+      const el = e.currentTarget; const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--ry', (x * 12).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg');
+    };
+    this.untilt = (e) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); };
+    this.zeroRef = (el) => {
+      if (!el || this._io || typeof IntersectionObserver === 'undefined') return;
+      this._io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          this._io.disconnect();
+          setTimeout(() => this.setState({ armed: false }), 80);
+        }
+      }, { threshold: 0.4 });
+      this._io.observe(el);
+    };
+    this.videoRef = (el) => {
+      if (!el || this._vEl === el) return;
+      this._vEl = el;
+      // The chat still plays with reduced motion on: it is text appearing, not movement.
+      // The slide and pulse effects stay off through the reduced-motion CSS rule.
+      if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+      const check = () => {
+        if (!this._ioVis) {
+          this._doneInView = false;
+          if (this.state.playing && !this._userPaused) { this.stop(); this._leftAt = Date.now(); }
+          return;
+        }
+        // Wait for the visitor to scroll, swipe or click on the page at least once,
+        // so a preview that shows the whole page at load doesn't start it early.
+        if (!this._touched || this.state.playing || this._userPaused || this._doneInView) return;
+        const goneLong = this._leftAt && Date.now() - this._leftAt > 15000;
+        if (!this._autoStarted || goneLong || this.state.t >= this.total - 0.05) {
+          this._autoStarted = true; this._stuck = true;
+          this.setState({ t: 0, away: false });
+        }
+        this._leftAt = 0;
+        this.play();
+      };
+      this._check = check;
+      this._vio = new IntersectionObserver((entries) => {
+        const e = entries[entries.length - 1];
+        this._ioVis = e.isIntersecting && e.intersectionRatio >= 0.35;
+        check();
+      }, { threshold: [0, 0.2, 0.35, 0.5, 0.75, 1] });
+      this._vio.observe(el);
+      this._touch = () => {
+        if (this._touched) return;
+        this._touched = true;
+        ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.removeEventListener(n, this._touch, true));
+        check();
+      };
+      ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.addEventListener(n, this._touch, { capture: true, passive: true }));
+    };
+    this.togglePlay = () => {
+      if (this.state.playing) { this._userPaused = true; this.stop(); }
+      else { this._userPaused = false; this._autoStarted = true; this._doneInView = false; this.play(); }
+    };
+    this.seek = (e) => {
+      const v = parseFloat(e.target.value);
+      if (!isNaN(v)) { this._autoStarted = true; this._stuck = true; this.setState({ t: Math.max(0, Math.min(this.total, v)), away: false }); this.pin(); }
+    };
+    this.copyDemo = () => {
+      try { if (navigator.clipboard) navigator.clipboard.writeText('Holdnote demo'); } catch (e) {}
+      this.setState({ copied: true });
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.setState({ copied: false }), 1600);
+    };
+  }
+  buildTimeline() {
+    const P = (t) => ({ k: 'p', t }), B = (t) => ({ k: 'b', t }), C = (t, src) => ({ k: 'c', t, src });
+    const raw = [
+      { label: 'Fund brief', user: 'brief QQQ',
+        steps: [{ v: 'Reading', pv: 'Read', f: 'QQQ fact sheet.pdf', h: 'invesco.com', d: 0.8 }, { v: 'Reading', pv: 'Read', f: 'QQQ prospectus.pdf', h: 'invesco.com', d: 0.6 }, { v: 'Reading', pv: 'Read', f: 'Nasdaq-100 methodology.pdf', h: 'nasdaq.com', d: 0.9 }],
+        summary: 'Read 3 documents', hosts: ['invesco.com', 'nasdaq.com'],
+        blocks: [
+          { type: 'h', parts: [P('Invesco QQQ')] },
+          { type: 'p', parts: [P('One fund for big tech and growth. It tracks the '), C('Nasdaq-100', 'QQQ prospectus: index'), P(': the '), C('100 largest non-financial companies', 'Nasdaq-100 methodology'), P(' listed on the Nasdaq.')] },
+          { type: 'li', mark: '\u2022', parts: [B('Cost: '), C('0.18%', 'QQQ prospectus: expense ratio'), P(' a year, cut from 0.20% in December 2025')] },
+          { type: 'li', mark: '\u2022', parts: [B('Dividends: '), C('paid out quarterly', 'QQQ fact sheet: distributions'), P(', and they\u2019re small')] },
+          { type: 'li', mark: '\u2022', parts: [B('Left out: '), P('banks and other financial companies, and anything not listed on the Nasdaq')] },
+          { type: 'p', parts: [P('Tell me why you hold it and I\u2019ll keep checking that reason.')] }
+        ] },
+      { label: 'Thesis journal', user: 'note why i bought VOO: cheap, tracks the s&p 500, pays dividends', typo: { at: 33, wrong: 'kc' },
+        steps: [{ v: 'Reading', pv: 'Read', f: 'VOO prospectus.pdf', h: 'vanguard.com' }, { v: 'Writing', pv: 'Saved', f: 'thesis-journal.md', h: 'your journal', d: 0.45 }],
+        summary: 'Read 1 document, updated your journal', hosts: ['vanguard.com'],
+        blocks: [
+          { type: 'h', parts: [P('Saved. 3 tripwires set for VOO.')] },
+          { type: 'li', mark: '1.', parts: [P('Expense ratio stays under '), B('0.10%'), P(' (now '), C('0.03%', 'VOO prospectus: expense ratio'), P(')')] },
+          { type: 'li', mark: '2.', parts: [P('Keeps tracking the '), B('S&P 500')] },
+          { type: 'li', mark: '3.', parts: [P('Keeps paying dividends out')] },
+          { type: 'p', parts: [P('Say \u201ccheck my tripwires\u201d any time and each one gets checked against the latest fund documents.')] }
+        ] },
+      { label: 'Thesis Watchdog', user: 'check my tripwires',
+        steps: [{ v: 'Opening', pv: 'Opened', f: 'thesis-journal.md', h: '3 tripwires', d: 0.35 }, { v: 'Reading', pv: 'Read', f: 'VOO prospectus.pdf', h: 'vanguard.com' }, { v: 'Reading', pv: 'Read', f: 'VOO fact sheet.pdf', h: 'vanguard.com' }],
+        summary: 'Checked 3 tripwires against 2 documents', hosts: ['vanguard.com'],
+        blocks: [
+          { type: 'p', parts: [B('All 3 reasons still hold.'), P(' The price moved this week. Your reasons didn\u2019t.')] },
+          { type: 'card', title: 'THESIS \u00b7 VOO', sub: 'CHECKED JUST NOW', rows: [{ l: 'Expense ratio under 0.10%', v: '0.03%' }, { l: 'Tracks the S&P 500', v: 'yes' }, { l: 'Pays dividends out', v: 'quarterly' }] }
+        ] },
+      { label: 'Holdnote Check', user: 'a tiktok said VOO and SPY are basically the same. true?', typo: { at: 35, wrong: 'ly' },
+        steps: [{ v: 'Reading', pv: 'Read', f: 'VOO prospectus.pdf', h: 'vanguard.com' }, { v: 'Reading', pv: 'Read', f: 'SPY prospectus.pdf', h: 'ssga.com' }],
+        summary: 'Read 2 documents', hosts: ['vanguard.com', 'ssga.com'],
+        blocks: [
+          { type: 'p', parts: [B('Mostly true.'), P(' Same index, so you own the same companies. The real difference is the yearly fee: SPY costs about three times as much.')] },
+          { type: 'table', rows: [['', 'VOO', 'SPY'], ['Tracks', 'S&P 500', 'S&P 500'], ['Expense ratio', '0.03%', '0.0945%'], ['Dividends', 'Quarterly', 'Quarterly'], ['Run by', 'Vanguard', 'State Street']] },
+          { type: 'src', parts: [P('Sources: VOO prospectus, SPY prospectus')] }
+        ] }
+    ];
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const delay = (ch, prev) => 0.04 + rnd() * 0.055 + (prev === ' ' ? 0.035 : 0) + (',.?:'.indexOf(ch) >= 0 ? 0.12 : 0);
+    const tok = (parts) => {
+      const out = [];
+      parts.forEach((p) => {
+        if (p.k === 'c') out.push({ k: 'c', t: p.t, src: p.src, w: 0.07 + rnd() * 0.05 });
+        else (p.t.match(/\S+\s*|\s+/g) || []).forEach((w) => out.push({ k: p.k, t: w, w: 0.018 + rnd() * 0.04 + (rnd() < 0.08 ? 0.16 : 0) }));
+      });
+      return out;
+    };
+    let t = 0.2;
+    this.scenes = raw.map((sc, si) => {
+      const start = t, focus = t + 0.15;
+      let tt = focus + 0.55, cur = '';
+      const keys = [];
+      const s = sc.user;
+      for (let i = 0; i <= s.length; i++) {
+        if (sc.typo && i === sc.typo.at) {
+          for (const ch of sc.typo.wrong) { tt += delay(ch, cur.slice(-1)); cur += ch; keys.push({ at: tt, text: cur }); }
+          tt += 0.34;
+          for (let k = 0; k < sc.typo.wrong.length; k++) { tt += 0.08; cur = cur.slice(0, -1); keys.push({ at: tt, text: cur }); }
+          tt += 0.12;
+        }
+        if (i === s.length) break;
+        tt += delay(s[i], cur.slice(-1)); cur += s[i]; keys.push({ at: tt, text: cur });
+      }
+      const sent = tt + 0.45;
+      const think0 = sent + 0.35, think1 = think0 + 0.95;
+      let st = think1;
+      const steps = sc.steps.map((x) => { const a = st, d = st + (x.d || 0.7); st = d + 0.12; return Object.assign({}, x, { a, d }); });
+      const collapse = st + 0.25;
+      let bt = collapse + 0.15;
+      const blocks = sc.blocks.map((b) => {
+        const o = Object.assign({ a: bt }, b);
+        if (b.type === 'table') { o.times = b.rows.map((_, i) => bt + i * 0.16); o.e = bt + b.rows.length * 0.16; }
+        else if (b.type === 'card') { o.times = b.rows.map((_, i) => bt + 0.35 + i * 0.32); o.stampAt = bt + 0.35 + b.rows.length * 0.32 + 0.3; o.e = o.stampAt + 0.5; }
+        else { o.toks = tok(b.parts); let x = bt; o.times = o.toks.map((k) => (x += k.w)); o.e = x; }
+        bt = o.e + 0.16;
+        return o;
+      });
+      const done = bt + 0.15;
+      t = done + 2.0;
+      return { label: sc.label, user: s, start, focus, keys, sent, think0, think1, steps, collapse, blocks, done, summary: sc.summary, hosts: sc.hosts, idx: si };
+    });
+    this.total = this.scenes[this.scenes.length - 1].done + 1.2;
+  }
+  play() {
+    clearInterval(this._iv);
+    let t0 = this.state.t >= this.total - 0.05 ? 0 : this.state.t;
+    this.setState({ t: t0, playing: true });
+    let last = Date.now();
+    this._iv = setInterval(() => {
+      const now = Date.now(); const dt = Math.min(0.25, (now - last) / 1000); last = now;
+      const nt = this.state.t + dt;
+      if (nt >= this.total) { this._doneInView = true; this.setState({ t: this.total, playing: false }); clearInterval(this._iv); }
+      else this.setState({ t: nt });
+      this.pin();
+    }, 33);
+  }
+  copyTurn(si) {
+    const sc = this.scenes[si];
+    const txt = sc.blocks.map((b) => b.toks ? (b.mark ? b.mark + ' ' : '') + b.toks.map((k) => k.t).join('').trim() : b.type === 'table' ? b.rows.map((r) => r.join(' | ')).join('\n') : b.rows.map((r) => r.l + ': ' + r.v).join('\n') + '\nSTILL TRUE').join('\n\n');
+    try { if (navigator.clipboard) navigator.clipboard.writeText(txt); } catch (e) {}
+    this.setState({ copiedTurn: si }); clearTimeout(this._ct); this._ct = setTimeout(() => this.setState({ copiedTurn: -1 }), 1500);
+  }
+  vote(si, v) { const votes = Object.assign({}, this.state.votes); votes[si] = votes[si] === v ? 0 : v; this.setState({ votes }); }
+  pin() {
+    const cp = this._chaps;
+    if (cp && cp.scrollWidth > cp.clientWidth + 2 && typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => {
+      const btn = cp.querySelector('[aria-current]'); if (!btn || btn === this._lastChap) return; this._lastChap = btn;
+      const x = btn.offsetLeft - cp.offsetLeft - 20; try { cp.scrollTo({ left: x, behavior: 'smooth' }); } catch (e) { cp.scrollLeft = x; }
+    });
+    const el = this._chat;
+    if (!el || !this._stuck) return;
+    const go = () => { const top = el.scrollHeight - el.clientHeight; if (top - el.scrollTop > 1) { this._lastTop = top; el.scrollTop = top; } else this._lastTop = el.scrollTop; };
+    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(go); else go();
+  }
+  stop() { clearInterval(this._iv); this.setState({ playing: false }); }
+  componentDidMount() {
+    if (!this._reduce && typeof IntersectionObserver !== 'undefined') this.setState({ armed: true });
+  }
+  componentWillUnmount() {
+    clearTimeout(this._t); clearInterval(this._iv);
+    if (this._io) this._io.disconnect(); if (this._vio) this._vio.disconnect();
+    if (this._touch) ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.removeEventListener(n, this._touch, true));
+  }
+  renderVals() {
+    const t = this.state.t;
+    const fmt = (x) => { const s = Math.max(0, Math.floor(x)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const merge = (toks, cursor) => {
+      const parts = [];
+      toks.forEach((k) => {
+        const last = parts[parts.length - 1];
+        if (k.k !== 'c' && last && last.k === k.k) { last.t += k.t; return; }
+        parts.push({ tip: this.tip, k: k.k, t: k.t, src: k.src || '', aria: k.k === 'c' ? k.t.trim() + ', source: ' + k.src : '', plain: k.k === 'p', bold: k.k === 'b', cited: k.k === 'c', cursor: false });
+      });
+      if (cursor) parts.push({ tip: this.tip, k: 'x', t: '', src: '', aria: '', plain: false, bold: false, cited: false, cursor: true });
+      return parts;
+    };
+    const TXT = { h: ['18px', 600, '#22150f', '1.35'], p: ['15px', 400, '#22150f', '1.6'], li: ['15px', 400, '#22150f', '1.55'], src: ['13px', 400, '#865e4b', '1.5'] };
+    const rb = (b) => {
+      const o = { isText: false, isTable: false, isCard: false };
+      if (b.type === 'table') {
+        o.isTable = true;
+        o.rows = b.rows.filter((_, i) => b.times[i] <= t).map((r, ri) => ({ line: ri ? '1px solid #ede3de' : 'none', bg: ri ? '#fbf9f5' : '#f6f1ee',
+          cells: r.map((c, ci) => ({ t: c, w: ri === 0 || ci === 0 ? 600 : 400, color: ri === 0 ? '#865e4b' : '#22150f', font: ri === 0 ? "'IBM Plex Mono', monospace" : 'inherit', size: ri === 0 ? '12px' : '14px' })) }));
+        return o;
+      }
+      if (b.type === 'card') {
+        o.isCard = true; o.title = b.title; o.sub = b.sub;
+        o.rows = b.rows.filter((_, i) => b.times[i] <= t); o.stamp = t >= b.stampAt;
+        return o;
+      }
+      const n = b.times.filter((x) => x <= t).length;
+      const st = TXT[b.type];
+      return Object.assign(o, { isText: true, size: st[0], weight: st[1], color: st[2], lh: st[3], indent: b.type === 'li' ? '4px' : '0', mark: b.mark || '', dot: b.mark === '\u2022', num: !!b.mark && b.mark !== '\u2022', parts: merge(b.toks.slice(0, n), t < b.e) });
+    };
+    const vmsgs = [];
+    const lastBot = this.scenes.filter((sc) => t >= sc.think0).length - 1;
+    this.scenes.forEach((sc, si) => {
+      if (t < sc.sent) return;
+      vmsgs.push({ isUser: true, isBot: false, text: sc.user });
+      if (t < sc.think0) return;
+      vmsgs.push({ isUser: false, isBot: true,
+        thinking: t < sc.think1,
+        showSteps: t >= sc.think1 && t < sc.collapse,
+        steps: sc.steps.filter((s) => t >= s.a).map((s) => ({ verb: t < s.d ? s.v : s.pv, f: s.f, h: s.h, pending: t < s.d, done: t >= s.d })),
+        showSummary: t >= sc.collapse, summary: sc.summary, hosts: sc.hosts.map((h) => ({ h })),
+        blocks: sc.blocks.filter((b) => t >= b.a).map(rb),
+        copy: () => this.copyTurn(si), copied: this.state.copiedTurn === si, notCopied: this.state.copiedTurn !== si, copyLabel: this.state.copiedTurn === si ? 'Copied' : 'Copy answer',
+        up: () => this.vote(si, 1), down: () => this.vote(si, -1), upOn: String(this.state.votes[si] === 1), downOn: String(this.state.votes[si] === -1),
+        upFill: this.state.votes[si] === 1 ? 'currentColor' : 'none', downFill: this.state.votes[si] === -1 ? 'currentColor' : 'none',
+        upColor: this.state.votes[si] === 1 ? '#22150f' : 'inherit', downColor: this.state.votes[si] === -1 ? '#22150f' : 'inherit',
+        redo: () => { this._userPaused = false; this._stuck = true; this.setState({ t: sc.sent - 0.05 }); this.pin(); setTimeout(() => this.play(), 0); },
+        actions: t >= sc.done, actCls: si === lastBot ? '' : 'hn-acts-old',
+        avCls: t < sc.done ? 'hn-av hn-gen' : 'hn-av' });
+    });
+    const typing = this.scenes.find((sc) => t >= sc.focus && t < sc.sent);
+    let composer = '';
+    let lastKey = -9;
+    if (typing) typing.keys.forEach((k) => { if (k.at <= t) { composer = k.text; lastKey = k.at; } });
+    const caretCls = t - lastKey < 0.5 ? 'hn-caret hn-solid' : 'hn-caret';
+    const gen = this.scenes.find((sc) => t >= sc.sent && t < sc.done);
+    const s0 = this.scenes[0];
+    const T0 = s0.sent + 0.9, full = 'QQQ and VOO';
+    const titled = t >= T0;
+    const chatTitle = titled ? full.slice(0, Math.max(1, Math.min(full.length, Math.ceil((t - T0) / 0.04)))) : 'New chat';
+    const others = ['Overlap: VOO vs VTI', 'Did my trades beat the index?', 'Apple Q3 earnings', 'Why did Nvidia drop?'];
+    const recents = (titled ? [{ t: chatTitle, bg: '#ede3de', color: '#22150f', cls: 'hn-in' }] : []).concat(others.map((x) => ({ t: x, bg: 'transparent', color: '#624132', cls: '' })));
+    const ended = !this.state.playing && t >= this.total - 0.05;
+    const GAP = 4, nS = this.scenes.length;
+    const segEnd = (i) => (i + 1 < nS ? this.scenes[i + 1].start : this.total);
+    const segs = this.scenes.map((sc, i) => { const a = i ? sc.start : 0, b = segEnd(i); const f = Math.max(0, Math.min(1, (t - a) / (b - a))); return { flex: String((b - a).toFixed(2)), pct: (f * 100).toFixed(1) + '%', f, a, b }; });
+    let ki = 0; segs.forEach((g, i) => { if (t >= g.a) ki = i; });
+    const kp = (segs[ki].a + segs[ki].f * (segs[ki].b - segs[ki].a)) / this.total * 100;
+    const knob = 'calc(' + kp.toFixed(2) + '% - ' + (kp / 100 * GAP * (nS - 1)).toFixed(2) + 'px + ' + (ki * GAP) + 'px)';
+    let cur = 0; this.scenes.forEach((sc, i) => { if (t >= sc.start - 0.01) cur = i; });
+    return {
+      chipOp: composer.length ? '0' : '1',
+      composeEmpty: !!typing && !composer.length,
+      vmsgs, greet: t < s0.sent, chatTitle, recents, newBg: titled ? 'transparent' : '#ede3de', caretCls,
+      segs: segs.map((g) => ({ flex: g.flex, pct: g.pct })), knob, ended, curLabel: this.scenes[cur].label, clockText: fmt(t) + ' of ' + fmt(this.total),
+      composer, composing: !!typing, idle: !typing,
+      placeholder: t < s0.sent ? 'Ask Holdnote anything\u2026' : 'Reply to Holdnote\u2026',
+      btnSend: !!typing && composer.length > 0, btnStop: !!gen, btnOff: !gen && !(typing && composer.length > 0),
+      away: this.state.away, toBottom: this.toBottom, chatRef: this.chatRef,
+      chapters: this.scenes.map((sc, i) => ({ label: sc.label, num: String(i + 1), active: i === cur, inactive: i !== cur,
+        go: () => { this._userPaused = false; this._autoStarted = true; this._stuck = true; this.setState({ t: sc.start, away: false }); this.pin(); setTimeout(() => this.play(), 0); } })),
+      playing: this.state.playing, paused: !this.state.playing && !ended,
+      togglePlay: this.togglePlay, seek: this.seek, videoRef: this.videoRef,
+      tval: String(Math.round(t * 10) / 10), tmax: String(Math.round(this.total * 10) / 10),
+      clock: fmt(t) + ' / ' + fmt(this.total),
+      playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
+      tilt: this.tilt, untilt: this.untilt,
+      copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied,
+      zeroRef: this.zeroRef, zeroClass: this.state.armed ? 'hn-armed' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

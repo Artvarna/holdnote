@@ -1,0 +1,82 @@
+# Builds the website's fund facts (site/funds.json) for the Portfolio X-ray
+# and overlap checker, and publishes them to the `site-data` branch.
+#
+# It fetches every catalogue fund's full holdings file from its issuer, as the
+# Catalogue check does, and keeps only factsheet-level facts per fund (top 10
+# companies, country and sector split, number of companies, holdings date)
+# plus the overlap between each pair of funds (scripts/site_data.py). The
+# issuers' files are deleted in the same step and never published
+# (DECISIONS.md, 2026-10-15).
+#
+# The branch holds only the latest run (one force-pushed commit). The website
+# copies funds.json into its own files at deploy (site/fetch-data.sh), so
+# visitors' browsers never ask GitHub for it. With the CF_PAGES_DEPLOY_HOOK
+# secret set, the last step starts that deploy.
+
+name: Site data
+
+on:
+  schedule:
+    - cron: "11 8 * * 1"  # Mondays 08:11 UTC, after the Catalogue check
+  workflow_dispatch:
+  push:
+    paths:
+      - templates/fund-catalog.md
+      - scripts/site_data.py
+      - ledger/ter.csv
+      - .github/workflows/site-data.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-data
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'Artvarna/holdnote'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEPLOY_HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch every catalogue fund and keep only the facts
+        run: |
+          mkdir -p "$RUNNER_TEMP/files" out
+          set +e
+          python3 scripts/fund_holdings.py fetch --funds templates/fund-catalog.md \
+            --holdings-dir "$RUNNER_TEMP/files" > out/fetch.txt 2>&1
+          python3 scripts/site_data.py --holdings-dir "$RUNNER_TEMP/files" \
+            --catalogue templates/fund-catalog.md --ter ledger/ter.csv \
+            -o out/funds.json >> out/fetch.txt 2>&1
+          code=$?
+          set -e
+          rm -rf "$RUNNER_TEMP/files"
+          sed -i "s|$RUNNER_TEMP/files/||g" out/fetch.txt
+          {
+            echo "run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "ref: ${GITHUB_REF_NAME} ${GITHUB_SHA}"
+            echo "utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "exit: ${code}"
+          } >> out/fetch.txt
+          cat out/fetch.txt
+          test -s out/funds.json
+
+      - name: Publish to the site-data branch
+        run: |
+          cd out
+          git init -q -b site-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site data $(date -u +%F)"
+          git push -q --force \
+            "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" \
+            site-data
+
+      - name: Rebuild holdnote.app with the new data
+        if: env.DEPLOY_HOOK != ''
+        run: curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null && echo "Cloudflare Pages rebuild started"

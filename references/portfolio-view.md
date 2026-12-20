@@ -122,6 +122,27 @@ Stocks           one row per individual stock in the set: next
                  the 8-Ks filed in the last 30 days
 ```
 
+### Opening it on holdnote.app
+
+When the request scopes to the portfolio ("my portfolio", "x-ray my
+portfolio") and no other `Next:` line is due, `METHOD` ends with a link that
+opens the same funds in the Portfolio X-ray, where the user can change
+amounts and compare any two funds in their browser:
+
+```
+python3 <skill>/scripts/site_link.py xray VWCE=6000 CSPX=2500 --ccy EUR
+```
+
+Give it each fund's value from the Allocation table (or the export's values),
+in the portfolio's currency; leave the amounts off when there are none. The
+script keeps only funds in `templates/fund-catalog.md` and prints
+`not covered:` for the rest, stocks included. The line reads
+`Next: open <link> to try other amounts in your browser`, adding
+`(it covers N of your M funds)` when any were left out. No covered fund, no
+line. The amounts go after the link's `#`, which a browser never sends to the
+site, but the link is still the user's portfolio: never put it in a card,
+an issue or anything posted.
+
 ### Which tables a question gets
 
 A short answer to a narrow question beats twelve tables nobody asked for.

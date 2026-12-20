@@ -49,6 +49,7 @@ FILES = {
     "scripts/demo.py": "scripts/demo.py",
     "scripts/build_info.py": "scripts/build_info.py",
     "scripts/report_problem.py": "scripts/report_problem.py",
+    "scripts/site_link.py": "scripts/site_link.py",
     "demo/holdings.csv": "demo/holdings.csv",
     "demo/funds.md": "demo/funds.md",
     "demo/mirror/transactions.csv": "demo/mirror/transactions.csv",
