@@ -1,14 +1,17 @@
-"""The Claude directory plugin folder: scripts/build_plugin.py.
+"""The Claude directory edition: scripts/build_plugin.py.
 
 The release workflow pushes this folder to the `directory` branch, which the
-Claude directory follows. These tests hold it to the directory's automated
-rules (claude.com/docs/plugins/pre-submission-checklist), so a release that
-the portal would block or hold fails here first.
+Claude directory follows. A community (not Verified) plugin may carry only
+Markdown, text, JSON, YAML and images, with at most 500 KiB besides images
+(the portal's validation of v3.0.1, 2026-12-20), so the directory edition is
+instructions only. These tests hold it to those rules, so a release the
+portal would block fails here first.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,31 +19,54 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 
 import build_plugin  # noqa: E402
-import build_zip  # noqa: E402
 
 
-def test_the_folder_passes_the_directory_rules(tmp_path):
-    out = build_plugin.build(tmp_path / "plugin", "3.0.0")
-    assert build_plugin.check(out) == []
+def _build(tmp_path):
+    return build_plugin.build(tmp_path / "plugin", "3.0.2")
+
+
+def test_the_folder_passes_the_community_rules(tmp_path):
+    assert build_plugin.check(_build(tmp_path)) == []
+
+
+def test_no_script_or_font_ships(tmp_path):
+    out = _build(tmp_path)
+    kinds = {p.suffix.lower() for p in out.rglob("*") if p.is_file()}
+    assert kinds <= {".md", ".json", ".png", ""}, kinds
 
 
 def test_the_manifest_carries_the_release_version(tmp_path):
-    out = build_plugin.build(tmp_path / "plugin", "3.0.0")
-    data = json.loads((out / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    data = json.loads((_build(tmp_path) / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert data["name"] == "holdnote"
-    assert data["version"] == "3.0.0"
+    assert data["version"] == "3.0.2"
     assert data["displayName"] == "Holdnote"
+    assert "Instructions only" in data["description"]
 
 
-def test_the_skill_ships_the_same_files_as_the_zip(tmp_path):
-    out = build_plugin.build(tmp_path / "plugin", "3.0.0") / "skills" / "holdnote"
-    shipped = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
-    expected = set(build_zip.FILES.values()) | set(build_zip.demo_files().values()) | {"BUILD"}
-    assert shipped == expected
+def test_every_reference_the_skill_names_ships(tmp_path):
+    out = _build(tmp_path) / "skills" / "holdnote"
+    named = set(re.findall(r"`((?:references|templates)/[\w./-]+\.md)`", (out / "SKILL.md").read_text(encoding="utf-8")))
+    assert named and all((out / n).is_file() for n in named), sorted(n for n in named if not (out / n).is_file())
+
+
+def test_the_build_says_which_edition(tmp_path):
+    assert "directory edition" in (_build(tmp_path) / "skills" / "holdnote" / "BUILD").read_text(encoding="utf-8")
+
+
+def test_a_script_a_font_or_too_much_text_is_caught(tmp_path):
+    out = _build(tmp_path)
+    (out / "skills" / "holdnote" / "render.py").write_text("print('x')\n", encoding="utf-8")
+    (out / "skills" / "holdnote" / "font.ttf").write_bytes(b"\x00\x01")
+    (out / "skills" / "holdnote" / "notes.md").write_text("#!/bin/sh\n" + "x" * 600_000, encoding="utf-8")
+    problems = build_plugin.check(out)
+    assert "not Markdown, text, JSON, YAML or an image: skills/holdnote/render.py" in problems
+    assert "not Markdown, text, JSON, YAML or an image: skills/holdnote/font.ttf" in problems
+    assert "starts with #!: skills/holdnote/notes.md" in problems
+    assert any(p.startswith("files other than images total") for p in problems)
 
 
 def test_a_missing_readme_or_license_is_caught(tmp_path):
-    out = build_plugin.build(tmp_path / "plugin", "3.0.0")
+    out = _build(tmp_path)
     (out / "LICENSE").unlink()
     (out / "README.md").write_text("Too short.\n", encoding="utf-8")
     problems = build_plugin.check(out)
@@ -48,19 +74,10 @@ def test_a_missing_readme_or_license_is_caught(tmp_path):
     assert "README.md is under 40 words outside code blocks" in problems
 
 
-def test_a_file_the_scanner_would_hold_is_caught(tmp_path):
-    out = build_plugin.build(tmp_path / "plugin", "3.0.0")
-    (out / "skills" / "holdnote" / "favicon.ico").write_bytes(b"\x00\x00\x01\x00")
-    (out / ".DS_Store").write_bytes(b"\x00")
-    problems = build_plugin.check(out)
-    assert "not a text, image or font file: skills/holdnote/favicon.ico" in problems
-    assert "system file: .DS_Store" in problems
-
-
-def test_the_readme_names_what_it_fetches_and_sends():
+def test_the_readme_says_what_it_runs_fetches_and_sends():
     readme = (REPO / "plugin" / "README.md").read_text(encoding="utf-8")
     for heading in ("## What it runs", "## What it fetches", "## What it sends and stores"):
         assert heading in readme
-    for host in ("sec.gov", "ishares.com", "vanguard.co.uk", "amundietf.de", "ssga.com",
-                 "ecb.europa.eu", "Yahoo Finance", "justETF", "holdnote.app"):
+    for host in ("sec.gov", "ecb.europa.eu", "Yahoo Finance", "justETF"):
         assert host in readme, host
+    assert "github.com/Artvarna/holdnote" in readme
