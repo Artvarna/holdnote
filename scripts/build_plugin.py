@@ -227,8 +227,8 @@ def edited(src: str, text: str) -> str:
 
 
 DESCRIPTION = ("Research ETFs, stocks and indexes from SEC filings, factsheets, KIDs and "
-               "annual reports: fund and stock briefs with a Buffett scorecard, fund "
-               "finder, head-to-head, earnings recaps, why-did-it-move and a thesis "
+               "annual reports: fund and stock briefs with a Buffett scorecard, "
+               "head-to-head, earnings recaps, why-did-it-move and a thesis "
                "journal. Instructions only. Not financial advice.")
 
 NAME = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$")
