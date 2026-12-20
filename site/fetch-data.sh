@@ -6,6 +6,7 @@ set -u
 url="https://raw.githubusercontent.com/Artvarna/holdnote/site-data/funds.json"
 dest="site/public/data/funds.json"
 tmp="$(mktemp)"
+mkdir -p "$(dirname "$dest")"
 if curl -fsSL --max-time 30 "$url" -o "$tmp" \
   && python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); assert len(d["funds"]) >= 10 and "overlap" in d' "$tmp"; then
   mv "$tmp" "$dest"
