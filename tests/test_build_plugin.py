@@ -83,3 +83,28 @@ def test_the_readme_says_what_it_runs_fetches_and_sends():
     for host in ("sec.gov", "ecb.europa.eu", "Yahoo Finance", "justETF"):
         assert host in readme, host
     assert "github.com/Artvarna/holdnote" in readme
+
+
+def test_text_the_directory_reads_as_commands_is_caught(tmp_path):
+    # The directory's scan refused v3.0.3 for `annual%20report` in fund-finder.md
+    # (2026-12-20): URL encoding, `--options` and `$VARS` read as commands.
+    out = _build(tmp_path)
+    note = out / "skills" / "holdnote" / "references" / "note.md"
+    note.write_text("See `a.com/x%20y`, run with `--origin`, set $TOKEN, then npm.\n", encoding="utf-8")
+    problems = build_plugin.check(out)
+    for what in ("a URL character code", "a command option", "a shell variable",
+                 "a package manager or shell command"):
+        assert any(p.startswith(what) for p in problems), what
+
+
+def test_addresses_with_slots_and_script_names_are_caught(tmp_path):
+    # Directory policy refused v3.0.4 (2026-12-20) for fund-finder.md's address
+    # templates: a download path with <slots>, "URL-encoded", script names.
+    out = _build(tmp_path)
+    note = out / "skills" / "holdnote" / "references" / "note.md"
+    note.write_text("Get `a.com/api/download/<isin>/x`, URL-encoded, `b.com/s?q=1`, "
+                    "via scripts/render.py in the shell.\n", encoding="utf-8")
+    problems = build_plugin.check(out)
+    for what in ("a download or install word", "a query string", "an address with a <slot>",
+                 "a script name or shell"):
+        assert any(p.startswith(what) for p in problems), what

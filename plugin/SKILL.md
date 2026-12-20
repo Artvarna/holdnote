@@ -27,7 +27,7 @@ the same filings, factsheets, KIDs and rates.
   `templates/me/profile.md` apply.
 
 The user's own files live in their `me/` folder (a folder on their computer
-or their own private GitHub repo), never in the installed skill. Its
+or their own private GitHub repo), never in the skill's own folder. Its
 location comes from the user; if it isn't known, ask once. Write there only
 when the user asks, and say so in one line.
 

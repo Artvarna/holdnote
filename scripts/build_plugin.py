@@ -77,7 +77,22 @@ EDITS = {
          "documents below, and the\narithmetic is done by hand — rate = withholding ÷ "
          "dividends to one\ndecimal, tracking = fund − index at the coarser precision — "
          "with both\naddends in `PROOF`."),
-        ("/gb/en/annual%20report`", "/gb/en/<\"annual report\", URL-encoded>`"),
+        # Address templates with <slots> read as download commands with
+        # variables (directory policy, v3.0.4): described in words here.
+        ("factsheet PDF `…/gls-download/literature/fact-sheet/<ticker>-…-fund-fact-sheet-en-<cc>.pdf`",
+         "factsheet PDF, linked from the fund's ishares.com product page"),
+        ("`blackrock.com/gls-download/literature/annual-report/<umbrella>-annual-report-en-<dd>-<mon>-<yy>.pdf` "
+         "(`ishares-iii-plc-…-30-jun-26`, `ishares-plc-…-28-feb-26`)",
+         "the umbrella's annual report on blackrock.com, named for the umbrella and "
+         "its year end (iShares III plc to 30 June, iShares plc to 28 February)"),
+        ("the `…_INT_OFF_ETF_EN.pdf` and `…_CH_RET_<lang>.pdf` editions",
+         "the international (`INT_OFF_ETF_EN`) and Swiss retail (`CH_RET`) editions"),
+        ("`assetmanagement.hsbc.co.uk/api/v1/download/document/<isin, lower case>/gb/en/annual%20report`",
+         "the annual report on assetmanagement.hsbc.co.uk, found from the fund's ISIN"),
+        ("In the browser, the same pdf.js route as factsheets (`references/no-browser.md`).",
+         "In the browser, read it as text the same way as factsheets (`references/no-browser.md`)."),
+        ("prints `Funds` as a compact table (`scripts/render.py`): one row per fund",
+         "prints `Funds` as a compact table: one row per fund"),
         ("`python3 scripts/ledger.py table` is the current list; this\nline is not.",
          "Each fund's own annual report is the source; this line is\nnot."),
         ("Ledger:            n rows from ledger/ (scripts/ledger.py), m fetched this run\n"
@@ -94,14 +109,89 @@ EDITS = {
          "## Make it watchable\n\nWatching a thesis for its conditions (the Thesis Watchdog) is part of the\n"
          "full edition. Right after a thesis is saved, say so once in one line;\n"
          "never attempt it by hand.\n\n"),
+        ("The installed skill is\nread-only.", "The skill's own folder is\nread-only."),
     ],
     # The directory's text check reads URL encoding as character codes and
     # `--name` as command options (scan of v3.0.3, 2026-12-20).
     "references/no-browser.md": [
-        ("q=%22results%20of%20operations%22&",
-         "q=<the phrase \"results of operations\" in quotes, URL-encoded>&"),
+        ("`https://efts.sec.gov/LATEST/search-index?keysTyped=<TICKER>` — gives",
+         "EDGAR's company search on efts.sec.gov, searched by the ticker — gives"),
+        ("`https://data.sec.gov/api/xbrl/companyconcept/CIK##########/us-gaap/<Tag>.json` — ask",
+         "the company-concept data on data.sec.gov for the 10-digit CIK and the us-gaap tag — ask"),
+        ("`https://www.sec.gov/Archives/edgar/data/<CIK>/<accn without dashes>/FilingSummary.xml` "
+         "names the `R<n>.htm` page of each statement (MenuCategory `Statements`); each `…/R<n>.htm` "
+         "is one statement",
+         "the filing's `FilingSummary.xml`, in its EDGAR archive folder on sec.gov, names the "
+         "numbered R page of each statement (MenuCategory `Statements`); each R page is one statement"),
+        ("<<from>>`https://efts.sec.gov/LATEST/search-index?q=<<to>>/<file>`",
+         "EDGAR full-text search on efts.sec.gov for the phrase \"results of operations\" in "
+         "quotes, limited to the company's CIK, form 8-K and the date range — each hit names "
+         "its accession number and file, and its items include `2.02`; the `ex99` file is the "
+         "release, in the filing's EDGAR archive folder"),
+        ("statement page (`R<n>.htm`)", "statement page (an R page)"),
+        ("(`…/<primary>.htm`, the largest", "(the primary document, the largest"),
+        ("and the cloud shell reaches only package\nregistries and GitHub.",
+         "and Claude's cloud workspace reaches only\na few sites."),
+        ("does the arithmetic in its own\nshell, on the values returned.",
+         "does the arithmetic itself, on\nthe values returned."),
+        ("refuse the cloud shell, and the full", "refuse the cloud workspace, and the full"),
+    ],
+    "references/market-context.md": [
+        ("Investing.com `…/indices/s-p-500-<sector>-historical-data`",
+         "Investing.com, the sector's historical-data page"),
+        ("`stoxx.com/index/<symbol>/` — **no `www`**", "the index's page on stoxx.com — **no `www`**"),
+        ("Investing.com `…/indices/stoxx-600-<name>-pr-historical-data`",
+         "Investing.com, the supersector's `PR` historical-data page"),
+        ("(`home.treasury.gov`, `TextView?type=daily_treasury_yield_curve`)",
+         "(`home.treasury.gov`, the daily par yield curve text view)"),
+        ("Yahoo's chart data with `&events=div` appended",
+         "Yahoo's chart data, asked for dividend events too"),
+        ("<<from>>`https://www.spglobal.com/spdji/<<to>>&language_id=1`,",
+         "the performance-data endpoint behind spglobal.com's S&P DJI index pages, asked\n"
+         "for one index id at a time,"),
+    ],
+    "references/fund-documents.md": [
+        ("`/etfs/<TICKER>/` if it exists", "an `etfs` folder named for the ticker, if it exists"),
+        ("say which file to\n   download", "say which file to\n   save"),
+        ("fund page, \"Downloads\"", "fund page, its documents tab"),
+    ],
+    "references/buffett-scorecard.md": [
+        ("<<from>>(`home.treasury.gov/resource-center/<<to>>the CSV download does not load there",
+         "(on home.treasury.gov, the month's daily par yield curve), read in the browser; "
+         "the CSV file does not load there"),
+    ],
+    # Names of scripts this edition doesn't ship, and "shell", read as shell
+    # commands (directory policy, v3.0.4).
+    "references/head-to-head.md": [
+        ("the way\n  `scripts/fund_holdings.py` matches them; never by name.",
+         "the way the\n  full edition matches them; never by name."),
+        ("(`vanguard.co.uk/gpx/graphql`, the query\n  `fund_holdings.py` sends) answered",
+         "(on vanguard.co.uk, the data behind the\n  fund page) answered"),
+        ("(`/varnish-api/.../get-product-data`, `component=holdings.all`), with an\n"
+         "  ISIN per row and weights to five decimals; `fund_holdings.py` fetches that\n"
+         "  first and keeps the CSV addresses as fallbacks.",
+         "behind the page, with an ISIN per row and weights to five decimals; the\n"
+         "  full edition reads that first and keeps the CSV addresses as fallbacks."),
+        ("read as text in the\n  browser by loading pdf.js from cdnjs into the page;",
+         "read as text in the\n  browser;"),
+    ],
+    "references/brief-layout.md": [
+        ("`scripts/check_output.py` holds a brief to this order.",
+         "Hold every brief to this order."),
     ],
     "RULES.md": [
+        ("module composes, `scripts/check_output.py` checks and the run journal\n"
+         "keeps. The user reads the *report*, `scripts/render.py`'s view of the same",
+         "module composes and the run journal keeps. The user reads the *report*,\n"
+         "the reader's view of the same"),
+        ("`contract.py` →\n`status_problems` enforces it (`tests/` in the repo, `scripts/` in the\nskill).",
+         "Check it by hand\nbefore printing."),
+        ("`scripts/check_output.py` enforces the structure (sections and order,\n"
+         "`STATUS`, `CONTEXT`, sources, nothing outside sections, banned language).\n"
+         "Before printing, also confirm what it cannot judge:",
+         "Confirm the structure by hand (sections and order, `STATUS`, `CONTEXT`,\n"
+         "sources, nothing outside sections, banned language). Before printing,\n"
+         "also confirm:"),
         ("all from the same draft (`render.py --tables`), never a fresh run.",
          "all from the same draft, never a fresh run."),
         ("\"show\nyour working\", `--proof` — **and on every halt.**",
@@ -255,7 +345,13 @@ def check(out: Path = OUT) -> list[str]:
                               (r"\$\{?[A-Za-z_][A-Za-z0-9_]*", "a shell variable"),
                               (r"(?<![\w-])--[a-z][a-z-]+", "a command option"),
                               (r"\b(npm|npx|pnpm|yarn|pip|pipx|uvx|brew|apt-get|sudo|chmod)\b", "a package manager or shell command"),
-                              (r"\.mcp\.json|SessionStart|PreToolUse|CLAUDE\.md|AGENTS\.md", "a Claude settings or hook name")):
+                              (r"\.mcp\.json|SessionStart|PreToolUse|CLAUDE\.md|AGENTS\.md", "a Claude settings or hook name"),
+                              # Directory policy, v3.0.4: download and install words,
+                              # "URL-encoded", query strings and <slots> in an address.
+                              (r"(?i)\b(download\w*|install\w*|url-encod\w*)", "a download or install word"),
+                              (r"[?&][A-Za-z_]+=", "a query string"),
+                              (r"`[^`\n]*/[^`\n]*<[^`\n]*>[^`\n]*`", "an address with a <slot>"),
+                              (r"\b[\w/]*\.py\b|\bpython3?\b|\bshell\b|\bpdf\.js\b|\bcdnjs\b", "a script name or shell")):
             for hit in re.finditer(pattern, text):
                 problems.append(f"{what}: {rel}: {hit.group(0)}")
         for m in re.finditer(r"(?m)^.*\b(python3?|bash|sh|node|npx|uvx|pip|curl|wget) [^\n]*$", text):
