@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 22 November 2026
+Last updated: 20 December 2026
 
 Holdnote is an open-source Claude skill. It runs inside your own Claude
 session and has no server, account system or analytics of its own.
@@ -31,6 +31,17 @@ repository deletes everything Holdnote kept.
 Your conversations with Claude are handled by Anthropic under its own
 privacy policy: https://www.anthropic.com/legal/privacy
 
+## Things only you can send
+
+- **holdnote.app links.** Holdnote can give you a link that opens the
+  Portfolio X-ray or Thesis builder with your funds filled in. They sit
+  after the `#` in the link, which browsers never send to the site.
+- **"Report a problem".** Holdnote builds a pre-filled GitHub issue link,
+  with amounts, quantities and account numbers removed. Nothing is sent
+  until you open it and press Submit yourself, and the issue is public.
+- **Email** to hello@holdnote.app or security@holdnote.app reaches the
+  maintainer's inbox and is used only to reply.
+
 ## Optional GitHub setup
 
 If you choose the GitHub option, a GitHub Actions workflow in your own copy
@@ -40,5 +51,5 @@ elsewhere.
 
 ## Contact
 
-Questions about privacy: open an issue at
+Questions about privacy: hello@holdnote.app, or open an issue at
 https://github.com/Artvarna/holdnote/issues

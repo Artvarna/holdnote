@@ -96,6 +96,9 @@ _VANGUARD_QUERY = (
 
 AMUNDI_URL = "https://www.amundietf.de/mapi/ProductAPI/getProductsData"
 VANGUARD_URL = "https://www.vanguard.co.uk/gpx/graphql"
+# The only sites a holdings link in funds.md may point to: a link elsewhere is
+# refused, so the script never downloads from a host the README does not name.
+ISSUER_HOSTS = {"ishares": ("ishares.com", "blackrock.com"), "ssga": ("ssga.com",)}
 ISSUERS = ("ssga", "ishares", "vanguard", "amundi")
 
 
@@ -138,6 +141,10 @@ def make_source(ticker: str, isin: str, issuer: str, holdings: str = "") -> Sour
         if not holdings.startswith("https://"):
             raise Refused(f"{ticker}: {issuer} needs the holdings file's https:// link"
                           + (" or its product ID" if issuer == "ishares" else ""))
+        host = (urlparse(holdings).hostname or "").lower()
+        if not any(host == d or host.endswith("." + d) for d in ISSUER_HOSTS[issuer]):
+            raise Refused(f"{ticker}: {issuer} holdings links must be on "
+                          + " or ".join(ISSUER_HOSTS[issuer]) + f", not {host or holdings}")
         return Source(ticker, isin, issuer, holdings, "xlsx" if issuer == "ssga" else "csv")
     if issuer == "vanguard":
         if not holdings.isdigit():

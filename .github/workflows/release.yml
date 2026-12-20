@@ -54,3 +54,21 @@ jobs:
         run: |
           gh release create "$VERSION" dist/holdnote.zip \
             --target "$GITHUB_SHA" --title "Holdnote $VERSION" --generate-notes
+
+      # The Claude directory follows the `directory` branch: the plugin folder
+      # alone (scripts/build_plugin.py), one commit per release, so the
+      # listing updates when a release is published.
+      - name: Update the directory branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/build_plugin.py --version "${VERSION#v}"
+          cd dist/plugin
+          git init -q -b directory
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin directory; then git reset -q --soft FETCH_HEAD; fi
+          git add -A
+          git commit -q -m "Holdnote $VERSION for the Claude directory"
+          git push -q origin HEAD:directory

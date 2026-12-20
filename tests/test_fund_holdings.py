@@ -1013,3 +1013,23 @@ def test_a_csv_fallback_saved_under_json_is_still_read(tmp_path):
     path = tmp_path / "EIMI-2026-11-24.json"
     path.write_bytes(ishares_bytes())
     assert fh.load_fund(src, path).rows
+
+
+# A holdings link can only point at the issuer's own site
+@pytest.mark.parametrize("issuer,link", [
+    ("ssga", "https://www.ssga.com/library-content/products/fund-data/etfs/emea/holdings-daily-emea-en-spyl-gy.xlsx"),
+    ("ishares", "https://www.ishares.com/uk/individual/en/products/251882/fund/1478358465952.ajax?fileType=csv"),
+    ("ishares", "https://www.blackrock.com/uk/individual/products/251882/fund.csv"),
+])
+def test_a_holdings_link_on_the_issuers_site_is_accepted(issuer, link):
+    assert fh.make_source("AAA", "IE00BFY0GT14", issuer, link).url.startswith("https://")
+
+
+@pytest.mark.parametrize("issuer,link", [
+    ("ssga", "https://example.com/holdings.xlsx"),
+    ("ssga", "https://ssga.com.evil.example/holdings.xlsx"),
+    ("ishares", "https://notishares.com/fund.csv"),
+])
+def test_a_holdings_link_anywhere_else_is_refused(issuer, link):
+    with pytest.raises(fh.Refused, match="holdings links must be on"):
+        fh.make_source("AAA", "IE00BFY0GT14", issuer, link)
