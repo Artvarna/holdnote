@@ -95,7 +95,7 @@ this list and keep every candidate each step finds:
 
 **Without the browser** (`references/no-browser.md`): most issuers'
 product finders are pages a fetch cannot run, so step 2 becomes one web
-search per issuer for `<index> UCITS ETF <issuer> ISIN`, and step 3 is
+search per issuer for `[index] UCITS ETF [issuer] ISIN`, and step 3 is
 read through WebFetch where the database answers it. The documents
 themselves are fetched as no-browser.md routes them. `Discovery:` names
 the route (`web search, browser down`).
@@ -160,7 +160,7 @@ One footing for every row, as in a head-to-head:
   swap-based fund prints `Not comparable — swap-based`; a fund whose
   report shows no dividend income (a bond index) prints `Not applicable —
   no dividend income`; an annual report that could not be read prints
-  `Not available — <reason>`. The cell is
+  `Not available — [reason]`. The cell is
   what the fund paid, never the user's own tax.
 - **Fund size** is the fund's, in its base currency, with its as-of date
   (`USD 107,200m (2026-09-30)`), as Mode C's Comparison table prints it
@@ -172,19 +172,19 @@ One footing for every row, as in a head-to-head:
 ### Where each issuer's figures are (checked 2026-12-10)
 
 Routes that worked on a live run, so a run starts at the right document
-rather than searching. A route that fails prints `Not available — <route>
+rather than searching. A route that fails prints `Not available — [route]
 not reachable`, and the next run tries it again.
 
 | Issuer | Calendar-year returns | Annual report | Lines read |
 |---|---|---|---|
 | iShares | factsheet PDF, linked from the fund's ishares.com product page, CALENDAR YEAR PERFORMANCE, two decimals (the product page prints one) | the umbrella's annual report on blackrock.com, named for the umbrella and its year end (iShares III plc to 30 June, iShares plc to 28 February) | Operating income note → `Dividend income`; Taxation note → `Non-reclaimable overseas income withholding tax`. The face income statement prints only Operating income and Taxation: never read the rate from those two |
-| State Street SPDR | product page, calendar-year table: `Fund Net` against `Index` | `ssga.com/library-content/products/fund-docs/etfs/emea/1-GENERIC-EN-AR-IRISH-SPDR-I.pdf` (always the latest) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax on investment income` |
-| Vanguard | factsheets on fund-docs.vanguard.com: the international (`INT_OFF_ETF_EN`) and Swiss retail (`CH_RET`) editions print calendar years (`01 Jan 2025 - 31 Dec 2025`, `01 jan 2025 - 31 déc 2025`); the `_NETH_` edition prints 12 months to the factsheet's month, which never fills the column | `fund-docs.vanguard.com/etf-annual-report.pdf` (always the latest, Vanguard Funds plc, year to 30 June; ~4 million characters, contents on the first read). A fetch's copy ends near printed page 877, before the notes (p. 974): the per-fund statements are reachable, Note 5 Taxation is not | per-fund Statement of Operations → `Dividend Income`, `Taxation`; Statement of Assets and Liabilities → net assets |
+| State Street SPDR | product page, calendar-year table: `Fund Net` against `Index` | the umbrella's annual report on ssga.com (always the latest) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax on investment income` |
+| Vanguard | factsheets on fund-docs.vanguard.com: the international (`INT_OFF_ETF_EN`) and Swiss retail (`CH_RET`) editions print calendar years (`01 Jan 2025 - 31 Dec 2025`, `01 jan 2025 - 31 déc 2025`); the `_NETH_` edition prints 12 months to the factsheet's month, which never fills the column | the annual report on fund-docs.vanguard.com (always the latest, Vanguard Funds plc, year to 30 June; about 4 million characters, contents on the first read). A fetch's copy ends near printed page 877, before the notes (p. 974): the per-fund statements are reachable, Note 5 Taxation is not | per-fund Statement of Operations → `Dividend Income`, `Taxation`; Statement of Assets and Liabilities → net assets |
 | HSBC | not mapped | the annual report on assetmanagement.hsbc.co.uk, found from the fund's ISIN (HSBC ETFs PLC, year to 31 December) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax` (MSCI World: pp. 198–199) |
-| Amundi | monthly factsheet PDF on amundietf.<cc>, calendar-year table (`Portafoglio`/`Portfolio` against `Indice`/`Index`). Its printed difference row (`Scostamento`, `Spread`) is worked from unrounded returns and can differ by 0.01 from the printed returns' difference: the ledger takes the returns | Amundi ETF ICAV: not mapped | — |
+| Amundi | monthly factsheet PDF on Amundi's country site, calendar-year table (`Portafoglio`/`Portfolio` against `Indice`/`Index`). Its printed difference row (`Scostamento`, `Spread`) is worked from unrounded returns and can differ by 0.01 from the printed returns' difference: the ledger takes the returns | Amundi ETF ICAV: not mapped | — |
 | Xtrackers | factsheet prints none ("Historical Performance (online)"): `Not available` without the browser | etf.dws.com → Reports and accounts; the issuer PDF and its copies (justETF, avl-investmentfonds) refused a fetch on 2026-12-10: browser route | — |
 | UBS | the annual report's tracking-difference table, per share class, for the calendar year (UBS (Irl) ETF plc's year ends 31 December) | copies on swissfunddata.ch refused a fetch on 2026-12-10: browser route | tracking table; Statement of Comprehensive Income |
-| Invesco | the factsheet PDF's `Calendar year performance (%)` table, ETF against Index (two decimals). etf.invesco.com serves it only through a script, so a fetch reads the issuer's copy on dokumenty.analizy.pl (`Fallbacks:` names it); the UK product page shows 12 months to May only | not mapped; its MSCI World and S&P 500 funds are swap-based, so their withholding is `Not comparable` anyway, but FTSE All-World is physical | — |
+| Invesco | the factsheet PDF's calendar-year performance table, ETF against Index (two decimals). etf.invesco.com serves it only through a script, so a fetch reads the issuer's copy on dokumenty.analizy.pl (`Fallbacks:` names it); the UK product page shows 12 months to May only | not mapped; its MSCI World and S&P 500 funds are swap-based, so their withholding is `Not comparable` anyway, but FTSE All-World is physical | — |
 | Others | find the factsheet by ISIN | not mapped | — |
 
 **What the ledger holds (2026-12-10).** Dividend withholding, latest
@@ -240,11 +240,11 @@ Funds (tracking MSCI World, 4 share classes)
   Replication, TER, Tracking difference `YYYY`, Dividend withholding, Fund
   size, Inception. A column empty for every row is suppressed and named in
   `METHOD` (`RULES.md` Part IV); a single empty cell is `Not available —
-  <reason>`.
+  [reason]`.
 - **Fund** is the name without the issuer's legal suffixes (`UCITS ETF`,
   `USD (Acc)`); the share class is in `Class`. Two rows of one fund are
   told apart by `Class` and `ISIN`.
-- **Heading**: `Funds (tracking <index>, <n> share classes)`, the index as
+- **Heading**: `Funds (tracking [index], [n] share classes)`, the index as
   the user's request resolved it, n the row count.
 - **Nothing found**: one row, `| None | — | — | — | — | — | — | — | — | — | — |`,
   and `STATUS` is still `Complete.` — no UCITS fund tracking an index is a
@@ -265,10 +265,10 @@ this list:
 
 | Reason | When |
 |---|---|
-| `Different index: <index as its KID names it>` | a variant, or another index altogether |
+| `Different index: [index as its KID names it]` | a variant, or another index altogether |
 | `Hedged share class (say "include hedged")` | default run only |
 | `Not UCITS` · `Not exchange-traded` | Which funds count, 1 |
-| `Closing or merging: <notice>, <date>` | Which funds count, 3 |
+| `Closing or merging: [notice], [date]` | Which funds count, 3 |
 | `Not confirmed — no KID or factsheet retrieved` | Confirming a candidate |
 | `Not briefed this run — say "continue"` | over the 8 fetched per run (What each row reads) |
 
@@ -364,12 +364,12 @@ figure re-derived from the rows.
 - [ ] One index; every row's own KID or factsheet names exactly it, and
       each row's ISIN matches its document's
 - [ ] No figure from the discovery database; every cell from the row's own
-      documents, or `Not available — <reason>`
+      documents, or `Not available — [reason]`
 - [ ] Rows sorted by Issuer, Fund, ISIN — never by a figure
 - [ ] One tracking-difference year for the whole column, in its header
 - [ ] Withholding is the fund's, from its annual report, or `Not comparable
       — swap-based`, `Not applicable — no dividend income` or `Not
-      available — <reason>`; never a treaty rate from memory, never the
+      available — [reason]`; never a treaty rate from memory, never the
       user's tax
 - [ ] `Not included` lists every candidate left out, each with a reason
       from the list

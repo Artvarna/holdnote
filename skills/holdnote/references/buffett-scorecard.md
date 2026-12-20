@@ -169,7 +169,7 @@ date**, in the currency the shares are listed in:
 |---|---|---|
 | USD | 10-year US Treasury, par yield | U.S. Treasury, Daily Treasury Par Yield Curve Rates — the table view (on home.treasury.gov, the month's daily par yield curve), read in the browser; the CSV file does not load there |
 | EUR | 10-year German Bund | Deutsche Bundesbank daily yield series |
-| Other | — | `Not available`, reason `no bond series for <ccy>` |
+| Other | — | `Not available`, reason `no bond series for [ccy]` |
 
 **Yield above the bond** means the owner-earnings yield is higher than the
 bond yield. `Value`: `3.1% vs 4.2%`. This is Buffett's comparison of a

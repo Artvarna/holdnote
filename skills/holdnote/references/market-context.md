@@ -315,7 +315,7 @@ to the next row for that family rather than printing `Not available`.
 | Instruments | Source | Route | Notes |
 |---|---|---|---|
 | S&P 500, Nasdaq Composite, Dow | AP "How major US stock indexes fared" wires (abcnews.com and syndicating local sites) | WebFetch | Close, point and % change, week and YTD. Cross-check with a second wrap (Yahoo Finance live blog, TheStreet) |
-| S&P 500 sectors | S&P DJI index-data endpoint, one URL per sector (below) | browser | The provider's daily series, with `indexReturnTypeDescription` (`Price Return`) and `currencyCode` stated, so the variant is sourced, not assumed. Levels arrive to ~15 dp: print 2 dp in `RESULT` |
+| S&P 500 sectors | S&P DJI index-data endpoint, one URL per sector (below) | browser | The provider's daily series, with `indexReturnTypeDescription` (`Price Return`) and `currencyCode` stated, so the variant is sourced, not assumed. Levels arrive to about 15 dp: print 2 dp in `RESULT` |
 | S&P 500 sectors, fallback | Investing.com, the sector's historical-data page | WebFetch | States no variant: `variant not stated`, strict rule. Staleness check below |
 | STOXX Europe 600 and its supersectors | the index's page on stoxx.com — **no `www`** | browser for the daily series; WebFetch for the headline figures | The provider's page: EUR price return, last value, daily change, `Week to Week` and YTD %. The browser reads its chart series, which gives base and end closes from the provider |
 | STOXX supersectors, second source and fallback | Investing.com, the supersector's `PR` historical-data page | WebFetch | `PR` in the name states the price variant, so a matching close **confirms** the STOXX close for the same session: fetch it for every STOXX row that has such a page, and the row is checked rather than `single source`. Base closes from any page; end closes only from a page whose latest row is the end session (staleness check below). Also the fallback when the browser route is down |
@@ -383,7 +383,7 @@ Information Technology (7074.89 / 7295.25) and STOXX 600 Banks (424.64).
 
 **Never back a close out of a change figure.** `last close − daily change`
 is a derived number, not a close anyone published for that session; the
-~0.5% STOXX 600 gap in the 2026-09-27 run came from setting such a figure
+about 0.5% STOXX 600 gap in the 2026-09-27 run came from setting such a figure
 against a fetched one. Compare fetched closes only (Closes, above). The
 provider's `Week to Week` % may confirm a one-week Period %, as a
 percentage and not as a close; its window is not stated on the page, so a

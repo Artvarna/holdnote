@@ -134,7 +134,7 @@ holdings and a top 10 that added to its printed `Total of Portfolio
   confirmed against the number the footnote or the factsheet states, else
   `read twice`.
 - **A factsheet WebFetch cannot open** (SSGA's returned a client error on
-  2026-10-29): WebSearch for `<fund name> factsheet pdf` and try the
+  2026-10-29): WebSearch for `[fund name] factsheet pdf` and try the
   address found; failing that, justETF as the labelled rank-3 fallback
   `references/portfolio-view.md` → Fund facts describes, then `Not available`.
 

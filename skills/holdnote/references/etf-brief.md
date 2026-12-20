@@ -387,7 +387,7 @@ form "etf-brief.md → Mode C → X" mean section X of that file.
 - [ ] Holdings count and top-10 concentration in the same table
 - [ ] Dividend withholding from the sub-fund's annual report with its
       fiscal year, its two addends in `PROOF`; `Not comparable —
-      swap-based` or `Not available — <reason>` otherwise; never a treaty
+      swap-based` or `Not available — [reason]` otherwise; never a treaty
       rate from memory, never the investor's own tax
 - [ ] Index universe stated in plain terms for each fund
 - [ ] Mode B prints its four tables — index facts, top 10, countries,

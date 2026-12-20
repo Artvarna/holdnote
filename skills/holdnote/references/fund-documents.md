@@ -94,7 +94,7 @@ source, not disclosed as a caveat.
 - **Top-10 weights must sum to the stated top-10 total.** Add them. If the sum
   and the stated figure differ by more than 0.1pp, re-read the document —
   one of the two is misread. Never publish both.
-- Sector and country weights: note if they sum to something other than ~100%
+- Sector and country weights: note if they sum to something other than about 100%
   and state why (cash, other, rounding).
 - Any percentage over 100 or under 0 is a parse error, not a finding.
 
