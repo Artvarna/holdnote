@@ -89,6 +89,8 @@ EDITS = {
          "the international (`INT_OFF_ETF_EN`) and Swiss retail (`CH_RET`) editions"),
         ("`assetmanagement.hsbc.co.uk/api/v1/download/document/<isin, lower case>/gb/en/annual%20report`",
          "the annual report on assetmanagement.hsbc.co.uk, found from the fund's ISIN"),
+        ("prints `Funds` as a compact table (`scripts/render.py`): one row per fund",
+         "prints `Funds` as a compact table: one row per fund"),
         ("`python3 scripts/ledger.py table` is the current list; this\nline is not.",
          "Each fund's own annual report is the source; this line is\nnot."),
         ("Ledger:            n rows from ledger/ (scripts/ledger.py), m fetched this run\n"
@@ -126,6 +128,11 @@ EDITS = {
          "release, in the filing's EDGAR archive folder"),
         ("statement page (`R<n>.htm`)", "statement page (an R page)"),
         ("(`…/<primary>.htm`, the largest", "(the primary document, the largest"),
+        ("and the cloud shell reaches only package\nregistries and GitHub.",
+         "and Claude's cloud workspace reaches only\na few sites."),
+        ("does the arithmetic in its own\nshell, on the values returned.",
+         "does the arithmetic itself, on\nthe values returned."),
+        ("refuse the cloud shell, and the full", "refuse the cloud workspace, and the full"),
     ],
     "references/market-context.md": [
         ("Investing.com `…/indices/s-p-500-<sector>-historical-data`",
@@ -136,7 +143,7 @@ EDITS = {
         ("(`home.treasury.gov`, `TextView?type=daily_treasury_yield_curve`)",
          "(`home.treasury.gov`, the daily par yield curve text view)"),
         ("Yahoo's chart data with `&events=div` appended",
-         "Yahoo's chart data, asked for dividend events too,"),
+         "Yahoo's chart data, asked for dividend events too"),
         ("<<from>>`https://www.spglobal.com/spdji/<<to>>&language_id=1`,",
          "the performance-data endpoint behind spglobal.com's S&P DJI index pages, asked\n"
          "for one index id at a time,"),
@@ -151,7 +158,36 @@ EDITS = {
          "(on home.treasury.gov, the month's daily par yield curve), read in the browser; "
          "the CSV file does not load there"),
     ],
+    # Names of scripts this edition doesn't ship, and "shell", read as shell
+    # commands (directory policy, v3.0.4).
+    "references/head-to-head.md": [
+        ("the way\n  `scripts/fund_holdings.py` matches them; never by name.",
+         "the way the\n  full edition matches them; never by name."),
+        ("(`vanguard.co.uk/gpx/graphql`, the query\n  `fund_holdings.py` sends) answered",
+         "(on vanguard.co.uk, the data behind the\n  fund page) answered"),
+        ("(`/varnish-api/.../get-product-data`, `component=holdings.all`), with an\n"
+         "  ISIN per row and weights to five decimals; `fund_holdings.py` fetches that\n"
+         "  first and keeps the CSV addresses as fallbacks.",
+         "behind the page, with an ISIN per row and weights to five decimals; the\n"
+         "  full edition reads that first and keeps the CSV addresses as fallbacks."),
+    ],
+    "references/brief-layout.md": [
+        ("`scripts/check_output.py` holds a brief to this order.",
+         "Hold every brief to this order."),
+    ],
     "RULES.md": [
+        ("module composes, `scripts/check_output.py` checks and the run journal\n"
+         "keeps. The user reads the *report*, `scripts/render.py`'s view of the same",
+         "module composes and the run journal keeps. The user reads the *report*,\n"
+         "the reader's view of the same"),
+        ("`contract.py` →\n`status_problems` enforces it (`tests/` in the repo, `scripts/` in the\nskill).",
+         "Check it by hand\nbefore printing."),
+        ("`scripts/check_output.py` enforces the structure (sections and order,\n"
+         "`STATUS`, `CONTEXT`, sources, nothing outside sections, banned language).\n"
+         "Before printing, also confirm what it cannot judge:",
+         "Confirm the structure by hand (sections and order, `STATUS`, `CONTEXT`,\n"
+         "sources, nothing outside sections, banned language). Before printing,\n"
+         "also confirm:"),
         ("all from the same draft (`render.py --tables`), never a fresh run.",
          "all from the same draft, never a fresh run."),
         ("\"show\nyour working\", `--proof` — **and on every halt.**",
@@ -310,7 +346,8 @@ def check(out: Path = OUT) -> list[str]:
                               # "URL-encoded", query strings and <slots> in an address.
                               (r"(?i)\b(download\w*|install\w*|url-encod\w*)", "a download or install word"),
                               (r"[?&][A-Za-z_]+=", "a query string"),
-                              (r"`[^`\n]*/[^`\n]*<[^`\n]*>[^`\n]*`", "an address with a <slot>")):
+                              (r"`[^`\n]*/[^`\n]*<[^`\n]*>[^`\n]*`", "an address with a <slot>"),
+                              (r"\b[\w/]*\.py\b|\bpython3?\b|\bshell\b", "a script name or shell")):
             for hit in re.finditer(pattern, text):
                 problems.append(f"{what}: {rel}: {hit.group(0)}")
         for m in re.finditer(r"(?m)^.*\b(python3?|bash|sh|node|npx|uvx|pip|curl|wget) [^\n]*$", text):
