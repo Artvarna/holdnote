@@ -268,6 +268,7 @@ def build(out: Path = OUT, version: str | None = None) -> Path:
             # <slot> reads as shell redirection or a variable; [slot] is the
             # skill's own placeholder style.
             text = SLOT.sub(r"[\1]", text)
+            text = re.sub(r"(^|(?<=\s))~(?=\d)", lambda m: m.group(1) + "about ", text, flags=re.M)
         files[f"{SKILL_DIR}/{dst}"] = text.encode("utf-8")
     for rel, data in files.items():
         path = out / rel
