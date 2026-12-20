@@ -9,7 +9,7 @@ For a checked Mode C draft (a real run or the demo) it writes story (1080 x
 (1080 x 1350, the detailed factsheet-style card). For a Decision Mirror
 summary it writes mirror-story, mirror-wide and mirror-card. The story and
 wide images lead with one first-person sentence in big type ("I bought 4
-things. I own 5,965 companies", "My lazy twin beat me by 5.70%"). Each is
+things. I own <n> companies", "My lazy twin beat me by <gap>"). Each is
 written as SVG always and as PNG when Pillow is installed; the paths are
 printed.
 
