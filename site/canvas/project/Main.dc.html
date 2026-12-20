@@ -67,7 +67,7 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 @supports (animation-timeline: view()){@media (prefers-reduced-motion: no-preference){
 .hn-clipon{animation:hnClipOn linear both;animation-timeline:view();animation-range:entry 20% cover 35%}
 .hn-sig{animation:hnDraw linear both;animation-timeline:view();animation-range:entry 30% cover 50%}
-.hn-trace{animation:hnDraw linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+#start{view-timeline:--hn-start}.hn-trace{animation:hnDraw linear both;animation-timeline:--hn-start;animation-range:entry 0% entry 100%}
 .hn-uline{animation:hnLine linear both;animation-timeline:view();animation-range:entry 50% cover 50%}
 }}
 
@@ -285,7 +285,7 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 </section>
 
 <section id="start" style="background: #22150f; color: #f6f3ee; position: relative; overflow: clip">
-<svg aria-hidden="true" viewBox="40 15 190 225" style="position: absolute; left: calc(50% + 590px); top: 50%; height: 125%; width: auto; transform: translateY(-50%) rotate(8deg); pointer-events: none"><path class="hn-trace" pathLength="1" d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#3e281d" stroke-width="12" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg>
+<svg aria-hidden="true" viewBox="40 15 190 225" style="position: absolute; right: -4%; top: 50%; height: 125%; width: auto; transform: translateY(-50%) rotate(8deg); pointer-events: none"><path class="hn-trace" pathLength="1" d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#3e281d" stroke-width="12" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg>
 <div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 100px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 48px 80px; align-items: start; position: relative">
 <div class="hn-r" style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start"><h2 style="margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 0.95; font-weight: 600; letter-spacing: -0.04em">Know what you <span style="position: relative; display: inline-block; white-space: nowrap">hold.<span class="hn-uline" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.04em; height: 0.09em; background: #d97757; transform-origin: left"></span></span></h2><p style="margin: 0; font-size: 18px; color: #dccac1">Setting it up takes a couple of minutes.</p><a href="https://github.com/Artvarna/holdnote" class="hn-btn2" style="background: #d97757; color: #22150f; text-decoration: none; padding: 16px 26px; border-radius: 8px; font-weight: 600; font-size: 18px; min-height: 56px; box-sizing: border-box; display: inline-flex; align-items: center">Get Holdnote on GitHub</a></div>
 <ol class="hn-r" style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 18px; font-size: 18px; color: #f6f3ee; align-self: end">
