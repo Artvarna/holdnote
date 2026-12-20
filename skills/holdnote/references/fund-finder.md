@@ -114,22 +114,11 @@ figures are never filled in from the database that listed it.
 
 ## What each row reads
 
-**The ledger first.** `python3 scripts/ledger.py lookup <ISIN>... --year
-<YYYY>` prints, for every candidate it holds, the withholding and tracking
-cells already measured from issuer documents (`ledger/README.md`), with their
-working, document, printed pages and dates. Those cells print as the script
-gives them and are never fetched again; a row whose reading is flagged
-`stale` (more than 18 months after its fiscal year) is fetched afresh.
-Only what the ledger lacks is read below. With no shell to run the script
-(the phone, the web), the two CSV files in `ledger/` are read directly (the
-`lines` column is quoted: it holds commas) and
-the same arithmetic is done by hand — rate = withholding ÷ dividends to one
+**Measured from the documents.** This edition has no shared ledger: every withholding and
+tracking cell is read from the issuer's own documents below, and the
+arithmetic is done by hand — rate = withholding ÷ dividends to one
 decimal, tracking = fund − index at the coarser precision — with both
-addends in `PROOF`. A figure measured in this run is
-offered on `Next:` as a ledger addition (`ledger/README.md` → Adding a row),
-never written without the user asking; a user without push access to
-the repo gets the pre-filled `Ledger reading` issue form
-(`.github/ISSUE_TEMPLATE/ledger.yml`) as one link instead.
+addends in `PROOF`.
 
 **At most 8 share classes are fetched per run**, beyond what the ledger
 answers, in the table's order (Order, below). The rest go to `Not included`
@@ -202,8 +191,8 @@ not reachable`, and the next run tries it again.
 fiscal year, by fund name: HSBC MSCI World 12.0%, iShares Core MSCI World
 12.1%, iShares MSCI World 12.2%, State Street SPDR ACWI IMI 12.7%, State
 Street SPDR MSCI World 12.6%, Vanguard FTSE All-World 11.4%, Vanguard S&P
-500 14.0%. `python3 scripts/ledger.py table` is the current list; this
-line is not.
+500 14.0%. Each fund's own annual report is the source; this line is
+not.
 
 **Reading an umbrella report.** These run to 1,000 pages and four million
 characters, more than one fetch returns. Take the sub-fund's page from the
@@ -352,8 +341,7 @@ Share classes:     unhedged only — 3 hedged classes not shown (say "include
                    hedged") | hedged included
 Tracking basis:    calendar year [YYYY] for every row; rows without it are
                    Not available, never another period
-Ledger:            n rows from ledger/ (scripts/ledger.py), m fetched this run
-                   | none held
+Ledger:            none in the directory edition; m fetched this run
 Withholding basis: fund level — withholding tax ÷ gross dividend income in
                    each sub-fund's last audited annual report; the
                    investor's own tax is out of scope
@@ -390,8 +378,7 @@ figure re-derived from the rows.
 - [ ] TL;DR: at most two lines, labelled `Found:` and `TER range:`, each
       figure re-derivable from `Funds`
 - [ ] The user's holdings files not opened
-- [ ] `scripts/ledger.py lookup` run first; ledger cells printed as given,
-      only the rest fetched, at most 8 share classes fetched
+- [ ] At most 8 share classes fetched
 - [ ] Tracking returns from one document per row, at its precision; an
       iShares figure from the factsheet PDF
 - [ ] A document read off the issuer's site is the issuer's own, and

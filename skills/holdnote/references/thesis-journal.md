@@ -87,11 +87,6 @@ The file is never changed afterwards. Today's price and scorecard are a
 brief, offered on the `Next:` line (`Next: say "quick brief on [TICKER]" for
 today's price and scorecard`), not lines added to it.
 
-To write a new thesis away from Claude, on a phone or in a quiet moment, the
-same eight questions are at `python3 <skill>/scripts/site_link.py thesis
-[TICKER]`, a link that opens the Thesis builder with the ticker filled in.
-Offer it only when the user asks for a way to write it later or elsewhere.
-
 Template:
 
 ```

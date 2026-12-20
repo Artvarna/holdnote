@@ -1,12 +1,12 @@
 {
   "name": "holdnote",
-  "description": "Research ETFs, stocks and your portfolio from SEC filings, factsheets, KIDs and full fund holdings files. Built for European ETF investors: Fund finder, Decision Mirror, Thesis Watchdog, Buffett scorecard. Not financial advice.",
-  "version": "3.0.1",
+  "description": "Research ETFs, stocks and indexes from SEC filings, factsheets, KIDs and annual reports: fund and stock briefs with a Buffett scorecard, fund finder, head-to-head, earnings recaps, why-did-it-move and a thesis journal. Instructions only. Not financial advice.",
+  "version": "3.0.2",
   "author": {
     "name": "Artvarna",
     "url": "https://github.com/Artvarna"
   },
-  "homepage": "https://github.com/Artvarna/holdnote",
+  "homepage": "https://holdnote.app",
   "repository": "https://github.com/Artvarna/holdnote",
   "license": "MIT",
   "keywords": [
