@@ -50,8 +50,9 @@ ticker or ISIN being researched, never your holdings, amounts or account
 details.
 
 - **SEC EDGAR** (sec.gov, data.sec.gov, efts.sec.gov): company filings
-- **Fund issuers** (ishares.com, vanguard.co.uk, amundietf.de, ssga.com and
-  other issuers' own sites): factsheets, KIDs and holdings files
+- **Fund issuers**: holdings files from ishares.com, blackrock.com,
+  vanguard.co.uk, amundietf.de and ssga.com only, and factsheets and KIDs
+  from each fund's own issuer site
 - **Exchanges and prices**: London Stock Exchange, Deutsche Börse through
   the Claude desktop app's built-in browser, and Yahoo Finance's public
   chart data
