@@ -3,7 +3,7 @@
 Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
 Shows what Holdnote does before the user has set anything up: a full
-portfolio report (Mode C, `references/etf-brief.md`) on a **synthetic**
+portfolio report (Mode C, `references/portfolio-view.md`) on a **synthetic**
 portfolio and a **frozen snapshot** of public data, both shipped inside the
 skill. Nothing is fetched, so it runs the same everywhere — web, phone or
 desktop, with or without the user's computer — in seconds, and costs the

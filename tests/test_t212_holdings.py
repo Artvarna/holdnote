@@ -1562,7 +1562,7 @@ def test_weights_follow_cost_not_the_last_traded_price(workspace):
     """Equal money in, equal weight - whatever each last traded at.
 
     The old table valued each position at its last transacted price, which
-    dates every row differently (portfolio-sync.md Step 4). A later trade at
+    dates every row differently (portfolio-sync-spec.md Step 4). A later trade at
     a very different price must not move a cost weight.
     """
     data = workspace / "data" / "t212"

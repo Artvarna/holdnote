@@ -74,7 +74,7 @@ The two sides are held to one footing:
   its holdings data, and `METHOD`'s `Top-10 basis:` line names both
   figures. (Live run 2026-10-25: 25.8% combined, 24.73% by line.)
 - **Same risk regime, or none.** A UK KIID SRRI and a PRIIPs SRI are
-  different scales on the same 1–7 numbers (etf-brief → Document
+  different scales on the same 1–7 numbers (fund-documents → Document
   handling). Two indicators from different regimes both print, with the
   regime named in the cell, and Difference is `—`.
 - **Currencies are labelled, never mixed.** Each column carries its own
@@ -165,7 +165,7 @@ Side by side (Difference = IWDA − VWCE)
 ### 3. Overlap (funds only)
 
 How much of the two funds is the same companies, by the shared-weight
-definition of etf-brief → Mode C → Overlap analysis:
+definition of portfolio-view → Overlap analysis:
 
 ```
 Overlap (full holdings files, as of 2026-10-23 and 2026-10-24)
@@ -182,12 +182,12 @@ Overlap (full holdings files, as of 2026-10-23 and 2026-10-24)
   both hold, of the smaller of the two weights. Never one figure per fund.
 - **Depth** goes in the heading: `full holdings files` (from the
   `holdings-data` branch or the issuer's file) or `top-10 depth, partial`
-  when either fund was read from its factsheet top 10 only (etf-brief →
+  when either fund was read from its factsheet top 10 only (portfolio-view →
   Which weights are admissible). At top-10 depth the counts are `Not
   available — top-10 depth` and only Shared weight prints, as a floor
   `METHOD` names.
 - **Structural** is the index-level fact, by country lists, never labels
-  (etf-brief → Overlap analysis → Across providers).
+  (portfolio-view → Overlap analysis → Across providers).
 - Companies are matched by ISIN, or — where an issuer's file carries
   none, as iShares' does — by ticker and listing country, the way
   `scripts/fund_holdings.py` matches them; never by name.

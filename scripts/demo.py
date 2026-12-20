@@ -3,7 +3,7 @@
 
     python3 scripts/demo.py --draft <draft.md> [--tables Allocation,Stocks] [--proof]
 
-Runs Mode C (references/etf-brief.md) on the synthetic demo portfolio in
+Runs Mode C (references/portfolio-view.md) on the synthetic demo portfolio in
 demo/holdings.csv and the frozen snapshot of public data in demo/data/,
 which scripts/demo_snapshot.py refreshes on GitHub's runners. The tables
 come from the skill's own scripts, exactly as a real run pastes them:
@@ -50,7 +50,7 @@ import render  # noqa: E402
 
 DEMO = ROOT / "demo"
 DATA = DEMO / "data"
-# The order Mode C prints its tables in (etf-brief.md -> Mode C output).
+# The order Mode C prints its tables in (portfolio-view.md -> Mode C output).
 ORDER = ["Allocation", "Holdings", "Look-through", "Hidden bets", "Countries", "Sectors",
          "Currencies", "Stocks"]
 # "Show me a demo": everything but Currencies, which Countries mostly repeats

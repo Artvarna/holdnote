@@ -151,7 +151,7 @@ no "consider", no reading of what it means.
 
 ## The weekly run
 
-The scheduled weekly brief (Mode C, `references/etf-brief.md`, all tables)
+The scheduled weekly brief (Mode C, `references/portfolio-view.md`, all tables)
 runs the Watchdog after it, in the same email. The email is the script's,
 not the model's: `check ... --write --email watchdog-email.json` writes the
 exact subject and plain-text body, and the run sends that subject as it is
