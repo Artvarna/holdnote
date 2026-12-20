@@ -1,7 +1,7 @@
 {
   "name": "holdnote",
   "description": "Research ETFs, stocks and indexes from SEC filings, factsheets, KIDs and annual reports: fund and stock briefs with a Buffett scorecard, fund finder, head-to-head, earnings recaps, why-did-it-move and a thesis journal. Instructions only. Not financial advice.",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "author": {
     "name": "Artvarna",
     "url": "https://github.com/Artvarna"

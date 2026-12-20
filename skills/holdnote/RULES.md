@@ -187,7 +187,7 @@ the answer box, every gap and warning, and only the tables that answer the
 question (a brief's scorecard, a recap's results, a price move's reported
 reasons, a head-to-head's side by side, a finder's funds; elsewhere the
 first table), then how many more there are. "Show the tables" prints them
-all from the same draft (`render.py --tables`), never a fresh run. A halt
+all from the same draft, never a fresh run. A halt
 keeps its tables.
 
 Every module prints the same sections, in this order:
@@ -202,7 +202,7 @@ SOURCES   one summary line; every row with dates - with PROOF
 ```
 
 **`PROOF` prints only when asked for** — "with proof", "show proof", "show
-your working", `--proof` — **and on every halt.** The checking is never
+your working" — **and on every halt.** The checking is never
 optional: every validation runs on every run and a failed check halts or
 withholds as before. Hiding `PROOF` hides the working, never the verdict.
 With `PROOF` hidden, three things go in `METHOD`:

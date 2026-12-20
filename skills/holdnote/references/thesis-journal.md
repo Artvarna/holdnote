@@ -119,13 +119,9 @@ Pre-mortem: [the most likely reason it went badly, or "not answered"]
 
 ## Make it watchable
 
-Right after a thesis is saved, offer once:
-`Want Holdnote to watch these for you? It checks every week and tells you only if one comes true.`
-On yes, each line of `What has to be true` and `What would prove me wrong`,
-the pre-mortem included, goes through `references/thesis-watchdog.md` →
-Adding a tripwire, step 2 onwards, with `--origin` set to the thesis file's
-name. The thesis file itself is not touched: the tripwires live in
-`me/watch.md`.
+Watching a thesis for its conditions (the Thesis Watchdog) is part of the
+full edition. Right after a thesis is saved, say so once in one line;
+never attempt it by hand.
 
 ## Checking a thesis
 
