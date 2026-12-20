@@ -7,6 +7,12 @@ files), and keeps a journal of why you bought what you hold.
 
 Read the filing, not the feed.
 
+## Install
+
+Add Holdnote from the Claude directory, or download `holdnote.zip` from the
+[latest release](https://github.com/Artvarna/holdnote/releases/latest) and
+upload it under Settings → Capabilities → Skills. Then say "show me a demo".
+
 ## What it does
 
 - **Fund and stock briefs** with a Buffett-style scorecard, every figure

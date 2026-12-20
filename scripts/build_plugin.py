@@ -11,6 +11,7 @@ to the `directory` branch, which the directory follows:
     .claude-plugin/plugin.json   name, version, description, author, license
     README.md                    plugin/README.md: the listing's description
     LICENSE
+    .claude-plugin/icon.png      the listing icon, read once at first submission
     skills/holdnote/             the same files as the release zip, with BUILD
 
 `check()` holds the folder to the directory's automated rules
@@ -58,6 +59,7 @@ def build(out: Path = OUT, version: str | None = None) -> Path:
         ".claude-plugin/plugin.json": (json.dumps(manifest(version), indent=2) + "\n").encode(),
         "README.md": committed("plugin/README.md"),
         "LICENSE": committed("LICENSE"),
+        ".claude-plugin/icon.png": committed(".claude-plugin/icon.png"),
         f"{SKILL_DIR}/BUILD": (build_stamp() + "\n").encode(),
     }
     for src, dst in {**FILES, **demo_files()}.items():
@@ -89,6 +91,15 @@ def check(out: Path = OUT) -> list[str]:
     for key in ("displayName",):
         if not str(data.get(key, "")).isascii():
             problems.append(f"plugin.json {key} is not plain ASCII")
+    icon = out / ".claude-plugin" / "icon.png"
+    if not icon.is_file():
+        problems.append("no .claude-plugin/icon.png (the listing icon, read once at first submission)")
+    else:
+        head = icon.read_bytes()[:24]
+        w, h = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+        if head[:8] != b"\x89PNG\r\n\x1a\n" or w != h or not 512 <= w <= 2048 \
+                or icon.stat().st_size >= 2 * 1024 * 1024:
+            problems.append(f"icon.png must be a square PNG, 512-2048 px, under 2 MB ({w}x{h})")
     readme = out / "README.md"
     if not readme.is_file():
         problems.append("no README.md")
