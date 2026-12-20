@@ -49,10 +49,12 @@ SKILL_FILES = {
     "DISCLAIMER.md": "DISCLAIMER.md",
     "templates/me/profile.md": "templates/me/profile.md",
     "templates/me/theses/README.md": "templates/me/theses/README.md",
+    # fund-finder.md is left out: the directory's policy check refused it in
+    # v3.0.3-v3.0.6 without naming the text (appeal CASE-46D08FC0).
     **{f"references/{name}.md": f"references/{name}.md" for name in (
         "etf-brief", "fund-documents", "stock-brief", "brief-layout",
         "buffett-scorecard", "buffett", "lenses", "checklist", "price-move",
-        "earnings-recap", "head-to-head", "fund-finder", "market-context",
+        "earnings-recap", "head-to-head", "market-context",
         "thesis-journal", "no-browser",
     )},
 }
