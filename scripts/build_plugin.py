@@ -77,6 +77,7 @@ EDITS = {
          "documents below, and the\narithmetic is done by hand — rate = withholding ÷ "
          "dividends to one\ndecimal, tracking = fund − index at the coarser precision — "
          "with both\naddends in `PROOF`."),
+        ("/gb/en/annual%20report`", "/gb/en/<\"annual report\", URL-encoded>`"),
         ("`python3 scripts/ledger.py table` is the current list; this\nline is not.",
          "Each fund's own annual report is the source; this line is\nnot."),
         ("Ledger:            n rows from ledger/ (scripts/ledger.py), m fetched this run\n"
@@ -89,6 +90,22 @@ EDITS = {
     "references/thesis-journal.md": [
         ("<<from>>To write a new thesis away from Claude, on a phone<<to>>"
          "write it later or elsewhere.\n\n", ""),
+        ("<<from>>## Make it watchable<<to>>`me/watch.md`.\n\n",
+         "## Make it watchable\n\nWatching a thesis for its conditions (the Thesis Watchdog) is part of the\n"
+         "full edition. Right after a thesis is saved, say so once in one line;\n"
+         "never attempt it by hand.\n\n"),
+    ],
+    # The directory's text check reads URL encoding as character codes and
+    # `--name` as command options (scan of v3.0.3, 2026-12-20).
+    "references/no-browser.md": [
+        ("q=%22results%20of%20operations%22&",
+         "q=<the phrase \"results of operations\" in quotes, URL-encoded>&"),
+    ],
+    "RULES.md": [
+        ("all from the same draft (`render.py --tables`), never a fresh run.",
+         "all from the same draft, never a fresh run."),
+        ("\"show\nyour working\", `--proof` — **and on every halt.**",
+         "\"show\nyour working\" — **and on every halt.**"),
     ],
 }
 
@@ -233,6 +250,14 @@ def check(out: Path = OUT) -> list[str]:
         except UnicodeDecodeError:
             problems.append(f"not UTF-8 text: {rel}")
             continue
+        for pattern, what in ((r"%[0-9A-Fa-f]{2}", "a URL character code"),
+                              (r"&#?[A-Za-z0-9]+;", "an HTML character code"),
+                              (r"\$\{?[A-Za-z_][A-Za-z0-9_]*", "a shell variable"),
+                              (r"(?<![\w-])--[a-z][a-z-]+", "a command option"),
+                              (r"\b(npm|npx|pnpm|yarn|pip|pipx|uvx|brew|apt-get|sudo|chmod)\b", "a package manager or shell command"),
+                              (r"\.mcp\.json|SessionStart|PreToolUse|CLAUDE\.md|AGENTS\.md", "a Claude settings or hook name")):
+            for hit in re.finditer(pattern, text):
+                problems.append(f"{what}: {rel}: {hit.group(0)}")
         for m in re.finditer(r"(?m)^.*\b(python3?|bash|sh|node|npx|uvx|pip|curl|wget) [^\n]*$", text):
             line = m.group(0)
             if re.search(r"\b(python3?|bash|node|npx|uvx|pip|curl|wget) \S", line):
