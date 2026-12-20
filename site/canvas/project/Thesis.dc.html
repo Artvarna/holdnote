@@ -76,7 +76,7 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 <label for="th-answer" style="font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em">{{ q.label }}</label>
 <span style="font-size: 15px; color: #624132">{{ q.hint }}</span>
 <sc-if value="{{ q.short }}" hint-placeholder-val="{{ true }}">
-<input id="th-answer" class="hn-field" value="{{ q.value }}" onInput="{{ q.set }}" placeholder="{{ q.ph }}" autocomplete="off">
+<input id="th-answer" class="hn-field" value="{{ q.value }}" onInput="{{ q.set }}" placeholder="{{ q.ph }}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="{{ q.cap }}">
 </sc-if>
 <sc-if value="{{ q.long }}" hint-placeholder-val="{{ false }}">
 <textarea id="th-answer" class="hn-field" rows="3" value="{{ q.value }}" onInput="{{ q.set }}" onKeyDown="{{ q.keys }}" placeholder="{{ q.ph }}" aria-describedby="th-keys"></textarea>
@@ -204,7 +204,7 @@ class Component extends DCLogic {
       stepLabel: (s.step + 1) + ' OF ' + STEPS.length,
       progress: Math.round((s.step + 1) / STEPS.length * 100) + '%',
       q: {
-        label: st.label, hint: st.hint, ph: st.ph, short: !!st.short, long: !st.short,
+        label: st.label, hint: st.hint, ph: st.ph, short: !!st.short, long: !st.short, cap: st.key === 'ticker' ? 'characters' : 'off',
         value: s.a[st.key] || '',
         keys: function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); advance(); } },
         set: function (e) { var a = Object.assign({}, s.a); a[st.key] = e.target.value; self.setState({ a: a, status: '', done: s.done && !(st.key === 'ticker' && !e.target.value.trim()) }); }

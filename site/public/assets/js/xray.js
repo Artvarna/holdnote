@@ -232,6 +232,7 @@ class Component extends DCLogic {
       deepCopy: function () { self.copyPrompt('deep', 'Holdnote, x-ray my portfolio'); },
       deepBtn: s.copied === 'deep' ? 'Copied' : 'Copy', deepBg: s.copied === 'deep' ? '#d97757' : '#f6f3ee',
       deepLabel: s.copied === 'deep' ? 'Copied' : 'Copy the prompt: Holdnote, x-ray my portfolio',
+      vsShow: s.cmpA !== s.cmpB,
       vsPrompt: 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
       vsCopy: function () { self.copyPrompt('vs', 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB); },
       vsBtn: s.copied === 'vs' ? 'Copied' : 'Copy', vsBg: s.copied === 'vs' ? '#d97757' : '#f6f3ee',

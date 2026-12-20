@@ -192,11 +192,11 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 <span class="hn-num" style="font-size: clamp(88px, 12vw, 160px); line-height: 0.9; letter-spacing: -0.05em; color: #d97757">{{ cmpPct }}</span>
 <span style="font-size: 21px; max-width: 28ch">{{ cmpVerdict }}</span>
 <span style="font-size: 15px; color: #c5a89b">{{ cmpShared }}</span>
-<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px">
+<sc-if value="{{ vsShow }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px">
 <span style="font-size: 15px; color: #c5a89b">For costs, tracking and tax side by side, ask Holdnote in Claude:</span>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #3e281d; border-radius: 8px; padding: 6px 6px 6px 16px; width: min(380px, 100%); box-sizing: border-box"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #f6f3ee; min-width: 0; overflow-wrap: anywhere">{{ vsPrompt }}</code>
 <button type="button" onClick="{{ vsCopy }}" aria-label="{{ vsLabel }}" style="flex: none; font: inherit; font-size: 14px; font-weight: 600; background: {{ vsBg }}; color: #22150f; border: none; border-radius: 6px; padding: 8px 14px; min-height: 44px; cursor: pointer">{{ vsBtn }}</button></div>
-</div>
+</div></sc-if>
 </div>
 </div>
 </section>
@@ -443,6 +443,7 @@ class Component extends DCLogic {
       deepCopy: function () { self.copyPrompt('deep', 'Holdnote, x-ray my portfolio'); },
       deepBtn: s.copied === 'deep' ? 'Copied' : 'Copy', deepBg: s.copied === 'deep' ? '#d97757' : '#f6f3ee',
       deepLabel: s.copied === 'deep' ? 'Copied' : 'Copy the prompt: Holdnote, x-ray my portfolio',
+      vsShow: s.cmpA !== s.cmpB,
       vsPrompt: 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
       vsCopy: function () { self.copyPrompt('vs', 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB); },
       vsBtn: s.copied === 'vs' ? 'Copied' : 'Copy', vsBg: s.copied === 'vs' ? '#d97757' : '#f6f3ee',

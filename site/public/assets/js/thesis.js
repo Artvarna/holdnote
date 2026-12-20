@@ -72,7 +72,7 @@ class Component extends DCLogic {
       stepLabel: (s.step + 1) + ' OF ' + STEPS.length,
       progress: Math.round((s.step + 1) / STEPS.length * 100) + '%',
       q: {
-        label: st.label, hint: st.hint, ph: st.ph, short: !!st.short, long: !st.short,
+        label: st.label, hint: st.hint, ph: st.ph, short: !!st.short, long: !st.short, cap: st.key === 'ticker' ? 'characters' : 'off',
         value: s.a[st.key] || '',
         keys: function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); advance(); } },
         set: function (e) { var a = Object.assign({}, s.a); a[st.key] = e.target.value; self.setState({ a: a, status: '', done: s.done && !(st.key === 'ticker' && !e.target.value.trim()) }); }
