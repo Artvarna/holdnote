@@ -265,3 +265,15 @@ def test_demo_share_makes_both_stories_first(tmp_path):
     assert "share image:" in out.stderr and "share image:" not in out.stdout  # the report stays clean
     story = (tmp_path / "share" / "mirror-story.svg").read_text()
     assert "My lazy twin" in story and "DEMO · SYNTHETIC" in story
+
+
+def test_no_reference_hard_codes_the_demo_company_count():
+    # The demo snapshot refreshes, so a count written into prose goes stale:
+    # demo.md said "I own 5,965 companies" while the v3.0.0 demo printed 5,011
+    # (live run, 2026-12-20). The figure comes from card.py, never from text.
+    import re
+    root = Path(__file__).resolve().parent.parent
+    for rel in ("references/demo.md", "references/cards.md", "scripts/card.py"):
+        text = (root / rel).read_text(encoding="utf-8")
+        hit = re.search(r"I own [\d,]+ companies", text)
+        assert not hit, f"{rel}: {hit.group(0)!r}"

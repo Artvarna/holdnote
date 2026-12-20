@@ -782,9 +782,29 @@ def _plain(warning: str) -> str:
     if not m:
         return warning
     clauses = [c.strip() for c in m.group(1).split(";")]
-    single = [re.sub(r"\s*\([^)]*\)", "", c).strip() for c in clauses
+    single = [_one_source(re.sub(r"\s*\([^)]*\)", "", c).strip()) for c in clauses
               if "one source" in c.lower() or "single source" in c.lower()]
     return f"**One source only:** {'; '.join(single)}." if single else warning
+
+
+def _and(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _one_source(clause: str) -> str:
+    """`SPYI, SPY5 closes rest on one source, Yahoo Finance` -> `the SPYI and
+    SPY5 closes, from Yahoo Finance`; `these closes rest on one source: AAPL,
+    MSFT` -> `the AAPL and MSFT closes`. The label already says "one source",
+    so the clause names what and where. Anything else is kept as written."""
+    m = re.match(r"^(.+?) closes rest on one source, (.+)$", clause)
+    if m:
+        names = [n.strip() for n in m.group(1).split(",") if n.strip()]
+        return f"the {_and(names)} close{'s' if len(names) > 1 else ''}, from {m.group(2)}"
+    m = re.match(r"^these closes rest on one source: (.+)$", clause)
+    if m:
+        names = [n.strip() for n in m.group(1).split(",") if n.strip()]
+        return f"the {_and(names)} close{'s' if len(names) > 1 else ''}"
+    return clause
 
 
 def story(text: str) -> str | None:
