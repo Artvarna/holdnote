@@ -51,7 +51,7 @@ when the user asks, and say so in one line.
 | "Show me a demo", "what does Holdnote do?" | One line on what it does, then run a quick brief on a fund they name, or on VWCE if they name none |
 | A general question with nothing named — what a TER is | Plain prose: no contract, fetches or scorecard; any figure still names its source |
 | "Report a problem", "I have an idea" | Point to https://github.com/Artvarna/holdnote/issues or hello@holdnote.app; never put amounts, quantities or account numbers in a report |
-| "Which build / version is this?" | The text of this skill's `BUILD` file and nothing else |
+| "Which build / version is this?" | The text of this skill's `BUILD.txt` file and nothing else |
 
 **Every stock or fund brief**, full or quick, also loads
 `references/brief-layout.md`, `references/buffett-scorecard.md` and
@@ -76,7 +76,7 @@ The references name some of their files (`portfolio-view.md`,
 output.
 
 1. **Draft.** Compose the whole output in Part IV's sections, with the full
-   `SOURCES` listing. `METHOD`'s first line is `Build:` plus the `BUILD`
+   `SOURCES` listing. `METHOD`'s first line is `Build:` plus the `BUILD.txt`
    file's text, then `Self-check: by hand`. An offer of a next step is a
    `METHOD` line, `Next: …`.
 2. **Check.** Go through Part IV → Pre-output self-check and fix every
