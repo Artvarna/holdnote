@@ -72,7 +72,7 @@ hedged classes are left out by default and counted on `METHOD`'s
 
 **Replication is a column, not a filter.** A swap-based fund tracking the
 index is a row like a physical one, its method in `Replication`, never
-characterized as riskier or safer (etf-brief → Document handling).
+characterized as riskier or safer (fund-documents → Document handling).
 
 ## Discovery: finding the candidates
 
@@ -106,8 +106,8 @@ line names every issuer searched and every one not reachable. Never write
 "all" or "every" about the result: the TL;DR says how many were found.
 
 **Confirming a candidate.** Each candidate's KID or factsheet is fetched by
-ISIN (etf-brief → Step 1), and its index name is read from it. The ISIN on
-the document must be the ISIN on the row (etf-brief → Share class
+ISIN (fund-documents → Step 1), and its index name is read from it. The ISIN on
+the document must be the ISIN on the row (fund-documents → Share class
 verification). A candidate whose documents cannot be fetched is `Not
 included`, reason `Not confirmed — no KID or factsheet retrieved`; its
 figures are never filled in from the database that listed it.
