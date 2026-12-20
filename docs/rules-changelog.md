@@ -2,6 +2,13 @@
 
 The history of RULES.md, kept out of the rules themselves so it is not read on every run.
 
+- **v19 (2026-12-20)** — Slimmed for speed, read on every run: 30.3 KB to
+  about 18.5 KB with no rule removed. Explanations shortened; the
+  pre-output self-check keeps only what `scripts/check_output.py` cannot
+  judge. Dropped the authoring note that each skill file opens with
+  `Follow RULES.md.` (every reference already does). Rule numbers are
+  untouched.
+
 - **v18 (2026-12-09)** — One mode. Fund finder (`Mode: Fund finder`,
   `references/fund-finder.md`) lists every UCITS share class tracking one
   named index, each cell from the fund's own documents. Rule 6 gains a

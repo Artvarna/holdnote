@@ -21,7 +21,7 @@ fetches nothing, recalls nothing, and ends at the table.
 - **No commentary on the result.** No drift-from-target reading, no
   concentration note, no "the stock pie has grown". The module prints the
   measured allocation and stops. A difference in percentage points printed
-  as a number (`Diff (pp)` in etf-brief → Allocation table) is arithmetic,
+  as a number (`Diff (pp)` in portfolio-view → Allocation table) is arithmetic,
   not a reading; a word about it is. Comparing it against target is the user's
   read, and an overlap question goes to `references/portfolio-view.md` (Mode C).
 - **No editing of prose.** The Look-through and Watchlist sections and every

@@ -25,7 +25,7 @@ Two modes:
   holds directly. Company-announced only: a date a data provider shows and the
   company does not is `Not available`, and a date extrapolated from last
   year's pattern is a forecast (rule 8). The Mode C Stocks table
-  (`references/etf-brief.md`) prints the same dates beside each stock's
+  (`references/portfolio-view.md`) prints the same dates beside each stock's
   newest filings; one fetch serves both.
 - **Index changes** — announced additions and deletions affecting tracked
   indexes, with the effective date.
@@ -93,8 +93,8 @@ question for the module being routed to, not an input to the routing.
    before any index-name match: "how's my S&P 500 tracker doing" names an
    index and is still a question about a position.
 2. **A specific instrument named** — ticker, ISIN or fund name, held or not
-   → `references/etf-brief.md`, which chooses between Mode A and Mode C
-   itself. "How's VUSA done since Monday" carries no possessive and is still
+   → a fund brief (`references/etf-brief.md`, Mode A) for what it is, or
+   `references/portfolio-view.md` (Mode C) for how it has done. "How's VUSA done since Monday" carries no possessive and is still
    a question about a position.
 3. **An index or sector named, asked how it is built** — universe,
    constituents, weighting, caps, rebalance → Mode B. "What's in the
@@ -510,7 +510,7 @@ precision.
 **Sources.** Ex-date and declared amount from the issuer first (the fund's
 distribution history; a company's investor-relations dividend page).
 Yahoo's chart data with `&events=div` appended (Where fund prices come from
-→ Yahoo's chart data in `references/etf-brief.md`) confirms the ex-date and
+→ Yahoo's chart data in `references/portfolio-view.md`) confirms the ex-date and
 gives D already in the listing's currency, converted at a rate it does not
 state. When the issuer declares in the listing's currency, D is the
 issuer's figure. When it declares in another (VUSA declares in USD and

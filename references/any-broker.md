@@ -100,7 +100,7 @@ IE00BK5BQT80,VWCE,Vanguard FTSE All-World UCITS ETF,fund,12,Portfolio,
 
 ## How the portfolio view uses it
 
-- **Allocation**, in the workspace, with the `prices.json` etf-brief →
+- **Allocation**, in the workspace, with the `prices.json` portfolio-view →
   Allocation table describes — one price per ISIN in `holdings.csv`, and an
   ECB rate for every currency those prices are in:
   ```

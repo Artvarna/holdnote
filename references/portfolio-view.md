@@ -1,11 +1,26 @@
 # Portfolio view (Mode C)
 
-Reference for Holdnote (`holdnote`). Follow `RULES.md`. This is Mode C of
-`references/etf-brief.md`, kept in its own file so a fund or index brief does
-not read it. Read `references/etf-brief.md` with it: its Three modes, Step 1
-(resolve documents), the output skeleton under Mode A → Output, Document
-handling, Validation and Self-check all apply here. A pointer of the form
+Reference for Holdnote (`holdnote`). Follow `RULES.md`. Read
+`references/fund-documents.md` with it: finding, ranking and checking fund
+documents (Step 1, Document handling, Validation, Out of scope, Self-check)
+apply here. `references/etf-brief.md` is not needed unless a fund brief
+(Mode A) runs beside this view. A pointer of the form
 "etf-brief.md → Mode C → X" means section X of this file.
+
+**What routes here.** Two or more funds, "my portfolio", or one fund asked
+how it has **done**, held or not: "how's VUSA done since Monday", "how's
+iShares Core FTSE 100 done this month" and "how's my S&P 500 tracker doing"
+all route here rather than to `references/market-context.md`, even though
+the last names an index. What one fund **is** — costs, replication, index,
+risk indicator — is a fund brief (Mode A). Modes combine: "compare VWCE
+against what I own" is Mode A on VWCE and Mode C on the set. Mode C is where
+`portfolio.md` is read; the market-wide module never reads it.
+
+**Small sets keep their tables.** Mode C prints the tables the question asks
+for (Which tables a question gets), and a table it prints keeps its rows
+when the set is small: a set of one prints its asked-for tables with their
+single row, or `none` where a fund alone has nothing to put in them. A full
+report prints all twelve.
 
 ## Mode C — Portfolio view
 
@@ -120,6 +135,26 @@ Holdings changes one row per fund: what its holdings file changed against
 Stocks           one row per individual stock in the set: next
                  company-announced earnings date, latest 10-K or 10-Q, and
                  the 8-Ks filed in the last 30 days
+```
+
+`METHOD` adds these lines to the shared ones in
+`references/fund-documents.md`:
+
+```
+Weights basis:     [market weights, one as-of date, per portfolio-sync.md Mode M]
+Overlap depth:     [full holdings file | top 50 | top 10]
+Stocks window:     [8-Ks filed in the 30 days to the data date, by EDGAR
+                   filing date | none — no stocks in the set]
+Earnings dates:    [company-announced only, never estimated]
+```
+
+The Stocks table adds three `PROOF` checks, reported whether or not they
+fire:
+
+```
+CIK match        AAA -> CIK 0000000001, "Company A Inc." ~ portfolio.md   PASS
+8-K window       2 listed, 2 in the 30 days to 2026-10-01 per EDGAR       PASS
+earnings date    AAA 2026-10-29 >= data date 2026-10-01, announced by company  PASS
 ```
 
 ### Opening it on holdnote.app
@@ -800,3 +835,27 @@ user's intent, which this skill does not know and does not guess.
 
 ---
 
+---
+
+## Self-check
+
+`references/fund-documents.md` → Self-check, plus:
+
+- [ ] `METHOD` names the weights basis with its single as-of date and the
+      overlap depth per fund
+- [ ] Mode C `Countries` is `scripts/fund_holdings.py`'s table, pasted
+      unchanged, with its `Countries basis` line in `METHOD`
+- [ ] Mode C `Holdings` and `Look-through` are `scripts/fund_holdings.py`'s
+      tables, pasted unchanged; a fund at top-10 depth is named in the
+      heading and in `METHOD` with the reason its full file was not used
+- [ ] Mode C prints the asked-for tables (all twelve tables on a full report), a set of one included, names them on `METHOD`'s `Tables:` line, and its
+      Performance rows are the instruments in the set — never filtered by
+      whether they are held
+- [ ] Stocks table: a stock's earnings date is company-announced and on or
+      after `Data as of`, else `Not available —` with the reason; the
+      periodic filing is a bare form and period; the 8-K cell is a count with
+      its dates, newest first, inside the 30-day window; a run with no stocks
+      in the set prints `none` and `Coverage` does not count the table
+- [ ] Structural overlap is its own table, separate from holdings overlap
+- [ ] Portfolio weights either supplied by the user or their absence stated
+      in `METHOD`
