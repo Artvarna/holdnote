@@ -2,6 +2,8 @@
 data/
 # ...except the demo's frozen snapshot of public data (scripts/demo_snapshot.py)
 !demo/data/
+# ...and the website's public fund facts (site/fetch-data.sh refreshes them)
+!site/public/data/
 .env
 .env.*
 !.env.example
