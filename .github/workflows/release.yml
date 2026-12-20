@@ -25,8 +25,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # A version that is already released fails here, in words, instead of
-      # at the last step after the tests (Release #3, 2026-10-15).
+      # A version that is already released with its zip fails here, in words,
+      # instead of at the last step after the tests (Release #3, 2026-10-15).
+      # A release made on GitHub's release page (tag and notes, no zip) is
+      # not a duplicate: it gets its zip attached and keeps its notes
+      # (Release, v3.0.0, 2026-12-20).
       - name: Check the version is new
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,10 +38,23 @@ jobs:
             echo "::error::Version '$VERSION' is not like v1.2.0"
             exit 1
           fi
-          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::$VERSION is already released. Run the workflow again (not Re-run) with a new version."
-            exit 1
+          if assets=$(gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null); then
+            if grep -qx "holdnote.zip" <<<"$assets"; then
+              echo "::error::$VERSION is already released with holdnote.zip. Run the workflow again (not Re-run) with a new version."
+              exit 1
+            fi
+            echo "RELEASE_EXISTS=1" >> "$GITHUB_ENV"
           fi
+
+      # Build what the tag points at, when the tag exists: a run started from
+      # Actions builds that release, not whatever main has become since.
+      - name: Check out the release's commit
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            git fetch -q --depth 1 origin "refs/tags/$VERSION:refs/tags/$VERSION"
+            git checkout -q "$VERSION"
+          fi
+          echo "RELEASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Run the tests
         run: |
@@ -52,8 +68,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$VERSION" dist/holdnote.zip \
-            --target "$GITHUB_SHA" --title "Holdnote $VERSION" --generate-notes
+          if [ -n "${RELEASE_EXISTS:-}" ]; then
+            gh release upload "$VERSION" dist/holdnote.zip --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$VERSION" dist/holdnote.zip \
+              --target "$RELEASE_SHA" --title "Holdnote $VERSION" --generate-notes
+          fi
 
       # The Claude directory follows the `directory` branch: the plugin folder
       # alone (scripts/build_plugin.py), one commit per release, so the
