@@ -41,7 +41,7 @@ letter). The last four make the thesis checkable.
 
 ## Where theses are stored
 
-**In the user's vault, never in the skill.** The installed skill is
+**In the user's vault, never in the skill.** The skill's own folder is
 read-only. Theses go to the user's private Holdnote repo
 (`SKILL.md` → Your files):
 

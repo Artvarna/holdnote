@@ -169,8 +169,8 @@ financial advice; no authority beyond the sources it cites.
 ## PART IV — OUTPUT CONTRACT
 
 **Draft and report.** Everything below governs the *draft*: the text every
-module composes, `scripts/check_output.py` checks and the run journal
-keeps. The user reads the *report*, `scripts/render.py`'s view of the same
+module composes and the run journal keeps. The user reads the *report*,
+the reader's view of the same
 draft: a header line (mode icon, `HOLDNOTE`, route, date), the TL;DR, the
 `RESULT` tables, every warning `METHOD` must surface, and a footer with
 build, sources and the disclaimer (not financial advice, research from
@@ -244,9 +244,8 @@ STATUS: Halted - cash provenance: indeterminate 28.9% of maximum claim
 `Halted` alone is not a status. **`Complete.` is the whole line.** Nothing
 follows it — not a count of single-source rows, a table that could not run,
 or a caveat; those live on `METHOD`'s `Confirmation:` line and in
-`CONTEXT`'s `Not available` and `Coverage`. `contract.py` →
-`status_problems` enforces it (`tests/` in the repo, `scripts/` in the
-skill).
+`CONTEXT`'s `Not available` and `Coverage`. Check it by hand
+before printing.
 
 **The separator is an ASCII hyphen-minus between single spaces**, never an
 en or em dash: this line is machine-read and may reach non-UTF-8 terminals.
@@ -423,9 +422,9 @@ Withheld: position tables, weights, portfolio.md rewrite.
 
 ### Pre-output self-check
 
-`scripts/check_output.py` enforces the structure (sections and order,
-`STATUS`, `CONTEXT`, sources, nothing outside sections, banned language).
-Before printing, also confirm what it cannot judge:
+Confirm the structure by hand (sections and order, `STATUS`, `CONTEXT`,
+sources, nothing outside sections, banned language). Before printing,
+also confirm:
 
 - [ ] Every number traces to a source fetched this session, with currency,
       units and period type; adjusted figures marked

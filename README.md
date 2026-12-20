@@ -29,7 +29,7 @@ figure it could not fetch from a named document prints as `Not available`.
 ## What it runs
 
 Nothing. This directory edition is instructions for Claude only: it ships
-no scripts, programs or fonts, installs nothing, and has no hooks,
+no scripts, programs or fonts, sets nothing up, and has no hooks,
 commands, agents or MCP servers.
 
 The full edition adds a portfolio X-ray from your broker export, the

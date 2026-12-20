@@ -167,7 +167,7 @@ date**, in the currency the shares are listed in:
 
 | Listing currency | Bond | Source |
 |---|---|---|
-| USD | 10-year US Treasury, par yield | U.S. Treasury, Daily Treasury Par Yield Curve Rates — the table view (`home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=YYYYMM`), read in the browser; the CSV download does not load there |
+| USD | 10-year US Treasury, par yield | U.S. Treasury, Daily Treasury Par Yield Curve Rates — the table view (on home.treasury.gov, the month's daily par yield curve), read in the browser; the CSV file does not load there |
 | EUR | 10-year German Bund | Deutsche Bundesbank daily yield series |
 | Other | — | `Not available`, reason `no bond series for <ccy>` |
 

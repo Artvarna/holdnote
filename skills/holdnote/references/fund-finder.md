@@ -177,10 +177,10 @@ not reachable`, and the next run tries it again.
 
 | Issuer | Calendar-year returns | Annual report | Lines read |
 |---|---|---|---|
-| iShares | factsheet PDF `…/gls-download/literature/fact-sheet/<ticker>-…-fund-fact-sheet-en-<cc>.pdf`, CALENDAR YEAR PERFORMANCE, two decimals (the product page prints one) | `blackrock.com/gls-download/literature/annual-report/<umbrella>-annual-report-en-<dd>-<mon>-<yy>.pdf` (`ishares-iii-plc-…-30-jun-26`, `ishares-plc-…-28-feb-26`) | Operating income note → `Dividend income`; Taxation note → `Non-reclaimable overseas income withholding tax`. The face income statement prints only Operating income and Taxation: never read the rate from those two |
+| iShares | factsheet PDF, linked from the fund's ishares.com product page, CALENDAR YEAR PERFORMANCE, two decimals (the product page prints one) | the umbrella's annual report on blackrock.com, named for the umbrella and its year end (iShares III plc to 30 June, iShares plc to 28 February) | Operating income note → `Dividend income`; Taxation note → `Non-reclaimable overseas income withholding tax`. The face income statement prints only Operating income and Taxation: never read the rate from those two |
 | State Street SPDR | product page, calendar-year table: `Fund Net` against `Index` | `ssga.com/library-content/products/fund-docs/etfs/emea/1-GENERIC-EN-AR-IRISH-SPDR-I.pdf` (always the latest) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax on investment income` |
-| Vanguard | factsheets on fund-docs.vanguard.com: the `…_INT_OFF_ETF_EN.pdf` and `…_CH_RET_<lang>.pdf` editions print calendar years (`01 Jan 2025 - 31 Dec 2025`, `01 jan 2025 - 31 déc 2025`); the `_NETH_` edition prints 12 months to the factsheet's month, which never fills the column | `fund-docs.vanguard.com/etf-annual-report.pdf` (always the latest, Vanguard Funds plc, year to 30 June; ~4 million characters, contents on the first read). A fetch's copy ends near printed page 877, before the notes (p. 974): the per-fund statements are reachable, Note 5 Taxation is not | per-fund Statement of Operations → `Dividend Income`, `Taxation`; Statement of Assets and Liabilities → net assets |
-| HSBC | not mapped | `assetmanagement.hsbc.co.uk/api/v1/download/document/<isin, lower case>/gb/en/<"annual report", URL-encoded>` (HSBC ETFs PLC, year to 31 December) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax` (MSCI World: pp. 198–199) |
+| Vanguard | factsheets on fund-docs.vanguard.com: the international (`INT_OFF_ETF_EN`) and Swiss retail (`CH_RET`) editions print calendar years (`01 Jan 2025 - 31 Dec 2025`, `01 jan 2025 - 31 déc 2025`); the `_NETH_` edition prints 12 months to the factsheet's month, which never fills the column | `fund-docs.vanguard.com/etf-annual-report.pdf` (always the latest, Vanguard Funds plc, year to 30 June; ~4 million characters, contents on the first read). A fetch's copy ends near printed page 877, before the notes (p. 974): the per-fund statements are reachable, Note 5 Taxation is not | per-fund Statement of Operations → `Dividend Income`, `Taxation`; Statement of Assets and Liabilities → net assets |
+| HSBC | not mapped | the annual report on assetmanagement.hsbc.co.uk, found from the fund's ISIN (HSBC ETFs PLC, year to 31 December) | per-sub-fund Statement of Comprehensive Income → `Dividend income`, `Withholding tax` (MSCI World: pp. 198–199) |
 | Amundi | monthly factsheet PDF on amundietf.<cc>, calendar-year table (`Portafoglio`/`Portfolio` against `Indice`/`Index`). Its printed difference row (`Scostamento`, `Spread`) is worked from unrounded returns and can differ by 0.01 from the printed returns' difference: the ledger takes the returns | Amundi ETF ICAV: not mapped | — |
 | Xtrackers | factsheet prints none ("Historical Performance (online)"): `Not available` without the browser | etf.dws.com → Reports and accounts; the issuer PDF and its copies (justETF, avl-investmentfonds) refused a fetch on 2026-12-10: browser route | — |
 | UBS | the annual report's tracking-difference table, per share class, for the calendar year (UBS (Irl) ETF plc's year ends 31 December) | copies on swissfunddata.ch refused a fetch on 2026-12-10: browser route | tracking table; Statement of Comprehensive Income |
@@ -201,7 +201,7 @@ contents, then jump to it: WebFetch reads 100,000 characters from an
 so offset ≈ (page − first page of the part read) × characters per page
 plus that part's offset. Ask for the exact lines above, as printed, with
 the printed page; a reply that names another page moves the next offset.
-In the browser, the same pdf.js route as factsheets (`references/no-browser.md`).
+In the browser, read it as text the same way as factsheets (`references/no-browser.md`).
 Three or four reads find a sub-fund. Every page read goes in `PROOF`.
 
 **Issuer documents on other sites.** An issuer's own document hosted
@@ -276,7 +276,7 @@ Sorted like `Funds`, by `Candidate` then `ISIN`. Nothing left out: one row,
 `| None | — | — |`.
 
 **How it reads.** Eleven columns do not fit a phone, so the report
-prints `Funds` as a compact table (`scripts/render.py`): one row per fund
+prints `Funds` as a compact table: one row per fund
 with 💸 its fee (and a five-cell bar scaled to the highest fee), 🎯 its
 tracking difference and 🧾 its dividend withholding; a one-line legend;
 the reason for any `—`; then each fund's ISINs by share class. `new`

@@ -189,8 +189,8 @@ Overlap (full holdings files, as of 2026-10-23 and 2026-10-24)
 - **Structural** is the index-level fact, by country lists, never labels
   (portfolio-view → Overlap analysis → Across providers).
 - Companies are matched by ISIN, or — where an issuer's file carries
-  none, as iShares' does — by ticker and listing country, the way
-  `scripts/fund_holdings.py` matches them; never by name.
+  none, as iShares' does — by ticker and listing country, the way the
+  full edition matches them; never by name.
 
 ### 4. Shared holdings (funds only)
 
@@ -237,16 +237,15 @@ Countries and sectors (Difference = IWDA − VWCE)
 VWCE against IWDA, from a cloud session linked to the desktop app. A
 record of reachability, not a rank:
 
-- **Vanguard's holdings data** (`vanguard.co.uk/gpx/graphql`, the query
-  `fund_holdings.py` sends) answered from a tab on vanguard.co.uk with
+- **Vanguard's holdings data** (on vanguard.co.uk, the data behind the
+  fund page) answered from a tab on vanguard.co.uk with
   every line, ISIN per line, as of the month end.
 - **iShares' holdings**: since 2026-11-16 both CSV addresses answer 400.
   The product page reads its holdings from a JSON address
-  (`/varnish-api/.../get-product-data`, `component=holdings.all`), with an
-  ISIN per row and weights to five decimals; `fund_holdings.py` fetches that
-  first and keeps the CSV addresses as fallbacks.
+  behind the page, with an ISIN per row and weights to five decimals; the
+  full edition reads that first and keeps the CSV addresses as fallbacks.
 - **Factsheet PDFs** (Vanguard, iShares, MSCI) were read as text in the
-  browser by loading pdf.js from cdnjs into the page; the desktop app's
+  browser; the desktop app's
   built-in PDF viewer exposes no text.
 - **research.ftserussell.com and data-api.ecb.europa.eu** were refused by
   the browser's site approvals. Their rows printed `Not available` with

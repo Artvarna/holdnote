@@ -316,14 +316,15 @@ to the next row for that family rather than printing `Not available`.
 |---|---|---|---|
 | S&P 500, Nasdaq Composite, Dow | AP "How major US stock indexes fared" wires (abcnews.com and syndicating local sites) | WebFetch | Close, point and % change, week and YTD. Cross-check with a second wrap (Yahoo Finance live blog, TheStreet) |
 | S&P 500 sectors | S&P DJI index-data endpoint, one URL per sector (below) | browser | The provider's daily series, with `indexReturnTypeDescription` (`Price Return`) and `currencyCode` stated, so the variant is sourced, not assumed. Levels arrive to ~15 dp: print 2 dp in `RESULT` |
-| S&P 500 sectors, fallback | Investing.com `…/indices/s-p-500-<sector>-historical-data` | WebFetch | States no variant: `variant not stated`, strict rule. Staleness check below |
-| STOXX Europe 600 and its supersectors | `stoxx.com/index/<symbol>/` — **no `www`** | browser for the daily series; WebFetch for the headline figures | The provider's page: EUR price return, last value, daily change, `Week to Week` and YTD %. The browser reads its chart series, which gives base and end closes from the provider |
-| STOXX supersectors, second source and fallback | Investing.com `…/indices/stoxx-600-<name>-pr-historical-data` | WebFetch | `PR` in the name states the price variant, so a matching close **confirms** the STOXX close for the same session: fetch it for every STOXX row that has such a page, and the row is checked rather than `single source`. Base closes from any page; end closes only from a page whose latest row is the end session (staleness check below). Also the fallback when the browser route is down |
-| US 10Y | US Treasury daily par yield curve (`home.treasury.gov`, `TextView?type=daily_treasury_yield_curve`) | WebFetch | |
+| S&P 500 sectors, fallback | Investing.com, the sector's historical-data page | WebFetch | States no variant: `variant not stated`, strict rule. Staleness check below |
+| STOXX Europe 600 and its supersectors | the index's page on stoxx.com — **no `www`** | browser for the daily series; WebFetch for the headline figures | The provider's page: EUR price return, last value, daily change, `Week to Week` and YTD %. The browser reads its chart series, which gives base and end closes from the provider |
+| STOXX supersectors, second source and fallback | Investing.com, the supersector's `PR` historical-data page | WebFetch | `PR` in the name states the price variant, so a matching close **confirms** the STOXX close for the same session: fetch it for every STOXX row that has such a page, and the row is checked rather than `single source`. Base closes from any page; end closes only from a page whose latest row is the end session (staleness check below). Also the fallback when the browser route is down |
+| US 10Y | US Treasury daily par yield curve (`home.treasury.gov`, the daily par yield curve text view) | WebFetch | |
 | EUR/USD | ECB reference rates, `eurofxref-hist-90d.xml` | WebFetch | |
 
 **S&P DJI endpoint.**
-`https://www.spglobal.com/spdji/en/util/redesign/index-data/get-performance-data-for-datawidget-redesign.dot?indexId=<id>&language_id=1`,
+the performance-data endpoint behind spglobal.com's S&P DJI index pages, asked
+for one index id at a time,
 with these ids for the eleven S&P 500 sectors, as resolved from the
 provider's sector pages on 2026-09-28: Communication Services 339,
 Consumer Discretionary 139, Consumer Staples 213, Energy 25, Financials
@@ -509,7 +510,7 @@ precision.
 
 **Sources.** Ex-date and declared amount from the issuer first (the fund's
 distribution history; a company's investor-relations dividend page).
-Yahoo's chart data with `&events=div` appended (Where fund prices come from
+Yahoo's chart data, asked for dividend events too (Where fund prices come from
 → Yahoo's chart data in `references/portfolio-view.md`) confirms the ex-date and
 gives D already in the listing's currency, converted at a rate it does not
 state. When the issuer declares in the listing's currency, D is the

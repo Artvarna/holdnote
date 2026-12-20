@@ -111,7 +111,7 @@ segments?" prints Segments, "what are its margins?" prints Margins and
 Expense ratios), or the profile's `Report length` set to `full`. `METHOD` names the ones held back on a
 `Detail tables:` line.
 
-`scripts/check_output.py` holds a brief to this order.
+Hold every brief to this order.
 
 ## Quick brief
 

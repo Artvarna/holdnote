@@ -3,8 +3,8 @@
 Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
 On a phone, on claude.ai in a browser, or whenever the user's computer is
-off, there is no built-in browser and the cloud shell reaches only package
-registries and GitHub. Until 2026-10-29 that left a stock brief with no
+off, there is no built-in browser and Claude's cloud workspace reaches only
+a few sites. Until 2026-10-29 that left a stock brief with no
 EDGAR figures and a fund brief with no factsheet figures: every cell
 `Not available (browser route down)`. The routes below were each checked
 live on 2026-10-29 with WebFetch alone and give the same primary documents
@@ -30,8 +30,8 @@ says `copy verbatim, digit for digit, no summary`, and asks for rows as
 `a | b | c` lines or a markdown table. WebFetch will not quote more than
 about 125 characters of prose, so a heading or a sentence is asked for as
 its first 12 words, copied exactly, followed by `…`. Never ask it to
-interpret, total or compare: Holdnote does the arithmetic in its own
-shell, on the values returned.
+interpret, total or compare: Holdnote does the arithmetic itself, on
+the values returned.
 
 **2. Read small documents.** A file over about 100,000 characters is read
 only in part (WebFetch says so and gives an `offset` to read on). Every
@@ -70,21 +70,21 @@ and fetch the address the search returns.
 
 ## SEC EDGAR (US-listed stocks)
 
-`data.sec.gov` and `www.sec.gov` refuse the cloud shell, and the full
+`data.sec.gov` and `www.sec.gov` refuse the cloud workspace, and the full
 `submissions/…json` and `companyfacts/…json` files are too large for
 WebFetch (on 2026-10-29 the submissions file came back cut off, with no
 `form` column). Five smaller documents carry everything a brief needs:
 
 | Need | Document | URL |
 |---|---|---|
-| CIK from a ticker | EDGAR company search | `https://efts.sec.gov/LATEST/search-index?keysTyped=<TICKER>` — gives entity name, CIK and tickers. The name must match the company briefed |
+| CIK from a ticker | EDGAR company search | EDGAR's company search on efts.sec.gov, searched by the ticker — gives entity name, CIK and tickers. The name must match the company briefed |
 | The 10-K and 10-Q list | The cover-page shares concept: one entry per periodic filing, with `form`, `fp`, `fy`, `filed`, `accn` and the share count | `https://data.sec.gov/api/xbrl/companyconcept/CIK##########/dei/EntityCommonStockSharesOutstanding.json` |
-| One figure over every period | One XBRL concept | `https://data.sec.gov/api/xbrl/companyconcept/CIK##########/us-gaap/<Tag>.json` — ask for the entries with the `form` and `fp` needed (`10-K`/`FY`, or `10-Q`/`Q1`–`Q3`) as `end \| val \| fy \| form \| filed \| accn \| frame` |
-| A filing's statements | The filing's index, then its statement pages | `https://www.sec.gov/Archives/edgar/data/<CIK>/<accn without dashes>/FilingSummary.xml` names the `R<n>.htm` page of each statement (MenuCategory `Statements`); each `…/R<n>.htm` is one statement as a table, with its units line |
-| 8-Ks, for Earnings recap | EDGAR full-text search | `https://efts.sec.gov/LATEST/search-index?q=<the phrase "results of operations" in quotes, URL-encoded>&ciks=<10-digit CIK>&forms=8-K&dateRange=custom&startdt=<YYYY-MM-DD>&enddt=<YYYY-MM-DD>` — each hit's `_id` is `<accn>:<file>`, its `items` include `2.02`; the `ex99` file is the release, at `…/Archives/edgar/data/<CIK>/<accn without dashes>/<file>` |
+| One figure over every period | One XBRL concept | the company-concept data on data.sec.gov for the 10-digit CIK and the us-gaap tag — ask for the entries with the `form` and `fp` needed (`10-K`/`FY`, or `10-Q`/`Q1`–`Q3`) as `end \| val \| fy \| form \| filed \| accn \| frame` |
+| A filing's statements | The filing's index, then its statement pages | the filing's `FilingSummary.xml`, in its EDGAR archive folder on sec.gov, names the numbered R page of each statement (MenuCategory `Statements`); each R page is one statement as a table, with its units line |
+| 8-Ks, for Earnings recap | EDGAR full-text search | EDGAR full-text search on efts.sec.gov for the phrase "results of operations" in quotes, limited to the company's CIK, form 8-K and the date range — each hit names its accession number and file, and its items include `2.02`; the `ex99` file is the release, in the filing's EDGAR archive folder |
 
 **Confirmation for EDGAR figures is `two documents`:** the concept JSON
-value and the same period's line on a statement page (`R<n>.htm`) of a
+value and the same period's line on a statement page (an R page) of a
 filing that reports it, after scaling the page's units (`$ in Millions`).
 A 10-K's income and cash flow statements carry three years and its
 balance sheet two, so the newest 10-K, the one two years before it and the
@@ -104,7 +104,7 @@ FY2024 with its accession number.
   `own totals` — named on a `METHOD` line as in stock-brief's extension-tag
   fallback.
 - **Risk factors** come from the 10-K's main document
-  (`…/<primary>.htm`, the largest `.htm` in the filing index): ask for every
+  (the primary document, the largest `.htm` in the filing index): ask for every
   Item 1A heading's first 12 words, in order, with the sub-section titles.
   On 2026-10-29 Apple's FY2025 10-K gave all 28, in five sub-sections, and
   said the text read reached Item 1B. Do the same for the prior 10-K and

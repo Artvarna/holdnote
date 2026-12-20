@@ -10,10 +10,10 @@ found, ranked, handled and checked.
 The brief is only as good as the documents behind it. Work down this list and
 stop at the first that yields a current document:
 
-1. **Local folder** — `/etfs/<TICKER>/` if it exists
+1. **Local folder** — an `etfs` folder named for the ticker, if it exists
 2. **Issuer fund page** — fetch the KID and factsheet directly (see map below)
 3. **Ask the user** — give the exact issuer URL to visit and say which file to
-   download
+   save
 
 Never proceed on memory. If no document is retrievable, the brief is
 `Not available` for that fund — that is a valid and correct output.
@@ -26,7 +26,7 @@ Never proceed on memory. If no document is retrievable, the brief is
 | Vanguard | vanguard.[country domain] — fund page, "Documents" |
 | Amundi | amundietf.[country] — fund page, "Documentation" |
 | SPDR / State Street | ssga.com/spdr — fund page, "Documents & Literature" |
-| Xtrackers / DWS | etf.dws.com — fund page, "Downloads" |
+| Xtrackers / DWS | etf.dws.com — fund page, its documents tab |
 | Invesco | invesco.com — ETF page, "Literature" |
 | VanEck | vaneck.com — fund page, "Documents" |
 | HSBC AM | etf.hsbc.com |
