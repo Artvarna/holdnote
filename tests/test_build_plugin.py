@@ -32,7 +32,9 @@ def test_the_folder_passes_the_community_rules(tmp_path):
 def test_no_script_or_font_ships(tmp_path):
     out = _build(tmp_path)
     kinds = {p.suffix.lower() for p in out.rglob("*") if p.is_file()}
-    assert kinds <= {".md", ".json", ".png", ""}, kinds
+    assert kinds <= {".md", ".json", ".png", ".txt", ""}, kinds
+    no_extension = [p.name for p in out.rglob("*") if p.is_file() and not p.suffix]
+    assert no_extension == ["LICENSE"], no_extension
 
 
 def test_the_manifest_carries_the_release_version(tmp_path):
@@ -50,7 +52,7 @@ def test_every_reference_the_skill_names_ships(tmp_path):
 
 
 def test_the_build_says_which_edition(tmp_path):
-    assert "directory edition" in (_build(tmp_path) / "skills" / "holdnote" / "BUILD").read_text(encoding="utf-8")
+    assert "directory edition" in (_build(tmp_path) / "skills" / "holdnote" / "BUILD.txt").read_text(encoding="utf-8")
 
 
 def test_a_script_a_font_or_too_much_text_is_caught(tmp_path):
