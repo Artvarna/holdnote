@@ -79,6 +79,7 @@ FILES = {
     "references/market-context.md": "references/market-context.md",
     "references/no-browser.md": "references/no-browser.md",
     "references/portfolio-sync.md": "references/portfolio-sync.md",
+    "references/portfolio-sync-spec.md": "references/portfolio-sync-spec.md",
     "references/price-move.md": "references/price-move.md",
     "references/earnings-recap.md": "references/earnings-recap.md",
     "references/head-to-head.md": "references/head-to-head.md",

@@ -592,13 +592,13 @@ class Position:
 
         Built from rows on or after the cutoff only: each surviving lot's
         remaining quantity x its unit cost, where unit cost is the buy row's
-        Total / its quantity (portfolio-sync.md Step 3). Grouped by the Total
+        Total / its quantity (portfolio-sync-spec.md Step 3). Grouped by the Total
         currency and never summed across currencies. None when a surviving
         lot has no Total to cost it from.
 
         There is deliberately no market or last-transacted valuation here.
         A last-transacted price dates every position differently, which is
-        why portfolio-sync.md Step 4 removed it as a weighting basis.
+        why portfolio-sync-spec.md Step 4 removed it as a weighting basis.
         """
         return _lots_cost(self.lots)
 
@@ -1437,7 +1437,7 @@ def cost_weights(
     """Cost-basis weights per ISIN, or None when they cannot be sourced.
 
     weight = position cost basis / sum of cost bases x 100
-    (portfolio-sync.md Step 4). A book costed in one currency is weighted
+    (portfolio-sync-spec.md Step 4). A book costed in one currency is weighted
     as it stands. A mixed book is weighted only through a fixed rate
     declared in ownership.md, restated in that rate's base currency; with
     none declared, or a currency the rate does not join, it is Not available
@@ -1938,7 +1938,7 @@ def build_report(
         method.append(
             "Weight basis: cost - the remaining quantity of each surviving lot "
             "x that lot's unit cost (buy row Total / its quantity), FIFO, in "
-            "the Total currency (portfolio-sync.md Step 4). Weights are shares "
+            "the Total currency (portfolio-sync-spec.md Step 4). Weights are shares "
             "of contributed capital, not of current value; there is no "
             "last-transacted or market valuation in this mode."
         )
