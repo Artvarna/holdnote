@@ -119,7 +119,11 @@ def test_a_users_portfolio_is_titled_in_words(draft, mode, title, label):
 def test_one_source_warning_reads_plainly():
     w = ("**Confirmation:** SPYI, SPY5 closes rest on one source, Yahoo Finance (the "
          "London Stock Exchange did not answer); KO, AMZN match Yahoo Finance (KO 0.000%)")
-    assert render._plain(w) == "**One source only:** SPYI, SPY5 closes rest on one source, Yahoo Finance."
+    assert render._plain(w) == "**One source only:** the SPYI and SPY5 closes, from Yahoo Finance."
+    one = "**Confirmation:** AAA closes rest on one source, the exchange (no second source)"
+    assert render._plain(one) == "**One source only:** the AAA close, from the exchange."
+    mirror = "**Confirmation:** these closes rest on one source: AAPL, MSFT, NVDA"
+    assert render._plain(mirror) == "**One source only:** the AAPL, MSFT and NVDA closes."
     assert render._plain("**Stale:** factsheet 2026-08-31") == "**Stale:** factsheet 2026-08-31"
 
 

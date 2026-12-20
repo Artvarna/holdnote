@@ -8,7 +8,7 @@ Three images of what a portfolio looks through to, made to be posted. Two are
 **share images** that lead with one sentence about the poster, in big type:
 
 - `story.png` (1080 x 1920, Instagram and TikTok stories): "I bought 4
-  things." and "I own 5,965 companies", then the company reached through most
+  things." and "I own <n> companies" (the look-through's count), then the company reached through most
   holdings and how. At factsheet top-10 depth, where no company count exists,
   the five biggest companies replace the count.
 - `wide.png` (1200 x 675, the shape X shows in full in a timeline): the same

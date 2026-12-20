@@ -54,8 +54,9 @@ The answer is in this order, because the first thing a new user sees decides
 whether they read on:
 
 1. **The two stories, as files**: `story.png` ("I bought 4 things. I own
-   5,965 companies") and `mirror-story.png` ("My lazy twin beat me by
-   5.70%"), sent the way this environment hands files to the user (its
+   <n> companies") and `mirror-story.png` ("My lazy twin beat me by
+   <gap>"), with the figures `scripts/card.py` printed on them, never
+   ones written here — sent the way this environment hands files to the user (its
    file-sending tool, else its outputs folder). One line with them:
    `This is a made-up demo portfolio. Here's what Holdnote found, and how it did against a lazy twin who just bought an index fund:`
 2. **The report**: print the script's output as it is — a short story,
