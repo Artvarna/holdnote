@@ -582,11 +582,22 @@ def _next(method: str) -> str:
     return m.group(1).strip() if m else ""
 
 
-def _holdings_file(method: str) -> str:
+def _holdings_file(method: str) -> list[str]:
     """The handed-over holdings file (references/any-broker.md -> Hand it
-    over): `📎 **Your holdings file** · holdnote-holdings-2026-12-21.csv — ...`."""
+    over) as a two-line card: what it is and the file, then what to do.
+
+        > 📎 **Your holdings, saved** · `holdnote-holdings-2026-12-21.csv`
+        > Attach it next time instead of your broker export.
+    """
     m = re.search(r"^\s*Holdings file:\s*(.+)$", method, re.MULTILINE)
-    return f"📎 **Your holdings file** · {m.group(1).strip()}" if m else ""
+    if not m:
+        return []
+    name, _, rest = m.group(1).strip().partition(" — ")
+    head = f"> 📎 **Your holdings, saved** · `{name.strip()}`"
+    rest = rest.strip().rstrip(".")
+    if not rest:
+        return [head]
+    return [head + "  ", f"> {rest[0].upper()}{rest[1:]}."]
 
 
 def _footer(sections: dict[str, str]) -> str:
@@ -655,7 +666,7 @@ FIGURE = re.compile(
     r"(?:–\d+(?:\.\d+)?)?"  # a range, 15.2–24.0%, stays one figure
     r"(?:%|pp|bn\b|m\b|x\b)?"
     r"(?![\w`%*]|[.,/]\d|-\d)")  # a full stop or comma after a figure is fine
-PLAIN_LINES = ("#", "➡️", "📎", "🔖", "---", "| ---")
+PLAIN_LINES = ("#", "➡️", "> 📎", "🔖", "---", "| ---")
 # A table cell that is only a whole number (300, -40), but not a lone year
 WHOLE = re.compile(r"(?!(?:19|20)\d\d$)[−+\-]?\d+")
 # Table columns whose signed numbers are changes, so they get an arrow
@@ -776,7 +787,7 @@ def render(text: str, cards: bool = True, summary: bool = False) -> str:
         out += ["", "🤝 **No pick** — your call"]
     held = _holdings_file(sections.get("METHOD", ""))
     if held:
-        out += ["", held]
+        out += ["", *held]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]
@@ -993,7 +1004,7 @@ def story(text: str) -> str | None:
     sections_out += ["", f"*{_count(len(t), 'table').capitalize()} behind this · say **\"show the tables\"***"]
     held = _holdings_file(sections.get("METHOD", ""))
     if held:
-        sections_out += ["", held]
+        sections_out += ["", *held]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         sections_out += ["", f"➡️ **Next** · {nxt}"]

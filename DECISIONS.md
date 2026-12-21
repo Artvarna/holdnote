@@ -1886,7 +1886,9 @@ holdings are read (not on every answer, not only on request).
 - **When.** After any import of an export, a screenshot or a typed list, or
   a fix or new targets; not when the user re-attached the file unchanged.
   Sent with no question: it is theirs. `METHOD` carries `Holdings file:`,
-  and the report prints it above `Next:` in both the table and story views.
+  and the report prints it above `Next:` in both the table and story views, as a
+  two-line card: "📎 Your holdings, saved · `holdnote-holdings-<date>.csv`", then
+  what to do with it.
 - **Coming back.** A re-attached file is recognised by its header, needs no
   confirmation question (it was confirmed when it was made), and keeps its
   original `source` line: a first build wrote the file's own name there,
