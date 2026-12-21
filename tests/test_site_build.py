@@ -64,6 +64,7 @@ def test_google_shows_the_name_and_icon():
     assert any(s.get("@type") == "WebSite" and s.get("name") == "Holdnote" for s in sites)
     assert '<meta property="og:site_name" content="Holdnote">' in page
     assert 'href="/icon-192.png"' in page and 'href="/icon.svg"' in page
-    from PIL import Image
-    assert Image.open(SITE / "public" / "icon-192.png").size == (192, 192)
-    assert (48, 48) in Image.open(SITE / "public" / "favicon.ico").info["sizes"]
+    png = (SITE / "public" / "icon-192.png").read_bytes()
+    assert png[16:24] == (192).to_bytes(4, "big") * 2  # IHDR width, height
+    ico = (SITE / "public" / "favicon.ico").read_bytes()
+    assert 48 in [ico[6 + 16 * i] for i in range(int.from_bytes(ico[4:6], "little"))]
