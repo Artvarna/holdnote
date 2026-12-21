@@ -19,6 +19,9 @@ Read the filing, not the feed.
   to a named source and date
 - **Market context**: where an index or sector stands, policy rates and
   earnings dates
+- **Week ahead**: ask what to expect from an index next week and get where
+  it stands plus the week's calendar (Fed, GDP, CPI, jobs, market closures),
+  never a forecast
 - **Thesis journal**: write down why you bought something, saved word for
   word, and check it against new filings later
 
