@@ -2569,6 +2569,15 @@ WHERE_ROWS = ["Last week", "Month to date", "Year to date"]
 EVENT_COLUMNS = ["Date", "Event", "Source"]
 WEEK_AHEAD_TABLES = {WHERE_IT_STANDS, "Backdrop", "This week", "After this week"}
 NO_FORECAST = "Answer: No forecast"
+_EVENT_DATE = re.compile(rf"^{_ISO}(?: to {_ISO})?$")
+# Statistics offices whose calendars carry far more than the index reader
+# needs: a row citing one must be a headline release (Week ahead -> This week).
+_STAT_OFFICES = re.compile(r"\b(?:BEA|BLS|Bureau of (?:Economic Analysis|Labor Statistics)|Eurostat)\b")
+_HEADLINE_RELEASE = re.compile(
+    r"\b(?:GDP|Gross Domestic Product|Personal Income and Outlays|PCE|CPI|"
+    r"Consumer Price Index|Employment Situation|HICP|flash estimate)\b", re.IGNORECASE)
+_NO_UNIT_CHANGE = re.compile(r"(?<![\w.])[+\-−▲▼]\s?\d+(?:\.\d+)?(?![\d.])(?!\s?(?:%|pp\b|pts\b|points\b))")
+_MAX_AFTER = 6
 _CLOSE_CELL = re.compile(rf"^(?P<close>\d{{1,3}}(?:,\d{{3}})*(?:\.\d+)?|\d+(?:\.\d+)?) \((?P<date>{_ISO})\)$")
 _WINDOW = re.compile(rf"^\s*Window:\s*(?P<start>{_ISO}) to (?P<end>{_ISO})", re.MULTILINE)
 # Words that make a line an outlook rather than a fact (rule 8)
@@ -2602,6 +2611,10 @@ def week_ahead_problems(sections: dict[str, str]) -> list[str]:
             problems.append(f"week ahead: an outlook, not a fact (rule 8): {line}")
     if after_mode.startswith("Answer:") and _OUTLOOK.search(after_mode.split("—", 1)[-1]):
         problems.append(f"week ahead: the Answer line adds an outlook (rule 8): {after_mode}")
+    if after_mode.startswith("Answer:"):
+        for m in _NO_UNIT_CHANGE.finditer(after_mode.split("—", 1)[-1]):
+            problems.append(f"week ahead: {m.group(0).strip()!r} in the Answer line has no unit; "
+                            "write it with % or pp")
 
     tables = result_tables(result)
     headings = {_base_name(h): h for h in tables}
@@ -2672,11 +2685,23 @@ def week_ahead_problems(sections: dict[str, str]) -> list[str]:
             continue
         if not window:
             continue
+        if name == "After this week" and len(tables[heading]) > _MAX_AFTER:
+            problems.append(f"week ahead: After this week has {len(tables[heading])} rows; "
+                            f"at most {_MAX_AFTER}")
+        for r in tables[heading]:
+            source = r[2] if len(r) > 2 else ""
+            event = r[1] if len(r) > 1 else ""
+            if _STAT_OFFICES.search(source) and not _HEADLINE_RELEASE.search(event):
+                problems.append(f"week ahead: {event!r} is not a headline release; {name} "
+                                "carries GDP, PCE, CPI and jobs only")
         start, end = _date(window["start"]), _date(window["end"])
         for r in tables[heading]:
             d = _date(r[0][:10])
+            if not _EVENT_DATE.match(r[0]):
+                problems.append(f"week ahead: {name} date {r[0]!r} must be YYYY-MM-DD (or a "
+                                "range); the time goes in Event")
             if d is None:
-                problems.append(f"week ahead: {name} date {r[0]!r} is not YYYY-MM-DD")
+                continue
             elif name == "This week" and not (start <= d <= end):
                 problems.append(f"week ahead: {r[0]} is outside the window "
                                 f"{window['start']} to {window['end']}; it belongs under "

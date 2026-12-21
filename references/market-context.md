@@ -105,7 +105,11 @@ question for the module being routed to, not an input to the routing.
    of days", "how's the S&P 500 done since Monday". Asked forward — "what can I
    expect next week from the S&P 500", "what's coming for the market",
    "outlook for the Nasdaq" — it is still this mode, with Week ahead on
-   (below): `Mode: Market-wide (week ahead)`.
+   (below): `Mode: Market-wide (week ahead)`. The same question about one stock
+   or fund ("what can I expect from NVDA next week") is not this mode and
+   not a forecast either: plain prose, no Mode line, saying no forecast is
+   made, then offering a brief (which carries its next earnings date) or
+   the week ahead on its index.
 
 This mode is reached only by elimination, and that is the point: **scope
 decides, not subject matter.** An S&P 500 question is market-wide even when
@@ -186,12 +190,14 @@ is never left to wonder whether a forecast was forgotten.
 
 | Asked | Run on | Window |
 |---|---|---|
-| "next week", "the week ahead", or no week named | Sat, Sun, or Mon before the US open | that Monday to Friday |
-| "next week" | Mon after the US open to Fri | the following Monday to Friday |
+| "next week", "the week ahead", or no week named | Sat, Sun, or Mon before the index's market opens | that Monday to Friday |
+| "next week" | Mon after it opens, to Fri | the following Monday to Friday |
 | "this week", "rest of the week" | any day | today to Friday |
 
 The window goes on `CONTEXT` → `Latest period` as
 `2026-12-21 to 2026-12-25 (week ahead)` and on `METHOD` → `Window:`.
+`CONTEXT` → `Currency / units` reads `index points, % change` — the
+report's first line shows its first clause, so it stays that short.
 
 **`RESULT`, in this order:**
 
@@ -207,7 +213,9 @@ After this week          (optional)
 - **Answer** — the one summary line this route allows (`RULES.md` Part
   IV). It opens with the fixed no-forecast clause, then may restate up to
   two cells printed in the tables below, adding none and judging none:
-  "December is −0.59% so far; GDP and PCE land Wednesday 23 Dec."
+  "December is -0.59% so far; GDP and PCE are out Wed 23 Dec." A restated
+  change carries its unit (`-0.59%`, `+0.25 pp`): in a sentence there is
+  no column header to carry it.
 - **Where it stands — <index> (<variant>, <currency>)** — columns
   `Period | From | To | Change %`, rows `Last week`, `Month to date`,
   `Year to date`, in that order. `From` and `To` are closes with their
@@ -216,23 +224,36 @@ After this week          (optional)
   signed number like `Period %`. A row whose base close cannot be sourced
   is `Not available`. One table per index named; with no index named, the
   S&P 500 and the STOXX Europe 600 (the default set's first US and first
-  European index).
-- **Backdrop** — `Item | Value | As of | Source`, at most three rows: the
-  home central bank's policy rate with its decision date, and the latest
-  inflation print from the statistics office. Primary sources only;
+  European index). With indexes from two markets, Backdrop and the
+  calendar cover both: the Fed and the ECB, US and euro-area releases, each
+  exchange's hours.
+- **Backdrop** — `Item | Value | As of | Source`, at most three rows per
+  market: the home central bank's policy rate with its decision date, and
+  the latest inflation print from the statistics office. Primary sources only;
   anything else stays out. Optional: a run that could not fetch them leaves
   the table off and says so on `Tables not run`.
 - **This week** — `Date | Event | Source`, one row per scheduled item
-  inside the window: exchange holidays and early closes (the exchange's own
-  calendar), central-bank meetings (the bank's own calendar), and releases
-  from the statistics offices' published schedules (BEA, BLS, Eurostat).
-  Each time is printed in the source's zone and the user's, `08:30 ET
-  (15:30 Sofia)`. A week with nothing scheduled prints the heading and
-  `none`. Never an item a data vendor lists and the source does not.
-- **After this week** — the same columns, for dates after the window up
-  to and including the home central bank's next meeting, at most five
-  rows. Never filed under `This week`: a heading that says "this week"
-  over a January date is a wrong answer, not a formatting slip.
+  inside the window, of three kinds only, each from its own published
+  calendar:
+  - **Market hours** — exchange holidays and early closes (the exchange's
+    calendar).
+  - **The home central bank** — its meetings, the row dated on the
+    decision day (the bank's calendar).
+  - **Headline releases** — for a US index: GDP and Personal Income and
+    Outlays (BEA), CPI and the Employment Situation (BLS); for a European
+    index: the euro-area GDP and HICP flash estimates (Eurostat). Never a
+    regional, industry, survey or other release, however official: the
+    reader asked about the index, not the statistics calendar.
+
+  `Date` is the date alone, `2026-12-23`, or a range,
+  `2027-01-26 to 2027-01-27`; the time goes in `Event`, in the source's
+  zone and the user's: `GDP, Q3 2026 third estimate · 08:30 ET (15:30
+  Sofia)`. A week with nothing scheduled prints the heading and `none`.
+  Never an item a data vendor lists and the source does not.
+- **After this week** — the same kinds and columns, for dates after the
+  window up to and including the home central bank's next decision, at
+  most six rows. Never filed under `This week`: a heading that says "this
+  week" over a January date is a wrong answer, not a formatting slip.
 
 **What stays out.** No `Indexes`, `Sectors` or `Contribution` table (the
 question is not a move), no Levels-to-watch or support/resistance rows,
@@ -730,7 +751,8 @@ staleness flag carries the two dates that raised it.
 - [ ] Contribution printed only when the request asked what moved an index;
       `METHOD` says `Contribution: on (requested)` or `off (not requested)`
 - [ ] `RESULT` holds only Indexes, Sectors, Rates & FX and, on request,
-      Contribution — no other table
+      Contribution — no other table (a week ahead holds its own tables
+      instead, below)
 - [ ] Every index row's Instrument cell states variant and currency, or
       `variant not stated`, listed in `Not available`
 - [ ] An unlabelled level confirms a close only for the four headline
@@ -756,8 +778,11 @@ staleness flag carries the two dates that raised it.
 - [ ] Week ahead: the Answer line opens with the no-forecast clause; tables
       are Where it stands, This week and only optionally Backdrop and After
       this week; every This week date is inside the window and every After
-      this week date after it; no forecast, outlook or "historically" line
-      anywhere; `Not available` lists no untraded session
+      this week date after it; dates are dates alone, times in Event;
+      calendar rows are market hours, the central bank and headline
+      releases only; a change restated in the Answer carries `%` or `pp`;
+      no forecast, outlook or "historically" line anywhere; `Not
+      available` lists no untraded session
 - [ ] A headline index (S&P 500, Dow, Nasdaq Composite, STOXX Europe 600)
       never reads `variant not stated`
 - [ ] `Next:` is plain words: no `addends`, no section names
