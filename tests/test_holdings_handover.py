@@ -155,10 +155,18 @@ def test_the_report_names_the_file_above_next():
         "broker export\nNext:           say", 1)
     view = render.render(draft)
     lines = [ln for ln in view.splitlines() if ln.strip()]
-    i = next(k for k, ln in enumerate(lines) if ln.startswith("📎"))
-    assert lines[i] == ("📎 **Your holdings file** · holdnote-holdings-2026-12-21.csv — attach "
-                        "it next time instead of your broker export")
-    assert lines[i + 1].startswith("➡️ **Next**")
+    i = next(k for k, ln in enumerate(lines) if ln.startswith("> 📎"))
+    assert lines[i] == "> 📎 **Your holdings, saved** · `holdnote-holdings-2026-12-21.csv`  "
+    assert lines[i + 1] == "> Attach it next time instead of your broker export."
+    assert lines[i + 2].startswith("➡️ **Next**")
+
+
+def test_the_trading212_note_keeps_its_brackets():
+    lines = render._holdings_file(
+        "Holdings file: holdnote-holdings-2026-12-18.csv — attach it next time instead of "
+        "your Trading 212 export (the lazy twin still needs the export)")
+    assert lines[1] == ("> Attach it next time instead of your Trading 212 export "
+                        "(the lazy twin still needs the export).")
 
 
 def test_the_portfolio_story_names_the_file_too(tmp_path):
@@ -171,5 +179,5 @@ def test_the_portfolio_story_names_the_file_too(tmp_path):
                    "instead of your broker export\nNext:", 1)
     view = render.story(text)
     assert view is not None
-    assert "📎 **Your holdings file** · holdnote-holdings-2026-12-01.csv" in view
+    assert "> 📎 **Your holdings, saved** · `holdnote-holdings-2026-12-01.csv`" in view
     assert view.index("📎") < view.index("➡️ **Next**")
