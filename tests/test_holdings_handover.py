@@ -181,3 +181,22 @@ def test_the_portfolio_story_names_the_file_too(tmp_path):
     assert view is not None
     assert "> 🗂️ **Your holdings, saved** · `holdnote-holdings-2026-12-01.csv`" in view
     assert view.index("🗂️") < view.index("➡️ **Next**")
+
+
+def test_values_keep_their_currency_when_the_file_comes_back(tmp_path):
+    """The test run of 2026-12-21: a re-attached file lost value_ccy, so the
+    weights could not be computed and Holdnote would have asked the user
+    which currency their values were in -- the question the file exists to
+    spare them."""
+    src = ROOT / "tests" / "fixtures" / "exports" / "degiro_nl.csv"
+    given = tmp_path / "outputs"
+    first = tmp_path / "chat1" / "holdings.csv"
+    code, _ = run(str(src), "-o", str(first), "--handover", str(given), "--as-of", "2026-12-18")
+    assert code == 0
+    second = tmp_path / "chat2" / "holdings.csv"
+    code, text = run(str(given / "holdnote-holdings-2026-12-18.csv"), "-o", str(second))
+    assert code == 0, text
+    assert "(currency?)" not in text and "does not say in which currency" not in text
+    assert "every holding's value is in the export, in EUR" in text
+    strip = lambda f: [ln for ln in f.read_text().splitlines() if not ln.startswith("#")]  # noqa: E731
+    assert strip(second) == strip(first)

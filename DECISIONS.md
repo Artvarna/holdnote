@@ -1932,3 +1932,14 @@ keep ISO dates.
   gap still comes before any result (rule 9).
 - **Tests keep their teeth.** The "no figure invented or lost" checks now
   take dates out of both sides (`render.undated`) instead of being relaxed.
+
+## Test run of v3.2.0, 2026-12-21
+
+A first-time user with a DEGIRO export, then the same user in a new chat
+with only the handed-over file. The second chat lost each value's
+currency: the generic reader takes `value` but not `value_ccy`, so the
+weights stopped and Holdnote would have asked which currency the values
+were in — the question the file exists to spare them. A re-attached file
+now carries `value_ccy` across by ISIN, and a test runs the DEGIRO loop
+end to end. The unit tests had missed it because their sample file had no
+values.
