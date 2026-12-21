@@ -59,3 +59,11 @@ def test_the_year_shows_only_when_it_is_not_the_runs():
     assert render._day("2026-12-23") == "Wed 23 Dec"
     assert render._day("2027-01-01") == "Fri 1 Jan 2027"
     assert render._day("2026-12-23", year=True) == "Wed 23 Dec 2026"
+
+
+def test_the_week_ahead_backdrop_reads_its_date_as_a_day():
+    draft = (ROOT / "tests" / "fixtures" / "week-ahead-sp500.md").read_text(encoding="utf-8")
+    view = render.render(draft)
+    assert "| Federal Reserve FOMC statement |" in view
+    assert "| Wed 9 Dec | Federal Reserve FOMC statement |" in view
+    assert "2026-12-09" not in view
