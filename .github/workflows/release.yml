@@ -71,8 +71,15 @@ jobs:
           if [ -n "${RELEASE_EXISTS:-}" ]; then
             gh release upload "$VERSION" dist/holdnote.zip --repo "$GITHUB_REPOSITORY"
           else
+            # Notes written for the release (docs/releases/<version>.md) win
+            # over GitHub's commit list, which reads like a changelog for us.
+            if [ -f "docs/releases/$VERSION.md" ]; then
+              notes=(--notes-file "docs/releases/$VERSION.md")
+            else
+              notes=(--generate-notes)
+            fi
             gh release create "$VERSION" dist/holdnote.zip \
-              --target "$RELEASE_SHA" --title "Holdnote $VERSION" --generate-notes
+              --target "$RELEASE_SHA" --title "Holdnote $VERSION" "${notes[@]}"
           fi
 
       # The Claude directory follows the `directory` branch: the plugin folder

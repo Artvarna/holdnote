@@ -1901,3 +1901,14 @@ holdings are read (not on every answer, not only on request).
   sync writes none.
 - **Not a replacement for `me/`.** Users with a saved folder or repo still
   get it updated; the handed-over file is what works with neither.
+
+## Finishing touches for v3.2.0, 2026-12-21
+
+- **Release notes in the project's voice.** The Release workflow uses
+  `docs/releases/<version>.md` when it exists, instead of GitHub's list of
+  merged pull requests, which reads like an internal changelog. v3.2.0's
+  notes open with the new Agensi hook line.
+- **The demo tells a first-time user about the holdings file** on its
+  `Next:` line, at the moment they're deciding whether to attach an export.
+- **README and the directory edition's README** list Week ahead, and the
+  README's "What do I own?" row names the file they get back.
