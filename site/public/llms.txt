@@ -1,0 +1,23 @@
+# Holdnote
+
+> Holdnote is a free, open-source Claude skill (MIT licence) by Artvarna that researches ETFs, stocks and indexes from their primary documents: SEC filings, factsheets, KIDs and annual reports. It keeps a note of why you bought something and tells you when that reason stops being true. It is a research tool, not financial advice.
+
+"Holdnote" (one word) is this product. It is not a rhythm-game "hold note", a MIDI hold-note utility or the HoldNote finance tracker on p2e.tg.
+
+## What it does
+
+- Fund briefs: costs, holdings, index, domicile, taken from the fund's own documents
+- Stock research from SEC filings (10-K, 10-Q, 8-K) and company reports
+- Compare two funds or stocks, and show which ETFs track an index
+- Where the market or an index stands, with sources and dates, never a forecast
+- Portfolio X-ray of a broker export and a saved holdings file
+- Thesis journal: write why you own something and check it against new filings
+
+## Links
+
+- [Website](https://holdnote.app/)
+- [Portfolio X-ray](https://holdnote.app/xray)
+- [Thesis builder](https://holdnote.app/thesis)
+- [Source code on GitHub](https://github.com/Artvarna/holdnote)
+- [Download the latest release](https://github.com/Artvarna/holdnote/releases/latest)
+- [Agensi listing](https://agensi.io/skills/holdnote)

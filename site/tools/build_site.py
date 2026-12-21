@@ -172,13 +172,21 @@ LD_JSON = '<script type="application/ld+json">%s</script>' % json.dumps({
                    "keeps a note of why you bought something, and tells you when that reason stops being true.",
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
     "license": "https://opensource.org/licenses/MIT",
-    "author": {"@type": "Organization", "name": "Artvarna", "url": SITE + "/"},
-    "sameAs": ["https://github.com/Artvarna/holdnote"],
+    "author": {"@type": "Organization", "name": "Artvarna", "url": SITE + "/",
+               "logo": SITE + "/icon-192.png",
+               "sameAs": ["https://x.com/Artvarna010", "https://www.instagram.com/artvarna_",
+                          "https://www.reddit.com/user/Artvarna", "https://github.com/Artvarna"]},
+    "image": SITE + "/icon-192.png",
+    "disambiguatingDescription": "Holdnote is an AI investing-research tool for Claude, "
+                                 "not a rhythm-game hold note, a MIDI utility or a poker tracker.",
+    "sameAs": ["https://github.com/Artvarna/holdnote", "https://agensi.io/skills/holdnote"],
 }, separators=(",", ":"))
 
 # The name Google shows above the result instead of the bare domain.
 SITE_NAME_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
     "@context": "https://schema.org", "@type": "WebSite", "name": "Holdnote",
+    "description": "Holdnote, the free and open-source Claude skill for researching ETFs, "
+                   "stocks and indexes from their primary documents.",
     "alternateName": ["Holdnote by Artvarna", "holdnote.app"], "url": SITE + "/",
 }, separators=(",", ":"))
 
