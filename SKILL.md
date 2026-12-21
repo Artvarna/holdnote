@@ -69,9 +69,11 @@ device tools. Any-broker files are copied into the workspace and the
 skill's `scripts/` run there; a Trading 212 sync runs where its exports are.
 
 **No files yet** is never a gate. Briefs run; an attached export gives the
-portfolio view in the same reply. Without one, portfolio, thesis and What
+portfolio view in the same reply, and hands back
+`holdnote-holdings-<date>.csv` so next time they attach that instead
+(`references/any-broker.md` → Hand it over). Without one, portfolio, thesis and What
 changed tables print `Not available — no Holdnote files (attach your broker
-export, or say "set up Holdnote")` and `METHOD` offers setup on `Next:`.
+export or your holdnote-holdings file, or say "set up Holdnote")` and `METHOD` offers setup on `Next:`.
 Setup is `references/setup.md`; the no-setup demo is `references/demo.md`.
 
 **Writing** to `me/` (a thesis, a logged run, a sync, a profile change)
@@ -97,7 +99,7 @@ printed so nothing is lost.
 | "Why did I buy this", writing, saving or checking a thesis (also one pasted, attached or from the holdnote.app Thesis builder) | `references/thesis-journal.md` |
 | "Did my trades beat the S&P 500?", "me vs my lazy twin", "how good are my picks?" | `references/decision-mirror.md` — dated trades only, never a snapshot |
 | "Watch AAPL", "tell me if VUSA's fee goes up", "check my tripwires", the weekly brief's last step | `references/thesis-watchdog.md` — never a price alert |
-| Holdings from **any broker other than Trading 212** — export, screenshot or typed list — attached or pasted, **whatever the question**; "update my holdings" | `references/any-broker.md`, then the route the question needs |
+| Holdings from **any broker other than Trading 212** — export, screenshot or typed list — attached or pasted, **whatever the question**; "update my holdings"; or the `holdnote-holdings-<date>.csv` Holdnote gave them before | `references/any-broker.md`, then the route the question needs — reading holdings always hands the file back (Hand it over) |
 | A **Trading 212 export** attached or path given, **whatever the question**; "update my portfolio" | `references/portfolio-sync.md`, then the route the question needs |
 | Logging a run, or "what did the last run print" | `references/run-journal.md` |
 | "Set up Holdnote", "save my portfolio", "change my settings" | `references/setup.md` |

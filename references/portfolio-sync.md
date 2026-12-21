@@ -60,7 +60,8 @@ arithmetic by hand or edit a figure it printed.
 
 ```
 python3 <skill>/scripts/t212_holdings.py --data-dir <folder of exports> \
-    --pies me/pies.md --ownership me/ownership.md -o draft.txt [--proof]
+    --pies me/pies.md --ownership me/ownership.md -o draft.txt [--proof] \
+    --holdings-csv <out dir>/holdnote-holdings-<last trade date>.csv
 ```
 
 - `<skill>` is the folder this skill's `SKILL.md` is in. An attached export
@@ -74,6 +75,18 @@ python3 <skill>/scripts/t212_holdings.py --data-dir <folder of exports> \
   states the date their transactions start, `--cutoff YYYY-MM-DD` runs it
   without an ownership file.
 - Weights are on cost basis; market weights only in Mode M (Step 4b).
+- **Hand it over.** A completed run also wrote the user's holdings as
+  Holdnote's broker-neutral file (`--holdings-csv`): only what is theirs —
+  quantities from `OWN_FROM` on, FIFO where a position spans it — each pie
+  as its group, and each target as the pie's share × its target in the
+  pie. Send it as `references/any-broker.md` → Hand it over says, with the
+  same `Holdings file:` line on `METHOD`. Next time they can attach that
+  file instead of the export. It answers the portfolio view (Allocation,
+  Look-through, Stocks); the Decision Mirror still needs the dated trades
+  of the export itself, so say so in the `METHOD` line:
+  `Holdings file: holdnote-holdings-2026-12-18.csv — attach it next time
+  instead of your Trading 212 export (the lazy twin still needs the
+  export)`. A halted run writes none.
 
 The engine's rules — export schema, FX direction, row kinds, lots, cash
 consumption, the indeterminate class, cost-basis weights, Step 5's

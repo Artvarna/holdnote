@@ -24,6 +24,9 @@ Whichever is easiest for them — never insist on one:
    broker's own help pages.
 2. **A screenshot** of the holdings screen.
 3. **A typed list** — `VWCE 12, AAPL 3.5`.
+4. **The holdings file Holdnote gave them last time** —
+   `holdnote-holdings-<date>.csv` (Hand it over, below). The fastest of all:
+   no columns to find, nothing to confirm.
 
 Several files at once are fine (two brokers, two accounts): the importer sums
 them by ISIN.
@@ -40,8 +43,10 @@ them by ISIN.
    **A quantity is never derived from value ÷ price.**
 2. **Import.**
    ```
-   python3 <skill>/scripts/import_holdings.py <file> [<file> ...] -o <holdings.csv>
+   python3 <skill>/scripts/import_holdings.py <file> [<file> ...] -o <holdings.csv> --handover <out dir>
    ```
+   `--handover` also writes `holdnote-holdings-<as_of>.csv` into that
+   folder: the file Step 7 hands over.
    `-o` is the user's saved `me/holdings.csv` when one exists (copy it into
    the workspace first), so a re-import keeps their kinds, groups and
    targets; otherwise `me/holdings.csv` in the workspace.
@@ -63,7 +68,10 @@ them by ISIN.
    goes to Portfolio sync; a history with splits or transfers needs a
    positions export instead, as the message says.
 5. **Exit 0 — confirm.** Show the script's table as it printed it, then one
-   `AskUserQuestion`: `Looks right` · `Fix something`. Every `(guessed)` kind
+   `AskUserQuestion`: `Looks right` · `Fix something`. Skip this step when
+   the script prints `Holdnote holdings file: already checked`: the user
+   re-attached the file Holdnote gave them, which was confirmed when it was
+   made. Every `(guessed)` kind
    and any `Check:` line is named in the question. A `Check:` line about a
    quantity like `1.250` means the export does not say whether that is one
    and a quarter or twelve hundred and fifty: ask which, in those words. A
@@ -74,9 +82,26 @@ them by ISIN.
    per group); write them into `target_pct` (and `group`). Targets are
    theirs: never propose one, a split or a fund. No targets is a complete
    answer; the Allocation table then prints `-` in Target and Diff.
-7. **Save** where the user keeps their files, when they asked for it or at
-   setup (`SKILL.md` → Writing). With nowhere to save, send `holdings.csv`
-   with `SendUserFile` and say they can attach it next time.
+7. **Hand it over — every time holdings are read.** Whenever this module
+   read an export, a screenshot or a typed list, or the user fixed a row or
+   set targets, send `holdnote-holdings-<as_of>.csv` (the `--handover`
+   copy) as a file the user can download: `SendUserFile`, or the outputs
+   folder where that is how files reach the user, or, where no file can be
+   sent, the file's text in one code block. No question first: it is
+   theirs, and it is what saves them digging out an export next time. Do
+   not send one when nothing changed — the user re-attached the file
+   unchanged.
+   `METHOD` carries one line, which the report prints above `Next:`:
+   ```
+   Holdings file: holdnote-holdings-2026-12-21.csv — attach it next time instead of your broker export
+   ```
+   The file is the confirmed import, unchanged: the same rows, `as_of` and
+   `source` as `holdings.csv`. It holds quantities and the user's own
+   choices only — no account number, name or cash balance, which the
+   importer never reads.
+8. **Save** where the user keeps their files, when they asked for it or at
+   setup (`SKILL.md` → Writing), as well — the handed-over file is not a
+   substitute for their `me/` folder, it is what works when there is none.
 
 ## The file
 

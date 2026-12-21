@@ -1870,3 +1870,32 @@ rough edges, and the owner asked for an audit so the skill works perfectly.
   renderer, now says how to print a week ahead. Unused imports removed.
   Every referenced file and section exists; the suite passes at dates up to
   2028; the demo draft passes the checker.
+
+## Hand it over: a holdings file every time holdings are read, 2026-12-21
+
+**DECIDED 2026-12-21.** The one thing that kept the owner on Trading 212's AI
+was digging out a broker export for every chat. He chose: when Holdnote reads
+someone's holdings, it gives back a file to re-attach next time, every time
+holdings are read (not on every answer, not only on request).
+
+- **The file** is `holdnote-holdings-<as_of>.csv`, Holdnote's own
+  `holdings.csv` unchanged: quantities, kinds, groups, targets, `as_of` and
+  `source`. No account number, name or cash balance — the importer never
+  reads them. Dated so the newest is obvious; letters, digits and dashes so
+  any app saves it intact.
+- **When.** After any import of an export, a screenshot or a typed list, or
+  a fix or new targets; not when the user re-attached the file unchanged.
+  Sent with no question: it is theirs. `METHOD` carries `Holdings file:`,
+  and the report prints it above `Next:` in both the table and story views.
+- **Coming back.** A re-attached file is recognised by its header, needs no
+  confirmation question (it was confirmed when it was made), and keeps its
+  original `source` line: a first build wrote the file's own name there,
+  losing where the rows came from.
+- **Trading 212.** `t212_holdings.py --holdings-csv` writes the same file
+  from a sync, with only the user's shares (from `OWN_FROM`, FIFO where a
+  position spans it), each pie as its group and each target as pie share ×
+  target in pie. It answers the portfolio view; the Decision Mirror still
+  needs the export's dated trades, and the `METHOD` line says so. A halted
+  sync writes none.
+- **Not a replacement for `me/`.** Users with a saved folder or repo still
+  get it updated; the handed-over file is what works with neither.
