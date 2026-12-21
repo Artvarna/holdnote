@@ -14,12 +14,12 @@ RESULT
 Mode: Stock brief
 TL;DR              three lines at most, facts only, no table
 Buffett scorecard  always, first table
-[Name] lens        one table per extra lens asked for, in the order asked
+<Name> lens        one table per extra lens asked for, in the order asked
 Key numbers        one compact table
 What changed       against the last logged run of the same instrument
 Red flags          filing risks new since the prior filing + thesis checks
 Buffett notes      only when a trigger fires (references/buffett.md)
-[detail tables]    only when asked for
+<detail tables>    only when asked for
 ```
 
 **TL;DR.** Up to three lines between the Mode line and the first table,
@@ -31,7 +31,7 @@ Changed:   diluted EPS 6.08 → 6.75 (+11.0%) since 2026-09-27
 Red flags: 2 new filing risks · thesis criteria 0 of 3 reached
 ```
 
-`Changed:` prints `nothing since [date]` when nothing moved (rule 10) and
+`Changed:` prints `nothing since <date>` when nothing moved (rule 10) and
 `no earlier run logged` when there is no run to compare. Every figure on
 these lines is printed again in a table below; a TL;DR line never carries a
 number the tables do not, and never an adjective of judgement. It is a
@@ -71,9 +71,9 @@ logged run that did. Columns:
 
 | Metric | Last run (date) | Now | Change |
 
-Nothing moved: one row, `No change since [date]`. No earlier run: one row,
+Nothing moved: one row, `No change since <date>`. No earlier run: one row,
 `No earlier run logged`. No access to `log/`: one row, `Not available —
-[reason]`. The table is never dropped.
+<reason>`. The table is never dropped.
 
 **Red flags.** Two kinds of row, both sourced, neither invented, neither
 ranked:

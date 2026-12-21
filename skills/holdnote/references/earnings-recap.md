@@ -142,7 +142,7 @@ Results (Q3 FY2026 vs Q2 FY2026 and Q3 FY2025, reported, USD millions except per
   no gross profit (a bank, an insurer) prints `Not available — not
   reported by the company` in that row, never a reconstruction.
 - **Reported figures** (GAAP or IFRS, rule 3). Where the release presents
-  adjusted figures, a row may follow the eight, named `[metric] (non-GAAP,
+  adjusted figures, a row may follow the eight, named `<metric> (non-GAAP,
   company-adjusted)`, with the company's own reconciliation in `SOURCES`.
   An adjusted figure never replaces a reported one.
 - **Changes.** `QoQ` and `YoY` are signed: a percentage change of an amount
@@ -177,7 +177,7 @@ Segments (Q3 FY2026 vs Q3 FY2025, revenue, USD millions)
 ```
 
 - Revenue by segment; operating income by segment as a second block of rows
-  `[segment] operating income` where the release reports it.
+  `<segment> operating income` where the release reports it.
 - **A company with one reportable segment** that breaks its revenue down
   another way in the release — by region, as Netflix does — prints that
   breakdown instead, and the heading says so: `Segments (regions, as the

@@ -41,8 +41,9 @@ when the user asks, and say so in one line.
 | Why a named stock or ETF moved — "why did NVDA drop today" | `references/price-move.md` — one instrument |
 | How a company's latest quarter went — "how did TSLA's earnings go" | `references/earnings-recap.md` — one company |
 | Two named funds or two named stocks — "VWCE vs IWDA", "AAPL or MSFT?" | `references/head-to-head.md` — exactly two of one kind, in the order named, no winner. In this edition a fund pair's holdings-overlap rows print `Not available — needs the full edition` |
-| Every fund tracking one index — "which ETFs track MSCI World?" | Not in this edition (below): offer a quick brief of any fund the user names |
+| Every fund tracking one index — "which ETFs track MSCI World?" | `references/fund-finder.md` and `references/fund-documents.md` — rows by issuer A–Z, never by a figure |
 | Where the market, an index or a sector stands | `references/market-context.md` → Market-wide mode |
+| What to expect next — "what can I expect next week from the S&P 500" | `references/market-context.md` → Week ahead (never a forecast) |
 | Policy rates, inflation, earnings dates | `references/market-context.md` |
 | "Why did I buy this", writing, saving or checking a thesis | `references/thesis-journal.md` |
 | "Should I buy X", "checklist for X" | `references/checklist.md` with that brief — one instrument; two named is a Head-to-head |
@@ -60,15 +61,14 @@ profile names another investor or formula.
 
 **Not in this edition.** The portfolio X-ray, overlap and look-through
 across holdings, reading a broker export or screenshot, the Trading 212
-sync, the fund finder ("which ETFs track an index?"), the Decision
-Mirror ("me vs my lazy twin"), Thesis Watchdog
+sync, the Decision Mirror ("me vs my lazy twin"), Thesis Watchdog
 tripwires, share cards and the run journal all need scripts. For any of
 them, say in one line that they come with the full edition of Holdnote,
 free at https://github.com/Artvarna/holdnote, and offer what this edition
 can do instead (a brief of each named holding, or saving a thesis). Never
 attempt them by hand.
 The references name some of their files (`portfolio-view.md`,
-`any-broker.md`, `portfolio-sync.md`, `run-journal.md`, `fund-finder.md`,
+`any-broker.md`, `portfolio-sync.md`, `run-journal.md`,
 `thesis-watchdog.md`): those are full-edition only, so never look for them.
 
 ## Output

@@ -11,6 +11,8 @@ Read the filing, not the feed.
 
 - **Fund and stock briefs** with a Buffett-style scorecard, every figure
   sourced and dated. Say "quick brief on VWCE" for the short version.
+- **Fund finder**: every UCITS ETF tracking an index, listed A–Z, never
+  ranked
 - **Head-to-head** comparisons of two funds or two stocks, with no winner
   picked for you
 - **Why did it move** and **earnings recaps**, with every reason attributed

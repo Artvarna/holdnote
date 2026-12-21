@@ -107,7 +107,7 @@ Buffett scorecard
 ```
 
 - Each instrument cell is its result — `Met`, `Not met` or `Not
-  available` — then its value in brackets; `Not available — [reason]` where
+  available` — then its value in brackets; `Not available — <reason>` where
   the value could not be fetched. Nothing else.
 - Checks, metrics and thresholds are the scorecard file's, unchanged. The
   threshold prints once because it is the same test for both.

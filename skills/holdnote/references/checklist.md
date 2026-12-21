@@ -75,7 +75,7 @@ From the portfolio's Mode C look-through, on today's market weights:
 | Thesis on file | [file name and date, or `none`] |
 
 Without portfolio access (no vault, no computer for market weights), the
-table carries one row: `Not available — [reason]`. Holdnote never
+table carries one row: `Not available — <reason>`. Holdnote never
 calculates a position size to buy, and never says how the weights *would*
 change by a stated amount: that is a proposal, and proposals are the user's.
 
