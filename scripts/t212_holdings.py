@@ -2590,6 +2590,14 @@ def main(argv: list[str] | None = None) -> int:
         "prints it); the checks run either way",
     )
     parser.add_argument(
+        "--holdings-csv",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="also write the user's holdings as Holdnote's broker-neutral "
+        "holdings.csv here (references/portfolio-sync.md -> Hand it over)",
+    )
+    parser.add_argument(
         "-o",
         "--out",
         type=Path,
@@ -2621,7 +2629,52 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {args.out}")
     else:
         print(report)
+    if args.holdings_csv:
+        n = export_holdings(state, args.holdings_csv)
+        print(f"wrote {args.holdings_csv} ({n} holdings)")
     return 0
+
+
+def export_holdings(state: RunState, path: Path) -> int:
+    """The user's holdings as Holdnote's holdings.csv (any-broker.md -> The file).
+
+    Only what the report weighs as the user's: each position's effective
+    quantity (rows from the ownership cutoff on, FIFO-split where a position
+    spans it), so the file never claims shares the account holder owns. The
+    pie is the group; target_pct is the pie's share x the holding's target in
+    the pie. kind is the pie's evidence where the name says fund, else the
+    importer's guess -- the same rule a new import uses.
+    """
+    here = str(Path(__file__).resolve().parent)  # python -I leaves the script's folder out
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from import_holdings import Holding, guess_kind, write_holdings
+
+    pies = state.pies
+    rows = []
+    for isin in sorted(state.positions):
+        pos = state.positions[isin]
+        attribution = state.attributions.get(isin) if state.attributions else None
+        qty = effective_quantity(pos, state.states[isin], attribution)
+        if qty is None or qty <= 0:
+            continue
+        pie = pies.pie_of(isin) if pies else None
+        held = pies.holding(isin) if pies else None
+        ticker = held.ticker if held and held.ticker else pos.ticker
+        name = held.name if held and held.name else pos.name
+        target = None
+        if pie and held and pie in pies.shares:
+            target = (pies.shares[pie] * held.target_in_pie / 100).quantize(Decimal("0.01"))
+        rows.append(Holding(isin=isin, ticker=ticker, name=name,
+                            kind=guess_kind(name, ticker, isin), quantity=qty,
+                            group=pie or "Portfolio", target=target))
+    last = max((tx.time for tx in state.ledger.txs), default=None)
+    as_of = last.date() if last else date.today()
+    cutoff = state.ownership.cutoff if state.ownership else None
+    source = "Trading 212 history export" + (
+        f" (yours from {cutoff.isoformat()}, FIFO)" if cutoff else "")
+    write_holdings(path, rows, as_of, source)
+    return len(rows)
 
 
 if __name__ == "__main__":

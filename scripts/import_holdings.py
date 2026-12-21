@@ -754,6 +754,13 @@ def _fmt(value: Decimal) -> str:
     return text
 
 
+def handover_name(as_of: date) -> str:
+    """The name of the file handed to the user to re-attach next time
+    (references/any-broker.md -> Hand it over): letters, digits and dashes
+    only, dated so the newest is easy to pick."""
+    return f"holdnote-holdings-{as_of.isoformat()}.csv"
+
+
 def write_holdings(path: Path, holdings: list[Holding], as_of: date, source: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     buf = io.StringIO()
@@ -900,6 +907,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="the currency of a value column that does not state one, as the "
                          "user confirms it (EUR, USD, ...)")
     ap.add_argument("--dry-run", action="store_true", help="print, do not write")
+    ap.add_argument("--handover", type=Path, default=None, metavar="DIR",
+                    help="also copy the written file into DIR as "
+                         "holdnote-holdings-<as_of>.csv, the file the user re-attaches next time")
     args = ap.parse_args(argv)
 
     overrides = _pairs(args.map, "--map")
@@ -936,10 +946,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Import: Not available - {exc}")
         return 1
 
+    if own is not None and len(args.files) == 1:
+        print("Holdnote holdings file: already checked when it was made; use it as it is "
+              "(no confirmation question)")
     dates = [d for i in infos for d in i["dates"]]
     as_of = (args.as_of or (_last_date(dates) if dates else None)
              or (own.as_of if own else None) or date.today())
     source = "; ".join(f"{i['label']} ({i['mode']})" for i in infos)
+    if own is not None and len(args.files) == 1 and own.source:
+        source = own.source  # a re-attached Holdnote file keeps where its rows came from
     for i in infos:
         cols = ", ".join(f'{f} from "{h}"' for f, h in i["came_from"].items()
                          if f in ("isin", "ticker", "name", "quantity", "value", "type"))
@@ -988,6 +1003,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         write_holdings(args.out, holdings, as_of, source)
         print(f"Wrote {args.out.as_posix()} ({len(holdings)} holdings, as of {as_of})")
+        if args.handover:
+            args.handover.mkdir(parents=True, exist_ok=True)
+            given = args.handover / handover_name(as_of)
+            given.write_text(args.out.read_text(encoding="utf-8"), encoding="utf-8")
+            print(f"Hand over: {given.as_posix()} (send it to the user to attach next time)")
     return 0
 
 

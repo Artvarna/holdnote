@@ -582,6 +582,13 @@ def _next(method: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+def _holdings_file(method: str) -> str:
+    """The handed-over holdings file (references/any-broker.md -> Hand it
+    over): `📎 **Your holdings file** · holdnote-holdings-2026-12-21.csv — ...`."""
+    m = re.search(r"^\s*Holdings file:\s*(.+)$", method, re.MULTILINE)
+    return f"📎 **Your holdings file** · {m.group(1).strip()}" if m else ""
+
+
 def _footer(sections: dict[str, str]) -> str:
     build = re.search(r"^\s*Build:\s*(.+)$", sections.get("METHOD", ""), re.MULTILINE)
     body = [ln.strip() for ln in sections.get("SOURCES", "").splitlines() if ln.strip()]
@@ -648,7 +655,7 @@ FIGURE = re.compile(
     r"(?:–\d+(?:\.\d+)?)?"  # a range, 15.2–24.0%, stays one figure
     r"(?:%|pp|bn\b|m\b|x\b)?"
     r"(?![\w`%*]|[.,/]\d|-\d)")  # a full stop or comma after a figure is fine
-PLAIN_LINES = ("#", "➡️", "🔖", "---", "| ---")
+PLAIN_LINES = ("#", "➡️", "📎", "🔖", "---", "| ---")
 # A table cell that is only a whole number (300, -40), but not a lone year
 WHOLE = re.compile(r"(?!(?:19|20)\d\d$)[−+\-]?\d+")
 # Table columns whose signed numbers are changes, so they get an arrow
@@ -767,6 +774,9 @@ def render(text: str, cards: bool = True, summary: bool = False) -> str:
         out += ["", "### ⚠️ Check first", ""] + [f"- {w}" for w in warnings]
     if mode.split(" + ")[0] in NO_PICK_MODES:
         out += ["", "🤝 **No pick** — your call"]
+    held = _holdings_file(sections.get("METHOD", ""))
+    if held:
+        out += ["", held]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]
@@ -981,6 +991,9 @@ def story(text: str) -> str | None:
         sections_out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "")
                                 for i, w in enumerate(warnings)]
     sections_out += ["", f"*{_count(len(t), 'table').capitalize()} behind this · say **\"show the tables\"***"]
+    held = _holdings_file(sections.get("METHOD", ""))
+    if held:
+        sections_out += ["", held]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         sections_out += ["", f"➡️ **Next** · {nxt}"]
