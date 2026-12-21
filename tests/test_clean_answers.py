@@ -67,3 +67,32 @@ def test_the_week_ahead_backdrop_reads_its_date_as_a_day():
     assert "| Federal Reserve FOMC statement |" in view
     assert "| Wed 9 Dec | Federal Reserve FOMC statement |" in view
     assert "2026-12-09" not in view
+
+
+# --- a portfolio answer without look-through (test run of 2026-12-21) -------
+
+EXPORT_ANSWER = (ROOT / "tests" / "fixtures" / "portfolio-from-export.md").read_text(encoding="utf-8")
+
+
+def test_a_plain_portfolio_answer_opens_with_its_answer():
+    view = render.report(EXPORT_ANSWER)
+    first = next(ln for ln in view.splitlines() if ln.startswith("> 💼"))
+    assert render.plain(first) == ("> 💼 Your €6,968.89 is in three holdings: EIMI 19.58% · "
+                                   "VWCE 64.87% · APPLE INC. - COMMON ST 15.55% · *as of Fri 18 Dec*")
+    assert view.index("> 💼") < view.index("### ⚖️ Allocation")
+
+
+def test_the_summary_drops_empty_columns_and_a_lone_group():
+    view = render.report(EXPORT_ANSWER)
+    assert "| Ticker | Quantity | Value (EUR) | Weight (market) |" in view
+    full = render.report(EXPORT_ANSWER, tables=True)
+    assert "| Group | Ticker | Quantity | Close | Value (EUR) | Weight (market) | Target | Diff (pp) |" in full
+
+
+def test_the_exports_own_values_are_not_a_warning():
+    assert "Check first" not in render.report(EXPORT_ANSWER)
+
+
+def test_two_groups_keep_the_group_column():
+    two = EXPORT_ANSWER.replace("| Portfolio | APPLE", "| Stocks | APPLE")
+    assert "| Group | Ticker |" in render.report(two)

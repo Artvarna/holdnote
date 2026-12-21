@@ -317,6 +317,27 @@ def _weekday(cell: str) -> str:
     return " – ".join(one(p) for p in parts)
 
 
+def _compact(lines: list[str]) -> list[str]:
+    """A table without the columns that say nothing: every cell empty or a
+    dash, or a Group column with one group. Summary view only; "show the
+    tables" prints every column (2026-12-21)."""
+    rows = [_cells(ln) for ln in lines]
+    header, body = rows[0], [r for r in rows[1:] if not set("".join(r)) <= set("-: ")]
+    keep = []
+    for i, h in enumerate(header):
+        cells = [r[i] if i < len(r) else "" for r in body]
+        named = [c for r, c in zip(body, cells) if not any(x.lower() == "total" for x in r)]
+        if all(c in ("", "-", "—") for c in cells):
+            continue
+        if h == "Group" and len({c for c in named if c}) <= 1:
+            continue
+        keep.append(i)
+    if len(keep) == len(header):
+        return lines
+    pick = lambda r: [r[i] if i < len(r) else "" for i in keep]  # noqa: E731
+    return [_row(pick(header)), _row(["---"] * len(keep))] + [_row(pick(r)) for r in body]
+
+
 AS_OF_TABLES = {"Indexes", "Sectors", "Rates & FX", "Performance", "Move", "Backdrop"}
 _AS_OF_CELL = re.compile(r"\|\s*(\d{4}-\d{2}-\d{2})\s*(?:\(([^()|]+)\))?\s*(?=\|)")
 
@@ -588,6 +609,8 @@ def _result(result: str, cards: bool = True, finder: bool = False,
                 out += _as_list(name, block)
             elif name == "Where it stands":
                 out += _table([_short_dates(b) for b in block])
+            elif name == "Allocation" and cards:
+                out += _table(_compact(block))
             elif name in AS_OF_TABLES:
                 out += _table([_as_of_cells(b) for b in block])
             else:
@@ -619,7 +642,8 @@ def _warnings(method: str) -> list[str]:
         value = line.split(":", 1)[1].strip().lower() if ":" in line else ""
         if value in ("none", "none.", "-", "—"):
             continue  # "Conflict: none" is the absence of a warning, not one
-        single = label == "Confirmation" and ("one source" in lower or "single source" in lower)
+        single = (label == "Confirmation" and ("one source" in lower or "single source" in lower)
+                  and "not needed" not in lower)
         if label in WARNING_LABELS or single or (label == "Self-check" and "not run" in lower) \
                 or ("stale" in lower and label not in ("Build", "Tables")):
             label, _, value = line.partition(":")
@@ -688,11 +712,45 @@ def _market_lede(sections: dict[str, str]) -> str:
     return "> 🌐 " + " · ".join(bits) + tail
 
 
+def _portfolio_lede(sections: dict[str, str], mode: str) -> str:
+    """A portfolio answer's first line when there is no story to tell (no
+    look-through ran), restated from the Allocation table in its own order:
+    `> 💼 Your €6,968.89 is in 3 holdings: EIMI 19.58% · VWCE 64.87% · ...`."""
+    result = sections.get("RESULT", "")
+    tables = contract.result_tables(result)
+    name = next((k for k in tables if k.split(" (")[0] == "Allocation"), None)
+    if not name:
+        return ""
+    header = contract._table_header(result, name)
+    if "Ticker" not in header or "Weight (market)" not in header:
+        return ""
+    ti, wi = header.index("Ticker"), header.index("Weight (market)")
+    vi = next((i for i, h in enumerate(header) if h.startswith("Value (")), None)
+    rows = [r for r in tables[name] if len(r) > max(ti, wi)]
+    held = [r for r in rows if r[ti].lower() != "total" and r[wi] not in ("", "-", "—")]
+    total = next((r for r in rows if r[ti].lower() == "total"), None)
+    if not held:
+        return ""
+    who = "This portfolio" if mode.startswith("Demo") else "Your portfolio"
+    money = ""
+    if vi is not None and total and total[vi] not in ("", "-", "—"):
+        ccy = header[vi][len("Value ("):-1]
+        money = _money(total[vi], ccy)
+        who = ("This portfolio's " if mode.startswith("Demo") else "Your ") + money
+    count = _count(len(held), "holding")
+    weights = " · ".join(f"{r[ti]} {r[wi]}%" for r in held)
+    asof = re.search(r"as of (\d{4}-\d{2}-\d{2})", name)
+    tail = f" · *as of {_day(asof.group(1))}*" if asof else ""
+    return f"> 💼 {who} is in {count}: {weights}{tail}"
+
+
 def _lede(sections: dict[str, str], mode: str) -> str:
     """A Price move's answer in one line, restated from its Move table and
     Latest period: **NVDA -6.61%** · S&P 500 -1.95% · the two closes."""
     if mode.split(" + ")[0] == "Market-wide":
         return _market_lede(sections)
+    if "Portfolio (Mode C)" in mode.split(" + "):
+        return _portfolio_lede(sections, mode)
     if mode.split(" + ")[0] != "Price move":
         return ""
     result = sections.get("RESULT", "")

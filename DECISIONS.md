@@ -1943,3 +1943,19 @@ were in — the question the file exists to spare them. A re-attached file
 now carries `value_ccy` across by ISIN, and a test runs the DEGIRO loop
 end to end. The unit tests had missed it because their sample file had no
 values.
+
+## A plain portfolio answer, 2026-12-21
+
+Seen in the v3.2.0 test run: "what do I own?" with only an export (no
+look-through) opened straight into an eight-column table, three columns of
+dashes and "Portfolio" on every row, with a ⚠️ for the export being one
+source.
+
+- **An answer line** restated from the Allocation table, in its own order:
+  `Your €6,968.89 is in three holdings: EIMI 19.58% · VWCE 64.87% · …`.
+  The story still takes over whenever look-through ran.
+- **The summary drops columns that say nothing** — every cell a dash, or a
+  Group column with one group. "Show the tables" prints every column.
+- **The export's own values are not a warning.** `Confirmation: not needed
+  — the export's own values` (portfolio-view.md); one source is a problem
+  for a fetched close, not for the user's own statement of what they hold.
