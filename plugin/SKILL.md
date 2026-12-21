@@ -89,7 +89,9 @@ output.
    answer the question, every warning `METHOD` must surface, a line saying
    how many more tables there are, and a footer with the build, the
    one-line sources summary and the disclaimer. Every figure in bold; ▲ and
-   ▼ for direction only. A week ahead's calendar prints as a list led by
+   ▼ for direction only. Dates read `Fri 25 Sep` (the year only when it is
+   not this year); a gaps line goes under the answer, above the tables.
+   A week ahead's calendar prints as a list led by
    the weekday: `Wed 23 Dec · GDP, Q3 2026 third estimate · 08:30 ET`.
    Before the report, exactly one plain sentence, never a route or mode
    name; nothing after the footer.

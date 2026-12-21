@@ -310,16 +310,16 @@ def test_the_users_position_never_enters():
 def test_renders_with_its_answer_first_and_reasons_as_a_list():
     out = view.render(stock())
     lines = out.splitlines()
-    assert lines[0] == "🧭 **HOLDNOTE** · Why it moved · 2026-10-21 · USD"
+    assert lines[0] == "🧭 **HOLDNOTE** · Why it moved · Wed 21 Oct 2026 · USD"
     assert lines[1] == "## AAA · Company A Inc."
     assert lines[3] == ("**AAA −4.31%** · S&P 500 −0.85% · "
-                        "2026-10-16 close to 2026-10-20 close")
+                        "Fri 16 Oct close to Tue 20 Oct close")
     assert render._section("Reported reasons") in out
     assert "*As published by the named sources — not Holdnote's view*" in out
     # sentences read as a list on a phone; every cell is kept
-    assert ("- **Reuters** · 2026-10-17 — Reports shares fell after the revenue outlook "
+    assert ("- **Reuters** · Sat 17 Oct — Reports shares fell after the revenue outlook "
             "came in below analyst estimates · *✅ Matches primary source*") in out
-    assert ("- **2026-10-17** — Results release: Company A Reports Third Quarter Results"
+    assert ("- **Sat 17 Oct** — Results release: Company A Reports Third Quarter Results"
             " · *Company A newsroom*") in out
 
 
@@ -327,10 +327,11 @@ def test_the_render_keeps_every_figure_of_result():
     import re
     number = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
     dash = lambda x: x.replace("−", "-")  # noqa: E731  the report prints a true minus
-    draft = dash(contract.split_sections(etf())["RESULT"])
-    body = dash(view.render(etf()).split("\n---\n")[0])
+    from render import undated  # dates are not figures (2026-12-21)
+    draft = dash(undated(contract.split_sections(etf())["RESULT"]))
+    body = dash(undated(view.render(etf()).split("\n---\n")[0]))
     assert set(number.findall(draft)) <= set(number.findall(body))
-    assert set(number.findall(body)) <= set(number.findall(dash(etf())))
+    assert set(number.findall(body)) <= set(number.findall(dash(undated(etf()))))
 
 
 def test_rule_7_allows_reported_reasons_only_here():
