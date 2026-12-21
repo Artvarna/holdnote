@@ -317,7 +317,7 @@ def _weekday(cell: str) -> str:
     return " – ".join(one(p) for p in parts)
 
 
-AS_OF_TABLES = {"Indexes", "Sectors", "Rates & FX", "Performance", "Move"}
+AS_OF_TABLES = {"Indexes", "Sectors", "Rates & FX", "Performance", "Move", "Backdrop"}
 _AS_OF_CELL = re.compile(r"\|\s*(\d{4}-\d{2}-\d{2})\s*(?:\(([^()|]+)\))?\s*(?=\|)")
 
 
