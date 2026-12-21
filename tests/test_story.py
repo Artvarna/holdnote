@@ -73,7 +73,7 @@ def test_no_word_of_judgement(draft):
 
 def test_show_the_tables_prints_every_table_from_the_same_draft(draft):
     out = view.report(draft, tables=True)
-    assert out == view.render(draft)
+    assert out == view.render(draft, cards=False)  # every column (2026-12-21)
     import card
     for name in card.tables(contract.split_sections(draft)["RESULT"]):
         assert render._section(name) + "\n" in out

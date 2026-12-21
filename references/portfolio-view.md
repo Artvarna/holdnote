@@ -320,7 +320,9 @@ the export stated every holding's value in one currency (`import_holdings`
 says so: `Values: every holding's value is in the export`), the table weighs
 each holding by that value, titled `Allocation (weights from the export's
 values, <CCY>, as of <export date>)`, and its `METHOD` lines say no closes were
-read. These are the export's weights on its date, not today's: `CONTEXT` →
+read. `Confirmation:` then reads `not needed — the export's own values`: the
+user's own statement of what they hold is the source, not a figure waiting
+for a second one, so it is not a warning. These are the export's weights on its date, not today's: `CONTEXT` →
 `Latest period` names that date. When the values are incomplete, in two
 currencies, or of unstated currency, the script prints its one-line refusal,
 which is the table; ask for the currency when that is the only gap
