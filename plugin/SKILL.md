@@ -43,6 +43,7 @@ when the user asks, and say so in one line.
 | Two named funds or two named stocks — "VWCE vs IWDA", "AAPL or MSFT?" | `references/head-to-head.md` — exactly two of one kind, in the order named, no winner. In this edition a fund pair's holdings-overlap rows print `Not available — needs the full edition` |
 | Every fund tracking one index — "which ETFs track MSCI World?" | `references/fund-finder.md` and `references/fund-documents.md` — rows by issuer A–Z, never by a figure |
 | Where the market, an index or a sector stands | `references/market-context.md` → Market-wide mode |
+| What to expect next — "what can I expect next week from the S&P 500" | `references/market-context.md` → Week ahead (never a forecast) |
 | Policy rates, inflation, earnings dates | `references/market-context.md` |
 | "Why did I buy this", writing, saving or checking a thesis | `references/thesis-journal.md` |
 | "Should I buy X", "checklist for X" | `references/checklist.md` with that brief — one instrument; two named is a Head-to-head |

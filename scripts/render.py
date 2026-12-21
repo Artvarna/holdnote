@@ -43,6 +43,7 @@ MODE_LABELS = {
     "Price move": "Why it moved", "Stock brief": "Stock brief", "Stock brief (quick)": "Quick brief",
     "Fund brief (Mode A)": "Fund brief", "Fund brief (Mode A, quick)": "Quick brief",
     "Buffett checklist": "Buffett checklist", "Market-wide": "Market",
+    "Market-wide (week ahead)": "Week ahead",
     "Index construction (Mode B)": "Index construction", "Portfolio (Mode C)": "Portfolio",
     "Demo + Portfolio (Mode C)": "Synthetic portfolio",
     "Any broker + Portfolio (Mode C)": "Portfolio, from your export",
@@ -56,14 +57,14 @@ MODE_LABELS = {
 MODE_ICONS = {
     "Why it moved": "🧭", "Stock brief": "📈", "Quick brief": "⚡", "Fund brief": "📘",
     "Buffett checklist": "🎩", "Market": "🌐", "Index construction": "🧱",
-    "Portfolio": "💼", "Synthetic portfolio": "🧪", "Earnings recap": "📊",
+    "Portfolio": "💼", "Week ahead": "🗓️", "Synthetic portfolio": "🧪", "Earnings recap": "📊",
     "Head-to-head": "🆚", "Fund finder": "🔎", "Thesis journal": "📝",
     "Decision Mirror": "🪞", "Thesis Watchdog": "🐕",
 }
 TLDR_ICONS = {
     "Scorecard": "🎩", "Changed": "🔁", "Red flags": "🚩", "Filters": "🧰", "Position": "📍",
     "Thesis": "📝", "Results": "📊", "Estimates": "🗒️", "Outlook": "🔭", "Overlap": "🔗",
-    "Found": "🔎", "TER range": "💸",
+    "Found": "🔎", "TER range": "💸", "Answer": "💬",
 }
 SECTION_ICONS = {
     "Buffett scorecard": "🎩", "Graham lens": "🔍", "Key numbers": "🔢", "What changed": "🔁",
@@ -75,7 +76,8 @@ SECTION_ICONS = {
     "Sectors": "🏭", "Currencies": "💱", "Stocks": "📈", "Thesis": "📝", "Tripwires": "🪤",
     "Trades": "🧾", "Twin": "🪞", "Against estimates": "📐", "Company outlook": "🔭",
     "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
-    "Contribution": "🧮", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
+    "Contribution": "🧮", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
+    "After this week": "🗓️", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
 }
 # The summary (2026-12-10): the report shows the answer box and only the
 # tables that answer the question; the rest wait behind "show the tables",
@@ -89,6 +91,7 @@ SUMMARY_TABLES = {
     "Earnings recap": ["Results"],
     "Why it moved": ["Reported reasons"],
     "Fund finder": ["Funds", "Not included"],
+    "Week ahead": None,
 }
 # Routes that answer "which one?": the report says out loud that Holdnote does not pick
 NO_PICK_MODES = {"Fund finder", "Head-to-head"}
@@ -110,7 +113,12 @@ LIST_TABLES = {
     "Dated events": ("Date", "Event", ["Source"]),
     "Reported reasons": ("Source", "Reason as reported", ["Premise"]),
     "Management said": ("Topic", "Said", ["Speaker", "Source"]),
+    "This week": ("Date", "Event", ["Source"]),
+    "After this week": ("Date", "Event", ["Source"]),
 }
+# Calendar lists lead with the weekday, so "Wed 23 Dec" reads at a glance;
+# the ISO date stays in the draft and in "show the tables".
+WEEKDAY_LISTS = {"This week", "After this week"}
 # Cells that are a result against a stated threshold or a status the spec fixes
 RESULT_CELLS = {
     "Met": "✅", "Not met": "❌", "Not available": "⚪",
@@ -131,7 +139,7 @@ TYPE_CELLS = {"Filing risk": "📄 Filing", "Thesis": "📝 Thesis"}
 WARNING_LABELS = ("Conflict", "Source conflict", "Stale", "Stale source", "Fallback", "Fallbacks")
 TLDR_LABELS = ("Scorecard:", "Changed:", "Red flags:", "Filters:", "Position:", "Thesis:",
                "Results:", "Estimates:", "Outlook:", "Overlap:",
-               "Found:", "TER range:")
+               "Found:", "TER range:", "Answer:")
 # A head-to-head scorecard cell: the result, then the value in brackets
 # (references/head-to-head.md). Only the result gets its icon; no side is marked.
 _SIDE_RESULT = re.compile(r"^(?P<result>Met|Not met|Not available)(?: \((?P<value>.+)\)|(?P<rest> — .+))?$")
@@ -163,6 +171,10 @@ def _title(text: str, mode: str) -> str:
              "Decision Mirror": "Me vs my lazy twin", "Thesis Watchdog": "Thesis Watchdog"}
     if mode == "Demo + Decision Mirror":
         return "## Me vs my lazy twin · demo"
+    if mode.split(" + ")[0] == "Market-wide (week ahead)":
+        heads = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("Where it stands —")]
+        names = [re.sub(r"\s*\([^()]*\)$", "", h.split("—", 1)[1].strip()) for h in heads]
+        return f"## {' & '.join(names) or 'The market'} · the week ahead"
     return f"## {names.get(mode.split(' + ')[0], mode or 'Holdnote')}"
 
 
@@ -243,6 +255,39 @@ def _cells(line: str) -> list[str]:
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
+_REF_YEAR = [0]  # the run's year (Data as of); a date in another year prints it
+
+
+def _weekday(cell: str) -> str:
+    """`2026-12-23` -> `Wed 23 Dec`; a range keeps both ends; anything else as is."""
+    import datetime as dt
+
+    def one(iso: str) -> str:
+        try:
+            d = dt.date.fromisoformat(iso)
+        except ValueError:
+            return iso
+        return f"{d:%a} {d.day} {d:%b}" + ("" if d.year == _REF_YEAR[0] else f" {d.year}")
+
+    parts = re.split(r"\s+to\s+", cell.strip())
+    if not all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", p) for p in parts):
+        return cell
+    if len(parts) == 2 and parts[0][:7] == parts[1][:7]:  # same month: Tue 26 – Wed 27 Jan
+        a, b = dt.date.fromisoformat(parts[0]), one(parts[1])
+        return f"{a:%a} {a.day} – {b}"
+    return " – ".join(one(p) for p in parts)
+
+
+def _short_dates(line: str) -> str:
+    """`7,066.17 (2026-12-11)` -> `7,066.17 (11 Dec)`; the year only when it is not the run's."""
+    import datetime as dt
+
+    def one(m: re.Match) -> str:
+        d = dt.date.fromisoformat(m.group(1))
+        return f"({d.day} {d:%b}" + ("" if d.year == _REF_YEAR[0] else f" {d.year}") + ")"
+    return re.sub(r"\((\d{4}-\d{2}-\d{2})\)", one, line)
+
+
 def _as_list(name: str, lines: list[str]) -> list[str]:
     """A sentence table as a list: **lead** · main — *the rest*. Every cell
     is kept except an About column that says the same thing on every row."""
@@ -254,7 +299,10 @@ def _as_list(name: str, lines: list[str]) -> list[str]:
     out = []
     for r in body:
         get = lambda h: r[col[h]] if h in col and col[h] < len(r) else ""  # noqa: E731
-        bits = [f"**{get(lead)}**"] if get(lead) not in ("", "—") else []
+        first = get(lead)
+        if name in WEEKDAY_LISTS:
+            first = _weekday(first)
+        bits = [f"**{first}**"] if first not in ("", "—") else []
         if len(abouts) > 1:
             bits.append(get("About"))
         if name == "Reported reasons" and get("Published") not in ("", "—"):
@@ -485,6 +533,8 @@ def _result(result: str, cards: bool = True, finder: bool = False,
                 out += _left_out(block)
             elif name in LIST_TABLES:
                 out += _as_list(name, block)
+            elif name == "Where it stands":
+                out += _table([_short_dates(b) for b in block])
             else:
                 out += _table(block)
             i = j
@@ -597,7 +647,7 @@ PLAIN_LINES = ("#", "➡️", "🔖", "---", "| ---")
 # A table cell that is only a whole number (300, -40), but not a lone year
 WHOLE = re.compile(r"(?!(?:19|20)\d\d$)[−+\-]?\d+")
 # Table columns whose signed numbers are changes, so they get an arrow
-CHANGE_COLUMN = re.compile(r"Change|Difference|QoQ|YoY|Period %|vs ", re.IGNORECASE)
+CHANGE_COLUMN = re.compile(r"Change|Difference|QoQ|YoY|Period %|vs ", re.IGNORECASE)  # "Change %" too
 MINUS = "−"
 
 
@@ -680,6 +730,8 @@ def _monos(lines: list[str]) -> list[str]:
 
 def render(text: str, cards: bool = True, summary: bool = False) -> str:
     sections = contract.split_sections(text)
+    year = re.search(r"\b(\d{4})-\d{2}-\d{2}\b", _field(sections.get("CONTEXT", ""), "Data as of"))
+    _REF_YEAR[0] = int(year.group(1)) if year else 0
     result = sections.get("RESULT", "")
     mode = re.search(r"^\s*Mode:\s*(.+)$", result, re.MULTILINE)
     mode = mode.group(1).strip() if mode else ""

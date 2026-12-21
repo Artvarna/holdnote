@@ -12,6 +12,7 @@ Two modes:
 |---|---|---|
 | **Holdings-scoped** (default) | Rates, inflation, earnings dates, index changes touching what the user holds | The dated-facts list below |
 | **Market-wide** | "The market", the indexes, a sector, a region — anything not scoped to holdings | Index, sector-index and rates/FX tables; index contribution only on request |
+| **Market-wide (week ahead)** | "What can I expect next week", "what's coming for the S&P 500" — the same scope, asked forward | Where the index stands and the week's calendar; never a forecast (Week ahead, below) |
 
 ## What it reports
 
@@ -101,7 +102,10 @@ question for the module being routed to, not an input to the routing.
    S&P 500", "how is MSCI World built".
 4. **Anything else about the market, an index, a sector or a region** —
    levels, closes, moves → this mode. "How's the market done the last couple
-   of days", "how's the S&P 500 done since Monday".
+   of days", "how's the S&P 500 done since Monday". Asked forward — "what can I
+   expect next week from the S&P 500", "what's coming for the market",
+   "outlook for the Nasdaq" — it is still this mode, with Week ahead on
+   (below): `Mode: Market-wide (week ahead)`.
 
 This mode is reached only by elimination, and that is the point: **scope
 decides, not subject matter.** An S&P 500 question is market-wide even when
@@ -167,6 +171,80 @@ question answered in units of the user's portfolio has quietly replaced the
 question, and that substitution is the form in which market commentary turns
 into a prompt to act (rule 11).
 
+### Week ahead (asked forward; never a forecast)
+
+"What can I expect next week" asks for a forecast, and Holdnote makes none
+(rule 8): no expected level, move, range or probability, no seasonal
+pattern, no "historically the last weeks of December…", and no analyst's
+or strategist's outlook either — a quoted outlook is still an outlook in
+the answer. What the request also wants, and what can be answered with
+dated facts, is **where the index stands** and **what is scheduled**. Week
+ahead prints exactly that, and says the first part out loud so the reader
+is never left to wonder whether a forecast was forgotten.
+
+**Window.** Five weekdays, from the run's date in the user's time zone:
+
+| Asked | Run on | Window |
+|---|---|---|
+| "next week", "the week ahead", or no week named | Sat, Sun, or Mon before the US open | that Monday to Friday |
+| "next week" | Mon after the US open to Fri | the following Monday to Friday |
+| "this week", "rest of the week" | any day | today to Friday |
+
+The window goes on `CONTEXT` → `Latest period` as
+`2026-12-21 to 2026-12-25 (week ahead)` and on `METHOD` → `Window:`.
+
+**`RESULT`, in this order:**
+
+```
+Mode: Market-wide (week ahead)
+Answer: No forecast — Holdnote shows where the S&P 500 stands and what's scheduled, not where it goes next. [up to two clauses restating cells below]
+Where it stands — S&P 500 (price, USD)
+Backdrop                 (optional)
+This week
+After this week          (optional)
+```
+
+- **Answer** — the one summary line this route allows (`RULES.md` Part
+  IV). It opens with the fixed no-forecast clause, then may restate up to
+  two cells printed in the tables below, adding none and judging none:
+  "December is −0.59% so far; GDP and PCE land Wednesday 23 Dec."
+- **Where it stands — <index> (<variant>, <currency>)** — columns
+  `Period | From | To | Change %`, rows `Last week`, `Month to date`,
+  `Year to date`, in that order. `From` and `To` are closes with their
+  session date in brackets, `7,066.17 (2026-12-11)`; the bases come from
+  Period resolution, below. `Change % = (To ÷ From − 1) × 100`, a bare
+  signed number like `Period %`. A row whose base close cannot be sourced
+  is `Not available`. One table per index named; with no index named, the
+  S&P 500 and the STOXX Europe 600 (the default set's first US and first
+  European index).
+- **Backdrop** — `Item | Value | As of | Source`, at most three rows: the
+  home central bank's policy rate with its decision date, and the latest
+  inflation print from the statistics office. Primary sources only;
+  anything else stays out. Optional: a run that could not fetch them leaves
+  the table off and says so on `Tables not run`.
+- **This week** — `Date | Event | Source`, one row per scheduled item
+  inside the window: exchange holidays and early closes (the exchange's own
+  calendar), central-bank meetings (the bank's own calendar), and releases
+  from the statistics offices' published schedules (BEA, BLS, Eurostat).
+  Each time is printed in the source's zone and the user's, `08:30 ET
+  (15:30 Sofia)`. A week with nothing scheduled prints the heading and
+  `none`. Never an item a data vendor lists and the source does not.
+- **After this week** — the same columns, for dates after the window up
+  to and including the home central bank's next meeting, at most five
+  rows. Never filed under `This week`: a heading that says "this week"
+  over a January date is a wrong answer, not a formatting slip.
+
+**What stays out.** No `Indexes`, `Sectors` or `Contribution` table (the
+question is not a move), no Levels-to-watch or support/resistance rows,
+and no list of sessions not yet traded: the Answer line already says no
+forecast is made, so `CONTEXT` → `Not available` never lists one.
+
+**`METHOD`** adds `Week ahead: on (asked forward)` and
+`Window: <dates> (<the row of the window table used>)`, plus `Calendars:`
+naming each calendar checked. `Next:` offers a real next step in plain
+words — `say "show proof" for the working` or a brief on a tracker — never
+`addends`, `PROOF` or another section name.
+
 ### What it reports
 
 1. **Major indexes** — level and period % change, over the period resolved
@@ -221,10 +299,12 @@ return index and a gross total return index of the same name are three
 instruments with three levels, and in a different currency they are three
 more. The Instrument cell of every index row — Indexes and Sectors alike —
 states both: `MSCI World (price, USD)`, `STOXX Europe 600 (price, EUR)`.
-Where the fetched source does not state the variant, the cell reads
-`MSCI World (variant not stated, USD)` and `CONTEXT` → `Not available`
-lists `MSCI World variant`. A variant inferred from the level is a guess
-(rule 2).
+For the four headline indexes below, an unlabelled source is the price
+index (headline convention) and the cell reads `(price, USD)`. For every
+other index, where the fetched source does not state the variant, the cell
+reads `MSCI World (variant not stated, USD)` and `CONTEXT` → `Not
+available` lists `MSCI World variant`. A variant inferred from the level is
+a guess (rule 2).
 
 **Every close names its sources, and one source is not confirmation.**
 Every row's base and end close are tracked with their own session dates
@@ -261,12 +341,15 @@ depending on the index:
   unlabelled MSCI level could be either: a source that does not state its
   variant cannot be matched, and it neither confirms nor conflicts.
 
-The convention settles confirmation only. The Instrument cell still states
-the variant a fetched source named, and reads `variant not stated` when
-none did. A close the convention matches carries the mark in its source
-list — `[S&P DJI; WSJ (variant not stated)]` — so `PROOF` shows which
-confirmation rested on it, and `METHOD` names the convention whenever it
-was used.
+The convention settles confirmation and the label (since 2026-12-21). On
+a headline index the Instrument cell reads `price` when every source left
+the variant unstated — `S&P 500 (price, USD)`, never `S&P 500 (variant not
+stated, USD)`, which told the reader nothing they could act on — and
+`CONTEXT` → `Not available` does not list it. A source that explicitly
+names net or total return still makes its own row. A close the convention
+matches carries the mark in its source list — `[S&P DJI; WSJ (variant not
+stated)]` — so `PROOF` shows which figure rested on it, and `METHOD` names
+the convention whenever it was used.
 
 **Two matching sources more than 0.5% apart are a conflict.** On the same
 session, variant and currency, when `|a − b| ÷ b × 100 > 0.5` (b the
@@ -572,7 +655,9 @@ CONTEXT   Data as of:       the run's retrieval date, or the date and an
 ```
 
 `RESULT` opens with `Mode: Market-wide`, or `Mode: Index construction
-(Mode B) + Market-wide` when tests 3 and 4 both ran. Then one table per
+(Mode B) + Market-wide` when tests 3 and 4 both ran, or `Mode: Market-wide
+(week ahead)` when the request was asked forward — that route's tables are
+Week ahead's, above, and the table list below does not apply to it. Then one table per
 question, no prose between them, and only the tables the scope calls for:
 
 ```
@@ -668,6 +753,14 @@ staleness flag carries the two dates that raised it.
       shown`
 - [ ] Every reused close named in `METHOD` with its fetch time
 - [ ] Nothing printed outside the sections
+- [ ] Week ahead: the Answer line opens with the no-forecast clause; tables
+      are Where it stands, This week and only optionally Backdrop and After
+      this week; every This week date is inside the window and every After
+      this week date after it; no forecast, outlook or "historically" line
+      anywhere; `Not available` lists no untraded session
+- [ ] A headline index (S&P 500, Dow, Nasdaq Composite, STOXX Europe 600)
+      never reads `variant not stated`
+- [ ] `Next:` is plain words: no `addends`, no section names
 
 There is no per-run "not financial advice" footer, here or anywhere else —
 rule 14 is project-level and lives in SKILL.md's `Scope`. Parity with the

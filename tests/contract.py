@@ -518,7 +518,12 @@ def variant_problems(sections: dict[str, str]) -> list[str]:
                 problems.append(f"{name}: no variant and currency in {row[0]!r}")
             elif m.group("variant") == "variant not stated":
                 index = row[0][: m.start()].strip()
-                if f"{index} variant" not in not_available:
+                if index in HEADLINE_PRICE:
+                    # market-context.md -> Closes: since 2026-12-21 the
+                    # headline convention sets the label too.
+                    problems.append(f"{name}: {index} is a headline index; print "
+                                    f"(price, {m.group('ccy')}) under the headline convention")
+                elif f"{index} variant" not in not_available:
                     problems.append(f"{name}: {index} variant not listed as Not available")
     return problems
 
@@ -2548,6 +2553,167 @@ def fund_finder_problems(sections: dict[str, str]) -> list[str]:
     return problems
 
 
+# --------------------------------------------------------------------------
+# Week ahead (references/market-context.md -> Week ahead)
+#
+# A forward-looking market question. The route's whole point is that it
+# says "no forecast" out loud and then prints only dated facts, so these are
+# the parts a parser can hold it to: the Answer line, the table set, the
+# window the calendar rows sit in, and the Where it stands arithmetic.
+# --------------------------------------------------------------------------
+
+WEEK_AHEAD_MODE = "Market-wide (week ahead)"
+WHERE_IT_STANDS = "Where it stands"
+WHERE_COLUMNS = ["Period", "From", "To", "Change %"]
+WHERE_ROWS = ["Last week", "Month to date", "Year to date"]
+EVENT_COLUMNS = ["Date", "Event", "Source"]
+WEEK_AHEAD_TABLES = {WHERE_IT_STANDS, "Backdrop", "This week", "After this week"}
+NO_FORECAST = "Answer: No forecast"
+_CLOSE_CELL = re.compile(rf"^(?P<close>\d{{1,3}}(?:,\d{{3}})*(?:\.\d+)?|\d+(?:\.\d+)?) \((?P<date>{_ISO})\)$")
+_WINDOW = re.compile(rf"^\s*Window:\s*(?P<start>{_ISO}) to (?P<end>{_ISO})", re.MULTILINE)
+# Words that make a line an outlook rather than a fact (rule 8)
+_OUTLOOK = re.compile(r"\b(?:historically|tends? to|expected to|likely|could rise|could fall|"
+                      r"seasonal(?:ly|ity)?|santa claus|outlook for|forecast(?:s|ed)? (?:to|a|an|the))\b",
+                      re.IGNORECASE)
+
+
+def _week_mode(sections: dict[str, str]) -> bool:
+    m = re.search(r"^\s*Mode:\s*(.+)$", sections.get("RESULT", ""), re.MULTILINE)
+    return bool(m) and WEEK_AHEAD_MODE in m.group(1).split(" + ")
+
+
+def _base_name(heading: str) -> str:
+    return re.split(r"\s+—\s+|\s*\(", heading, maxsplit=1)[0].strip()
+
+
+def week_ahead_problems(sections: dict[str, str]) -> list[str]:
+    """A week-ahead run against market-context.md -> Week ahead."""
+    if not _week_mode(sections):
+        return []
+    problems = []
+    result = sections.get("RESULT", "")
+    lines = [ln.strip() for ln in result.splitlines() if ln.strip()]
+    after_mode = lines[1] if len(lines) > 1 else ""
+    if not after_mode.startswith(NO_FORECAST):
+        problems.append("week ahead: the line after Mode must be the Answer line, opening "
+                        "'Answer: No forecast'")
+    for line in lines:
+        if _OUTLOOK.search(line) and not line.startswith("Answer:"):
+            problems.append(f"week ahead: an outlook, not a fact (rule 8): {line}")
+    if after_mode.startswith("Answer:") and _OUTLOOK.search(after_mode.split("—", 1)[-1]):
+        problems.append(f"week ahead: the Answer line adds an outlook (rule 8): {after_mode}")
+
+    tables = result_tables(result)
+    headings = {_base_name(h): h for h in tables}
+    # a heading followed by "none" is a table that ran and found nothing
+    for i, ln in enumerate(lines[:-1]):
+        if lines[i + 1] == "none":
+            headings.setdefault(_base_name(ln), ln)
+    for name in headings:
+        if name not in WEEK_AHEAD_TABLES:
+            problems.append(f"week ahead: {name!r} is not a week-ahead table")
+    for required in (WHERE_IT_STANDS, "This week"):
+        if required not in headings:
+            problems.append(f"week ahead: no {required} table")
+
+    # Where it stands: the index with its variant, three rows, arithmetic
+    for heading, rows in tables.items():
+        if _base_name(heading) != WHERE_IT_STANDS:
+            continue
+        index = heading.split("—", 1)[1].strip() if "—" in heading else ""
+        m = _INSTRUMENT.search(index)
+        if not m:
+            problems.append(f"week ahead: {heading!r} does not name the index with its "
+                            "variant and currency")
+        elif m.group("variant") == _UNSTATED and _INSTRUMENT.sub("", index).strip() in HEADLINE_PRICE:
+            problems.append(f"week ahead: {index} is a headline index; print (price, "
+                            f"{m.group('ccy')})")
+        header = _table_header(result, heading)
+        if header != WHERE_COLUMNS:
+            problems.append(f"week ahead: {heading} columns are {header}, not {WHERE_COLUMNS}")
+            continue
+        if [r[0] for r in rows] != WHERE_ROWS:
+            problems.append(f"week ahead: {heading} rows are {[r[0] for r in rows]}, "
+                            f"not {WHERE_ROWS}")
+        for r in rows:
+            if len(r) < 4 or any(c.startswith("Not available") for c in r[1:]):
+                continue
+            a, b = _CLOSE_CELL.match(r[1]), _CLOSE_CELL.match(r[2])
+            if not (a and b):
+                problems.append(f"week ahead: {r[0]} From/To must be 'close (YYYY-MM-DD)'")
+                continue
+            if not _SIGNED.match(r[3]):
+                problems.append(f"week ahead: {r[0]} Change % cell {r[3]!r} is not a bare "
+                                "signed number")
+                continue
+            base = Decimal(a["close"].replace(",", ""))
+            end = Decimal(b["close"].replace(",", ""))
+            want = ((end / base - 1) * 100).quantize(Decimal("0.01"))
+            if abs(Decimal(r[3]) - want) > Decimal("0.01"):
+                problems.append(f"week ahead: {r[0]} Change % is {r[3]}, the closes give "
+                                f"{want:+}")
+            if b["date"] <= a["date"]:
+                problems.append(f"week ahead: {r[0]} To is not after From")
+
+    # The calendar: This week inside the window, After this week after it
+    method = sections.get("METHOD", "")
+    window = _WINDOW.search(method)
+    if not window:
+        problems.append("week ahead: METHOD has no 'Window: YYYY-MM-DD to YYYY-MM-DD' line")
+    if not re.search(r"^\s*Week ahead:\s*on\b", method, re.MULTILINE):
+        problems.append("week ahead: METHOD does not say 'Week ahead: on'")
+    for name in ("This week", "After this week"):
+        heading = headings.get(name)
+        if heading is None or heading not in tables:
+            continue
+        header = _table_header(result, heading)
+        if header != EVENT_COLUMNS:
+            problems.append(f"week ahead: {name} columns are {header}, not {EVENT_COLUMNS}")
+            continue
+        if not window:
+            continue
+        start, end = _date(window["start"]), _date(window["end"])
+        for r in tables[heading]:
+            d = _date(r[0][:10])
+            if d is None:
+                problems.append(f"week ahead: {name} date {r[0]!r} is not YYYY-MM-DD")
+            elif name == "This week" and not (start <= d <= end):
+                problems.append(f"week ahead: {r[0]} is outside the window "
+                                f"{window['start']} to {window['end']}; it belongs under "
+                                "After this week")
+            elif name == "After this week" and d <= end:
+                problems.append(f"week ahead: {r[0]} is inside the window; it belongs under "
+                                "This week")
+
+    not_available = ""
+    for line in sections.get("CONTEXT", "").splitlines():
+        if line.strip().startswith("Not available"):
+            not_available = line.lower()
+    if "forecast" in not_available or "not yet traded" in not_available:
+        problems.append("week ahead: Not available lists the forecast or untraded sessions; "
+                        "the Answer line already says no forecast is made")
+    return problems
+
+
+def next_line_problems(sections: dict[str, str]) -> list[str]:
+    """A Next: line is an offer in plain words (market-context.md -> Week ahead).
+
+    "show proof for the addends" sent readers looking for numbers to add up;
+    section names are the draft's internals, not the reader's words.
+    """
+    m = re.search(r"^\s*Next:\s*(.+)$", sections.get("METHOD", ""), re.MULTILINE)
+    if not m:
+        return []
+    line = m.group(1)
+    problems = []
+    if re.search(r"\baddends?\b", line, re.IGNORECASE):
+        problems.append(f"Next: line says 'addends'; offer it in plain words: {line}")
+    for name in ("PROOF", "METHOD", "SOURCES", "CONTEXT", "RESULT"):
+        if re.search(rf"\b{name}\b", line):
+            problems.append(f"Next: line names the {name} section; offer it in plain words")
+    return problems
+
+
 def output_problems(text: str) -> list[str]:
     """Every contract check that applies to a composed output, in one list.
 
@@ -2576,7 +2742,7 @@ def output_problems(text: str) -> list[str]:
                   lens_source_problems, buffett_notes_problems, checklist_problems,
                   price_move_problems, reported_reasons_elsewhere, metric_table_problems,
                   earnings_recap_problems, earnings_tables_elsewhere, head_to_head_problems,
-                  fund_finder_problems):
+                  fund_finder_problems, week_ahead_problems, next_line_problems):
         try:
             problems += check(sections)
         except Exception as exc:  # a malformed draft is a problem to fix, not a crash
