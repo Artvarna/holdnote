@@ -56,3 +56,15 @@ def test_templates_are_valid_json(tmp_path):
         assert blocks
         for b in blocks:
             assert isinstance(json.loads(b.replace("<\\/", "</")), list)
+
+
+def test_google_shows_the_name_and_icon():
+    page = (SITE / "public" / "index.html").read_text()
+    sites = [json.loads(m) for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page)]
+    assert any(s.get("@type") == "WebSite" and s.get("name") == "Holdnote" for s in sites)
+    assert '<meta property="og:site_name" content="Holdnote">' in page
+    assert 'href="/icon-192.png"' in page and 'href="/icon.svg"' in page
+    png = (SITE / "public" / "icon-192.png").read_bytes()
+    assert png[16:24] == (192).to_bytes(4, "big") * 2  # IHDR width, height
+    ico = (SITE / "public" / "favicon.ico").read_bytes()
+    assert 48 in [ico[6 + 16 * i] for i in range(int.from_bytes(ico[4:6], "little"))]

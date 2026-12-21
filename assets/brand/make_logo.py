@@ -174,6 +174,40 @@ def symbol_svg(color: str, size: float = 512, tile: str | None = None,
             f'<path fill="{color}" d="{shape_path(clip, tx, ty, scale)}"/></svg>\n')
 
 
+def site_icon_svg(size: float = 512, small: bool = False) -> str:
+    """The clip in paper on a full-bleed chocolate square: the website's icon.
+    Search results crop it to a circle, so the clip stays well inside it."""
+    stem, gap = (128, 40) if small else (STEM, 26)
+    clip = clip_shape(stem, gap)
+    x0, y0, x1, y1 = clip.bounds
+    scale = size * (0.62 if small else 0.56) / max(x1 - x0, y1 - y0)
+    tx = (size - (x1 - x0) * scale) / 2 - x0 * scale
+    ty = (size + (y1 - y0) * scale) / 2 + y0 * scale
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size:g} {size:g}">'
+            f'<title>Holdnote</title><rect width="{size:g}" height="{size:g}" fill="{CHOCOLATE}"/>'
+            f'<path fill="{PAPER}" d="{shape_path(clip, tx, ty, scale)}"/></svg>\n')
+
+
+def site_icons() -> None:
+    """holdnote.app's icons (site/static): the tab icon, the icon Google shows
+    beside the result, and the home-screen icon."""
+    from PIL import Image
+    static = REPO / "site" / "static"
+    big, small = site_icon_svg(), site_icon_svg(small=True)
+    (static / "icon.svg").write_text(big, encoding="utf-8")
+    png_from_svg_path(big, static / "icon-192.png", 192)
+    png_from_svg_path(big, static / "apple-touch-icon.png", 180)
+    tmp = static / ".ico"
+    tmp.mkdir(exist_ok=True)
+    for px, svg in ((16, small), (32, small), (48, big)):
+        png_from_svg_path(svg, tmp / f"{px}.png", px)
+    sizes = [Image.open(tmp / f"{px}.png") for px in (16, 32, 48)]
+    sizes[2].save(static / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=sizes[:2])
+    for f in tmp.iterdir():
+        f.unlink()
+    tmp.rmdir()
+
+
 def png_from_svg_path(svg: str, out: Path, width: int, background: str | None = None) -> None:
     """Rasterise our own single-path SVGs with cairo (no SVG library needed)."""
     import re
@@ -279,6 +313,7 @@ def main() -> None:
     png_from_svg_path(files["holdnote-app-icon-chocolate.svg"], REPO / ".claude-plugin" / "icon.png", 1024)
     png_from_svg_path(files["holdnote-app-icon-chocolate.svg"], OUT / "holdnote-app-icon-1024.png", 1024)
     png_from_svg_path(files["holdnote-logo-chocolate.svg"], OUT / "holdnote-logo-chocolate.png", 1600, PAPER)
+    site_icons()
     for name in sorted(files):
         print((OUT / name).relative_to(REPO).as_posix())
 

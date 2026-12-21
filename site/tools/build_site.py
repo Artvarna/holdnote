@@ -160,7 +160,8 @@ def head_meta(page, route):
     url = SITE + (route if route != "/" else "/")
     meta = re.sub(r'content="/_blob/891ba3869f37d0a1b17b006c72406925"',
                   'content="%s/assets/img/og.png"' % SITE, meta)
-    meta += '\n<meta property="og:url" content="%s">\n<link rel="canonical" href="%s">' % (url, url)
+    meta += ('\n<meta property="og:site_name" content="Holdnote">'
+             '\n<meta property="og:url" content="%s">\n<link rel="canonical" href="%s">' % (url, url))
     return meta
 
 
@@ -174,6 +175,19 @@ LD_JSON = '<script type="application/ld+json">%s</script>' % json.dumps({
     "author": {"@type": "Organization", "name": "Artvarna", "url": SITE + "/"},
     "sameAs": ["https://github.com/Artvarna/holdnote"],
 }, separators=(",", ":"))
+
+# The name Google shows above the result instead of the bare domain.
+SITE_NAME_LD = '<script type="application/ld+json">%s</script>' % json.dumps({
+    "@context": "https://schema.org", "@type": "WebSite", "name": "Holdnote",
+    "alternateName": ["Holdnote by Artvarna", "holdnote.app"], "url": SITE + "/",
+}, separators=(",", ":"))
+
+# site/static (assets/brand/make_logo.py): the 48 px ico and the 192 px PNG are
+# the sizes Google uses for the icon beside the result; browsers take the SVG.
+ICONS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
+         '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">\n'
+         '<link rel="icon" type="image/svg+xml" href="/icon.svg">\n'
+         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
 
 INTRO_STATE = "this.state = { done: done };"
 INTRO_STATE_SITE = (
@@ -222,12 +236,11 @@ def build(project, uploads, out):
         head = [
             "<!doctype html>", '<html lang="en">', "<head>",
             head_meta(page, route),
-            '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">\n'
-            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">' if icon else "",
+            ICONS if icon else "",
             '<link rel="preload" href="/assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>',
             '<link rel="stylesheet" href="/assets/fonts.css">',
             rewrite("\n".join(css)),
-            LD_JSON if stem == "Main" else "",
+            SITE_NAME_LD + "\n" + LD_JSON if stem == "Main" else "",
             "</head>", "<body>",
         ]
         if page["static"]:
