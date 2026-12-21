@@ -276,7 +276,7 @@ def test_a_gap_shows_new_or_a_dash_with_its_reason_and_the_tables_keep_every_cel
 
 def test_every_answer_has_the_header_and_a_finder_says_it_does_not_pick():
     out = view.report(finder())
-    assert out.splitlines()[0] == "🔎 **HOLDNOTE** · Fund finder · 2026-12-09"
+    assert out.splitlines()[0] == "🔎 **HOLDNOTE** · Fund finder · Wed 9 Dec 2026"
     assert "🤝 **No pick** — your call" in out
     assert render._section("Funds") in out and render._section("Not included") in out
     assert "1 on another index · 1 hedged · names in **\"show the tables\"**" in out

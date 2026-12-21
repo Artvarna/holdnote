@@ -35,11 +35,13 @@ def test_every_result_table_survives_under_a_plain_heading():
 
 
 def test_no_number_is_invented_and_none_is_lost():
-    draft_result = contract.split_sections(BRIEF)["RESULT"]
+    # Dates are not figures: the reader view prints them as "Sun 11 Oct"
+    # (2026-12-21), so both sides drop them before the figures are compared.
+    draft_result = render.undated(contract.split_sections(BRIEF)["RESULT"])
     out = view.render(BRIEF)
-    body = out.split("\n---\n")[0]
+    body = render.undated(out.split("\n---\n")[0])
     assert set(NUMBER.findall(draft_result)) <= set(NUMBER.findall(body))
-    allowed = set(NUMBER.findall(BRIEF))
+    allowed = set(NUMBER.findall(render.undated(BRIEF)))
     assert set(NUMBER.findall(body)) <= allowed
 
 
@@ -53,7 +55,7 @@ def test_results_become_icons_and_the_scorecard_folds_its_label():
 def test_tldr_is_a_box_and_the_header_is_one_line():
     out = view.render(BRIEF).splitlines()
     # one header line: the mode's icon, the brand, the route, the date, the units
-    assert out[0] == "📈 **HOLDNOTE** · Stock brief · 2026-10-11 · USD millions"
+    assert out[0] == "📈 **HOLDNOTE** · Stock brief · Sun 11 Oct 2026 · USD millions"
     assert out[1] == "## AAA · Company A Inc."
     assert "Complete" not in view.render(BRIEF)
     assert "> 🎩 **Scorecard** 4 of 6 met · 1 not met · 1 not available  " in out
@@ -101,7 +103,7 @@ def test_the_header_keeps_only_the_first_units_clause():
     draft = BRIEF.replace("Currency / units: USD millions · reported, not adjusted",
                           "Currency / units: USD millions; cash never summed across currencies")
     line = view.render(draft).splitlines()[0]
-    assert line == "📈 **HOLDNOTE** · Stock brief · 2026-10-11 · USD millions"
+    assert line == "📈 **HOLDNOTE** · Stock brief · Sun 11 Oct 2026 · USD millions"
 
 
 # Numbers (2026-12-10): every figure bold, every change with ▲ or ▼.

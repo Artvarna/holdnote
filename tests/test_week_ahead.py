@@ -141,7 +141,7 @@ VIEW = render.render(DRAFT)
 
 def test_the_view_opens_with_the_index_and_the_answer():
     lines = [ln for ln in VIEW.splitlines() if ln.strip()]
-    assert lines[0].startswith("🗓️ **HOLDNOTE** · Week ahead · 2026-12-21")
+    assert lines[0].startswith("🗓️ **HOLDNOTE** · Week ahead · Mon 21 Dec 2026, 10:30 EET")
     assert lines[1] == "## S&P 500 · the week ahead"
     assert lines[2].startswith("> 💬 **Answer** No forecast")
     assert "Not available" not in VIEW

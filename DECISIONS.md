@@ -1912,3 +1912,23 @@ holdings are read (not on every answer, not only on request).
   `Next:` line, at the moment they're deciding whether to attach an export.
 - **README and the directory edition's README** list Week ahead, and the
   README's "What do I own?" row names the file they get back.
+
+## Clean answers, 2026-12-21
+
+**DECIDED 2026-12-21.** The owner asked for cleaner, better-structured
+answers. Rendering only; every draft, "show proof" and "show the tables"
+keep ISO dates.
+
+- **One date style.** Every date a reader sees is `Fri 25 Sep` (the year
+  added when it isn't the run's year); the header line shows the year:
+  `Wed 21 Oct 2026, 13:14 EEST`. Before this, one answer could mix
+  `2026-10-20 (Nasdaq close)`, `Wed 23 Dec` and `11 Dec`.
+- **Market answers get a headline.** A line restating each index's move
+  in the table's order, then the period — no index singled out (rule 6).
+  All their tables show (Indexes, Sectors, Rates & FX), each with an icon;
+  hiding two behind "show the tables" hid what "how's the market" asked.
+- **The gaps line sits under the answer** — the box or the story — and
+  above the first table, so the answer is the first thing read and the
+  gap still comes before any result (rule 9).
+- **Tests keep their teeth.** The "no figure invented or lost" checks now
+  take dates out of both sides (`render.undated`) instead of being relaxed.

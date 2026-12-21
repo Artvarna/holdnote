@@ -76,7 +76,7 @@ SECTION_ICONS = {
     "Sectors": "🏭", "Currencies": "💱", "Stocks": "📈", "Thesis": "📝", "Tripwires": "🪤",
     "Trades": "🧾", "Twin": "🪞", "Against estimates": "📐", "Company outlook": "🔭",
     "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
-    "Contribution": "🧮", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
+    "Contribution": "🧮", "Indexes": "📈", "Rates & FX": "🏦", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
     "After this week": "🗓️", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
 }
 # The summary (2026-12-10): the report shows the answer box and only the
@@ -92,6 +92,7 @@ SUMMARY_TABLES = {
     "Why it moved": ["Reported reasons"],
     "Fund finder": ["Funds", "Not included"],
     "Week ahead": None,
+    "Market": None,  # a market answer is its tables: Indexes, Sectors, Rates & FX
 }
 # Routes that answer "which one?": the report says out loud that Holdnote does not pick
 NO_PICK_MODES = {"Fund finder", "Head-to-head"}
@@ -118,7 +119,7 @@ LIST_TABLES = {
 }
 # Calendar lists lead with the weekday, so "Wed 23 Dec" reads at a glance;
 # the ISO date stays in the draft and in "show the tables".
-WEEKDAY_LISTS = {"This week", "After this week"}
+WEEKDAY_LISTS = {"This week", "After this week", "Dated events"}
 # Cells that are a result against a stated threshold or a status the spec fixes
 RESULT_CELLS = {
     "Met": "✅", "Not met": "❌", "Not available": "⚪",
@@ -196,6 +197,9 @@ def _header(sections: dict[str, str], mode: str, units: bool = True) -> str:
     units = units.split(";")[0].split(" · ")[0].strip()
     label = MODE_LABELS.get(mode, mode.split(" + ")[0].split(" (")[0])
     date, _, note = asof.partition(" · ")  # a note on the date gets its own line
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})(.*)$", date.strip())
+    if m:
+        date = _day(m.group(1), year=True) + ("," + m.group(2) if m.group(2).strip() else "")
     bits = [b for b in (f"{_icon(mode)} **HOLDNOTE**", label, date, units) if b]
     line = " · ".join(bits)
     if not status.lower().startswith("complete"):
@@ -256,6 +260,36 @@ def _cells(line: str) -> list[str]:
 
 
 _REF_YEAR = [0]  # the run's year (Data as of); a date in another year prints it
+_ISO_DAY = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+
+
+def _day(iso: str, weekday: bool = True, year: bool | None = None) -> str:
+    """`2026-09-25` -> `Fri 25 Sep` (the year added when it is not the run's,
+    or always with year=True). One date style for every reader view
+    (2026-12-21); the draft, "show proof" and "show the tables" keep ISO."""
+    import datetime as dt
+    try:
+        d = dt.date.fromisoformat(iso)
+    except ValueError:
+        return iso
+    show_year = year if year is not None else d.year != _REF_YEAR[0]
+    text = f"{d.day} {d:%b}" + (f" {d.year}" if show_year else "")
+    return f"{d:%a} {text}" if weekday else text
+
+
+_HUMAN_DAY = re.compile(r"\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) )?\d{1,2} "
+                        r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(?: \d{4})?")
+
+
+def undated(text: str) -> str:
+    """The text with every date taken out, ISO or as the reader views print
+    it, so tests can compare figures without counting a day as one."""
+    return _HUMAN_DAY.sub(" ", _ISO_DAY.sub(" ", text))
+
+
+def _days_in(text: str) -> str:
+    """Every ISO date in a line of prose as `Fri 25 Sep`."""
+    return _ISO_DAY.sub(lambda m: _day(m.group(0)), text)
 
 
 def _weekday(cell: str) -> str:
@@ -281,6 +315,19 @@ def _weekday(cell: str) -> str:
         a, b = dt.date.fromisoformat(parts[0]), one(parts[1])
         return f"{a:%a} {a.day} – {b}"
     return " – ".join(one(p) for p in parts)
+
+
+AS_OF_TABLES = {"Indexes", "Sectors", "Rates & FX", "Performance", "Move"}
+_AS_OF_CELL = re.compile(r"\|\s*(\d{4}-\d{2}-\d{2})\s*(?:\(([^()|]+)\))?\s*(?=\|)")
+
+
+def _as_of_cells(line: str) -> str:
+    """`| 2026-09-25 (NYSE close) |` -> `| Fri 25 Sep · NYSE close |`;
+    a bare date -> `| Fri 25 Sep |`."""
+    def one(m: re.Match) -> str:
+        where = f" · {m.group(2).strip()}" if m.group(2) else ""
+        return f"| {_day(m.group(1))}{where} "
+    return _AS_OF_CELL.sub(one, line)
 
 
 def _short_dates(line: str) -> str:
@@ -311,7 +358,7 @@ def _as_list(name: str, lines: list[str]) -> list[str]:
         if len(abouts) > 1:
             bits.append(get("About"))
         if name == "Reported reasons" and get("Published") not in ("", "—"):
-            bits.append(get("Published"))
+            bits.append(_days_in(get("Published")))
         head = " · ".join(bits)
         tail = [PREMISE_CELLS.get(get(h), get(h)) for h in rest if get(h) not in ("", "—")]
         text = get(main)
@@ -508,7 +555,7 @@ def _result(result: str, cards: bool = True, finder: bool = False,
         if line.startswith(TLDR_LABELS) and not nxt.startswith("|"):
             label, rest = line.split(":", 1)
             icon = TLDR_ICONS.get(label.strip(), "▸")
-            tldr.append(f"> {icon} **{label}** {rest.strip()}")
+            tldr.append(f"> {icon} **{label}** {_days_in(rest.strip())}")
             i += 1
             continue
         if nxt.startswith("|"):
@@ -525,6 +572,7 @@ def _result(result: str, cards: bool = True, finder: bool = False,
             out += ["", _section(name)]
             compact = cards and _cells(nxt)[:3] == FINDER_COLUMNS or (cards and name == "Not included")
             if sub and not compact:  # the compact view says it already
+                sub = _days_in(sub)
                 out.append(f"*{sub[0].upper() + sub[1:]}*")
             out.append("")
             j = i + 1
@@ -540,6 +588,8 @@ def _result(result: str, cards: bool = True, finder: bool = False,
                 out += _as_list(name, block)
             elif name == "Where it stands":
                 out += _table([_short_dates(b) for b in block])
+            elif name in AS_OF_TABLES:
+                out += _table([_as_of_cells(b) for b in block])
             else:
                 out += _table(block)
             i = j
@@ -616,9 +666,33 @@ def _footer(sections: dict[str, str]) -> str:
     return "*" + " · ".join(p for p in parts if p) + "*"
 
 
+def _market_lede(sections: dict[str, str]) -> str:
+    """A market answer's headline, restated from its Indexes table in the
+    table's order: `> 🌐 S&P 500 +0.50% · Nasdaq Composite +0.60% · ...`,
+    then the period. No index is singled out (rule 6)."""
+    result = sections.get("RESULT", "")
+    rows = contract.result_tables(result).get("Indexes")
+    if not rows:
+        return ""
+    header = contract._table_header(result, "Indexes")
+    if "Period %" not in header:
+        return ""
+    col = header.index("Period %")
+    bits = []
+    for r in rows:
+        name = re.sub(r"\s*\([^()]*\)$", "", r[0])
+        cell = r[col] if col < len(r) else ""
+        bits.append(f"{name} {cell}%" if contract._SIGNED.match(cell) else f"{name} n/a")
+    period = _field(sections.get("CONTEXT", ""), "Latest period")
+    tail = f" · *{_days_in(period)}*" if period else ""
+    return "> 🌐 " + " · ".join(bits) + tail
+
+
 def _lede(sections: dict[str, str], mode: str) -> str:
     """A Price move's answer in one line, restated from its Move table and
     Latest period: **NVDA -6.61%** · S&P 500 -1.95% · the two closes."""
+    if mode.split(" + ")[0] == "Market-wide":
+        return _market_lede(sections)
     if mode.split(" + ")[0] != "Price move":
         return ""
     result = sections.get("RESULT", "")
@@ -639,7 +713,7 @@ def _lede(sections: dict[str, str], mode: str) -> str:
         bits.append(f"**{label} {move}**" if i == 0 else f"{label} {move}")
     period = _field(sections.get("CONTEXT", ""), "Latest period")
     if period:
-        bits.append(re.sub(r"\s*\(.*\)$", "", period))
+        bits.append(_days_in(re.sub(r"\s*\(.*\)$", "", period)))
     return " · ".join(bits)
 
 
@@ -766,18 +840,26 @@ def render(text: str, cards: bool = True, summary: bool = False) -> str:
     if lede:
         out += ["", lede]
     missing = "" if finder_cards else _missing(sections.get("CONTEXT", ""))
-    if missing:
-        out += ["", missing]
     if result.strip():
         label = MODE_LABELS.get(mode, mode.split(" + ")[0].split(" (")[0])
         keep = SUMMARY_TABLES.get(label, []) if summary else None
         hidden: list[str] = []
-        out += _result(result, cards, finder=mode.split(" + ")[0] == "Fund finder",
+        body = _result(result, cards, finder=mode.split(" + ")[0] == "Fund finder",
                        keep=keep, hidden=hidden)
+        # Gaps go right under the answer box, before the first table (rule 9:
+        # still ahead of every result), so the answer is the first thing read.
+        if missing:
+            at = next((i for i, ln in enumerate(body) if ln.startswith("### ")), len(body))
+            while at > 0 and not body[at - 1].strip():
+                at -= 1
+            body = body[:at] + ["", missing] + body[at:]
+        out += body
         if hidden:
             out += ["", f"*{_count(len(hidden), 'more table').capitalize()}"
                         f" · say **\"show the tables\"***"]
     else:
+        if missing:
+            out += ["", missing]
         out += ["", "Nothing was printed because a check stopped the run; "
                     'say **"show proof"** to see which check and why.']
     warnings = _warnings(sections.get("METHOD", ""))
@@ -991,12 +1073,14 @@ def story(text: str) -> str | None:
         if bits:
             lines.append("⚖️ By holding: " + " · ".join(bits) + ".")
 
+    year = re.search(r"\b(\d{4})-\d{2}-\d{2}\b", _field(sections.get("CONTEXT", ""), "Data as of"))
+    _REF_YEAR[0] = int(year.group(1)) if year else 0
     sections_out = [_header(sections, mode), _title(text, mode), *_date_note(sections)]
     missing = _missing(sections.get("CONTEXT", ""))
-    if missing:
-        sections_out += ["", missing]
     for line in lines:
         sections_out += ["", line]
+    if missing:  # under the answer, as in the table view (2026-12-21)
+        sections_out += ["", missing]
     warnings = [_plain(w) for w in _warnings(sections.get("METHOD", ""))]
     if warnings:
         sections_out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "")
