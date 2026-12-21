@@ -7,7 +7,6 @@ Static pages become plain HTML. Interactive pages ship their markup as JSON
 templates, run by assets/js/dc-lite.js on Preact, with each page's logic in
 assets/js/<page>.js. Uploaded files are copied under assets/ with readable names.
 """
-import html
 import json
 import os
 import re

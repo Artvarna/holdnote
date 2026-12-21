@@ -1,6 +1,6 @@
 ---
 name: holdnote
-description: Research ETFs, stocks, indexes and the user's own portfolio from primary sources (SEC filings, factsheets, KIDs, annual reports, full fund holdings files) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks what their portfolio holds, how holdings overlap or what changed; asks whether their trades beat the index ("lazy twin"); wants to watch a holding, set or check a tripwire; attaches a broker export or a holdings screenshot; or asks for a Holdnote demo, quick brief, portfolio card or to report a problem. Not for general money questions or investing terms when no instrument, index or portfolio is named.
+description: Research ETFs, stocks, indexes and the user's own portfolio from primary sources (SEC filings, factsheets, KIDs, annual reports, full fund holdings files) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks where the market or an index stands, or what's on the calendar for it next week; asks what their portfolio holds, how holdings overlap or what changed; asks whether their trades beat the index ("lazy twin"); wants to watch a holding, set or check a tripwire; attaches a broker export or a holdings screenshot; or asks for a Holdnote demo, quick brief, portfolio card or to report a problem. Not for general money questions or investing terms when no instrument, index or portfolio is named.
 ---
 
 # Holdnote
@@ -148,6 +148,7 @@ overlap in subject and differ only by scope; the ordered tests are in
 | "why did my Apple shares fall" | `Mode: Price move` | the reason test fires before the possessive; reads no files |
 | "why did the S&P 500 fall today" | `Mode: Market-wide` | an index: the move, no reasons |
 | "what can I expect next week from the S&P 500" | `Mode: Market-wide (week ahead)` | asked forward: where it stands and the calendar; the Answer line says no forecast |
+| "what can I expect from NVDA next week" | no Mode line: plain prose | one stock asked forward: no forecast; offer a brief (next earnings date) or the week ahead on its index |
 | "is my portfolio diversified?" · "how much tech do I have?" | `Mode: Portfolio (Mode C)` | Look-through, Hidden bets, Countries, Sectors: shares, never a verdict |
 | "how did Tesla's earnings go?" | `Mode: Earnings recap` | one company's reported quarter |
 | "why did Tesla fall after earnings?" | `Mode: Price move` | a reason for the move |
@@ -189,11 +190,11 @@ the one briefed.
    prints), run `python3 scripts/render.py <file>` and print **its** output
    as it comes, not the draft. With no shell, print the draft with
    `Render: not run — <reason>` in `METHOD`.
-4. **Nothing around it.** The rendered report is the reply. At most one
-   plain sentence before the run ("Checking where the S&P 500 stands and
-   what's on next week's calendar."), never a route or mode name
-   ("Routing the market-wide forecast request" is internal), and nothing
-   after the footer.
+4. **Nothing around it.** The rendered report is the reply. Before the
+   run, exactly one plain sentence ("Checking where the S&P 500 stands
+   and what's on next week's calendar.") and no second one — no "Starting
+   the briefing", no route or mode name ("Routing the market-wide
+   forecast request" is internal). Nothing after the footer.
 5. **Keep the draft.** A later "show proof" quotes its `METHOD`, `PROOF`
    and full `SOURCES`, and the run journal stores it. "Show the tables" is
    `render.py --tables` on it, never a new run.

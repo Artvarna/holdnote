@@ -269,6 +269,11 @@ def _weekday(cell: str) -> str:
             return iso
         return f"{d:%a} {d.day} {d:%b}" + ("" if d.year == _REF_YEAR[0] else f" {d.year}")
 
+    # A date with something after it (a time) keeps the rest: `2026-12-23
+    # 08:30 ET` -> `Wed 23 Dec · 08:30 ET`, so every row reads the same way.
+    m = re.match(r"^(\d{4}-\d{2}-\d{2}(?:\s+to\s+\d{4}-\d{2}-\d{2})?)\s+(?!to\s)(\S.*)$", cell.strip())
+    if m:
+        return f"{_weekday(m.group(1))} · {m.group(2)}"
     parts = re.split(r"\s+to\s+", cell.strip())
     if not all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", p) for p in parts):
         return cell

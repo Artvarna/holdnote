@@ -1843,3 +1843,30 @@ those fixed and for a more structured, easier answer.
   ahead"); calendar rows read as a list led by the weekday ("Wed 23 Dec");
   Where it stands shows short dates ("11 Dec", "31 Dec 2025"). The draft
   keeps ISO dates.
+
+## Week ahead polish and audit, 2026-12-21 (v3.1.1)
+
+**DECIDED 2026-12-21.** The first live run of v3.1.0 worked but showed four
+rough edges, and the owner asked for an audit so the skill works perfectly.
+
+- **Dates are dates.** A calendar `Date` cell is `YYYY-MM-DD` or a range;
+  the time goes in `Event`. The checker enforces it, and the renderer reads
+  a date with a time after it anyway ("Wed 23 Dec · 08:30 ET"), so a
+  slip never prints two date styles in one list.
+- **Headline releases only.** The calendar carries market hours, the home
+  central bank and, for a US index, GDP, PCE, CPI and jobs (Eurostat's GDP
+  and HICP flashes for a European one). A BEA, BLS or Eurostat row that is
+  none of those is a checker failure: the live run listed a metro-area
+  jobs release and missed the jobs report and CPI before the Fed.
+  `After this week` is capped at six rows.
+- **Units in the Answer.** A change restated in a sentence carries `%` or
+  `pp`; the live run printed "Last week ▲ 3.33".
+- **One sentence before the report**, exactly — not two status lines.
+- **Audit.** The full edition's description never named market questions,
+  so "how's the market doing?" with no index could miss the skill; it now
+  names them and the frontmatter test guards it. A stock or fund asked
+  forward is plain prose, not a forecast. Two indexes from two markets get
+  both central banks and calendars. The directory edition, which has no
+  renderer, now says how to print a week ahead. Unused imports removed.
+  Every referenced file and section exists; the suite passes at dates up to
+  2028; the demo draft passes the checker.
