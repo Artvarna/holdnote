@@ -1,6 +1,6 @@
 # RULES.md — Research Agent Constitution
 
-Version 19 · Last edited 2026-12-20
+Version 20 · Last edited 2026-12-21
 
 Every module obeys these rules; if a rule conflicts with a request, the rule
 wins. Rule numbers are append-only — a new rule takes the next number and is
@@ -313,6 +313,7 @@ Mode: Fund brief (Mode A)
 Mode: Stock brief
 Mode: Fund brief (Mode A, quick)
 Mode: Stock brief (quick)
+Mode: Market-wide (week ahead)
 Mode: Market context (holdings)
 Mode: Portfolio sync
 Mode: Any broker
@@ -336,7 +337,9 @@ route ran, not why; the routing tests go in `METHOD`.
 the Mode line, labelled `Scorecard:`, `Changed:` and `Red flags:` in that
 order, each restating figures printed in a table below, adding none, with
 no adjective of judgement. It is the one summary `RESULT` allows; the table
-order is `references/brief-layout.md`.
+order is `references/brief-layout.md`. The one other is a week-ahead
+`Answer:` line (`references/market-context.md` → Week ahead): the fixed
+no-forecast clause, then at most two restated cells (v20).
 
 Then tables, with nothing interleaved — no policy note, validation line,
 caveat or diagnostic. Prose a module needs (a filing's description of a

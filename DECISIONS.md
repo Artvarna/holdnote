@@ -1808,3 +1808,38 @@ The rest are counted ("Six more tables · say "show the tables""), and
 new run. The answer box already carries what the hidden tables add up to
 (scorecard count, what changed, red flags, overlap), and no warning or gap
 is ever hidden.
+
+## Week ahead, 2026-12-21
+
+**DECIDED 2026-12-21.** The owner asked "what can I expect for next week from
+S&P 500" and the answer opened with a line of `Not available`, printed
+`S&P 500 (variant not stated, USD)`, filed New Year's Day and the January
+Fed meeting under "Week of 2026-12-21", offered "show proof for the addends",
+and was preceded by "Routing the market-wide forecast request." He asked for
+those fixed and for a more structured, easier answer.
+
+- **A route for questions asked forward** (`references/market-context.md` →
+  Week ahead, `Mode: Market-wide (week ahead)`). Rule 8 is unchanged:
+  no forecast, no seasonal pattern, no quoted outlook. The answer opens
+  with an `Answer:` line that says so, then restates at most two cells.
+  Tables: Where it stands (last week, month to date, year to date, each
+  from a fetched base close), Backdrop (policy rate, optional), This week,
+  After this week. The month-to-date row is what tells a reader where
+  December stands without anyone predicting where it ends.
+- **The window is checked.** `This week` holds only dates inside the
+  five-weekday window on `METHOD` → `Window:`; later dates go under
+  `After this week`. The checker enforces both.
+- **Headline indexes print `price`.** Supersedes the "settles confirmation
+  only" limit of the headline convention (§8 above): for the S&P 500, Dow,
+  Nasdaq Composite and STOXX Europe 600 an unlabelled source is the price
+  index, and the label says so. `variant not stated` told the reader
+  nothing they could act on. MSCI and every sector index keep the strict
+  rule.
+- **`Next:` is plain words.** No `addends`, no section names; checked on
+  every route.
+- **Nothing around the report.** At most one plain sentence before the
+  run, never a route or mode name (SKILL.md → Output).
+- **Renderer.** The week-ahead title names the index ("S&P 500 · the week
+  ahead"); calendar rows read as a list led by the weekday ("Wed 23 Dec");
+  Where it stands shows short dates ("11 Dec", "31 Dec 2025"). The draft
+  keeps ISO dates.

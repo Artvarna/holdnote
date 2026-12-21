@@ -2,6 +2,10 @@
 
 The history of RULES.md, kept out of the rules themselves so it is not read on every run.
 
+- **v20 (2026-12-21)** — Week ahead: a forward-looking market question
+  ("what can I expect next week from the S&P 500") gets `Mode: Market-wide
+  (week ahead)` — an `Answer:` line that says no forecast is made, then where
+  the index stands and the week's calendar. Rule 8 unchanged.
 - **v19 (2026-12-20)** — Slimmed for speed, read on every run: 30.3 KB to
   about 18.5 KB with no rule removed. Explanations shortened; the
   pre-output self-check keeps only what `scripts/check_output.py` cannot

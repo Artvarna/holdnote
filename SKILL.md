@@ -93,6 +93,7 @@ printed so nothing is lost.
 | Every fund tracking one index — "which ETFs track MSCI World?", "best S&P 500 ETF", "what else tracks VUSA's index?" | `references/fund-finder.md` — one index; rows by issuer A–Z, never by a figure; never opens holdings |
 | Policy rates, inflation, earnings dates, index changes affecting holdings | `references/market-context.md` |
 | Where the market, an index or a sector stands, not scoped to holdings | `references/market-context.md` → Market-wide mode |
+| What to expect next — "what can I expect next week from the S&P 500", "what's coming for the market" | `references/market-context.md` → Week ahead — where it stands and the week's calendar; never a forecast |
 | "Why did I buy this", writing, saving or checking a thesis (also one pasted, attached or from the holdnote.app Thesis builder) | `references/thesis-journal.md` |
 | "Did my trades beat the S&P 500?", "me vs my lazy twin", "how good are my picks?" | `references/decision-mirror.md` — dated trades only, never a snapshot |
 | "Watch AAPL", "tell me if VUSA's fee goes up", "check my tripwires", the weekly brief's last step | `references/thesis-watchdog.md` — never a price alert |
@@ -146,6 +147,7 @@ overlap in subject and differ only by scope; the ordered tests are in
 | "why did NVDA drop today" | `Mode: Price move` | a reason asked for one named instrument |
 | "why did my Apple shares fall" | `Mode: Price move` | the reason test fires before the possessive; reads no files |
 | "why did the S&P 500 fall today" | `Mode: Market-wide` | an index: the move, no reasons |
+| "what can I expect next week from the S&P 500" | `Mode: Market-wide (week ahead)` | asked forward: where it stands and the calendar; the Answer line says no forecast |
 | "is my portfolio diversified?" · "how much tech do I have?" | `Mode: Portfolio (Mode C)` | Look-through, Hidden bets, Countries, Sectors: shares, never a verdict |
 | "how did Tesla's earnings go?" | `Mode: Earnings recap` | one company's reported quarter |
 | "why did Tesla fall after earnings?" | `Mode: Price move` | a reason for the move |
@@ -187,6 +189,11 @@ the one briefed.
    prints), run `python3 scripts/render.py <file>` and print **its** output
    as it comes, not the draft. With no shell, print the draft with
    `Render: not run — <reason>` in `METHOD`.
-4. **Keep the draft.** A later "show proof" quotes its `METHOD`, `PROOF`
+4. **Nothing around it.** The rendered report is the reply. At most one
+   plain sentence before the run ("Checking where the S&P 500 stands and
+   what's on next week's calendar."), never a route or mode name
+   ("Routing the market-wide forecast request" is internal), and nothing
+   after the footer.
+5. **Keep the draft.** A later "show proof" quotes its `METHOD`, `PROOF`
    and full `SOURCES`, and the run journal stores it. "Show the tables" is
    `render.py --tables` on it, never a new run.
