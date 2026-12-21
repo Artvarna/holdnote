@@ -932,6 +932,14 @@ def main(argv: list[str] | None = None) -> int:
         existing = load_holdings(args.out) if args.out.exists() else own
         holdings, guessed, dropped, filled = build(parsed, existing, _pairs(args.isin, "--isin"),
                                                    _pairs(args.kind, "--kind"))
+        if own is not None:
+            # A re-attached Holdnote file states each value's currency in its
+            # own value_ccy column; the generic reader takes value only, so
+            # carry the currency across by ISIN (test run of 2026-12-21).
+            ccy_of = {h.isin: h.value_ccy for h in own.holdings if h.value_ccy}
+            for h in holdings:
+                if h.value is not None and not h.value_ccy and h.isin in ccy_of:
+                    h.value_ccy = ccy_of[h.isin]
         if args.value_currency:
             ccy = args.value_currency.strip().upper()
             if ccy not in CCY_CODES:
