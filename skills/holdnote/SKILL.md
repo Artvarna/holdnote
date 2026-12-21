@@ -1,6 +1,6 @@
 ---
 name: holdnote
-description: Research ETFs, stocks and indexes from primary sources (SEC filings, factsheets, KIDs, annual reports) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks for a quick brief or the Buffett scorecard; asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks where the market or an index stands; or wants to write, save or check a thesis. Not for general money questions or investing terms when no instrument or index is named.
+description: Research ETFs, stocks and indexes from primary sources (SEC filings, factsheets, KIDs, annual reports) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks for a quick brief or the Buffett scorecard; asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks where the market or an index stands, or what's on the calendar for it next week; or wants to write, save or check a thesis. Not for general money questions or investing terms when no instrument or index is named.
 ---
 
 # Holdnote — directory edition
@@ -89,7 +89,12 @@ output.
    answer the question, every warning `METHOD` must surface, a line saying
    how many more tables there are, and a footer with the build, the
    one-line sources summary and the disclaimer. Every figure in bold; ▲ and
-   ▼ for direction only.
+   ▼ for direction only. Dates read `Fri 25 Sep` (the year only when it is
+   not this year); a gaps line goes under the answer, above the tables.
+   A week ahead's calendar prints as a list led by
+   the weekday: `Wed 23 Dec · GDP, Q3 2026 third estimate · 08:30 ET`.
+   Before the report, exactly one plain sentence, never a route or mode
+   name; nothing after the footer.
 4. **Keep the draft** in the conversation. "Show the tables" prints its
    remaining tables and "show proof" its `METHOD`, `PROOF` and full
    `SOURCES`, quoted, never rebuilt (rule 15).
