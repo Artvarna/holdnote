@@ -4,9 +4,9 @@ Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
 Turns what the user owns, from **any** investment app or website, into
 `holdings.csv`: the one broker-neutral file the Allocation, Look-through and
-Stocks tables read. Trading 212 users with a full history export keep
-Portfolio sync (`references/portfolio-sync.md`), which this does not replace;
-the importer sends a Trading 212 history there itself.
+Stocks tables read. A Trading 212 history export has its own reader: with a
+`me/pies.md`, Portfolio sync (`references/portfolio-sync.md`); without one,
+Trading 212, first time, below.
 
 `<skill>` below is the folder this skill's `SKILL.md` is in. Every command
 runs in **Claude's workspace**, on files there; nothing needs the user's
@@ -65,8 +65,8 @@ them by ISIN.
      counts shares or units, or ask the user when two could; pass
      `--map quantity="<header>"`.
 4. **Exit 1 — refused.** Print the reason in one line. A Trading 212 history
-   goes to Portfolio sync; a history with splits or transfers needs a
-   positions export instead, as the message says.
+   goes to its own reader (Trading 212, first time); a history with splits or
+   transfers needs a positions export or a screenshot instead.
 5. **Exit 0 — confirm.** Show the script's table as it printed it, then one
    `AskUserQuestion`: `Looks right` · `Fix something`. Skip this step when
    the script prints `Holdnote holdings file: already checked`: the user
@@ -102,6 +102,35 @@ them by ISIN.
 8. **Save** where the user keeps their files, when they asked for it or at
    setup (`SKILL.md` → Writing), as well — the handed-over file is not a
    substitute for their `me/` folder, it is what works when there is none.
+
+## Trading 212, first time
+
+For a Trading 212 history export when there is no `me/pies.md`: nobody has
+one on their first day, and Portfolio sync stops without it. Never ask for
+pies here.
+
+1. **Ask one thing**, unless they already said: `Is this Trading 212 account
+   only yours?` — `Only mine` · `Shared`. Shared: ask the date of their first
+   deposit. Never read the answer off the export.
+2. **Read it**, with every export they attached in one folder (trades that
+   appear in two of them count once):
+   ```
+   python3 <skill>/scripts/t212_holdings.py --data-dir <folder> --holdings-only \
+       --own-account --holdings-csv <holdings.csv>
+   ```
+   Shared: `--cutoff YYYY-MM-DD` in place of `--own-account`.
+3. **Confirm** as step 5 does, with its `Check:` line in the question: an
+   export that starts after their first trade gives quantities that are too
+   low. A fix, a group or a target goes through `import_holdings.py` on the
+   file it wrote.
+4. **Hand it over** (step 7): run `import_holdings.py <holdings.csv> -o
+   <holdings.csv> --handover <out dir>` once they confirm. Then go on as for
+   any broker, `Mode: Any broker + Portfolio (Mode C)`.
+
+The export states no current values, so the weights need prices. Where no
+price can be fetched, ask for a screenshot of the holdings screen, which has
+them. Once they set up pies (`references/portfolio-sync.md`), the full sync
+takes over.
 
 ## The file
 
@@ -166,6 +195,6 @@ IE00BK5BQT80,VWCE,Vanguard FTSE All-World UCITS ETF,fund,12,Portfolio,
   Currencies print `Not available`, because a top 10 gives no country or
   sector per company. A card made from it says `PARTIAL · TOP-10 DEPTH`.
   The `METHOD`'s `Next:` line offers the full view in one line: `Full
-  look-through of every company, with countries and sectors: say "set up
-  Holdnote" and pick GitHub (free).` Each factsheet is a `SOURCES` row.
+  look-through of every company, with countries and sectors: say "set up full
+  look-through" (free, needs GitHub).` Each factsheet is a `SOURCES` row.
 - **Stocks**: the `stock` rows, in the file's order.

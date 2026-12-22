@@ -1981,3 +1981,37 @@ false statement about two named companies under it.
 source) now holds everywhere, in rule 4. The head-to-head example showed
 VWCE at 0.22%, its fee before two cuts (0.19% in October 2025, 0.14% on
 2026-07-28); it now shows 0.14% and says example figures are never copied.
+
+## A welcome and a shorter setup, 2026-12-22
+
+**DECIDED 2026-12-22.** The owner asked whether people get any setup on their
+first try. They did only if they knew the words for it, and the directory
+edition had none. He asked for a welcome and a setup that is easy and fast.
+
+- **A card, not a gate.** A new user's first answer carries `Welcome: new
+  user` on `METHOD`; the renderer prints a short card of what to try next,
+  without what they just did. The answer comes first. Never on a halt, a
+  demo or "show the tables". "New" is judged from the conversation and what
+  Claude remembers, and in doubt the card is left out.
+- **"Start Holdnote"** asks one question with three taps: see what I own,
+  check a stock or fund, show me an example.
+- **Setup: attach, two taps, done.** It was a three-question screen, a file,
+  a second confirmation, a folder, and GitHub as one of three equal choices.
+  Now the file comes first, then one screen (read right? file or folder?),
+  then what they own as the Allocation table alone.
+- **The disclaimer is shown, not tapped.** The same four lines, printed in
+  the first message and dated in the profile; every report still ends with
+  it.
+- **GitHub left setup.** It is its own request, "set up full look-through",
+  offered where a look-through shows what is missing.
+- **A first Trading 212 export stopped dead.** Portfolio sync halts without a
+  `pies.md`, no new user has one, and the halt sent them to setup, which sent
+  them back. `t212_holdings.py --holdings-only` now reads the export with the
+  same duplicate removal and ownership split and stops at the holdings. It
+  still asks whose account it is and never infers it.
+- **The importer knows current Trading 212 files again.** Their time column
+  is now `Time (UTC)`; the check looked for `Time`, so those exports were
+  read as any broker's: no ownership question, and trades in two overlapping
+  exports counted twice.
+- **The directory edition** has no setup to do, so it says so and offers
+  three things it can do. It never offers to read an export.

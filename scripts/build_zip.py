@@ -85,6 +85,7 @@ FILES = {
     "references/head-to-head.md": "references/head-to-head.md",
     "references/run-journal.md": "references/run-journal.md",
     "references/setup.md": "references/setup.md",
+    "references/welcome.md": "references/welcome.md",
     "references/stock-brief.md": "references/stock-brief.md",
     "references/thesis-journal.md": "references/thesis-journal.md",
     "references/decision-mirror.md": "references/decision-mirror.md",

@@ -23,7 +23,7 @@ has no way to send data to its author.
 
 ## Where your data is kept
 
-Only where you choose at setup: a folder on your computer, your own private
+Only where you choose: a folder on your computer, your own private
 GitHub repository, or nowhere (you attach your file each time). Holdnote
 writes there only when you ask it to save something. Deleting that folder or
 repository deletes everything Holdnote kept.

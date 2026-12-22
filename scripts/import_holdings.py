@@ -385,7 +385,8 @@ def pick_table(tables, overrides):
 
 
 def _is_trading212(normed: set[str]) -> bool:
-    return {"action", "time", "isin", "no of shares"} <= normed
+    # The time column is "Time" in older exports and "Time (UTC)" in current ones.
+    return {"action", "isin", "no of shares"} <= normed and bool({"time", "time utc"} & normed)
 
 
 @dataclass
@@ -524,9 +525,10 @@ def parse_export(path: Path, overrides: dict[str, str],
     label, header, body, delim, header_line = pick_table(tables, overrides)
     normed = {norm_header(h) for h in header}
     if _is_trading212(normed):
-        raise Refused(f"{path.name} is a Trading 212 history export. Portfolio sync reads it "
-                      "directly (t212_holdings.py, references/portfolio-sync.md), keeping "
-                      "the ownership cutoff and FIFO.")
+        raise Refused(f"{path.name} is a Trading 212 history export: read it with "
+                      "t212_holdings.py instead. With no me/pies.md, that is "
+                      "references/any-broker.md -> Trading 212, first time; with one, "
+                      "references/portfolio-sync.md.")
     if len(header) > 2 and norm_header(header[1]) == "header":
         # A multi-section statement (Interactive Brokers): every line starts
         # with its section's name. Only this section's Data lines are rows;

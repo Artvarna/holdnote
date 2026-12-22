@@ -70,8 +70,9 @@ python3 <skill>/scripts/t212_holdings.py --data-dir <folder of exports> \
   anyway).
 - Its report is the draft. Add `Build:` as `METHOD`'s first line, then
   check and render it exactly as `SKILL.md` → Output says.
-- No `pies.md` or `ownership.md` yet: it halts naming the missing file.
-  Print that halt as it comes, with setup offered on `Next:`. When the user
+- No `pies.md` yet: this is not the route. A first export goes to
+  `references/any-broker.md` → Trading 212, first time.
+- No `ownership.md` yet: it halts naming the missing file. When the user
   states the date their transactions start, `--cutoff YYYY-MM-DD` runs it
   without an ownership file.
 - Weights are on cost basis; market weights only in Mode M (Step 4b).

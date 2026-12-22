@@ -802,7 +802,9 @@ def read_policy_block(
 
 def load_pies(path: Path) -> Pies:
     if not path.is_file():
-        raise Halt(f"mapping file not found: {path} - {SETUP_HINT}", figure=path.name)
+        raise Halt(f"mapping file not found: {path} - a first export needs none: read it "
+                   "with --holdings-only (references/any-broker.md -> Trading 212, first time)",
+                   figure=path.name)
     pies = Pies(path=path)
     section: str | None = None
     pie_name: str | None = None
@@ -2598,6 +2600,19 @@ def main(argv: list[str] | None = None) -> int:
         "holdings.csv here (references/portfolio-sync.md -> Hand it over)",
     )
     parser.add_argument(
+        "--holdings-only",
+        action="store_true",
+        help="a first run, with no pies file: write --holdings-csv and print the "
+        "holdings to confirm, no weights (references/any-broker.md -> "
+        "Trading 212, first time)",
+    )
+    parser.add_argument(
+        "--own-account",
+        action="store_true",
+        help="with --holdings-only: the user said the account is only theirs, "
+        "so every trade counts",
+    )
+    parser.add_argument(
         "-o",
         "--out",
         type=Path,
@@ -2605,8 +2620,21 @@ def main(argv: list[str] | None = None) -> int:
         help="write the report here instead of stdout",
     )
     args = parser.parse_args(argv)
+    if args.own_account and not args.holdings_only:
+        parser.error("--own-account goes with --holdings-only")
+    if args.own_account and args.cutoff:
+        parser.error("--own-account and --cutoff are two answers to one question")
+    if args.holdings_only and not args.holdings_csv:
+        parser.error("--holdings-only needs --holdings-csv PATH")
 
     state = RunState(attribute=args.attribute)
+    if args.holdings_only:
+        try:
+            print(holdings_only(args, state))
+        except Halt as exc:
+            print(f"Import: Not available - {exc.message}")
+            return 1
+        return 0
     try:
         report = run(
             args.data_dir,
@@ -2633,6 +2661,52 @@ def main(argv: list[str] | None = None) -> int:
         n = export_holdings(state, args.holdings_csv)
         print(f"wrote {args.holdings_csv} ({n} holdings)")
     return 0
+
+
+def holdings_only(args: argparse.Namespace, state: RunState) -> str:
+    """What a new user holds, before they have a pies file.
+
+    The report's weights need pies.md, which nobody has on day one, so a first
+    export used to halt (2026-12-22). This runs the same parsing, duplicate
+    removal, ownership split and quantity check, then stops at the holdings:
+    no weight, no pie, no target. Whose account it is stays the user's answer
+    (``--own-account`` or a cutoff), never read off the export.
+    """
+    here = str(Path(__file__).resolve().parent)  # python -I leaves the script's folder out
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from import_holdings import _fmt, load_holdings
+
+    ledger = state.ledger = load_transactions(args.data_dir)
+    days = [tx.time.date() for tx in ledger.txs]
+    if not days:
+        raise Halt("no trades in the export")
+    if not (args.own_account or args.cutoff or args.ownership.is_file()):
+        raise Halt("whose trades are these? Ask whether the account is only theirs: "
+                   "yes, --own-account; shared, --cutoff with the date of their first deposit")
+    ownership = state.ownership = load_ownership(
+        args.ownership, min(days) if args.own_account else args.cutoff)
+    positions = state.positions = aggregate(ledger.txs, ownership.cutoff)
+    states = state.states = classify_ownership(positions, ownership)
+    state.attributions = (fifo_attribution(ledger.txs, ownership.cutoff)
+                          if args.attribute == ATTRIBUTE_FIFO else None)
+    check_no_negative_quantity(positions, states)
+    n = export_holdings(state, args.holdings_csv)
+    if not n:
+        args.holdings_csv.unlink()
+        raise Halt("nothing is held at the end of the export")
+    whose = "every trade counts as yours" if args.own_account else (
+        f"only trades from {ownership.cutoff.isoformat()} count as yours")
+    out = [f"Trading 212: trades from {min(days)} to {max(days)}; {whose}",
+           f"Check: if you bought anything before {min(days)}, add the earlier export too, "
+           "or the quantities are too low",
+           "", "| ISIN | Ticker | Name | Kind | Quantity |", "|---|---|---|---|---|"]
+    held = load_holdings(args.holdings_csv).holdings
+    for h in held:
+        out.append(f"| {h.isin} | {h.ticker or '-'} | {h.name or '-'} | {h.kind} (guessed) "
+                   f"| {_fmt(h.quantity)} |")
+    out += ["", f"Wrote {args.holdings_csv.as_posix()} ({n} holdings)"]
+    return "\n".join(out)
 
 
 def export_holdings(state: RunState, path: Path) -> int:
