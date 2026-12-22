@@ -225,3 +225,27 @@ def test_a_shared_account_is_never_read_from_a_screenshot():
     first = text[text.index("## Trading 212, first time"):text.index("## The file")]
     assert "**Shared account:** never a screenshot" in " ".join(first.split())
     assert "Trading 212 included" in (ROOT / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_the_typed_example_gives_a_first_report_anywhere(tmp_path):
+    # The example in the setup message, as any-broker step 1 writes it down:
+    # with values it weighs without a price fetched (second review, 2026-12-22).
+    import market_weights as mw
+    text = (ROOT / "references" / "setup.md").read_text(encoding="utf-8")
+    assert '"VWCE 12 shares €1,596, AAPL 3.5 shares €672"' in text
+    typed, out = tmp_path / "holdings-input.csv", tmp_path / "h.csv"
+    typed.write_text('ticker,name,isin,quantity,value\nVWCE,,,12,"€1,596"\nAAPL,,,3.5,€672\n', encoding="utf-8")
+    with redirect_stdout(io.StringIO()):
+        assert ih.main([str(typed), "-o", str(out)]) == 0
+    with redirect_stdout(io.StringIO()) as buf:
+        assert mw.main(["--holdings", str(out)]) == 0
+    assert "| 70.37 |" in buf.getvalue() and "| 29.63 |" in buf.getvalue()
+
+
+def test_the_handed_over_trading212_file_carries_the_day_it_was_confirmed(tmp_path):
+    _, _, out = first_run(tmp_path, "--own-account")
+    with redirect_stdout(io.StringIO()):
+        assert ih.main([str(out), "-o", str(out), "--handover", str(tmp_path / "given"),
+                        "--as-of", "2026-12-22"]) == 0
+    assert (tmp_path / "given" / "holdnote-holdings-2026-12-22.csv").is_file()
+    assert "Trading 212 history export" in ih.load_holdings(out).source

@@ -2071,6 +2071,10 @@ edition had none. He asked for a welcome and a setup that is easy and fast.
   before then that no dividend confirms are named for the user to check. The
   full sync and the Decision Mirror still stop at a split row and don't have
   this check yet.
+- **A typed list asks what each holding is worth.** The setup message's own
+  example, "VWCE 12, AAPL 3.5", gave a phone user no percentages: with no
+  values there and no prices to fetch, the first report was one line saying
+  so. Holdings are read back in three columns, not the script's eight.
 - **"Later" stays possible.** Someone who only wants a place for theses isn't
   asked for holdings first.
 - **The importer knows current Trading 212 files again.** Their time column

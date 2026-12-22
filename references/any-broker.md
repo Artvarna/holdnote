@@ -78,8 +78,11 @@ them by ISIN.
 4. **Exit 1 — refused.** Print the reason in one line. A Trading 212 history
    goes to its own reader (Trading 212, first time); a history with splits or
    transfers needs a positions export or a screenshot instead.
-5. **Exit 0 — confirm.** Show the script's table as it printed it, then one
-   `AskUserQuestion`: `Looks right` · `Fix something`. Skip this step when
+5. **Exit 0 — confirm.** Show every row the script printed, in three columns
+   that fit a phone: Holding (its name, else its ticker), Shares, and Value
+   when there is one. No ISINs, groups or targets, and no figure changed. An
+   `ISIN filled in` holding is shown by its full name, which is how the user
+   can tell it is the right one. Then one `AskUserQuestion`: `Looks right` · `Fix something`. Skip this step when
    the script prints `Holdnote holdings file: already checked`: the user
    re-attached the file Holdnote gave them, which was confirmed when it was
    made. Any `Check:` line is named in the question. A `Check:` line about a
@@ -150,7 +153,9 @@ twin wants.
    back through `--shares`; a group or a target goes through
    `import_holdings.py` on the file it wrote.
 4. **Hand it over** (step 7): run `import_holdings.py <holdings.csv> -o
-   <holdings.csv> --handover <out dir>` once they confirm. Then go on as for
+   <holdings.csv> --handover <out dir> --as-of <today>` once they confirm.
+   The counts then match the app today; without `--as-of` the file would carry
+   the date of their last trade and look months old. Then go on as for
    any broker, `Mode: Any broker + Portfolio (Mode C)`.
 
 The export states no current values, so the weights need prices. Where no

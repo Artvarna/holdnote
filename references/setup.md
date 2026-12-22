@@ -20,7 +20,7 @@ Holdings already attached or typed: go to step 2, with the four disclaimer
 lines printed first. Otherwise send this one message and wait:
 
 ```
-Attach a screenshot of your holdings or your broker's export, or just type them: "VWCE 12, AAPL 3.5". That's all I need. Nothing to add yet? Say "later".
+Attach a screenshot of your holdings or your broker's export. Or type them, with what each is worth: "VWCE 12 shares €1,596, AAPL 3.5 shares €672". That's all I need. Nothing to add yet? Say "later".
 
 Holdnote is a research tool, not a financial adviser.
 It describes what filings and fund documents say; it never says buy, sell or hold.
@@ -29,24 +29,29 @@ It is not affiliated with or endorsed by Warren Buffett or Berkshire Hathaway.
 ```
 
 The disclaimer is shown, not asked about: a tap on it was a step that taught
-nobody anything. A screenshot comes first because it carries values, so the
-weights need no prices fetched.
+nobody anything. A screenshot comes first because it carries values, and a
+typed list asks for them, so the weights need no prices fetched: on a phone or
+the web there are none to fetch, and a first report with no percentages is
+no report.
 
 **"Later", or they only want somewhere to keep theses or tripwires:** no
 holdings are needed for that. Skip to step 3's `Save on my computer` with
-`me/profile.md` alone, and end with one line on what they can do now. Never
-ask for holdings twice.
+`me/profile.md` alone, and end with one line on what they can do now. With no
+computer linked there is nothing to save yet: say a thesis comes back as text
+to keep, and stop there. Never ask for holdings twice.
 
 ## 2. One screen
 
 Import it (`references/any-broker.md`, steps 1–4; a Trading 212 export:
-Trading 212, first time) and show the table it printed. Then a single
+Trading 212, first time) and show what was read, as step 5 there says. Then a single
 `AskUserQuestion` call with both questions. Where that tool is not available,
 ask both in one plain message.
 
 1. **Did I read this right?** — `Looks right` · `Fix something`. This is
    any-broker's confirm step, asked once, here. Any `Check:` line is named
    in it. Whether something is a fund or a stock is looked up, not asked.
+   No value for a holding, and no browser to fetch prices: ask what those are
+   worth in the same message, once.
 2. **How do you want to keep it?**
    - `Give me a file` (first, recommended) — nothing to set up: they attach
      it next time. Works on every device.
@@ -76,7 +81,9 @@ overwrite a file that already has content: show the difference and ask first.
 
 Then answer "what do I own?" with the **Allocation table only** (`Tables:
 Allocation (asked: setup)`), so the first report doesn't wait on a round of
-fetches for every fund. No `Welcome:` line: setup is the welcome. `Next:` is
+fetches for every fund. Still no values and no prices: leave the table out,
+list what they hold and say in one line that a screenshot, or what each is
+worth, adds the percentages. No `Welcome:` line: setup is the welcome. `Next:` is
 one line, made from their own largest holding:
 
 ```
