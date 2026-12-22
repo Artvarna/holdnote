@@ -77,8 +77,8 @@ them by ISIN.
    and a quarter or twelve hundred and fifty: ask which, in those words. A
    fix goes back through the script (`--kind TICKER=fund|stock`, `--isin`,
    `--map`, `--decimal comma|dot`), never by hand.
-6. **Targets, only if they want them.** Ask once whether they want target
-   weights next to the market weights. If yes, they give a % per holding (or
+6. **Targets, only if they want them.** Never a question of its own: offer
+   "set targets" on the `Next:` line. If they take it, they give a % per holding (or
    per group); write them into `target_pct` (and `group`). Targets are
    theirs: never propose one, a split or a fund. No targets is a complete
    answer; the Allocation table then prints `-` in Target and Diff.
@@ -105,7 +105,8 @@ them by ISIN.
 
 ## Trading 212, first time
 
-For a Trading 212 history export when there is no `me/pies.md`: nobody has
+For a Trading 212 history export when no `me/pies.md` is known, from this
+conversation or what Claude remembers (`SKILL.md` → Finding it): nobody has
 one on their first day, and Portfolio sync stops without it. Never ask for
 pies here.
 
@@ -118,7 +119,12 @@ pies here.
    python3 <skill>/scripts/t212_holdings.py --data-dir <folder> --holdings-only \
        --own-account --holdings-csv <holdings.csv>
    ```
-   Shared: `--cutoff YYYY-MM-DD` in place of `--own-account`.
+   Shared: `--cutoff YYYY-MM-DD` in place of `--own-account`. When they have
+   a saved `holdings.csv`, that is the file to name: its kinds, groups and
+   targets carry over. **Exit 1:** say why in one plain line, never in the
+   script's own terms, and ask for a screenshot of the holdings screen
+   instead. A stock split, an older export format or missing columns all end
+   there, and a screenshot always works.
 3. **Confirm** as step 5 does, with its `Check:` line in the question: an
    export that starts after their first trade gives quantities that are too
    low. A fix, a group or a target goes through `import_holdings.py` on the

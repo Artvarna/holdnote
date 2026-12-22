@@ -171,7 +171,7 @@ or ISIN being researched. Your own files stay in the `me/` folder you chose.
    For your portfolio, attach your broker's export (or a screenshot) and ask
    **"What do I own?"**
 3. To keep your portfolio for next time, say **"set up Holdnote"**: attach a
-   screenshot or export, two taps, done. You get a file to attach next time,
+   screenshot or export, a couple of taps, done. You get a file to attach next time,
    or it saves to a folder on your computer.
 
 Not sure where to begin? Say **"start Holdnote"**.

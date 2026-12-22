@@ -103,8 +103,8 @@ printed so nothing is lost.
 | "Why did I buy this", writing, saving or checking a thesis (also one pasted, attached or from the holdnote.app Thesis builder) | `references/thesis-journal.md` |
 | "Did my trades beat the S&P 500?", "me vs my lazy twin", "how good are my picks?" | `references/decision-mirror.md` — dated trades only, never a snapshot |
 | "Watch AAPL", "tell me if VUSA's fee goes up", "check my tripwires", the weekly brief's last step | `references/thesis-watchdog.md` — never a price alert |
-| Holdings from **any broker other than Trading 212** — export, screenshot or typed list — attached or pasted, **whatever the question**; "update my holdings"; or the `holdnote-holdings-<date>.csv` Holdnote gave them before | `references/any-broker.md`, then the route the question needs — reading holdings always hands the file back (Hand it over) |
-| A **Trading 212 export** attached or path given, **whatever the question**; "update my portfolio" | With a `me/pies.md`: `references/portfolio-sync.md`. Without one: `references/any-broker.md` → Trading 212, first time. Then the route the question needs |
+| Holdings from **any broker other than Trading 212** — export, screenshot or typed list — attached or pasted, **whatever the question**; "update my holdings", "update my portfolio" (with a `me/pies.md`: `references/portfolio-sync.md`); or the `holdnote-holdings-<date>.csv` Holdnote gave them before | `references/any-broker.md`, then the route the question needs — reading holdings always hands the file back (Hand it over) |
+| A **Trading 212 export** attached or path given, **whatever the question** | With a `me/pies.md`: `references/portfolio-sync.md`. Without one: `references/any-broker.md` → Trading 212, first time. Then the route the question needs |
 | Logging a run, or "what did the last run print" | `references/run-journal.md` |
 | "Holdnote", "start", "how do I use this?", "what can you do?" — nothing else asked | `references/welcome.md` |
 | "Set up Holdnote", "get started", "save my portfolio", "set up full look-through", "change my settings" | `references/setup.md` |

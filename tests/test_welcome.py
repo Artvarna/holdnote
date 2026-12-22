@@ -172,3 +172,55 @@ def test_the_importer_knows_old_and_current_trading212_files(tmp_path, column):
     with redirect_stdout(buf):
         code = ih.main([str(f), "-o", str(tmp_path / "h.csv")])
     assert code == 1 and "Trading 212, first time" in buf.getvalue()
+
+
+# --- the review of 2026-12-22 ------------------------------------------------
+
+
+def saved(tmp_path) -> Path:
+    path = tmp_path / "holdings.csv"
+    path.write_text("# as_of: 2025-11-10\n# source: x\n"
+                    "isin,ticker,name,kind,quantity,group,target_pct,value,value_ccy\n"
+                    f"{WORLD},SPPW,World,fund,1,ETF,80,,\n"
+                    f"{APPLE},AAPL,Apple,fund,1,Mine,15,,\n"
+                    "US67066G1040,NVDA,NVIDIA,stock,1,Mine,5,,\n", encoding="utf-8")
+    return path
+
+
+def test_a_new_export_keeps_the_users_kinds_groups_and_targets(tmp_path):
+    saved(tmp_path)
+    code, text, out = first_run(tmp_path, "--own-account")
+    assert code == 0, text
+    held = {h.isin: h for h in ih.load_holdings(out).holdings}
+    assert (held[WORLD].quantity, held[WORLD].group, held[WORLD].target) == (Decimal("2"), "ETF", Decimal("80"))
+    assert (held[APPLE].kind, held[APPLE].group, held[APPLE].target) == ("fund", "Mine", Decimal("15"))
+    assert "No longer held, removed: NVDA" in text
+
+
+@pytest.mark.parametrize("rows", [
+    [buy(isin=APPLE, qty="1.0", time="2025-11-03 10:00:00+00:00", tx_id="EOF1"),
+     sell(isin=APPLE, qty="1.0", time="2025-12-03 10:00:00+00:00", tx_id="EOF2")],
+    [sell(isin=APPLE, qty="1.0", time="2025-12-03 10:00:00+00:00", tx_id="EOF2")]])
+def test_a_refused_export_leaves_the_saved_file_alone(tmp_path, rows):
+    before = saved(tmp_path).read_text(encoding="utf-8")
+    code, _, out = first_run(tmp_path, "--own-account", rows=rows)
+    assert code == 1 and out.read_text(encoding="utf-8") == before
+    assert not list(tmp_path.glob("*.new"))
+
+
+def test_only_a_real_guess_is_marked_as_one(tmp_path):
+    vwce = "IE00BK5BQT80"  # in the fund catalogue
+    rows = [buy(isin=vwce, ticker="VWCE", name="Vanguard FTSE All-World", tx_id="EOF1"),
+            buy(isin=APPLE, ticker="AAPL", name="Apple", tx_id="EOF2")]
+    _, text, _ = first_run(tmp_path, "--own-account", rows=rows)
+    assert "| fund | 1 |" in text and "| stock (guessed) | 1 |" in text
+
+
+def test_setup_works_with_nothing_to_attach():
+    text = (ROOT / "references" / "setup.md").read_text(encoding="utf-8")
+    assert 'Say "later".' in text and "keep theses or tripwires" in text
+
+
+def test_targets_are_never_a_question_of_their_own():
+    text = (ROOT / "references" / "any-broker.md").read_text(encoding="utf-8")
+    assert "Ask once whether they want target" not in text

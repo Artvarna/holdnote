@@ -3,8 +3,8 @@
 Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
 Runs on "set up Holdnote", "get started" or "save my portfolio". **Attach,
-two taps, done.** The user sees what they own before they are asked where to
-keep it, and everything else has a default.
+two taps, done.** The user sees their holdings read back before they are
+asked where to keep them, and everything else has a default.
 
 Setup is never a gate. A stock or fund brief needs none, and an attached
 export with "what do I own?" is answered straight away
@@ -20,7 +20,7 @@ Holdings already attached or typed: go to step 2, with the four disclaimer
 lines printed first. Otherwise send this one message and wait:
 
 ```
-Attach a screenshot of your holdings or your broker's export, or just type them: "VWCE 12, AAPL 3.5". That's all I need.
+Attach a screenshot of your holdings or your broker's export, or just type them: "VWCE 12, AAPL 3.5". That's all I need. Nothing to add yet? Say "later".
 
 Holdnote is a research tool, not a financial adviser.
 It describes what filings and fund documents say; it never says buy, sell or hold.
@@ -31,6 +31,11 @@ It is not affiliated with or endorsed by Warren Buffett or Berkshire Hathaway.
 The disclaimer is shown, not asked about: a tap on it was a step that taught
 nobody anything. A screenshot comes first because it carries values, so the
 weights need no prices fetched.
+
+**"Later", or they only want somewhere to keep theses or tripwires:** no
+holdings are needed for that. Skip to step 3's `Save on my computer` with
+`me/profile.md` alone, and end with one line on what they can do now. Never
+ask for holdings twice.
 
 ## 2. One screen
 

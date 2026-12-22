@@ -2675,7 +2675,7 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     here = str(Path(__file__).resolve().parent)  # python -I leaves the script's folder out
     if here not in sys.path:
         sys.path.insert(0, here)
-    from import_holdings import _fmt, load_holdings
+    from import_holdings import _fmt, catalog_isins, load_holdings, write_holdings
 
     ledger = state.ledger = load_transactions(args.data_dir)
     days = [tx.time.date() for tx in ledger.txs]
@@ -2691,21 +2691,39 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     state.attributions = (fifo_attribution(ledger.txs, ownership.cutoff)
                           if args.attribute == ATTRIBUTE_FIFO else None)
     check_no_negative_quantity(positions, states)
-    n = export_holdings(state, args.holdings_csv)
-    if not n:
-        args.holdings_csv.unlink()
-        raise Halt("nothing is held at the end of the export")
+    # Written beside the target first: a saved file is only replaced by a good
+    # one, and the kinds, groups and targets the user chose carry over by ISIN,
+    # as they do on any other broker's re-import.
+    saved = load_holdings(args.holdings_csv).holdings if args.holdings_csv.is_file() else []
+    before = {h.isin: h for h in saved}
+    args.holdings_csv.parent.mkdir(parents=True, exist_ok=True)
+    fresh = args.holdings_csv.with_name(args.holdings_csv.name + ".new")
+    try:
+        if not export_holdings(state, fresh):
+            raise Halt("nothing is held at the end of the export")
+        read = load_holdings(fresh)
+    finally:
+        fresh.unlink(missing_ok=True)
+    held = read.holdings
+    for h in held:
+        old = before.get(h.isin)
+        if old:
+            h.kind, h.group, h.target = old.kind, old.group, old.target
+    write_holdings(args.holdings_csv, held, read.as_of, read.source)
+    sure = set(before) | set(catalog_isins())  # the user's own answer, or a listed ETF
     whose = "every trade counts as yours" if args.own_account else (
         f"only trades from {ownership.cutoff.isoformat()} count as yours")
     out = [f"Trading 212: trades from {min(days)} to {max(days)}; {whose}",
            f"Check: if you bought anything before {min(days)}, add the earlier export too, "
            "or the quantities are too low",
            "", "| ISIN | Ticker | Name | Kind | Quantity |", "|---|---|---|---|---|"]
-    held = load_holdings(args.holdings_csv).holdings
     for h in held:
-        out.append(f"| {h.isin} | {h.ticker or '-'} | {h.name or '-'} | {h.kind} (guessed) "
-                   f"| {_fmt(h.quantity)} |")
-    out += ["", f"Wrote {args.holdings_csv.as_posix()} ({n} holdings)"]
+        out.append(f"| {h.isin} | {h.ticker or '-'} | {h.name or '-'} "
+                   f"| {h.kind}{'' if h.isin in sure else ' (guessed)'} | {_fmt(h.quantity)} |")
+    gone = [h.ticker or h.name or h.isin for h in saved if h.isin not in {x.isin for x in held}]
+    if gone:
+        out += ["", "No longer held, removed: " + ", ".join(gone)]
+    out += ["", f"Wrote {args.holdings_csv.as_posix()} ({len(held)} holdings)"]
     return "\n".join(out)
 
 

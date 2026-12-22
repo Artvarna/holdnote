@@ -2008,7 +2008,15 @@ edition had none. He asked for a welcome and a setup that is easy and fast.
   `pies.md`, no new user has one, and the halt sent them to setup, which sent
   them back. `t212_holdings.py --holdings-only` now reads the export with the
   same duplicate removal and ownership split and stops at the holdings. It
-  still asks whose account it is and never infers it.
+  still asks whose account it is and never infers it. A review the same day
+  caught that it overwrote a saved file's groups and targets, and deleted the
+  file when everything was sold: it now carries them over, and replaces a
+  file only with a good one. An export it can't read ends at "send a
+  screenshot", not at the script's own wording.
+- **Targets are offered, not asked.** The question came on every import and
+  was a step nobody needed for a first answer; it is on `Next:` now.
+- **"Later" stays possible.** Someone who only wants a place for theses isn't
+  asked for holdings first.
 - **The importer knows current Trading 212 files again.** Their time column
   is now `Time (UTC)`; the check looked for `Time`, so those exports were
   read as any broker's: no ownership question, and trades in two overlapping
