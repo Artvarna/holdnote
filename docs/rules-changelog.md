@@ -2,6 +2,11 @@
 
 The history of RULES.md, kept out of the rules themselves so it is not read on every run.
 
+- **v21 (2026-12-22)** — Rule 4: a search result is a lead, never a source,
+  in every mode (it was a Price move rule only). A site is named in a
+  conflict only when its page was opened this session. Rule numbers are
+  untouched.
+
 - **v20 (2026-12-21)** — Week ahead: a forward-looking market question
   ("what can I expect next week from the S&P 500") gets `Mode: Market-wide
   (week ahead)` — an `Answer:` line that says no forecast is made, then where
