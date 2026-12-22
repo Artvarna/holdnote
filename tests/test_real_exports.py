@@ -87,11 +87,18 @@ def test_tickers_only_uk_export_gets_isins_from_the_catalogue(tmp_path):
 
 
 @pytest.mark.parametrize("name, tickers", [
-    ("schwab_us.csv", "VOO, AAPL"), ("fidelity_us.csv", "QQQ, VTI"),
-    ("revolut_trading.csv", "TSLA, NVDA")])
+    ("schwab_us.csv", "VOO"), ("fidelity_us.csv", "QQQ, VTI")])
 def test_us_exports_ask_for_the_isins_they_never_state(tmp_path, name, tickers):
     code, printed, _held, _out = imported(tmp_path, name)
     assert code == 2 and f"no ISIN for {tickers}" in printed
+
+
+def test_well_known_stocks_need_nothing_looked_up(tmp_path):
+    # Revolut names Tesla and NVIDIA by ticker alone: templates/stock-catalog.csv.
+    code, printed, held, _out = imported(tmp_path, "revolut_trading.csv")
+    assert code == 0, printed
+    assert {h.isin: h.kind for h in held.values()} == {"US88160R1014": "stock", "US67066G1040": "stock"}
+    assert "ISIN filled in, not stated in the export - confirm with the user" in printed
 
 
 def test_us_export_reads_once_isins_are_given(tmp_path):

@@ -2057,6 +2057,20 @@ edition had none. He asked for a welcome and a setup that is easy and fast.
   which. The register's CFI code covered 21 of 21 real securities tried;
   one fetch asks about six ISINs, as many as WebFetch's address limit takes.
   It names the user's ISINs together, without amounts, and PRIVACY.md says so.
+- **A list of 64 widely held stocks needs no lookup** (`templates/
+  stock-catalog.csv`). WebFetch hit a shared limit on ESMA's site during the
+  second review, so the register can't be the first stop for Apple. Each ISIN
+  was read from the register that day. It also turns a typed "AAPL" into an
+  ISIN, unless the ticker names more than one listing (SAP, ASML, Shell) or
+  the row's own name is another company's.
+- **Share counts have to add up.** A Trading 212 export has no row for a split
+  before December 2024, so NVIDIA bought before June 2024 came out at a tenth
+  of what is held, with no warning. Dividend rows state the shares they were
+  paid on; when that is more than the trades add up to, the run asks for the
+  app's count. Later splits have rows and are now applied. Stocks bought
+  before then that no dividend confirms are named for the user to check. The
+  full sync and the Decision Mirror still stop at a split row and don't have
+  this check yet.
 - **"Later" stays possible.** Someone who only wants a place for theses isn't
   asked for holdings first.
 - **The importer knows current Trading 212 files again.** Their time column

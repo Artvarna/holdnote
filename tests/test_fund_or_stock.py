@@ -24,7 +24,7 @@ import t212_holdings as t  # noqa: E402
 from register import CFI  # noqa: E402
 from test_t212_holdings import buy, write_export  # noqa: E402
 
-APPLE, INVESCO = "US0378331005", "BMG491BT1088"
+ALLIANZ, INVESCO = "DE0008404005", "BMG491BT1088"  # neither is in the stock list
 
 
 def run(tmp_path, rows: list[tuple[str, str]], *args: str) -> tuple[int, str, dict[str, str]]:
@@ -50,10 +50,10 @@ def test_the_register_decides_not_the_brand(tmp_path, isin, name, kind):
 
 
 def test_nothing_is_written_until_it_is_known(tmp_path):
-    code, text, kinds = run(tmp_path, [(APPLE, "Apple"), (INVESCO, "Invesco Ltd")])
+    code, text, kinds = run(tmp_path, [(ALLIANZ, "Allianz"), (INVESCO, "Invesco Ltd")])
     assert code == 2 and not kinds
-    assert "fund or stock not known for Apple, Invesco Ltd" in text
-    assert f"q=isin:({APPLE}%20{INVESCO})" in text and "guess" not in text
+    assert "fund or stock not known for Allianz, Invesco Ltd" in text
+    assert f"q=isin:({ALLIANZ}%20{INVESCO})" in text and "guess" not in text
 
 
 def test_no_lookup_where_it_is_already_stated(tmp_path):
@@ -63,27 +63,27 @@ def test_no_lookup_where_it_is_already_stated(tmp_path):
 
 
 def test_the_users_own_answer_stands_on_the_next_import(tmp_path):
-    assert run(tmp_path, [(APPLE, "Apple")], "--kind", f"{APPLE}=stock")[0] == 0
-    code, _, kinds = run(tmp_path, [(APPLE, "Apple")])
-    assert code == 0 and kinds == {APPLE: "stock"}
+    assert run(tmp_path, [(ALLIANZ, "Allianz")], "--kind", f"{ALLIANZ}=stock")[0] == 0
+    code, _, kinds = run(tmp_path, [(ALLIANZ, "Allianz")])
+    assert code == 0 and kinds == {ALLIANZ: "stock"}
 
 
 def test_a_class_that_is_neither_is_not_forced_into_one(tmp_path):
-    code, text, kinds = run(tmp_path, [(APPLE, "Some Bond 2030")], "--cfi", f"{APPLE}=DBFTFB")
+    code, text, kinds = run(tmp_path, [(ALLIANZ, "Some Bond 2030")], "--cfi", f"{ALLIANZ}=DBFTFB")
     assert code == 2 and not kinds and "neither a fund nor a share" in text
-    assert run(tmp_path, [(APPLE, "Apple")], "--cfi", f"{APPLE}=stock")[0] == 1  # not a CFI code
+    assert run(tmp_path, [(ALLIANZ, "Allianz")], "--cfi", f"{ALLIANZ}=stock")[0] == 1  # not a CFI code
 
 
 def test_every_address_is_short_enough_to_fetch():
     # WebFetch refused a longer one on 2026-12-22 and took these.
-    urls = ih.register_urls([APPLE] * 20)
+    urls = ih.register_urls([ALLIANZ] * 20)
     assert len(urls) == 4 and max(map(len, urls)) <= 250
 
 
 def test_a_first_trading212_export_asks_the_same_way(tmp_path):
     data = tmp_path / "data"
     data.mkdir()
-    write_export(data, "a.csv", [buy(isin=APPLE, ticker="AAPL", name="Apple")])
+    write_export(data, "a.csv", [buy(isin=ALLIANZ, ticker="ALV", name="Allianz")])
     out, buf = tmp_path / "h.csv", io.StringIO()
     args = ["--data-dir", str(data), "--ownership", str(tmp_path / "no.md"), "--holdings-only",
             "--own-account", "--holdings-csv", str(out)]
@@ -92,5 +92,53 @@ def test_a_first_trading212_export_asks_the_same_way(tmp_path):
     assert "registers.esma.europa.eu" in buf.getvalue() and not out.exists()
     assert not list(tmp_path.glob("*.new"))
     with redirect_stdout(io.StringIO()):
-        assert t.main([*args, "--cfi", f"{APPLE}=ESVUFR"]) == 0
+        assert t.main([*args, "--cfi", f"{ALLIANZ}=ESVUFR"]) == 0
     assert ih.load_holdings(out).holdings[0].kind == "stock"
+
+
+# --- the stock list, 2026-12-22 ----------------------------------------------
+
+
+def test_the_stock_list_is_sound():
+    stocks = ih.stock_catalog()
+    assert len(stocks) >= 60 and all(ih.isin_valid(i) and name for i, (_, name) in stocks.items())
+    tickers = [x for x, _ in stocks.values() if x]
+    assert len(tickers) == len(set(tickers)) and not set(tickers) & set(ih.catalog_tickers())
+    rows = (ROOT / "templates" / "stock-catalog.csv").read_text(encoding="utf-8").splitlines()
+    assert {ih.kind_from_cfi(r.rsplit(",", 1)[1]) for r in rows[5:]} == {"stock"}
+
+
+def test_a_typed_ticker_gets_its_name_to_confirm(tmp_path):
+    f = tmp_path / "typed.csv"
+    f.write_text("ticker,name,isin,quantity,value\nVWCE,,,12,\nAAPL,,,3.5,\n", encoding="utf-8")
+    with redirect_stdout(io.StringIO()) as buf:
+        assert ih.main([str(f), "-o", str(tmp_path / "h.csv")]) == 0
+    assert "Apple Inc." in buf.getvalue()
+
+
+def test_a_ticker_with_another_companys_name_settles_nothing():
+    assert ih.stock_isin("F", "Ford Motor") == "US3453708600"
+    assert ih.stock_isin("F", "Fraport AG") == ""
+    assert ih.stock_isin("SAP", "") == ""  # Frankfurt or the ADR
+
+
+def test_a_company_with_etf_in_its_name_is_looked_up():
+    assert ih.known_kind("ETF Partners Capital Inc") == ""
+    assert ih.known_kind("Vanguard S&P 500 ETF") == "fund"
+    assert ih.kind_from_cfi("EMXXXX") == ""
+
+
+@pytest.mark.parametrize("code, kind", [("EDSXFR", "stock"), ("CEOIMS", "fund"), ("CEOICS", "fund"),
+                                        ("EYAYFM", "fund"), ("EYAYMT", "fund")])
+def test_adrs_and_gold_and_bitcoin_products(code, kind):
+    # Arm and TSMC ADRs, IBIT, GLD, 21Shares Bitcoin, Xetra-Gold, as registered.
+    assert ih.kind_from_cfi(code) == kind
+
+
+def test_a_coin_can_be_left_out(tmp_path):
+    f = tmp_path / "p.csv"
+    f.write_text("Ticker,Name,Quantity\nBTC,Bitcoin,0.5\nAAPL,Apple,1\n", encoding="utf-8")
+    with redirect_stdout(io.StringIO()) as buf:
+        assert ih.main([str(f), "-o", str(tmp_path / "h.csv")]) == 2
+        assert ih.main([str(f), "-o", str(tmp_path / "h.csv"), "--skip", "BTC"]) == 0
+    assert "Left out, say so in the answer: BTC" in buf.getvalue()

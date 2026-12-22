@@ -133,7 +133,7 @@ def test_a_first_export_needs_no_pies_file(tmp_path):
     held = {h.isin: h for h in ih.load_holdings(out).holdings}
     assert held[WORLD].quantity == Decimal("2") and held[WORLD].kind == "fund"
     assert held[APPLE].quantity == Decimal("1.5") and held[APPLE].kind == "stock"
-    assert "Check: if you bought anything before 2025-11-03" in text
+    assert "anything bought before 2025-11-03 is missing" in text
 
 
 def test_overlapping_exports_count_each_trade_once(tmp_path):
@@ -205,7 +205,7 @@ def test_a_new_export_keeps_the_users_kinds_groups_and_targets(tmp_path):
 def test_a_refused_export_leaves_the_saved_file_alone(tmp_path, rows):
     before = saved(tmp_path).read_text(encoding="utf-8")
     code, _, out = first_run(tmp_path, "--own-account", rows=rows)
-    assert code == 1 and out.read_text(encoding="utf-8") == before
+    assert code in (1, 2) and out.read_text(encoding="utf-8") == before
     assert not list(tmp_path.glob("*.new"))
 
 

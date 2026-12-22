@@ -41,9 +41,10 @@ import csv
 import re
 import sys
 from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from pathlib import Path
 
 # --------------------------------------------------------------------------
@@ -319,6 +320,13 @@ def parse_time(raw: str | None, source: Source) -> datetime:
     return stamp.astimezone(timezone.utc)
 
 
+# A split is two rows: the whole position before it, then after it.
+SPLIT_ROWS = {"stock split close": "split_close", "stock split open": "split_open"}
+# Splits before this have no rows in an export at all, NVIDIA's of June 2024
+# among them (cgt-calc.uk/brokers/trading212, read 2026-12-22).
+SPLITS_EXPORTED_FROM = date(2024, 12, 1)
+
+
 def classify_action(action: str) -> str:
     """Map a raw Action string onto a kind.
 
@@ -354,7 +362,7 @@ class Ledger:
     schema_notes: list[str] = field(default_factory=list)
 
 
-def read_csv_file(path: Path, ledger: Ledger) -> list[Tx]:
+def read_csv_file(path: Path, ledger: Ledger, splits: bool = False) -> list[Tx]:
     text = path.read_text(encoding="utf-8-sig")
     if not text.strip():
         # A one-day export covering a window with no activity is a zero-byte
@@ -364,7 +372,9 @@ def read_csv_file(path: Path, ledger: Ledger) -> list[Tx]:
 
     reader = csv.DictReader(text.splitlines())
     header = reader.fieldnames or []
-    missing = [c for c in REQUIRED_COLUMNS if c not in header]
+    # Older exports call the same UTC column "Time" (cgt-calc.uk/brokers/trading212).
+    missing = [c for c in REQUIRED_COLUMNS
+               if c not in header and not (c == "Time (UTC)" and "Time" in header)]
     if missing:
         raise Halt(
             f"{path.name}: export is missing required column(s) "
@@ -374,7 +384,7 @@ def read_csv_file(path: Path, ledger: Ledger) -> list[Tx]:
             figure=f"{path.name}, no {missing[0]!r}"
             + (f" (+{len(missing) - 1} more)" if len(missing) > 1 else ""),
         )
-    known = set(REQUIRED_COLUMNS) | {ID_COLUMN} | set(OPTIONAL_KNOWN_COLUMNS)
+    known = set(REQUIRED_COLUMNS) | {"Time", ID_COLUMN} | set(OPTIONAL_KNOWN_COLUMNS)
     unknown = [c for c in header if c and c not in known]
     if unknown:
         ledger.schema_notes.append(
@@ -392,6 +402,8 @@ def read_csv_file(path: Path, ledger: Ledger) -> list[Tx]:
         if not action and not any(v.strip() for v in cells):
             continue  # trailing blank line
         kind = classify_action(action)
+        if splits and action.lower() in SPLIT_ROWS:
+            kind = SPLIT_ROWS[action.lower()]
         isin = (row.get("ISIN") or "").strip().upper()
         qty = parse_decimal(row.get("No. of shares"), "No. of shares", source)
 
@@ -469,7 +481,10 @@ def _missing_data_message(data_dir: Path) -> str:
     return msg
 
 
-def load_transactions(data_dir: Path) -> Ledger:
+def load_transactions(data_dir: Path, splits: bool = False) -> Ledger:
+    """Every export in the folder, each row once. ``splits`` admits Trading
+    212's split rows, for the one caller that settles them (settle_splits);
+    everywhere else they still stop the run."""
     ledger = Ledger()
     # The tail of the path, not the whole of it: an absolute path run
     # through STATUS is most of the line and none of the fact. The full
@@ -484,7 +499,7 @@ def load_transactions(data_dir: Path) -> Ledger:
 
     collected: list[Tx] = []
     for path in paths:
-        rows = read_csv_file(path, ledger)
+        rows = read_csv_file(path, ledger, splits)
         ledger.files.append(path)
         ledger.rows_read += len(rows)
         collected.extend(rows)
@@ -2606,6 +2621,9 @@ def main(argv: list[str] | None = None) -> int:
         "holdings to confirm, no weights (references/any-broker.md -> "
         "Trading 212, first time)",
     )
+    parser.add_argument("--shares", action="append", default=[], metavar="TICKER_OR_ISIN=N",
+                        help="with --holdings-only: how many shares the user's app shows, for a "
+                        "count the export does not settle")
     parser.add_argument("--cfi", action="append", default=[], metavar="ISIN=CODE",
                         help="the class ESMA's register gives an ISIN, for --holdings-csv")
     parser.add_argument("--kind", action="append", default=[], metavar="ISIN_OR_TICKER=fund|stock",
@@ -2684,6 +2702,84 @@ def needs_input() -> type[Exception]:
     return NeedsInput
 
 
+def settle_splits(txs: list[Tx]) -> tuple[list[Tx], dict[str, str]]:
+    """Trades in today's shares, with the split rows used up, and what is wrong.
+
+    Each split scales every earlier row of its ISIN by after / before, so the
+    ownership split and FIFO run on one unit. The "before" row states the whole
+    position, so it also proves the trades up to then are all there.
+    """
+    out, wrong = list(txs), {}
+    for isin in sorted({tx.isin for tx in txs if tx.kind in SPLIT_ROWS.values()}):
+        closes = sorted((tx for tx in txs if tx.isin == isin and tx.kind == "split_close"), key=lambda x: x.time)
+        opens = sorted((tx for tx in txs if tx.isin == isin and tx.kind == "split_open"), key=lambda x: x.time)
+        ticker = (closes + opens)[0].ticker or isin
+        if len(closes) != len(opens) or any(abs(a.time - b.time) > timedelta(days=3)
+                                            for a, b in zip(closes, opens)):
+            wrong[isin] = f"{ticker}: a stock split shows only one of its two rows"
+        for before, after in zip(closes, opens):
+            if isin in wrong or not before.qty or not after.qty:
+                wrong.setdefault(isin, f"{ticker}: a stock split row has no share count")
+                break
+            raw = Fraction(after.qty) / Fraction(before.qty)
+            # The counts are rounded, the split is not: 4.9999999 is 5 for 1.
+            neat = raw.limit_denominator(100) if raw >= 1 else 1 / (1 / raw).limit_denominator(100)
+            ratio = neat if abs(neat / raw - 1) < Fraction(1, 10**5) else raw
+            when = min(before.time, after.time)
+            earlier = [tx for tx in out if tx.isin == isin and tx.time < when]
+            held = sum((tx.signed_qty for tx in earlier), Decimal(0))
+            if not _close(held, before.qty):
+                wrong[isin] = (f"{ticker}: Trading 212 counted {_plain(before.qty)} shares before the split of "
+                               f"{when.date()}, but the trades add up to {_plain(held)}")
+                break
+            times = Decimal(ratio.numerator) / Decimal(ratio.denominator)
+            out = [replace(tx, qty=tx.qty * times if tx.qty is not None else None,
+                           price=tx.price / times if tx.price is not None else None)
+                   if tx.isin == isin and tx.time < when and tx.kind not in SPLIT_ROWS.values() else tx
+                   for tx in out]
+    return [tx for tx in out if tx.kind not in SPLIT_ROWS.values()], wrong
+
+
+def _close(a: Decimal, b: Decimal) -> bool:
+    return abs(a - b) <= max(Decimal("0.000001"), abs(b) * Decimal("0.00001"))
+
+
+def _plain(qty: Decimal) -> str:
+    return f"{qty.quantize(Decimal('0.00000001')).normalize():f}"
+
+
+def check_share_counts(txs: list[Tx], wrong: dict[str, str]) -> set[str]:
+    """Hold the trades to what Trading 212 itself says was held.
+
+    A dividend row states the shares it was paid on (docs/t212-csv-schema.md,
+    3). More than the trades ever add up to in the months before means trades
+    are missing, or a split that has no row. Fewer proves nothing: shares out on
+    loan are paid on a row of their own. Adds to ``wrong``; returns the ISINs a
+    dividend since SPLITS_EXPORTED_FROM has confirmed.
+    """
+    proven = set()
+    for isin in sorted({tx.isin for tx in txs if tx.isin}):
+        rows = sorted((tx for tx in txs if tx.isin == isin), key=lambda x: x.time)
+        ticker = next((tx.ticker for tx in rows if tx.ticker), isin)
+        held, path = Decimal(0), []
+        for tx in rows:
+            held += tx.signed_qty
+            path.append((tx.time, held))
+            if held < 0 and not _close(held, Decimal(0)):
+                wrong.setdefault(isin, f"{ticker}: more shares sold by {tx.time.date()} than the trades bought")
+            if tx.kind != "dividend" or not tx.qty:
+                continue
+            since = tx.time - timedelta(days=120)  # the count is from the record date
+            window = [q for when, q in path if when >= since]
+            window += [q for when, q in path if when < since][-1:]
+            if tx.qty > max(window) and not _close(max(window), tx.qty):
+                wrong.setdefault(isin, f"{ticker}: the dividend of {tx.time.date()} was paid on "
+                                       f"{_plain(tx.qty)} shares, but the trades add up to {_plain(max(window))}")
+            elif tx.time.date() >= SPLITS_EXPORTED_FROM and any(_close(q, tx.qty) for q in window):
+                proven.add(isin)
+    return proven
+
+
 def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     """What a new user holds, before they have a pies file.
 
@@ -2696,9 +2792,9 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     here = str(Path(__file__).resolve().parent)  # python -I leaves the script's folder out
     if here not in sys.path:
         sys.path.insert(0, here)
-    from import_holdings import _fmt, load_holdings, write_holdings
+    from import_holdings import Holding, NeedsInput, _fmt, _pairs, ask_kind, known_kind, load_holdings, write_holdings
 
-    ledger = state.ledger = load_transactions(args.data_dir)
+    ledger = state.ledger = load_transactions(args.data_dir, splits=True)
     days = [tx.time.date() for tx in ledger.txs]
     if not days:
         raise Halt("no trades in the export")
@@ -2707,9 +2803,32 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
                    "yes, --own-account; shared, --cutoff with the date of their first deposit")
     ownership = state.ownership = load_ownership(
         args.ownership, min(days) if args.own_account else args.cutoff)
-    positions = state.positions = aggregate(ledger.txs, ownership.cutoff)
+
+    # What the user read off the app settles a count; the rest must add up.
+    isin_of = {tx.ticker.upper(): tx.isin for tx in ledger.txs if tx.ticker and tx.isin}
+    said: dict[str, Decimal] = {}
+    for key, raw in _pairs(args.shares, "--shares").items():
+        isin = isin_of.get(key.upper(), key.upper())
+        if isin not in isin_of.values():
+            raise Halt(f"--shares {key}: not in the export")
+        try:
+            said[isin] = Decimal(raw)
+        except InvalidOperation:
+            raise Halt(f"--shares {key}={raw}: not a number") from None
+        if said[isin] < 0:
+            raise Halt(f"--shares {key}={raw}: a share count is not below zero")
+    txs, wrong = settle_splits([tx for tx in ledger.txs if tx.isin not in said])
+    proven = check_share_counts(txs, wrong)
+    if wrong:
+        raise NeedsInput(
+            "these share counts don't add up:\n" + "\n".join(f"  {w}" for w in wrong.values())
+            + "\nAn earlier export is missing, or a split from before December 2024, which Trading 212 "
+              "leaves out. Ask how many shares the app shows (their own, in a shared account) and pass "
+            + " ".join(f"--shares {isin}=N" for isin in wrong) + ", or add the missing export")
+
+    positions = state.positions = aggregate(txs, ownership.cutoff)
     states = state.states = classify_ownership(positions, ownership)
-    state.attributions = (fifo_attribution(ledger.txs, ownership.cutoff)
+    state.attributions = (fifo_attribution(txs, ownership.cutoff)
                           if args.attribute == ATTRIBUTE_FIFO else None)
     check_no_negative_quantity(positions, states)
     # Written beside the target first: a saved file is only replaced by a good
@@ -2717,26 +2836,57 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     # as they do on any other broker's re-import.
     saved = load_holdings(args.holdings_csv).holdings if args.holdings_csv.is_file() else []
     before = {h.isin: h for h in saved}
+    kinds = {i: h.kind for i, h in before.items()}
+    stated = {k.upper(): v.lower() for k, v in _pairs(args.kind, "--kind").items()}
+    codes = {k.upper(): v for k, v in _pairs(args.cfi, "--cfi").items()}
+    held, unknown = [], []
+    for isin, qty in said.items():
+        tx = next(x for x in reversed(ledger.txs) if x.isin == isin)
+        kind = stated.get(isin) or stated.get(tx.ticker.upper()) or kinds.get(isin) \
+            or known_kind(tx.name, isin, codes.get(isin, ""))
+        if qty and not kind:
+            unknown.append((isin, tx.ticker or tx.name or isin))
+        if qty:
+            held.append(Holding(isin=isin, ticker=tx.ticker, name=tx.name, kind=kind, quantity=qty))
+    if unknown:
+        raise NeedsInput(ask_kind(unknown, codes))
     args.holdings_csv.parent.mkdir(parents=True, exist_ok=True)
     fresh = args.holdings_csv.with_name(args.holdings_csv.name + ".new")
+    as_of, source = max(days), "Trading 212 history export"
     try:
-        if not export_holdings(state, fresh, {i: h.kind for i, h in before.items()}, args.cfi, args.kind):
-            raise Halt("nothing is held at the end of the export")
-        read = load_holdings(fresh)
+        if export_holdings(state, fresh, kinds, args.cfi, args.kind):
+            read = load_holdings(fresh)
+            held += read.holdings
+            as_of, source = read.as_of, read.source
     finally:
         fresh.unlink(missing_ok=True)
-    held = read.holdings
+    if not held:
+        raise Halt("nothing is held at the end of the export")
     for h in held:
         old = before.get(h.isin)
         if old:
             h.group, h.target = old.group, old.target
-    write_holdings(args.holdings_csv, held, read.as_of, read.source)
+        h.quantity = h.quantity.quantize(Decimal("0.0000000001"))
+    held.sort(key=lambda h: (h.group, 0 if h.kind == "fund" else 1, h.ticker or h.name))
+    write_holdings(args.holdings_csv, held, as_of, source)
+    first = {}
+    for tx in ledger.txs:
+        first.setdefault(tx.isin, tx.time.date())
+    old_stocks = [h.ticker or h.name for h in held if h.kind == "stock" and h.isin not in said
+                  and h.isin not in proven and first[h.isin] < SPLITS_EXPORTED_FROM]
     whose = "every trade counts as yours" if args.own_account else (
         f"only trades from {ownership.cutoff.isoformat()} count as yours")
     out = [f"Trading 212: trades from {min(days)} to {max(days)}; {whose}",
-           f"Check: if you bought anything before {min(days)}, add the earlier export too, "
-           "or the quantities are too low",
-           "", "| ISIN | Ticker | Name | Kind | Quantity |", "|---|---|---|---|---|"]
+           "Check: " + ("do these share counts match the app?" if args.own_account else
+                        "the app shows everybody's shares, so these can be lower than it does.")
+           + f" An export covers only the dates picked for it: anything bought before {min(days)} is missing"]
+    if old_stocks:
+        out.append("Check first: " + ", ".join(old_stocks) + " - bought before December 2024, and Trading 212 "
+                   "leaves out stock splits from before then")
+    if said:
+        out.append("From the app, as the user read it: " + ", ".join(
+            f"{h.ticker or h.isin} {_fmt(h.quantity)}" for h in held if h.isin in said))
+    out += ["", "| ISIN | Ticker | Name | Kind | Quantity |", "|---|---|---|---|---|"]
     for h in held:
         out.append(f"| {h.isin} | {h.ticker or '-'} | {h.name or '-'} "
                    f"| {h.kind} | {_fmt(h.quantity)} |")

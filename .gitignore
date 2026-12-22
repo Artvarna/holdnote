@@ -45,3 +45,5 @@ _to_delete/
 # Agent mode case files: the write lock and half-written files, never committed
 me/cases/.lock
 me/cases/*.tmp
+# Holdnote's own list of classified stocks, not anyone's data
+!templates/stock-catalog.csv

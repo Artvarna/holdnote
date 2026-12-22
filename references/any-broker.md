@@ -58,15 +58,20 @@ them by ISIN.
      shows more than one, ask the user which exchange or currency theirs
      trades in. Pass `--isin TICKER=ISIN`. The script rejects an ISIN whose
      check digit is wrong.
+     A crypto coin has no ISIN and is not covered: `--skip BTC`, and name it
+     in `CONTEXT` → `Not available`.
    - `not a valid ISIN (check digit)`: the export itself has a typo. Show
      the user the code it printed and ask for the right one (or find it as
      above); never correct a digit by guessing.
    - `fund or stock not known for …`: never guess it and never ask the user.
-     Fetch every register address the message prints, in one go, and pass
-     each `gnr_cfi_code` with `--cfi ISIN=CODE`; the script reads the class.
-     An ISIN the register doesn't have: find it on the issuer's or the
-     exchange's own page and pass `--kind ISIN=fund|stock`. Register
-     unreachable: the same. Ask the user only when no source says.
+     Fetch the register addresses the message prints, one after the other,
+     asking for "every isin with its gnr_cfi_code, exactly", and pass each
+     code with `--cfi ISIN=CODE`; the script reads the class. A fetch refused
+     for a limit: once more after another step, then the built-in browser,
+     where the page opens as plain text. Not in the register, or not
+     reachable: the issuer's or the exchange's own page, or for a US company
+     its EDGAR filings, and `--kind ISIN=fund|stock`. Ask the user only when
+     no source says.
    - `no quantity column`: the message lists the headers. Pick the one that
      counts shares or units, or ask the user when two could; pass
      `--map quantity="<header>"`.
@@ -115,6 +120,11 @@ conversation or what Claude remembers (`SKILL.md` → Finding it): nobody has
 one on their first day, and Portfolio sync stops without it. Never ask for
 pies here.
 
+Not exported yet, and the account is only theirs? A **screenshot** of the
+holdings screen is better: it shows what is held now, with values. A history
+export only adds up to that, needs one file per period, and is what the lazy
+twin wants.
+
 1. **Ask one thing**, unless they already said: `Is this Trading 212 account
    only yours?` — `Only mine` · `Shared`. Shared: ask the date of their first
    deposit. Never read the answer off the export.
@@ -126,24 +136,27 @@ pies here.
    ```
    Shared: `--cutoff YYYY-MM-DD` in place of `--own-account`. When they have
    a saved `holdings.csv`, that is the file to name: its kinds, groups and
-   targets carry over. **Exit 1:** say why in one plain line, never in the
-   script's own terms (a stock split, an older export format, missing
-   columns), and ask for a screenshot of the holdings screen instead.
-   **Shared account:** never a screenshot, which shows everybody's shares;
-   ask them to type what is theirs. **Exit 2:** fund or stock is not known
-   yet; do as step 3 says and run it again with `--cfi`.
-3. **Confirm** as step 5 does, with its `Check:` line in the question: an
-   export that starts after their first trade gives quantities that are too
-   low. A fix, a group or a target goes through `import_holdings.py` on the
-   file it wrote.
+   targets carry over.
+   - **Exit 2, share counts don't add up:** ask only about the stocks it
+     names, how many shares the app shows, and pass `--shares TICKER=N`. In a
+     shared account that is their own share of it, which only they know.
+   - **Exit 2, fund or stock not known:** as step 3 above, with `--cfi`.
+   - **Exit 1:** say why in one plain line, never in the script's own terms,
+     and ask for a screenshot instead. **Shared account:** never a
+     screenshot, which shows everybody's shares; ask them to type what is
+     theirs.
+3. **Confirm** as step 5 does. Its `Check:` line is the question: the counts
+   against the app. Name every `Check first:` stock in it. A wrong count goes
+   back through `--shares`; a group or a target goes through
+   `import_holdings.py` on the file it wrote.
 4. **Hand it over** (step 7): run `import_holdings.py <holdings.csv> -o
    <holdings.csv> --handover <out dir>` once they confirm. Then go on as for
    any broker, `Mode: Any broker + Portfolio (Mode C)`.
 
 The export states no current values, so the weights need prices. Where no
 price can be fetched, ask for a screenshot of the holdings screen, which has
-them (not for a shared account: give the quantities and say so). Once they set up pies (`references/portfolio-sync.md`), the full sync
-takes over.
+them (not for a shared account: give the quantities and say so). Once they
+set up pies (`references/portfolio-sync.md`), the full sync takes over.
 
 ## The file
 
@@ -158,7 +171,7 @@ IE00BK5BQT80,VWCE,Vanguard FTSE All-World UCITS ETF,fund,12,Portfolio,
   state it: a sourced figure, named in `METHOD` with the file and its
   `as_of`. A holding fully sold leaves the file on the next import.
 - `kind` is always stated by something, never guessed: Holdnote's fund
-  catalogue, the user's own file, UCITS or ETF in the name, ESMA's register,
+  catalogue or stock list (`templates/stock-catalog.csv`), the user's file, UCITS or ETF in the name, ESMA's register,
   or a primary source. When the register was read, `METHOD` says so
   (`Fund or stock: ESMA register, n of m holdings`) and it is a `SOURCES`
   row. `kind` decides which table a holding feeds: `fund` rows are looked

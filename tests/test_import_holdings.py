@@ -161,13 +161,13 @@ def test_xlsx(tmp_path):
 # --- what stops a write ------------------------------------------------------
 
 def test_missing_isin_needs_input_then_supplied(tmp_path):
-    f = write(tmp_path, "revolut.csv", "Ticker,Quantity\nAAPL,2\n")
+    f = write(tmp_path, "revolut.csv", "Ticker,Quantity\nSAP,2\n")
     code, out = run(tmp_path, str(f))
-    assert code == 2 and "no ISIN for AAPL" in out
+    assert code == 2 and "no ISIN for SAP" in out
     assert not (tmp_path / "me" / "holdings.csv").exists()
-    code, out = run(tmp_path, str(f), "--isin", f"AAPL={APPLE}")
+    code, out = run(tmp_path, str(f), "--isin", "SAP=DE0007164600")
     assert code == 0, out
-    assert holdings(tmp_path)[APPLE].ticker == "AAPL"
+    assert holdings(tmp_path)["DE0007164600"].ticker == "SAP"
 
 
 def test_supplied_isin_with_bad_check_digit_is_refused(tmp_path):

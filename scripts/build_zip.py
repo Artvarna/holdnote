@@ -44,6 +44,7 @@ FILES = {
     "templates/me/watch.md": "templates/me/watch.md",
     "templates/me/cases/index.md": "templates/me/cases/index.md",
     "templates/fund-catalog.md": "templates/fund-catalog.md",
+    "templates/stock-catalog.csv": "templates/stock-catalog.csv",
     "templates/me/theses/README.md": "templates/me/theses/README.md",
     "scripts/check_output.py": "scripts/check_output.py",
     "scripts/demo.py": "scripts/demo.py",
