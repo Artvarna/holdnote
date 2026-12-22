@@ -287,6 +287,14 @@ def test_share_classes_combine_by_cusip_issuer():
     assert fh.company_key(ASML) == f"isin:{ASML}"
 
 
+def test_korean_common_and_preferred_are_one_company():
+    # Samsung Electronics common / preferred; Hyundai Motor common / two preferreds
+    assert fh.company_key("KR7005930003") == fh.company_key("KR7005931001")
+    assert len({fh.company_key(i) for i in ("KR7005380001", "KR7005381009", "KR7005382007")}) == 1
+    # Samsung Electronics, SK hynix and Hyundai Motor stay apart
+    assert len({fh.company_key(i) for i in ("KR7005930003", "KR7000660001", "KR7005380001")}) == 3
+
+
 def test_name_key_folds_one_issuers_lines():
     assert fh.name_key("SAMSUNG ELECTRONICS LTD") == fh.name_key("SAMSUNG ELECTRONICS")
 

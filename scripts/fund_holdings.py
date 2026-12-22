@@ -32,7 +32,8 @@ What the files carry, as found on 2026-10-09:
 
 Companies are matched by issuer, not by share class: a US or Canadian ISIN
 carries the CUSIP, whose first six characters name the issuer, so Alphabet A
-and C are one company. Other ISINs match exactly. iShares rows carry an
+and C are one company; a Korean share's ISIN names its issuer the same way
+(Samsung common and preferred). Other ISINs match exactly. iShares rows carry an
 ISIN since the JSON route (2026-11-16); a row read from the old CSV fallback
 has none, so it is matched through its ticker and exchange to a fund row that
 has a Bloomberg ticker (MEUD's); such a row on an exchange not in
@@ -975,9 +976,14 @@ def with_uncovered(order: list[str], split: dict[str, dict[str, Decimal]],
 
 def company_key(isin: str) -> str:
     """One key per issuer: US/CA ISINs carry the CUSIP, whose first six
-    characters are the issuer; elsewhere the ISIN is the security."""
+    characters are the issuer; Korean shares (KR7) carry the exchange's
+    code, whose first five characters are, so Samsung Electronics common
+    (KR7005930003) and preferred (KR7005931001) are one company; elsewhere
+    the ISIN is the security."""
     if isin[:2] in ("US", "CA"):
         return f"cusip:{isin[2:8]}"
+    if isin[:3] == "KR7":
+        return f"isin:{isin[:8]}"
     return f"isin:{isin}"
 
 
@@ -1768,7 +1774,8 @@ def _report(args: argparse.Namespace) -> int:
         else:
             print(f"Holdings file {t}: Not available - {refused[t]}")
     print("Holdings matching: one company per issuer - US/CA ISINs by CUSIP issuer "
-          "(first six characters, so share classes combine), other ISINs exactly; "
+          "(first six characters, so share classes combine), Korean ISINs by issuer "
+          "code, other ISINs exactly; "
           "iShares files have no ISINs, their rows matched by ticker + exchange to "
           "Bloomberg tickers in Amundi's file"
           + ("; factsheet top 10 rows carry names only and join the same company in a full "
