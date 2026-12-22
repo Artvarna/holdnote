@@ -122,9 +122,10 @@ pies here.
    Shared: `--cutoff YYYY-MM-DD` in place of `--own-account`. When they have
    a saved `holdings.csv`, that is the file to name: its kinds, groups and
    targets carry over. **Exit 1:** say why in one plain line, never in the
-   script's own terms, and ask for a screenshot of the holdings screen
-   instead. A stock split, an older export format or missing columns all end
-   there, and a screenshot always works.
+   script's own terms (a stock split, an older export format, missing
+   columns), and ask for a screenshot of the holdings screen instead.
+   **Shared account:** never a screenshot, which shows everybody's shares;
+   ask them to type what is theirs.
 3. **Confirm** as step 5 does, with its `Check:` line in the question: an
    export that starts after their first trade gives quantities that are too
    low. A fix, a group or a target goes through `import_holdings.py` on the
@@ -135,7 +136,7 @@ pies here.
 
 The export states no current values, so the weights need prices. Where no
 price can be fetched, ask for a screenshot of the holdings screen, which has
-them. Once they set up pies (`references/portfolio-sync.md`), the full sync
+them (not for a shared account: give the quantities and say so). Once they set up pies (`references/portfolio-sync.md`), the full sync
 takes over.
 
 ## The file
