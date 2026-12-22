@@ -1,0 +1,66 @@
+# Keeps a daily history of the public counts GitHub only shows as totals:
+# stars, forks, watchers and release zip downloads. One row per day in
+# stats.csv on the `stats-log` branch. Nothing is collected from users, and no
+# names are stored.
+
+name: Stats history
+
+on:
+  schedule:
+    - cron: "23 5 * * *"  # daily 05:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/stats.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats-history
+
+jobs:
+  log:
+    if: github.repository == 'Artvarna/holdnote'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Add today's row
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          # Exit 2 means the branch doesn't exist yet. Any other failure stops
+          # here, so an outage can never replace the history with one row.
+          code=0
+          git ls-remote --exit-code --heads "$url" stats-log >/dev/null || code=$?
+          case "$code" in
+            0) git clone -q --depth 1 --branch stats-log "$url" log ;;
+            2) git init -q -b stats-log log ;;
+            *) exit "$code" ;;
+          esac
+
+          counts=$(gh api "repos/${GITHUB_REPOSITORY}" \
+            --jq '[.stargazers_count, .forks_count, .subscribers_count] | @csv')
+          downloads=$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate \
+            --jq '.[].assets[].download_count' | awk '{s += $1} END {print s + 0}')
+
+          cd log
+          today=$(date -u +%F)
+          header="date,stars,forks,watchers,zip_downloads"
+          { echo "$header"
+            [ -f stats.csv ] && grep -v -e "^date," -e "^${today}," stats.csv || true
+            echo "${today},${counts},${downloads}"
+          } > stats.new
+          mv stats.new stats.csv
+          cat stats.csv
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.csv
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Stats ${today}"
+          git push -q "$url" stats-log
