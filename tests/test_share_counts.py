@@ -136,3 +136,28 @@ def test_every_other_run_still_stops_at_a_split(tmp_path):
     write_export(data, "a.csv", [b("2", "2025-01-05"), split("close", "2", "2025-06-10")])
     with pytest.raises(t.Halt, match="unrecognised Action"):
         t.load_transactions(data)
+
+
+WORLD = "IE00BFY0GT14"
+
+
+def test_one_gap_makes_every_count_suspect(tmp_path):
+    # The shape of a real one-year export: NVDA proves it starts too late, and
+    # SPPW, which pays nothing out, is short with nothing to show it.
+    rows = [b("1", "2026-02-09"), b("1", "2026-02-09", WORLD, "SPPW"), dividend("4", "2026-06-26")]
+    code, text, held = run(tmp_path, rows)
+    assert code == 2 and not held
+    assert "EVERY count can be too low" in text and "from the day the account was opened" in text
+    code, text, held = run(tmp_path, rows, "--own-account", "--shares", "NVDA=4")
+    assert code == 0 and "Check first: SPPW" in text
+    code, text, _ = run(tmp_path, rows, "--own-account", "--shares", "NVDA=4", "--shares", "SPPW=3")
+    assert code == 0 and "Check first" not in text
+
+
+def test_the_missing_export_settles_it(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    write_export(data, "b.csv", [b("3", "2025-11-03"), b("2", "2025-11-03", WORLD, "SPPW")])
+    rows = [b("1", "2026-02-09"), b("1", "2026-02-09", WORLD, "SPPW"), dividend("4", "2026-06-26")]
+    code, text, held = run(tmp_path, rows)
+    assert code == 0 and held == {NVDA: Decimal("4"), WORLD: Decimal("3")} and "Check first" not in text

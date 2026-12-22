@@ -2819,12 +2819,24 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
             raise Halt(f"--shares {key}={raw}: a share count is not below zero")
     txs, wrong = settle_splits([tx for tx in ledger.txs if tx.isin not in said])
     proven = check_share_counts(txs, wrong)
+    # What the export itself gets wrong, counts from the app or not. One holding
+    # that starts mid-way means the export does, and then a holding that pays no
+    # dividend is just as short with nothing to show it (a real export, 2026-12-22).
+    whole, short = settle_splits(ledger.txs)
+    check_share_counts(whole, short)
+    # Bought too long ago to be a split Trading 212 would have written down?
+    late = {i for i in short if min(tx.time.date() for tx in ledger.txs if tx.isin == i) >= SPLITS_EXPORTED_FROM}
     if wrong:
+        flags = " ".join(f"--shares {isin}=N" for isin in wrong)
         raise NeedsInput(
-            "these share counts don't add up:\n" + "\n".join(f"  {w}" for w in wrong.values())
-            + "\nAn earlier export is missing, or a split from before December 2024, which Trading 212 "
-              "leaves out. Ask how many shares the app shows (their own, in a shared account) and pass "
-            + " ".join(f"--shares {isin}=N" for isin in wrong) + ", or add the missing export")
+            "these share counts don't add up:\n" + "\n".join(f"  {w}" for w in wrong.values()) + "\n"
+            + (f"The export starts on {min(days)}, after the account's first trades, so EVERY count can be too "
+               "low, not only these. Ask for the exports from the day the account was opened up to then, and "
+               "read them all together. Only if they can't get them: the count of every holding from the app "
+               "(their own, in a shared account), " + flags if late else
+               "An earlier export is missing, or a split from before December 2024, which Trading 212 leaves "
+               "out. Ask how many shares the app shows (their own, in a shared account) and pass " + flags
+               + ", or add the missing export"))
 
     positions = state.positions = aggregate(txs, ownership.cutoff)
     states = state.states = classify_ownership(positions, ownership)
@@ -2880,6 +2892,10 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
            "Check: " + ("do these share counts match the app?" if args.own_account else
                         "the app shows everybody's shares, so these can be lower than it does.")
            + f" An export covers only the dates picked for it: anything bought before {min(days)} is missing"]
+    unsure = [h.ticker or h.name for h in held if late and h.isin not in said and h.isin not in proven]
+    if unsure:
+        out.append("Check first: " + ", ".join(unsure) + " - the export starts after the account's first "
+                   "trades, so these can be too low; ask for each one's count in the app")
     if old_stocks:
         out.append("Check first: " + ", ".join(old_stocks) + " - bought before December 2024, and Trading 212 "
                    "leaves out stock splits from before then")

@@ -2057,7 +2057,7 @@ edition had none. He asked for a welcome and a setup that is easy and fast.
   which. The register's CFI code covered 21 of 21 real securities tried;
   one fetch asks about six ISINs, as many as WebFetch's address limit takes.
   It names the user's ISINs together, without amounts, and PRIVACY.md says so.
-- **A list of 64 widely held stocks needs no lookup** (`templates/
+- **A list of 65 widely held stocks needs no lookup** (`templates/
   stock-catalog.csv`). WebFetch hit a shared limit on ESMA's site during the
   second review, so the register can't be the first stop for Apple. Each ISIN
   was read from the register that day. It also turns a typed "AAPL" into an
@@ -2069,6 +2069,9 @@ edition had none. He asked for a welcome and a setup that is easy and fast.
   paid on; when that is more than the trades add up to, the run asks for the
   app's count. Later splits have rows and are now applied. Stocks bought
   before then that no dividend confirms are named for the user to check. The
+  owner's own one-year export showed the rest: it started two months after his
+  first trades, five holdings proved it, and SPPW, which pays no dividend, was
+  short with nothing to show it. One proven gap now makes every count suspect. The
   full sync and the Decision Mirror still stop at a split row and don't have
   this check yet.
 - **A typed list asks what each holding is worth.** The setup message's own

@@ -140,9 +140,13 @@ twin wants.
    Shared: `--cutoff YYYY-MM-DD` in place of `--own-account`. When they have
    a saved `holdings.csv`, that is the file to name: its kinds, groups and
    targets carry over.
-   - **Exit 2, share counts don't add up:** ask only about the stocks it
-     names, how many shares the app shows, and pass `--shares TICKER=N`. In a
-     shared account that is their own share of it, which only they know.
+   - **Exit 2, share counts don't add up:** when it says the export starts
+     after the first trades, ask for the earlier exports (History → Export,
+     from the day the account was opened) and run again with all of them;
+     typing counts is the way out only when they can't get those. Otherwise
+     ask only about the stocks it names, how many shares the app shows, and
+     pass `--shares TICKER=N`. In a shared account that is their own share of
+     it, which only they know.
    - **Exit 2, fund or stock not known:** as step 3 above, with `--cfi`.
    - **Exit 1:** say why in one plain line, never in the script's own terms,
      and ask for a screenshot instead. **Shared account:** never a
