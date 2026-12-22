@@ -1981,3 +1981,37 @@ false statement about two named companies under it.
 source) now holds everywhere, in rule 4. The head-to-head example showed
 VWCE at 0.22%, its fee before two cuts (0.19% in October 2025, 0.14% on
 2026-07-28); it now shows 0.14% and says example figures are never copied.
+
+## X-ray company totals, 2026-12-22
+
+The website's X-ray added companies up from each fund's top 10 and said each
+one "may be a little bigger than shown", without saying which or by how much.
+
+**DECIDED 2026-12-22.** Full holdings stay unpublished (2026-10-15,
+2026-10-19), so the page works out how far off each figure can be from what
+is already public: a company outside a fund's top 10 weighs no more there
+than that fund's 10th company, and no more than the fund's published overlap
+with any fund that does show it. Two funds that share no companies prove it
+is not there at all. A figure that could be 0.05 points or more too low gets
+a `+`. The list shows up to ten companies with amounts, and past the fifth
+stops where a company in nobody's top 10 could rank higher.
+
+**Copy link** shares the split, never the amounts.
+
+**A plain page.** The tilted folder card, the stamp and the two slanted
+colour bands are gone from the X-ray: they competed with the numbers, and
+the largest country appeared three times. Orange now marks data and the one
+main button. List bars compare rows with each other, so they have no track
+behind them; the overlap bar is a true share of 100, so it does.
+
+## Korean common and preferred shares are one company, 2026-12-22
+
+Checking the X-ray against ETF Trace for SWDA 70 / EIMI 20 / WSML 10, eight
+of the top ten agreed within 0.1 points and Samsung did not: 1.0% against
+1.2%. EIMI holds Samsung Electronics common (5.16%) and preferred (0.75%),
+and only US and Canadian share classes were being combined.
+
+**DECIDED 2026-12-22.** `company_key` reads the issuer from a Korean share's
+ISIN as it does from a CUSIP. Elsewhere the ISIN says nothing about the
+issuer, so two lines of one company (Chinese A and H shares, a preferred
+share on Xetra) still count apart. Matching those needs a list, not a rule.

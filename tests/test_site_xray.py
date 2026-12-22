@@ -1,0 +1,80 @@
+"""The X-ray's company totals: never above what the full files say, never below the lower bound shown."""
+import json
+import re
+import shutil
+import subprocess
+from itertools import combinations
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+JS = REPO / "site" / "public" / "assets" / "js" / "xray.js"
+node = shutil.which("node")
+pytestmark = pytest.mark.skipif(node is None, reason="needs node")
+
+
+def companies(data, w):
+    hx = re.search(r"var HX = \{.*?\n\};\n", JS.read_text(encoding="utf-8"), re.S).group(0)
+    code = hx + "var i=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify(HX.companies(i.d,i.w)))"
+    out = subprocess.run([node, "-e", code], input=json.dumps({"d": data, "w": w}), capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def publish(full):
+    """What site_data.py keeps of full holdings: top 10s and pair overlaps."""
+    funds = [{"ticker": t, "companies": len(h),
+              "top10": [[k, round(v, 2), k] for k, v in sorted(h.items(), key=lambda x: -x[1])[:10]]}
+             for t, h in full.items()]
+    pairs = {f"{a}|{b}": [round(sum(min(full[a][k], full[b][k]) for k in full[a].keys() & full[b].keys()), 2),
+                          len(full[a].keys() & full[b].keys())] for a, b in combinations(sorted(full), 2)}
+    return {"funds": funds, "overlap": pairs}
+
+
+def fund(names, top):
+    raw = {n: top * 0.93 ** i for i, n in enumerate(names)}
+    total = sum(raw.values())
+    return {n: 100 * v / total for n, v in raw.items()}
+
+
+FULL = {
+    "AAA": fund([f"c{i}" for i in range(60)], 9),
+    "BBB": fund([f"c{i}" for i in range(30, 0, -1)], 7),
+    "CCC": fund([f"x{i}" for i in range(40)], 6),       # shares nothing with AAA or BBB
+    "DDD": fund(["c3"] + [f"y{i}" for i in range(40)] + ["c0"], 8),  # holds c0 at the very bottom
+}
+
+
+@pytest.mark.parametrize("w", [{"AAA": 1}, {"AAA": .5, "BBB": .5}, {"AAA": .6, "CCC": .4},
+                               {"AAA": .4, "BBB": .2, "CCC": .2, "DDD": .2}])
+def test_true_weight_is_inside_the_range(w):
+    rows = companies(publish(FULL), w)
+    assert 5 <= len(rows) <= 10
+    for r in rows:
+        true = sum(share * FULL[t].get(r["id"], 0) for t, share in w.items())
+        assert r["v"] - 0.02 <= true <= r["hi"] + 0.02, r
+        if not r["atLeast"]:
+            assert abs(true - r["v"]) < 0.07, r
+
+
+def test_one_fund_is_exact_and_disjoint_funds_need_no_plus():
+    d = publish(FULL)
+    assert len(companies(d, {"AAA": 1})) == 10
+    assert not any(r["atLeast"] for r in companies(d, {"AAA": 1}))
+    assert not any(r["atLeast"] for r in companies(d, {"AAA": .6, "CCC": .4}))
+
+
+def test_a_company_outside_one_top_ten_is_marked():
+    rows = {r["id"]: r for r in companies(publish(FULL), {"AAA": .5, "BBB": .5})}
+    assert rows["c0"]["v"] > 0
+    assert any(r["atLeast"] for r in rows.values())
+
+
+def test_nothing_missing_could_outrank_a_row_past_the_fifth():
+    w = {"AAA": .5, "BBB": .5}
+    rows = companies(publish(FULL), w)
+    shown = {r["id"] for r in rows}
+    seen = {k for t in w for k in sorted(FULL[t], key=lambda x: -FULL[t][x])[:10]}
+    for r in rows[5:]:
+        for k in set().union(*(FULL[t] for t in w)) - shown - seen:
+            assert sum(s * FULL[t].get(k, 0) for t, s in w.items()) <= r["v"] + 0.02

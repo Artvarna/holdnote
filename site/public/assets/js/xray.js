@@ -61,6 +61,42 @@ var HX = {
     }
     return -1;
   },
+  // Add each company up across the funds held. `w` is ticker -> share of the
+  // portfolio (sums to 1). Only top 10s are published (DECISIONS.md, 2026-12-22),
+  // so where a fund's top 10 leaves a company out, `hi` is the most it could be:
+  // no more than that fund's 10th company, and no more than the published
+  // overlap with any fund that does show it (shared companies 0 = not in it).
+  companies: function (d, w) {
+    var F = {}, at = {}, held = Object.keys(w), co = {};
+    d.funds.forEach(function (f) { F[f.ticker] = f; at[f.ticker] = {}; f.top10.forEach(function (r) { at[f.ticker][r[2]] = r[1]; }); });
+    var pair = function (a, b) { return d.overlap[[a, b].sort().join('|')]; };
+    var tenth = function (t) { var f = F[t]; return f.companies > f.top10.length && f.top10.length ? f.top10[f.top10.length - 1][1] : 0; };
+    var most = function (t, id) {
+      var m = tenth(t);
+      d.funds.forEach(function (g) {
+        var x = at[g.ticker][id], p = g.ticker !== t && pair(g.ticker, t);
+        if (x === undefined || !p) return;
+        if (p[1] === 0) m = 0; else if (p[0] + 0.02 < x) m = Math.min(m, p[0] + 0.02);
+      });
+      return m;
+    };
+    held.forEach(function (t) { F[t].top10.forEach(function (r) { co[r[2]] = co[r[2]] || { id: r[2], name: r[0], v: 0, hi: 0 }; }); });
+    var rows = Object.keys(co).map(function (id) {
+      var c = co[id], gap = 0;
+      held.forEach(function (t) { if (at[t][id] !== undefined) c.v += w[t] * at[t][id]; else gap += w[t] * most(t, id); });
+      c.hi = c.v + gap; c.atLeast = gap >= 0.05;
+      return c;
+    }).sort(function (a, b) { return b.v - a.v; });
+    // The most a company in nobody's top 10 could add up to. Below that the
+    // order is a guess, so the list stops there (never before five).
+    var unseen = 0;
+    held.forEach(function (t) {
+      var sum = 0;
+      held.forEach(function (u) { var p = pair(t, u); if (u === t || !p || p[1] > 0) sum += w[u] * tenth(u); });
+      unseen = Math.max(unseen, sum);
+    });
+    return rows.filter(function (c, i) { return i < 5 || (i < 10 && c.v >= unseen); });
+  },
   parse: function (text) {
     var rows = HX.splitLines(text.replace(/^\uFEFF/, ''));
     var hi = -1, vi = -1, ii = -1, ti = -1, ni = -1, ai = -1, tot = -1;
@@ -138,7 +174,7 @@ class Component extends DCLogic {
   fromLink() {
     var d = this.state.data, h = (location.hash || '').replace(/^#/, '');
     if (!d || !h || h === 'compare') return;
-    var idx = this.index(d), sums = {}, order = [], unknown = [], next = {};
+    var idx = this.index(d), sums = {}, order = [], unknown = [], next = {}, mix = false;
     var CCY = { EUR: '\u20ac', GBP: '\u00a3', USD: '$', BGN: '\u043b\u0432' };
     h.split('&').forEach(function (part) {
       var kv = part.split('='), k, v;
@@ -146,6 +182,7 @@ class Component extends DCLogic {
       if (!k) return;
       var K = k.toUpperCase();
       if (K === 'CCY') { if (CCY[v.toUpperCase()]) next.ccy = CCY[v.toUpperCase()]; return; }
+      if (K === 'MIX') { mix = true; return; }
       if (K === 'VS') {
         var pair = v.split(',').map(function (x) { return idx.find(x); });
         if (pair[0] && pair[1]) { next.cmpA = pair[0]; next.cmpB = pair[1]; }
@@ -160,7 +197,7 @@ class Component extends DCLogic {
     if (order.length) {
       next.rows = order.map(function (t) { return mkRow(t, sums[t] ? String(Math.round(sums[t] * 100) / 100) : ''); });
       next.isExample = false;
-      next.importNote = 'Opened from a Holdnote link.' + (unknown.length ? ' Not covered yet: ' + unknown.slice(0, 5).join(', ') + '.' : '');
+      next.importNote = (mix ? 'A shared split, shown as if it were ' + (next.ccy || this.state.ccy) + '100. Put in your own amounts.' : 'Opened from a Holdnote link.') + (unknown.length ? ' Not covered yet: ' + unknown.slice(0, 5).join(', ') + '.' : '');
     } else if (unknown.length) {
       next.importNote = 'None of the funds in that link are among the 23 yet: ' + unknown.slice(0, 5).join(', ') + '.';
     }
@@ -168,14 +205,29 @@ class Component extends DCLogic {
   }
   copyPrompt(which, text) {
     var self = this;
-    try { if (navigator.clipboard) navigator.clipboard.writeText(text); } catch (e) {}
-    clearTimeout(this.copyTimer);
-    this.setState({ copied: which });
-    this.copyTimer = setTimeout(function () { self.setState({ copied: '' }); }, 2000);
+    var done = function (ok) {
+      clearTimeout(self.copyTimer);
+      self.setState({ copied: ok ? which : which + '-no' });
+      if (!ok && which === 'link') self.setState({ importNote: 'Your browser blocked copying. Here is the link: ' + text });
+      self.copyTimer = setTimeout(function () { self.setState({ copied: '' }); }, 2500);
+    };
+    var old = function () {
+      var t = document.createElement('textarea'), ok = false;
+      t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, old);
+    else old();
   }
   coName(name) {
-    var n = String(name || '').replace(/\s+(Co\.?|Company|Corp\.?|Corporation|Inc\.?|Ltd\.?|Limited|plc|PLC|AG|NV|SA|SE|Holding|Holdings)(?=\s|$)/g, '').trim();
-    var known = { 'Taiwan Semiconductor Manufacturing': 'TSMC', 'Samsung Electronics': 'Samsung', 'Meta Platforms': 'Meta', 'Berkshire Hathaway': 'Berkshire Hathaway', 'JPMorgan Chase &': 'JPMorgan Chase' };
+    var n = String(name || '').replace(/\/The$/, '').replace(/\bSA\/NV$/, 'SA')
+      .replace(/\s+(Co\.?|Company|Corp\.?|Corporation|Inc\.?|Ltd\.?|Limited|plc|PLC|AG|NV|SA|SE|SpA|A\/S|Holding|Holdings)(?=\s|$)/g, '')
+      .trim().replace(/\s*&$/, '').replace(/\.com$/, '');
+    var known = { 'Taiwan Semiconductor Manufacturing': 'TSMC', 'Samsung Electronics': 'Samsung', 'Samsung Electronics Pfd': 'Samsung (preferred)', 'Meta Platforms': 'Meta', 'NVIDIA': 'Nvidia', 'NIKE': 'Nike',
+      'Space Exploration Technologies': 'SpaceX', 'Advanced Micro Devices': 'AMD', 'Muenchener Rueckversicherungs-Gesellschaft in Muenchen': 'Munich Re', 'Hannover Rueck': 'Hannover Re',
+      'Southern': 'Southern Company', 'ISHARES MSCI INDIA UCITS ETF': 'iShares MSCI India ETF' };
     return known[n] || n;
   }
   short(name) { return String(name || '').replace(/\s*\(.*\)\s*$/, ''); }
@@ -230,19 +282,21 @@ class Component extends DCLogic {
       cmpA: s.cmpA, cmpB: s.cmpB,
       deepPrompt: 'Holdnote, x-ray my portfolio',
       deepCopy: function () { self.copyPrompt('deep', 'Holdnote, x-ray my portfolio'); },
-      deepBtn: s.copied === 'deep' ? 'Copied' : 'Copy', deepBg: s.copied === 'deep' ? '#d97757' : '#f6f3ee',
+      deepBtn: s.copied === 'deep' ? 'Copied' : s.copied === 'deep-no' ? 'Couldn\u2019t copy' : 'Copy the prompt',
       deepLabel: s.copied === 'deep' ? 'Copied' : 'Copy the prompt: Holdnote, x-ray my portfolio',
+      canShare: false, shareLink: function () {}, shareBtn: s.copied === 'link' ? 'Copied' : s.copied === 'link-no' ? 'Not copied' : 'Copy link', coNote: '',
       vsShow: s.cmpA !== s.cmpB,
       vsPrompt: 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
       vsCopy: function () { self.copyPrompt('vs', 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB); },
-      vsBtn: s.copied === 'vs' ? 'Copied' : 'Copy', vsBg: s.copied === 'vs' ? '#d97757' : '#f6f3ee',
+      vsBtn: s.copied === 'vs' ? 'Copied. Paste it into Claude.' : s.copied === 'vs-no' ? 'Couldn\u2019t copy. Type: Holdnote, ' + s.cmpA + ' vs ' + s.cmpB : 'Compare them in Claude: copy the prompt',
       vsLabel: s.copied === 'vs' ? 'Copied' : 'Copy the prompt: Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
       setA: function (e) { self.setState({ cmpA: e.target.value }); },
       setB: function (e) { self.setState({ cmpB: e.target.value }); },
-      options: [], ready: false, notReady: true, facts: [], companies: [], countries: [],
-      tab: 'YOUR FUNDS', cardDate: '', cardTotal: '', cardTitle: 'Your X-ray', stamp: 'X-RAYED',
+      options: s.rows.map(function (r) { return r.ticker; }).concat([s.cmpA, s.cmpB]).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).map(function (t) { return { ticker: t, label: t }; }),
+      panelMin: d || s.failed ? '0' : 'var(--hn-panel)', ready: false, notReady: true, facts: [], companies: [], countries: [],
+      tab: s.isExample ? 'Example' : 'Your portfolio', cardDate: '', cardTitle: '',
       emptyText: s.failed ? 'The fund data didn\u2019t load. Refresh the page to try again.' : (d ? 'Pick a fund and add an amount.' : 'Loading fund data\u2026'),
-      cmpPct: '\u2014', cmpVerdict: '', cmpShared: '', compareGap: '0', generated: ''
+      cmpPct: '\u2014', cmpVerdict: '', cmpShared: '', cmpBar: '0%', generated: ''
     };
     base.rows = s.rows.map(function (r, i) {
       var upd = function (patch) { self.setState({ rows: s.rows.map(function (x) { return x.key === r.key ? Object.assign({}, x, patch) : x; }), isExample: false, importNote: '' }); };
@@ -267,6 +321,7 @@ class Component extends DCLogic {
     if (A && B) {
       var p = pairOf(A.ticker, B.ticker);
       base.cmpPct = Math.round(p[0]) + '%';
+      base.cmpBar = p[0].toFixed(1) + '%';
       base.cmpVerdict = A.ticker === B.ticker ? 'That\u2019s the same fund twice.'
         : p[0] >= 85 ? 'Nearly the same fund. Holding both adds little.'
         : p[0] >= 50 ? 'Mostly the same companies. The second adds a slice, not a new world.'
@@ -281,15 +336,25 @@ class Component extends DCLogic {
     if (!tickers.length || total <= 0) return base;
     var w = {}; tickers.forEach(function (t) { w[t] = held[t] / total; });
 
+    // The link carries each fund's share of 100, never the amounts.
+    var code = { '\u20ac': 'EUR', '\u00a3': 'GBP', '$': 'USD', '\u043b\u0432': 'BGN' }[s.ccy] || 'EUR';
+    var mix = tickers.map(function (t) { return t + '=' + Math.max(0.1, Math.round(w[t] * 1000) / 10); }).join('&');
+    base.canShare = true;
+    base.shareLink = function () {
+      self.copyPrompt('link', 'https://holdnote.app/xray#' + mix + '&mix=1&ccy=' + code);
+    };
+
     var cAcc = {};
     tickers.forEach(function (t) { F[t].countries.forEach(function (r) { cAcc[r[0]] = (cAcc[r[0]] || 0) + w[t] * r[1]; }); });
     var cList = Object.keys(cAcc).filter(function (k) { return k !== 'Other countries'; }).map(function (k) { return [k, cAcc[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
-    base.countries = cList.slice(0, 5).map(function (x) { return { name: x[0], pct: self.pc(x[1]) }; });
 
-    var co = {};
-    tickers.forEach(function (t) { F[t].top10.forEach(function (r) { var e = co[r[2]] || (co[r[2]] = { name: r[0], v: 0 }); e.v += w[t] * r[1]; }); });
-    var coList = Object.keys(co).map(function (k) { return co[k]; }).sort(function (a, b) { return b.v - a.v; });
-    base.companies = coList.slice(0, 5).map(function (c) { return { name: c.name, pct: self.pc(c.v) }; });
+    var bar = function (v, most) { return (most > 0 ? Math.max(1, v / most * 100) : 0).toFixed(1) + '%'; };
+    var coList = HX.companies(d, w), plus = function (c) { return c.atLeast ? '+' : ''; };
+    base.companies = coList.map(function (c) { return { name: self.coName(c.name), amt: self.money(total * c.v / 100), pct: self.pc(c.v) + plus(c), bar: bar(c.v, coList[0].v) }; });
+    base.countries = cList.slice(0, coList.length).map(function (x) { return { name: x[0], amt: self.money(total * x[1] / 100), pct: self.pc(x[1]), bar: bar(x[1], cList[0][1]) }; });
+    base.coNote = coList.some(function (c) { return c.atLeast; })
+      ? '+ means at least: it isn\u2019t in the top 10 of one of your funds, so the real figure can be a little higher.'
+      : 'Right to about 0.1%, from each fund\u2019s own holdings file.';
 
     var feeW = 0;
     tickers.forEach(function (t) { if (F[t].ter) feeW += w[t] * F[t].ter.value; });
@@ -302,22 +367,19 @@ class Component extends DCLogic {
     }
     var topC = cList[0], topCo = coList[0];
     base.facts = [
-      { label: 'YEARLY COST', value: self.money(costYear), sub: feeW.toFixed(2) + '% a year' },
-      { label: 'BIGGEST COMPANY', value: topCo ? self.pc(topCo.v) : '\u2014', sub: topCo ? self.coName(topCo.name) : '' },
-      { label: 'BIGGEST COUNTRY', value: topC ? self.pc(topC[1]) : '\u2014', sub: topC ? topC[0] : '' },
-      best ? { label: 'MOST OVERLAP', value: Math.round(best.v) + '%', sub: best.a + ' + ' + best.b }
-           : { label: 'COMPANIES', value: F[tickers[0]].companies.toLocaleString('en-GB'), sub: 'in ' + tickers[0] }
+      { label: 'Yearly cost', value: self.money(costYear), sub: feeW.toFixed(2) + '% a year' },
+      { label: 'Top company', value: topCo ? self.pc(topCo.v) + plus(topCo) : '\u2014', sub: topCo ? self.coName(topCo.name) : '' },
+      best ? { label: 'Most overlap', value: Math.round(best.v) + '%', sub: best.a + ' + ' + best.b }
+           : { label: 'Companies', value: F[tickers[0]].companies.toLocaleString('en-GB'), sub: 'in ' + tickers[0] }
     ];
-    var n = tickers.length;
-    base.tab = tickers.slice(0, 3).join(' \u00b7 ') + (n > 3 ? ' +' + (n - 3) : '');
+    base.tab = s.copied === 'link' ? 'The split only, no amounts' : (s.isExample ? 'Example portfolio' : 'Your portfolio') + ' \u00b7 ' + self.money(total);
     var dates = tickers.map(function (t) { return F[t].as_of; }).sort();
     var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var fmt = function (x) { return +x.slice(8, 10) + ' ' + M[+x.slice(5, 7) - 1]; };
-    base.cardDate = 'Holdings ' + fmt(dates[0]) + (dates[dates.length - 1] !== dates[0] ? ' \u2013 ' + fmt(dates[dates.length - 1]) : '') ;
-    base.cardTotal = self.money(total);
-    base.cardTitle = topC ? (n === 1 ? 'One fund' : n + ' funds') + ', ' + Math.round(topC[1]) + '% in ' + (/^United /.test(topC[0]) ? 'the ' : '') + topC[0] : 'Your X-ray';
+    base.cardDate = 'Holdings as of ' + fmt(dates[0]) + (dates[dates.length - 1] !== dates[0] ? ' \u2013 ' + fmt(dates[dates.length - 1]) : '') + '.';
+    var pt = topC ? topC[1] : 0;
+    base.cardTitle = topC ? (pt >= 99.5 && pt < 99.95 ? 'Over 99%' : Math.round(pt) + '%') + ' of your money is in ' + (/^United /.test(topC[0]) ? 'the ' : '') + topC[0] + '.' : '';
     base.ready = true; base.notReady = false;
-    base.compareGap = '-5vw';
     return base;
   }
 }
