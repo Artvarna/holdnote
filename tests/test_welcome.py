@@ -223,5 +223,5 @@ def test_a_shared_account_is_never_read_from_a_screenshot():
     # The holdings screen shows everybody's shares (review, 2026-12-22).
     text = (ROOT / "references" / "any-broker.md").read_text(encoding="utf-8")
     first = text[text.index("## Trading 212, first time"):text.index("## The file")]
-    assert "**Shared account:** never a screenshot" in first
+    assert "**Shared account:** never a screenshot" in " ".join(first.split())
     assert "Trading 212 included" in (ROOT / "SKILL.md").read_text(encoding="utf-8")
