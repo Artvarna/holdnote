@@ -1959,3 +1959,12 @@ source.
 - **The export's own values are not a warning.** `Confirmation: not needed
   — the export's own values` (portfolio-view.md); one source is a problem
   for a fetched close, not for the user's own statement of what they hold.
+
+## Stats history, 2026-12-22
+
+**DECIDED 2026-12-22.** GitHub shows stars and zip downloads only as running
+totals, so the owner couldn't see which day a post brought people in. A daily
+workflow adds one row of public counts to `stats.csv` on the `stats-log`
+branch. No names, nothing from users' machines, no extra token. Visits and
+clones stay in GitHub's Traffic page: reading them needs an admin token, and
+logging them to a public branch would publish numbers only the owner sees.
