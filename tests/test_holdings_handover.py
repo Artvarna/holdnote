@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import import_holdings as ih  # noqa: E402
+from register import cfi  # noqa: E402
 import render  # noqa: E402
 import t212_holdings as t  # noqa: E402
 from test_t212_holdings import buy, write_export, write_ownership, write_pies  # noqa: E402
@@ -33,7 +34,7 @@ EXPORT = ("Ticker,ISIN,Name,Quantity,Price,Value,Date\n"
 def run(*args: str) -> tuple[int, str]:
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = ih.main(list(args))
+        code = ih.main([*args, *cfi()])
     return code, buf.getvalue()
 
 
@@ -116,7 +117,7 @@ def test_a_trading212_sync_hands_over_only_the_users_shares(tmp_path):
     with redirect_stdout(buf):
         code = t.main(["--data-dir", str(data), "--pies", str(pies),
                        "--ownership", str(tmp_path / "ownership.md"),
-                       "-o", str(tmp_path / "draft.txt"), "--holdings-csv", str(out)])
+                       "-o", str(tmp_path / "draft.txt"), "--holdings-csv", str(out), *cfi()])
     assert code == 0, buf.getvalue()
     f = ih.load_holdings(out)
     got = {h.isin: h for h in f.holdings}

@@ -45,8 +45,8 @@ Trading 212, first time) and show the table it printed. Then a single
 ask both in one plain message.
 
 1. **Did I read this right?** — `Looks right` · `Fix something`. This is
-   any-broker's confirm step, asked once, here. Every `(guessed)` kind and
-   `Check:` line is named in it.
+   any-broker's confirm step, asked once, here. Any `Check:` line is named
+   in it. Whether something is a fund or a stock is looked up, not asked.
 2. **How do you want to keep it?**
    - `Give me a file` (first, recommended) — nothing to set up: they attach
      it next time. Works on every device.

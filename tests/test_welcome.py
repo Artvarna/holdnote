@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import contract  # noqa: E402
 import import_holdings as ih  # noqa: E402
+from register import cfi  # noqa: E402
 import render  # noqa: E402
 import t212_holdings as t  # noqa: E402
 from test_t212_holdings import buy, sell, write_export  # noqa: E402
@@ -122,7 +123,7 @@ def first_run(tmp_path, *args: str, rows=None, copies: int = 1) -> tuple[int, st
     out, buf = tmp_path / "holdings.csv", io.StringIO()
     with redirect_stdout(buf):
         code = t.main(["--data-dir", str(data), "--ownership", str(tmp_path / "none.md"),
-                       "--holdings-only", "--holdings-csv", str(out), *args])
+                       "--holdings-only", "--holdings-csv", str(out), *cfi(), *args])
     return code, buf.getvalue(), out
 
 
@@ -206,14 +207,6 @@ def test_a_refused_export_leaves_the_saved_file_alone(tmp_path, rows):
     code, _, out = first_run(tmp_path, "--own-account", rows=rows)
     assert code == 1 and out.read_text(encoding="utf-8") == before
     assert not list(tmp_path.glob("*.new"))
-
-
-def test_only_a_real_guess_is_marked_as_one(tmp_path):
-    vwce = "IE00BK5BQT80"  # in the fund catalogue
-    rows = [buy(isin=vwce, ticker="VWCE", name="Vanguard FTSE All-World", tx_id="EOF1"),
-            buy(isin=APPLE, ticker="AAPL", name="Apple", tx_id="EOF2")]
-    _, text, _ = first_run(tmp_path, "--own-account", rows=rows)
-    assert "| fund | 1 |" in text and "| stock (guessed) | 1 |" in text
 
 
 def test_setup_works_with_nothing_to_attach():

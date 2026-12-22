@@ -1,7 +1,8 @@
 """Exports as twelve brokers write them (the pre-launch 'stranger test').
 
 Each file is a positions or history export in the shape and language its
-broker uses. The importer must read the ones it can without help, ask for
+broker uses. The importer must read the ones it can with nothing but the
+register's classes (tests/register.py), ask for
 exactly what it cannot know (an ISIN a US export never states, the currency of
 an unlabelled value), and never turn a cell that is not a number into one.
 """
@@ -18,8 +19,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import import_holdings as ih  # noqa: E402
+from register import cfi  # noqa: E402
 import market_weights as mw  # noqa: E402
 
 EXPORTS = ROOT / "tests" / "fixtures" / "exports"
@@ -28,7 +31,7 @@ EXPORTS = ROOT / "tests" / "fixtures" / "exports"
 def run(module, *args: str) -> tuple[int, str]:
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = module.main(list(args))
+        code = module.main([*args, *(cfi() if module is ih else [])])
     return code, buf.getvalue()
 
 

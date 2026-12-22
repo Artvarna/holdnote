@@ -2015,6 +2015,14 @@ edition had none. He asked for a welcome and a setup that is easy and fast.
   screenshot", not at the script's own wording.
 - **Targets are offered, not asked.** The question came on every import and
   was a step nobody needed for a first answer; it is on `Next:` now.
+- **Fund or stock is looked up, never guessed.** The owner, seeing "stock
+  (guessed)" in the preview: "it should be certain". The guess read brands in
+  the name, so Invesco Ltd, WisdomTree Inc. and Amundi SA were funds and an
+  L&G ETF a stock. A holding is now written only when the fund catalogue, the
+  user's file, UCITS or ETF in the name, or ESMA's FIRDS register has said
+  which. The register's CFI code covered 21 of 21 real securities tried;
+  one fetch asks about six ISINs, as many as WebFetch's address limit takes.
+  It names the user's ISINs together, without amounts, and PRIVACY.md says so.
 - **"Later" stays possible.** Someone who only wants a place for theses isn't
   asked for holdings first.
 - **The importer knows current Trading 212 files again.** Their time column

@@ -18,8 +18,10 @@ has no way to send data to its author.
 - **Public documents**: SEC filings, fund factsheets, KIDs, fund holdings
   files, exchange prices, ECB rates and news articles. The full list of
   sites is in the README under "What it connects to". A request to these
-  sites names at most the fund, ticker or ISIN being researched, never your
-  holdings, amounts or account details.
+  sites names at most the fund, ticker or ISIN being researched, never
+  amounts or account details. When you add holdings, Holdnote may ask the EU
+  regulator's public register (ESMA) whether they are funds or stocks: that
+  request can name up to six ISINs, never how much you hold.
 
 ## Where your data is kept
 

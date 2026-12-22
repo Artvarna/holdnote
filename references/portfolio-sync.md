@@ -87,7 +87,9 @@ python3 <skill>/scripts/t212_holdings.py --data-dir <folder of exports> \
   of the export itself, so say so in the `METHOD` line:
   `Holdings file: holdnote-holdings-2026-12-18.csv — attach it next time
   instead of your Trading 212 export (the lazy twin still needs the
-  export)`. A halted run writes none.
+  export)`. A halted run writes none. `Needs input` after the report means
+  only that file is waiting to learn fund or stock: do as
+  `references/any-broker.md` step 3 says and run it again with `--cfi`.
 
 The engine's rules — export schema, FX direction, row kinds, lots, cash
 consumption, the indeterminate class, cost-basis weights, Step 5's

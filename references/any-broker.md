@@ -61,6 +61,12 @@ them by ISIN.
    - `not a valid ISIN (check digit)`: the export itself has a typo. Show
      the user the code it printed and ask for the right one (or find it as
      above); never correct a digit by guessing.
+   - `fund or stock not known for …`: never guess it and never ask the user.
+     Fetch every register address the message prints, in one go, and pass
+     each `gnr_cfi_code` with `--cfi ISIN=CODE`; the script reads the class.
+     An ISIN the register doesn't have: find it on the issuer's or the
+     exchange's own page and pass `--kind ISIN=fund|stock`. Register
+     unreachable: the same. Ask the user only when no source says.
    - `no quantity column`: the message lists the headers. Pick the one that
      counts shares or units, or ask the user when two could; pass
      `--map quantity="<header>"`.
@@ -71,8 +77,7 @@ them by ISIN.
    `AskUserQuestion`: `Looks right` · `Fix something`. Skip this step when
    the script prints `Holdnote holdings file: already checked`: the user
    re-attached the file Holdnote gave them, which was confirmed when it was
-   made. Every `(guessed)` kind
-   and any `Check:` line is named in the question. A `Check:` line about a
+   made. Any `Check:` line is named in the question. A `Check:` line about a
    quantity like `1.250` means the export does not say whether that is one
    and a quarter or twelve hundred and fifty: ask which, in those words. A
    fix goes back through the script (`--kind TICKER=fund|stock`, `--isin`,
@@ -125,7 +130,8 @@ pies here.
    script's own terms (a stock split, an older export format, missing
    columns), and ask for a screenshot of the holdings screen instead.
    **Shared account:** never a screenshot, which shows everybody's shares;
-   ask them to type what is theirs.
+   ask them to type what is theirs. **Exit 2:** fund or stock is not known
+   yet; do as step 3 says and run it again with `--cfi`.
 3. **Confirm** as step 5 does, with its `Check:` line in the question: an
    export that starts after their first trade gives quantities that are too
    low. A fix, a group or a target goes through `import_holdings.py` on the
@@ -151,7 +157,11 @@ IE00BK5BQT80,VWCE,Vanguard FTSE All-World UCITS ETF,fund,12,Portfolio,
 - `quantity` is what the user holds, as their export or their own words
   state it: a sourced figure, named in `METHOD` with the file and its
   `as_of`. A holding fully sold leaves the file on the next import.
-- `kind` decides which table a holding feeds: `fund` rows are looked
+- `kind` is always stated by something, never guessed: Holdnote's fund
+  catalogue, the user's own file, UCITS or ETF in the name, ESMA's register,
+  or a primary source. When the register was read, `METHOD` says so
+  (`Fund or stock: ESMA register, n of m holdings`) and it is a `SOURCES`
+  row. `kind` decides which table a holding feeds: `fund` rows are looked
   through; `stock` rows are the Stocks table and the direct column of
   Look-through.
 - `group` is optional (`Portfolio` by default); with more than one, the

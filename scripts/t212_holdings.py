@@ -2606,6 +2606,10 @@ def main(argv: list[str] | None = None) -> int:
         "holdings to confirm, no weights (references/any-broker.md -> "
         "Trading 212, first time)",
     )
+    parser.add_argument("--cfi", action="append", default=[], metavar="ISIN=CODE",
+                        help="the class ESMA's register gives an ISIN, for --holdings-csv")
+    parser.add_argument("--kind", action="append", default=[], metavar="ISIN_OR_TICKER=fund|stock",
+                        help="fund or stock, from a primary source, for --holdings-csv")
     parser.add_argument(
         "--own-account",
         action="store_true",
@@ -2634,6 +2638,9 @@ def main(argv: list[str] | None = None) -> int:
         except Halt as exc:
             print(f"Import: Not available - {exc.message}")
             return 1
+        except needs_input() as exc:
+            print(f"Needs input: {exc}")
+            return 2
         return 0
     try:
         report = run(
@@ -2658,9 +2665,23 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(report)
     if args.holdings_csv:
-        n = export_holdings(state, args.holdings_csv)
+        try:
+            n = export_holdings(state, args.holdings_csv, cfi=args.cfi, kind=args.kind)
+        except needs_input() as exc:
+            # The report stands; only the file to hand over waits for this.
+            print(f"Needs input, for {args.holdings_csv} only: {exc}")
+            return 2
         print(f"wrote {args.holdings_csv} ({n} holdings)")
     return 0
+
+
+def needs_input() -> type[Exception]:
+    """import_holdings.NeedsInput, found the way export_holdings finds it."""
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from import_holdings import NeedsInput
+    return NeedsInput
 
 
 def holdings_only(args: argparse.Namespace, state: RunState) -> str:
@@ -2675,7 +2696,7 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     here = str(Path(__file__).resolve().parent)  # python -I leaves the script's folder out
     if here not in sys.path:
         sys.path.insert(0, here)
-    from import_holdings import _fmt, catalog_isins, load_holdings, write_holdings
+    from import_holdings import _fmt, load_holdings, write_holdings
 
     ledger = state.ledger = load_transactions(args.data_dir)
     days = [tx.time.date() for tx in ledger.txs]
@@ -2699,7 +2720,7 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     args.holdings_csv.parent.mkdir(parents=True, exist_ok=True)
     fresh = args.holdings_csv.with_name(args.holdings_csv.name + ".new")
     try:
-        if not export_holdings(state, fresh):
+        if not export_holdings(state, fresh, {i: h.kind for i, h in before.items()}, args.cfi, args.kind):
             raise Halt("nothing is held at the end of the export")
         read = load_holdings(fresh)
     finally:
@@ -2708,9 +2729,8 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     for h in held:
         old = before.get(h.isin)
         if old:
-            h.kind, h.group, h.target = old.kind, old.group, old.target
+            h.group, h.target = old.group, old.target
     write_holdings(args.holdings_csv, held, read.as_of, read.source)
-    sure = set(before) | set(catalog_isins())  # the user's own answer, or a listed ETF
     whose = "every trade counts as yours" if args.own_account else (
         f"only trades from {ownership.cutoff.isoformat()} count as yours")
     out = [f"Trading 212: trades from {min(days)} to {max(days)}; {whose}",
@@ -2719,7 +2739,7 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
            "", "| ISIN | Ticker | Name | Kind | Quantity |", "|---|---|---|---|---|"]
     for h in held:
         out.append(f"| {h.isin} | {h.ticker or '-'} | {h.name or '-'} "
-                   f"| {h.kind}{'' if h.isin in sure else ' (guessed)'} | {_fmt(h.quantity)} |")
+                   f"| {h.kind} | {_fmt(h.quantity)} |")
     gone = [h.ticker or h.name or h.isin for h in saved if h.isin not in {x.isin for x in held}]
     if gone:
         out += ["", "No longer held, removed: " + ", ".join(gone)]
@@ -2727,20 +2747,25 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
     return "\n".join(out)
 
 
-def export_holdings(state: RunState, path: Path) -> int:
+def export_holdings(state: RunState, path: Path, kinds: dict[str, str] | None = None,
+                    cfi: list[str] | None = None, kind: list[str] | None = None) -> int:
     """The user's holdings as Holdnote's holdings.csv (any-broker.md -> The file).
 
     Only what the report weighs as the user's: each position's effective
     quantity (rows from the ownership cutoff on, FIFO-split where a position
     spans it), so the file never claims shares the account holder owns. The
     pie is the group; target_pct is the pie's share x the holding's target in
-    the pie. kind is the pie's evidence where the name says fund, else the
-    importer's guess -- the same rule a new import uses.
+    the pie. kind is stated, never guessed, by the importer's own rule
+    (``known_kind``); where nothing states it, NeedsInput says what to look up.
     """
     here = str(Path(__file__).resolve().parent)  # python -I leaves the script's folder out
     if here not in sys.path:
         sys.path.insert(0, here)
-    from import_holdings import Holding, guess_kind, write_holdings
+    from import_holdings import Holding, NeedsInput, _pairs, ask_kind, known_kind, write_holdings
+
+    said = {**(kinds or {}), **{k.upper(): v.lower() for k, v in _pairs(kind or [], "--kind").items()}}
+    codes = {k.upper(): v for k, v in _pairs(cfi or [], "--cfi").items()}
+    unknown = []
 
     pies = state.pies
     rows = []
@@ -2757,9 +2782,13 @@ def export_holdings(state: RunState, path: Path) -> int:
         target = None
         if pie and held and pie in pies.shares:
             target = (pies.shares[pie] * held.target_in_pie / 100).quantize(Decimal("0.01"))
-        rows.append(Holding(isin=isin, ticker=ticker, name=name,
-                            kind=guess_kind(name, ticker, isin), quantity=qty,
+        what = said.get(isin) or said.get(ticker.upper()) or known_kind(name, isin, codes.get(isin, ""))
+        if not what:
+            unknown.append((isin, ticker or name or isin))
+        rows.append(Holding(isin=isin, ticker=ticker, name=name, kind=what, quantity=qty,
                             group=pie or "Portfolio", target=target))
+    if unknown:
+        raise NeedsInput(ask_kind(unknown, codes))
     last = max((tx.time for tx in state.ledger.txs), default=None)
     as_of = last.date() if last else date.today()
     cutoff = state.ownership.cutoff if state.ownership else None

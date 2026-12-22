@@ -143,7 +143,8 @@ marks a winner. Say "show the tables" for every detail.
 
 Holdnote only **reads public documents**. It never sends your holdings,
 amounts or account data anywhere: a request names at most the fund, ticker
-or ISIN being researched. Your own files stay in the `me/` folder you chose.
+or ISIN being researched. The one that can name several is the ESMA register
+lookup below: up to six ISINs, never how much you hold. Your own files stay in the `me/` folder you chose.
 
 - **SEC EDGAR** (sec.gov, data.sec.gov, efts.sec.gov): company filings and
   financial data
@@ -152,6 +153,8 @@ or ISIN being researched. Your own files stay in the `me/` folder you chose.
 - **Exchanges and prices**: London Stock Exchange (londonstockexchange.com),
   Deutsche Börse through the Claude desktop app's built-in browser, and
   Yahoo Finance's public chart data for price history
+- **ESMA's instrument register** (registers.esma.europa.eu): whether an ISIN
+  is a fund or a stock
 - **ECB** (ecb.europa.eu): exchange rates and policy rate decisions
 - **Index providers and companies**: index methodology documents (e.g.
   spglobal.com) and companies' own investor-relations pages
