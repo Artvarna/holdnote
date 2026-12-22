@@ -23,6 +23,7 @@ on:
     paths:
       - templates/fund-catalog.md
       - scripts/site_data.py
+      - scripts/fund_holdings.py
       - ledger/ter.csv
       - .github/workflows/site-data.yml
 

@@ -388,7 +388,9 @@ dated by its file's own as-of.
 
 **One company, not one share class.** US and Canadian ISINs contain the
 CUSIP, whose first six characters name the issuer, so Alphabet A and C are
-one company in every column. Other ISINs match exactly. EIMI's file now
+one company in every column. Korean shares (`KR7…`) carry the exchange's code,
+whose first five characters name the issuer, so Samsung's common and preferred
+shares are one company too. Other ISINs match exactly. EIMI's file now
 carries ISINs too (iShares' JSON, since 2026-11-16); from its older CSV
 fallback, which has none, its rows match MEUD's through ticker and exchange
 (`PKO` on Warsaw is `PKO PW`), which is how the Polish and Greek companies
