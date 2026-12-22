@@ -1968,3 +1968,16 @@ workflow adds one row of public counts to `stats.csv` on the `stats-log`
 branch. No names, nothing from users' machines, no extra token. Visits and
 clones stay in GitHub's Traffic page: reading them needs an admin token, and
 logging them to a public branch would publish numbers only the owner sees.
+
+## Search results are not sources, 2026-12-22
+
+Seen in the owner's own recording: asked for VWCE's fee, Holdnote gave the
+right 0.14% from Vanguard, then added that TradingView and Finanzfluss
+"still show 0.19%". Opened the same morning, both pages showed 0.14%; the
+search results for them still carried the old fee. A correct answer had a
+false statement about two named companies under it.
+
+**DECIDED 2026-12-22.** The Price move rule (a snippet is a lead, never a
+source) now holds everywhere, in rule 4. The head-to-head example showed
+VWCE at 0.22%, its fee before two cuts (0.19% in October 2025, 0.14% on
+2026-07-28); it now shows 0.14% and says example figures are never copied.
