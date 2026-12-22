@@ -161,3 +161,13 @@ def test_the_missing_export_settles_it(tmp_path):
     rows = [b("1", "2026-02-09"), b("1", "2026-02-09", WORLD, "SPPW"), dividend("4", "2026-06-26")]
     code, text, held = run(tmp_path, rows)
     assert code == 0 and held == {NVDA: Decimal("4"), WORLD: Decimal("3")} and "Check first" not in text
+
+
+def test_something_the_app_no_longer_shows_is_zero(tmp_path):
+    # Sold right after a shared account changed hands: bought before the export.
+    gone = sell(isin=AMZN, ticker="AMZN", name="AMZN", qty="2", time=at("2025-10-15"), tx_id="X9")
+    rows = [gone, b("1", "2025-10-16")]
+    code, text, _ = run(tmp_path, rows, "--cutoff", "2025-10-12")
+    assert code == 2 and "0 when the app no longer shows it" in text
+    code, _, held = run(tmp_path, rows, "--cutoff", "2025-10-12", "--shares", "AMZN=0")
+    assert code == 0 and held == {NVDA: Decimal("1")}

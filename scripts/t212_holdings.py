@@ -2833,9 +2833,9 @@ def holdings_only(args: argparse.Namespace, state: RunState) -> str:
             + (f"The export starts on {min(days)}, after the account's first trades, so EVERY count can be too "
                "low, not only these. Ask for the exports from the day the account was opened up to then, and "
                "read them all together. Only if they can't get them: the count of every holding from the app "
-               "(their own, in a shared account), " + flags if late else
+               "(their own, in a shared account; 0 when the app no longer shows it), " + flags if late else
                "An earlier export is missing, or a split from before December 2024, which Trading 212 leaves "
-               "out. Ask how many shares the app shows (their own, in a shared account) and pass " + flags
+               "out. Ask how many shares the app shows (their own, in a shared account; 0 when it is gone) and pass " + flags
                + ", or add the missing export"))
 
     positions = state.positions = aggregate(txs, ownership.cutoff)

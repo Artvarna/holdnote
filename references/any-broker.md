@@ -146,7 +146,8 @@ twin wants.
      typing counts is the way out only when they can't get those. Otherwise
      ask only about the stocks it names, how many shares the app shows, and
      pass `--shares TICKER=N`. In a shared account that is their own share of
-     it, which only they know.
+     it, which only they know. Something sold long ago is `=0`: ask "do you
+     still see SPXL or BABA in the app?", not for a number.
    - **Exit 2, fund or stock not known:** as step 3 above, with `--cfi`.
    - **Exit 1:** say why in one plain line, never in the script's own terms,
      and ask for a screenshot instead. **Shared account:** never a
