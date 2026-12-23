@@ -1,49 +1,43 @@
 {
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-17",
   "prices": {
     "IE00B3YLTY66": {
-      "price": "12.6900",
+      "price": "12.2650",
       "currency": "USD",
-      "date": "2026-12-01",
+      "date": "2026-12-17",
       "source": "Yahoo Finance chart, IMID.L close",
       "confirmed_by": null,
       "unconfirmed": "the London Stock Exchange did not answer the snapshot job"
     },
     "IE00B6YX5C33": {
-      "price": "740.1100",
+      "price": "716.1000",
       "currency": "USD",
-      "date": "2026-12-01",
+      "date": "2026-12-17",
       "source": "Yahoo Finance chart, SPY5.L close",
       "confirmed_by": null,
       "unconfirmed": "the London Stock Exchange did not answer the snapshot job"
     },
     "US1912161007": {
-      "price": "93.98",
+      "price": "92.7900",
       "currency": "USD",
-      "date": "2026-12-01",
-      "source": "Nasdaq historical quotes, KO close",
-      "confirmed_by": {
-        "source": "Yahoo Finance chart, KO",
-        "price": "93.9800",
-        "diff_pct": "0.000"
-      }
+      "date": "2026-12-17",
+      "source": "Yahoo Finance chart, KO close",
+      "confirmed_by": null,
+      "unconfirmed": "Nasdaq did not answer the snapshot job"
     },
     "US0231351067": {
-      "price": "262.48",
+      "price": "259.4300",
       "currency": "USD",
-      "date": "2026-12-01",
-      "source": "Nasdaq historical quotes, AMZN close",
-      "confirmed_by": {
-        "source": "Yahoo Finance chart, AMZN",
-        "price": "262.4800",
-        "diff_pct": "0.000"
-      }
+      "date": "2026-12-17",
+      "source": "Yahoo Finance chart, AMZN close",
+      "confirmed_by": null,
+      "unconfirmed": "Nasdaq did not answer the snapshot job"
     }
   },
   "fx": {
     "USD": {
-      "per_eur": "1.0907",
-      "date": "2026-12-01",
+      "per_eur": "1.0711",
+      "date": "2026-12-17",
       "source": "ECB euro foreign exchange reference rates"
     }
   }
