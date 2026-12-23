@@ -1,6 +1,6 @@
 ---
 name: holdnote
-description: Research ETFs, stocks, indexes and the user's own portfolio from primary sources (SEC filings, factsheets, KIDs, annual reports, full fund holdings files) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks where the market or an index stands, or what's on the calendar for it next week; asks what their portfolio holds, how holdings overlap or what changed; asks whether their trades beat the index ("lazy twin"); wants to watch a holding, set or check a tripwire; attaches a broker export or a holdings screenshot; or asks for a Holdnote demo, quick brief, portfolio card or to report a problem. Not for general money questions or investing terms when no instrument, index or portfolio is named.
+description: Research ETFs, stocks, indexes and the user's own portfolio from primary sources (SEC filings, factsheets, KIDs, annual reports, full fund holdings files) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks where the market or an index stands, or what's on the calendar for it next week; asks what their portfolio holds, how holdings overlap or what changed; asks whether their trades beat the index ("lazy twin"); wants to watch a holding, set or check a tripwire; attaches a broker export or a holdings screenshot; or asks to start or set up Holdnote, for a demo, quick brief, portfolio card or to report a problem. Not for general money questions or investing terms when no instrument, index or portfolio is named.
 ---
 
 # Holdnote
@@ -41,10 +41,10 @@ need the computer.
 ## Your files
 
 The user's data lives in their own `me/` folder, never in the installed
-skill. It is in one of three places, chosen at setup: a folder on their
-computer (desktop app), their own private GitHub repo from the Holdnote
-template (adds a daily Action fetching full fund holdings), or nowhere
-(they attach an export when they ask).
+skill. It is in one of three places: nowhere (they attach the holdings file
+Holdnote gave them), a folder on their computer (desktop app), or their own
+private GitHub repo from the Holdnote template (adds a daily Action fetching
+full fund holdings).
 
 ```
 me/profile.md        preferences, circle of competence, default lenses
@@ -76,6 +76,10 @@ changed tables print `Not available — no Holdnote files (attach your broker
 export or your holdnote-holdings file, or say "set up Holdnote")` and `METHOD` offers setup on `Next:`.
 Setup is `references/setup.md`; the no-setup demo is `references/demo.md`.
 
+**A new user's first answer** carries `Welcome: new user` on `METHOD`, which
+the report prints as a short card of what to try next. Who counts as new, and
+when never to add it: `references/welcome.md` → The card under a first answer.
+
 **Writing** to `me/` (a thesis, a logged run, a sync, a profile change)
 happens only when the user asked: commit with a message naming the change,
 push, and say so in one line. A failed write is said plainly, with the text
@@ -99,10 +103,11 @@ printed so nothing is lost.
 | "Why did I buy this", writing, saving or checking a thesis (also one pasted, attached or from the holdnote.app Thesis builder) | `references/thesis-journal.md` |
 | "Did my trades beat the S&P 500?", "me vs my lazy twin", "how good are my picks?" | `references/decision-mirror.md` — dated trades only, never a snapshot |
 | "Watch AAPL", "tell me if VUSA's fee goes up", "check my tripwires", the weekly brief's last step | `references/thesis-watchdog.md` — never a price alert |
-| Holdings from **any broker other than Trading 212** — export, screenshot or typed list — attached or pasted, **whatever the question**; "update my holdings"; or the `holdnote-holdings-<date>.csv` Holdnote gave them before | `references/any-broker.md`, then the route the question needs — reading holdings always hands the file back (Hand it over) |
-| A **Trading 212 export** attached or path given, **whatever the question**; "update my portfolio" | `references/portfolio-sync.md`, then the route the question needs |
+| Holdings from **any broker** — an export (Trading 212's has its own row, below), a screenshot or a typed list, Trading 212 included — attached or pasted, **whatever the question**; "update my holdings", "update my portfolio" (with a `me/pies.md`: `references/portfolio-sync.md`); or the `holdnote-holdings-<date>.csv` Holdnote gave them before | `references/any-broker.md`, then the route the question needs — reading holdings always hands the file back (Hand it over) |
+| A **Trading 212 export** attached or path given, **whatever the question** | With a `me/pies.md`: `references/portfolio-sync.md`. Without one: `references/any-broker.md` → Trading 212, first time. Then the route the question needs |
 | Logging a run, or "what did the last run print" | `references/run-journal.md` |
-| "Set up Holdnote", "save my portfolio", "change my settings" | `references/setup.md` |
+| "Holdnote", "start", "how do I use this?", "what can you do?" — nothing else asked | `references/welcome.md` |
+| "Set up Holdnote", "get started", "save my portfolio", "set up full look-through", "change my settings" | `references/setup.md` |
 | "Should I buy X", "checklist for X" | `references/checklist.md` with that brief — one instrument; two named is a Head-to-head |
 | "Quick brief on X", "just the scorecard" — or any brief when `Report length` is `quick` and "full" is not said | The stock or fund brief, quick (`references/brief-layout.md` → Quick brief) |
 | "Show me a demo", "what does Holdnote do?" — nothing of theirs attached | `references/demo.md`; "demo the lazy twin" → `references/decision-mirror.md` → Demo; "demo the Watchdog" → `references/thesis-watchdog.md` → Demo |
@@ -141,7 +146,8 @@ overlap in subject and differ only by scope; the ordered tests are in
 | "which stocks drove the S&P 500 today" | `Mode: Market-wide` | the opt-in Contribution table runs, for the named index only; arithmetic, not causes |
 | "what's in the S&P 500" · "how is MSCI World built" | `Mode: Index construction (Mode B)` | construction, not level |
 | "how's my portfolio done this week" | `Mode: Portfolio (Mode C)` | ownership |
-| "what do I own?" with a Trading 212 export attached | `Mode: Portfolio sync + Portfolio (Mode C)` | an attached export is always read |
+| "what do I own?" with a Trading 212 export attached | `Mode: Portfolio sync + Portfolio (Mode C)` | an attached export is always read; a `me/pies.md` exists |
+| the same with no `me/pies.md` | `Mode: Any broker + Portfolio (Mode C)` | a first export needs no pies |
 | "what do I own?" with any other broker's export or a screenshot | `Mode: Any broker + Portfolio (Mode C)` | an attached export is always read |
 | "how's VUSA done since Monday" · "how's iShares Core FTSE 100 done this month" | `Mode: Portfolio (Mode C)` | instrument named; held or not |
 | "how's my S&P 500 tracker doing" | `Mode: Portfolio (Mode C)` | possessive plus instrument outranks the index name |

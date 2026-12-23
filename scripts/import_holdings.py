@@ -27,15 +27,16 @@ yields them. ``--map quantity="No. of units"`` overrides a header.
 Nothing is guessed silently. A row with no ISIN stops the write until the run
 supplies one (``--isin AAPL=US0378331005``, from a primary source); a history
 with splits or transfers stops it too, because net buys and sells are then
-not the holding. ``kind`` (fund or stock) is guessed from the name only for a
-new holding, and the summary marks every guess for the user to confirm.
+not the holding. ``kind`` (fund or stock) stops it until something states it:
+the fund catalogue, the user's own file, UCITS or ETF in the name, or the
+class ESMA's register gives the ISIN (``--cfi``).
 
 Re-importing keeps what the user decided -- kind, group, target_pct -- from
 the existing file, by ISIN.
 
 Exit codes: 0 written (or printed, with --dry-run); 1 refused, reason on
-stdout; 2 needs input (an ISIN, or which column holds the quantity), named on
-stdout.
+stdout; 2 needs input (an ISIN, fund or stock, or which column holds the quantity),
+named on stdout.
 """
 
 from __future__ import annotations
@@ -127,9 +128,18 @@ MOVES = re.compile(r"(split|transfer|einbuchung|ausbuchung|spin.?off|merger|"
 NOT_A_HOLDING = re.compile(r"^(cash|total|totals|sum|summe|gesamt|subtotal|free funds|"
                            r"available|balance|guthaben|saldo|liquidity|eur|usd|gbp|bgn|chf)\b",
                            re.I)
-FUND_WORDS = re.compile(r"\b(etf|etc|etn|ucits|fund|fonds|index|tracker|ishares|vanguard|spdr|"
-                        r"xtrackers|amundi|lyxor|invesco|wisdomtree|vaneck|hsbc msci|"
-                        r"msci|s&p 500|ftse|stoxx|acc|dist)\b", re.I)
+# Fund or stock is never read off a brand: Invesco Ltd, WisdomTree Inc. and
+# Amundi SA are companies (2026-12-22). A name settles it only when it says what
+# the product legally is; everything else comes from the register below.
+FUND_IN_NAME = re.compile(r"\b(ucits|etfs?)\b", re.I)
+COMPANY_NAME = re.compile(r"\b(inc|corp|corporation|partners|managers|management|holdings?)\b", re.I)
+ETP_IN_NAME = re.compile(r"\b(etc|etn|etp)\b", re.I)
+# ESMA's FIRDS register gives every security traded in the EU an official
+# class, the CFI code (ISO 10962). WebFetch refuses long addresses, so an
+# address asks about six ISINs at most.
+REGISTER = ("https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:({})"
+            "&group=true&group.field=isin&fl=isin,gnr_cfi_code&rows=9")
+REGISTER_BATCH = 6
 
 
 class Refused(Exception):
@@ -385,7 +395,8 @@ def pick_table(tables, overrides):
 
 
 def _is_trading212(normed: set[str]) -> bool:
-    return {"action", "time", "isin", "no of shares"} <= normed
+    # The time column is "Time" in older exports and "Time (UTC)" in current ones.
+    return {"action", "isin", "no of shares"} <= normed and bool({"time", "time utc"} & normed)
 
 
 @dataclass
@@ -464,6 +475,29 @@ def catalog_isins(path: Path = CATALOG) -> dict[str, str]:
     return out
 
 
+STOCKS = CATALOG.with_name("stock-catalog.csv")
+
+
+def stock_catalog(path: Path = STOCKS) -> dict[str, tuple[str, str]]:
+    """ISIN -> (ticker, name) of widely held stocks the register has classified.
+    The ticker is blank where one ticker names more than one listing."""
+    if not path.is_file():
+        return {}
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.startswith("#")]
+    return {r["isin"]: (r["ticker"], r["name"]) for r in csv.DictReader(lines)}
+
+
+def stock_isin(ticker: str, name: str) -> str:
+    """The listed stock a bare ticker means. A name that shares no word with it
+    says the ticker is another company's, and settles nothing."""
+    def words(text: str) -> set[str]:
+        return {w for w in re.findall(r"[a-z]{3,}", text.lower()) if w not in ("inc", "the", "corp", "class")}
+    for isin, (known, full) in stock_catalog().items():
+        if known and known == ticker.upper() and (not name or words(name) & words(full)):
+            return isin
+    return ""
+
+
 def file_isins(rows: list[list[str]]) -> dict[str, str]:
     """Symbol -> ISIN from rows elsewhere in the same export that carry both,
     such as Interactive Brokers' "Financial Instrument Information" section.
@@ -524,9 +558,10 @@ def parse_export(path: Path, overrides: dict[str, str],
     label, header, body, delim, header_line = pick_table(tables, overrides)
     normed = {norm_header(h) for h in header}
     if _is_trading212(normed):
-        raise Refused(f"{path.name} is a Trading 212 history export. Portfolio sync reads it "
-                      "directly (t212_holdings.py, references/portfolio-sync.md), keeping "
-                      "the ownership cutoff and FIFO.")
+        raise Refused(f"{path.name} is a Trading 212 history export: read it with "
+                      "t212_holdings.py instead. With no me/pies.md, that is "
+                      "references/any-broker.md -> Trading 212, first time; with one, "
+                      "references/portfolio-sync.md.")
     if len(header) > 2 and norm_header(header[1]) == "header":
         # A multi-section statement (Interactive Brokers): every line starts
         # with its section's name. Only this section's Data lines are rows;
@@ -777,10 +812,60 @@ def write_holdings(path: Path, holdings: list[Holding], as_of: date, source: str
     path.write_text(buf.getvalue(), encoding="utf-8")
 
 
-def guess_kind(name: str, ticker: str, isin: str = "") -> str:
+def kind_from_cfi(code: str, name: str = "") -> str:
+    """fund, stock, or "" where the class is neither (a bond, a warrant).
+
+    C is a collective investment, except CB, a real estate investment trust,
+    which is a listed company. E is an equity, except EY, a structured product
+    such as a physical gold ETC, held here with the funds. Some ETCs and ETNs
+    are registered as debt (D), and only their name tells them from a bond.
+    """
+    code = code.strip().upper()
+    if not re.fullmatch(r"[A-Z]{6}", code):
+        raise Refused(f"--cfi {code}: a CFI code is six letters, e.g. ESVUFR")
+    if code.startswith("EM"):
+        return ""  # "other" equity: the class itself does not say
+    if code.startswith("CB") or (code[0] == "E" and code[1] != "Y"):
+        return "stock"
+    if code[0] == "C" or code.startswith("EY") or (code[0] == "D" and ETP_IN_NAME.search(name)):
+        return "fund"
+    return ""
+
+
+def known_kind(name: str, isin: str = "", cfi: str = "") -> str:
+    """fund or stock where something states it, else "" -- never a guess:
+    Holdnote's fund catalogue, the register's class, or UCITS / ETF in the name."""
     if isin and (isin in catalog_isins() or isin in set(catalog_tickers().values())):
-        return "fund"  # a fund in Holdnote's catalogue
-    return "fund" if FUND_WORDS.search(f"{name} {ticker}") else "stock"
+        return "fund"
+    if isin in stock_catalog():
+        return "stock"
+    if cfi:
+        return kind_from_cfi(cfi, name)
+    return "fund" if FUND_IN_NAME.search(name) and not COMPANY_NAME.search(name) else ""
+
+
+def register_urls(isins: list[str]) -> list[str]:
+    return [REGISTER.format("%20".join(isins[i:i + REGISTER_BATCH]))
+            for i in range(0, len(isins), REGISTER_BATCH)]
+
+
+def ask_kind(unknown: list[tuple[str, str]], cfi: dict[str, str]) -> str:
+    """What to do about holdings nothing has classified yet: (isin, label) pairs."""
+    fresh = [(i, n) for i, n in unknown if i not in cfi]
+    stuck = [(i, n) for i, n in unknown if i in cfi]
+    out = []
+    if fresh:
+        out.append("fund or stock not known for " + ", ".join(n for _, n in fresh)
+                   + ". Look them up in ESMA's register (one address after the other) and pass each "
+                     "gnr_cfi_code with --cfi ISIN=CODE:\n"
+                   + "\n".join(register_urls([i for i, _ in fresh]))
+                   + "\nNot in the register: find it on the issuer's or the exchange's own page and "
+                     "pass --kind ISIN=fund|stock")
+    if stuck:
+        out.append("the register's class is neither a fund nor a share for "
+                   + ", ".join(f"{n} ({cfi[i]})" for i, n in stuck)
+                   + ": check the issuer's page and pass --kind ISIN=fund|stock")
+    return "\n".join(out)
 
 
 def _pairs(values: list[str], flag: str) -> dict[str, str]:
@@ -794,11 +879,17 @@ def _pairs(values: list[str], flag: str) -> dict[str, str]:
 
 
 def build(parsed: list[Parsed], existing: HoldingsFile | None, isins: dict[str, str],
-          kinds: dict[str, str]) -> tuple[list[Holding], list[str], list[str]]:
-    """Holdings to write, the ISINs whose kind was guessed, and dropped names."""
+          kinds: dict[str, str], cfi: dict[str, str] | None = None,
+          skip: list[str] | None = None) -> tuple[list[Holding], list[str], list[str]]:
+    """Holdings to write, the names no longer held, and the ISINs filled in."""
+    cfi = {k.strip().upper(): v for k, v in (cfi or {}).items()}
     lookup = {k.upper(): v.strip().upper() for k, v in isins.items()}
     known = catalog_tickers()
     need = []
+    left_out = {x.strip().upper() for x in skip or []}
+    parsed = [p for p in parsed if not {p.isin, p.ticker.upper(), p.name.upper()} & left_out]
+    if not parsed:
+        raise Refused("no holdings are left once those are skipped")
     for p in parsed:
         if p.isin:
             continue
@@ -809,6 +900,8 @@ def build(parsed: list[Parsed], existing: HoldingsFile | None, isins: dict[str, 
             p.isin = code
         elif p.ticker.upper() in known:
             p.isin, p.isin_from = known[p.ticker.upper()], "Holdnote's fund catalogue"
+        elif stock_isin(p.ticker, p.name):
+            p.isin, p.isin_from = stock_isin(p.ticker, p.name), "Holdnote's stock list"
         else:
             need.append(p.ticker or p.name)
     if need:
@@ -818,7 +911,8 @@ def build(parsed: list[Parsed], existing: HoldingsFile | None, isins: dict[str, 
                             + ", ".join(typos) + ". " if typos else "")
                          + "Find each one in a primary source (issuer page, exchange listing, "
                            "the broker's instrument page) and pass it: "
-                         + " ".join(f'--isin "{n}=..."' for n in need[:3]))
+                         + " ".join(f'--isin "{n}=..."' for n in need[:3])
+                         + ". A crypto coin has none: --skip it")
     merged: dict[str, Parsed] = {}
     for p in parsed:
         if p.isin in merged:
@@ -832,30 +926,32 @@ def build(parsed: list[Parsed], existing: HoldingsFile | None, isins: dict[str, 
             merged[p.isin] = p
     old = {h.isin: h for h in existing.holdings} if existing else {}
     kind_over = {k.upper(): v.strip().lower() for k, v in kinds.items()}
-    out, guessed = [], []
-    in_catalog = catalog_isins()
+    out: list[Holding] = []
+    unknown: list[tuple[str, str]] = []
+    in_catalog, stocks = catalog_isins(), stock_catalog()
     for p in merged.values():
         prev = old.get(p.isin)
         kind = kind_over.get(p.isin) or kind_over.get(p.ticker.upper())
         if kind and kind not in KINDS:
             raise Refused(f"--kind {p.ticker or p.isin}={kind}: must be fund or stock")
-        if not kind and not prev and p.isin in in_catalog:
-            kind = "fund"  # the catalogue lists it: an ETF, not a guess
         if not kind:
-            kind = prev.kind if prev else guess_kind(p.name, p.ticker, p.isin)
-            if not prev:
-                guessed.append(p.isin)
+            kind = prev.kind if prev else known_kind(p.name, p.isin, cfi.get(p.isin, ""))
+        if not kind:
+            unknown.append((p.isin, p.ticker or p.name or p.isin))
         # An export with no ticker column (DEGIRO) still gets a catalogue fund's
         # usual ticker, so the tables read VWCE rather than its long name.
         out.append(Holding(p.isin, p.ticker or (prev.ticker if prev else "")
                            or in_catalog.get(p.isin, ""),
-                           p.name or (prev.name if prev else ""), kind, p.quantity,
+                           p.name or (prev.name if prev else "")
+                           or stocks.get(p.isin, ("", ""))[1], kind, p.quantity,
                            prev.group if prev else DEFAULT_GROUP, prev.target if prev else None,
                            p.value, p.value_ccy if p.value is not None else ""))
+    if unknown:
+        raise NeedsInput(ask_kind(unknown, cfi))
     dropped = [h.ticker or h.name or h.isin for i, h in old.items() if i not in merged]
     out.sort(key=lambda h: (h.group, 0 if h.kind == "fund" else 1, h.ticker or h.name))
     filled = [f"{p.ticker} {p.isin} ({p.isin_from})" for p in merged.values() if p.isin_from]
-    return out, guessed, dropped, filled
+    return out, dropped, filled
 
 
 def _last_date(values: list[str]) -> date | None:
@@ -898,6 +994,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="which column holds a field: quantity, isin, ticker, name, type, date")
     ap.add_argument("--isin", action="append", default=[], metavar="TICKER=ISIN")
     ap.add_argument("--kind", action="append", default=[], metavar="ISIN_OR_TICKER=fund|stock")
+    ap.add_argument("--skip", action="append", default=[], metavar="ISIN_TICKER_OR_NAME",
+                    help="leave a row out: a crypto coin, or anything else with no ISIN")
+    ap.add_argument("--cfi", action="append", default=[], metavar="ISIN=CODE",
+                    help="the class ESMA's register gives an ISIN, e.g. US0378331005=ESVUFR")
     ap.add_argument("--as-of", type=date.fromisoformat, default=None,
                     help="date the positions are from (default: last trade, else today)")
     ap.add_argument("--decimal", choices=("comma", "dot"), default=None,
@@ -930,8 +1030,9 @@ def main(argv: list[str] | None = None) -> int:
         # what the user already decided (kind, group, target_pct): the file being
         # updated, else a Holdnote-format input, which carries those decisions itself
         existing = load_holdings(args.out) if args.out.exists() else own
-        holdings, guessed, dropped, filled = build(parsed, existing, _pairs(args.isin, "--isin"),
-                                                   _pairs(args.kind, "--kind"))
+        holdings, dropped, filled = build(parsed, existing, _pairs(args.isin, "--isin"),
+                                          _pairs(args.kind, "--kind"), _pairs(args.cfi, "--cfi"),
+                                          args.skip)
         if own is not None:
             # A re-attached Holdnote file states each value's currency in its
             # own value_ccy column; the generic reader takes value only, so
@@ -978,9 +1079,8 @@ def main(argv: list[str] | None = None) -> int:
     print("| ISIN | Ticker | Name | Kind | Quantity | Value | Group | Target % |")
     print("|---|---|---|---|---|---|---|---|")
     for h in holdings:
-        kind = h.kind + (" (guessed)" if h.isin in guessed else "")
         val = "-" if h.value is None else f"{_fmt(h.value)} {h.value_ccy or '(currency?)'}"
-        print(f"| {h.isin} | {h.ticker or '-'} | {h.name or '-'} | {kind} | {_fmt(h.quantity)} "
+        print(f"| {h.isin} | {h.ticker or '-'} | {h.name or '-'} | {h.kind} | {_fmt(h.quantity)} "
               f"| {val} | {h.group} | {'-' if h.target is None else _fmt(h.target)} |")
     print()
     valued = [h for h in holdings if h.value is not None]
@@ -1001,11 +1101,10 @@ def main(argv: list[str] | None = None) -> int:
     if filled:
         print("ISIN filled in, not stated in the export - confirm with the user: "
               + "; ".join(filled))
+    if args.skip:
+        print("Left out, say so in the answer: " + ", ".join(args.skip))
     if dropped:
         print("No longer in the export, removed: " + ", ".join(dropped))
-    if guessed:
-        print(f"Kind guessed from the name for {len(guessed)} holding(s): confirm, "
-              "or pass --kind TICKER=fund|stock")
     if args.dry_run:
         print(f"Dry run: {args.out} not written")
     else:

@@ -16,6 +16,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import import_holdings as ih  # noqa: E402
+from register import cfi  # noqa: E402
 
 WORLD = "IE00BFY0GT14"
 SP500 = "IE00B3XXRP09"
@@ -35,7 +36,7 @@ def run(tmp_path: Path, *args: str) -> tuple[int, str]:
     from contextlib import redirect_stdout
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = ih.main([*args, "-o", str(out)])
+        code = ih.main([*args, "-o", str(out), *cfi()])
     return code, buf.getvalue()
 
 
@@ -85,7 +86,6 @@ def test_plain_positions_csv(tmp_path):
     h = holdings(tmp_path)
     assert h[WORLD].quantity == Decimal("12.5") and h[WORLD].kind == "fund"
     assert h[APPLE].quantity == Decimal("3") and h[APPLE].kind == "stock"
-    assert "(guessed)" in out
 
 
 def test_semicolon_decimal_comma_symbol_isin_column(tmp_path):
@@ -161,13 +161,13 @@ def test_xlsx(tmp_path):
 # --- what stops a write ------------------------------------------------------
 
 def test_missing_isin_needs_input_then_supplied(tmp_path):
-    f = write(tmp_path, "revolut.csv", "Ticker,Quantity\nAAPL,2\n")
+    f = write(tmp_path, "revolut.csv", "Ticker,Quantity\nSAP,2\n")
     code, out = run(tmp_path, str(f))
-    assert code == 2 and "no ISIN for AAPL" in out
+    assert code == 2 and "no ISIN for SAP" in out
     assert not (tmp_path / "me" / "holdings.csv").exists()
-    code, out = run(tmp_path, str(f), "--isin", f"AAPL={APPLE}")
+    code, out = run(tmp_path, str(f), "--isin", "SAP=DE0007164600")
     assert code == 0, out
-    assert holdings(tmp_path)[APPLE].ticker == "AAPL"
+    assert holdings(tmp_path)["DE0007164600"].ticker == "SAP"
 
 
 def test_supplied_isin_with_bad_check_digit_is_refused(tmp_path):
@@ -275,7 +275,6 @@ def test_reimport_keeps_kind_group_and_target(tmp_path):
     assert h[APPLE].quantity == Decimal("2")
     assert (h[APPLE].group, h[APPLE].target, h[APPLE].ticker) == ("Stocks", Decimal("20"), "AAPL")
     assert WORLD not in h and "removed: SPPW" in out  # its catalogue ticker
-    assert "(guessed)" not in out
 
 
 def test_kind_override(tmp_path):

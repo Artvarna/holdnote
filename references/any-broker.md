@@ -4,9 +4,9 @@ Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
 Turns what the user owns, from **any** investment app or website, into
 `holdings.csv`: the one broker-neutral file the Allocation, Look-through and
-Stocks tables read. Trading 212 users with a full history export keep
-Portfolio sync (`references/portfolio-sync.md`), which this does not replace;
-the importer sends a Trading 212 history there itself.
+Stocks tables read. A Trading 212 history export has its own reader: with a
+`me/pies.md`, Portfolio sync (`references/portfolio-sync.md`); without one,
+Trading 212, first time, below.
 
 `<skill>` below is the folder this skill's `SKILL.md` is in. Every command
 runs in **Claude's workspace**, on files there; nothing needs the user's
@@ -58,27 +58,40 @@ them by ISIN.
      shows more than one, ask the user which exchange or currency theirs
      trades in. Pass `--isin TICKER=ISIN`. The script rejects an ISIN whose
      check digit is wrong.
+     A crypto coin has no ISIN and is not covered: `--skip BTC`, and name it
+     in `CONTEXT` → `Not available`.
    - `not a valid ISIN (check digit)`: the export itself has a typo. Show
      the user the code it printed and ask for the right one (or find it as
      above); never correct a digit by guessing.
+   - `fund or stock not known for …`: never guess it and never ask the user.
+     Fetch the register addresses the message prints, one after the other,
+     asking for "every isin with its gnr_cfi_code, exactly", and pass each
+     code with `--cfi ISIN=CODE`; the script reads the class. A fetch refused
+     for a limit: once more after another step, then the built-in browser,
+     where the page opens as plain text. Not in the register, or not
+     reachable: the issuer's or the exchange's own page, or for a US company
+     its EDGAR filings, and `--kind ISIN=fund|stock`. Ask the user only when
+     no source says.
    - `no quantity column`: the message lists the headers. Pick the one that
      counts shares or units, or ask the user when two could; pass
      `--map quantity="<header>"`.
 4. **Exit 1 — refused.** Print the reason in one line. A Trading 212 history
-   goes to Portfolio sync; a history with splits or transfers needs a
-   positions export instead, as the message says.
-5. **Exit 0 — confirm.** Show the script's table as it printed it, then one
-   `AskUserQuestion`: `Looks right` · `Fix something`. Skip this step when
+   goes to its own reader (Trading 212, first time); a history with splits or
+   transfers needs a positions export or a screenshot instead.
+5. **Exit 0 — confirm.** Show every row the script printed, in three columns
+   that fit a phone: Holding (its name, else its ticker), Shares, and Value
+   when there is one. No ISINs, groups or targets, and no figure changed. An
+   `ISIN filled in` holding is shown by its full name, which is how the user
+   can tell it is the right one. Then one `AskUserQuestion`: `Looks right` · `Fix something`. Skip this step when
    the script prints `Holdnote holdings file: already checked`: the user
    re-attached the file Holdnote gave them, which was confirmed when it was
-   made. Every `(guessed)` kind
-   and any `Check:` line is named in the question. A `Check:` line about a
+   made. Any `Check:` line is named in the question. A `Check:` line about a
    quantity like `1.250` means the export does not say whether that is one
    and a quarter or twelve hundred and fifty: ask which, in those words. A
    fix goes back through the script (`--kind TICKER=fund|stock`, `--isin`,
    `--map`, `--decimal comma|dot`), never by hand.
-6. **Targets, only if they want them.** Ask once whether they want target
-   weights next to the market weights. If yes, they give a % per holding (or
+6. **Targets, only if they want them.** Never a question of its own: offer
+   "set targets" on the `Next:` line. If they take it, they give a % per holding (or
    per group); write them into `target_pct` (and `group`). Targets are
    theirs: never propose one, a split or a fund. No targets is a complete
    answer; the Allocation table then prints `-` in Target and Diff.
@@ -103,6 +116,58 @@ them by ISIN.
    setup (`SKILL.md` → Writing), as well — the handed-over file is not a
    substitute for their `me/` folder, it is what works when there is none.
 
+## Trading 212, first time
+
+For a Trading 212 history export when no `me/pies.md` is known, from this
+conversation or what Claude remembers (`SKILL.md` → Finding it): nobody has
+one on their first day, and Portfolio sync stops without it. Never ask for
+pies here.
+
+Not exported yet, and the account is only theirs? A **screenshot** of the
+holdings screen is better: it shows what is held now, with values. A history
+export only adds up to that, needs one file per period, and is what the lazy
+twin wants.
+
+1. **Ask one thing**, unless they already said: `Is this Trading 212 account
+   only yours?` — `Only mine` · `Shared`. Shared: ask the date of their first
+   deposit. Never read the answer off the export.
+2. **Read it**, with every export they attached in one folder (trades that
+   appear in two of them count once):
+   ```
+   python3 <skill>/scripts/t212_holdings.py --data-dir <folder> --holdings-only \
+       --own-account --holdings-csv <holdings.csv>
+   ```
+   Shared: `--cutoff YYYY-MM-DD` in place of `--own-account`. When they have
+   a saved `holdings.csv`, that is the file to name: its kinds, groups and
+   targets carry over.
+   - **Exit 2, share counts don't add up:** when it says the export starts
+     after the first trades, ask for the earlier exports (History → Export,
+     from the day the account was opened) and run again with all of them;
+     typing counts is the way out only when they can't get those. Otherwise
+     ask only about the stocks it names, how many shares the app shows, and
+     pass `--shares TICKER=N`. In a shared account that is their own share of
+     it, which only they know. Something sold long ago is `=0`: ask "do you
+     still see SPXL or BABA in the app?", not for a number.
+   - **Exit 2, fund or stock not known:** as step 3 above, with `--cfi`.
+   - **Exit 1:** say why in one plain line, never in the script's own terms,
+     and ask for a screenshot instead. **Shared account:** never a
+     screenshot, which shows everybody's shares; ask them to type what is
+     theirs.
+3. **Confirm** as step 5 does. Its `Check:` line is the question: the counts
+   against the app. Name every `Check first:` stock in it. A wrong count goes
+   back through `--shares`; a group or a target goes through
+   `import_holdings.py` on the file it wrote.
+4. **Hand it over** (step 7): run `import_holdings.py <holdings.csv> -o
+   <holdings.csv> --handover <out dir> --as-of <today>` once they confirm.
+   The counts then match the app today; without `--as-of` the file would carry
+   the date of their last trade and look months old. Then go on as for
+   any broker, `Mode: Any broker + Portfolio (Mode C)`.
+
+The export states no current values, so the weights need prices. Where no
+price can be fetched, ask for a screenshot of the holdings screen, which has
+them (not for a shared account: give the quantities and say so). Once they
+set up pies (`references/portfolio-sync.md`), the full sync takes over.
+
 ## The file
 
 ```
@@ -115,7 +180,11 @@ IE00BK5BQT80,VWCE,Vanguard FTSE All-World UCITS ETF,fund,12,Portfolio,
 - `quantity` is what the user holds, as their export or their own words
   state it: a sourced figure, named in `METHOD` with the file and its
   `as_of`. A holding fully sold leaves the file on the next import.
-- `kind` decides which table a holding feeds: `fund` rows are looked
+- `kind` is always stated by something, never guessed: Holdnote's fund
+  catalogue or stock list (`templates/stock-catalog.csv`), the user's file, UCITS or ETF in the name, ESMA's register,
+  or a primary source. When the register was read, `METHOD` says so
+  (`Fund or stock: ESMA register, n of m holdings`) and it is a `SOURCES`
+  row. `kind` decides which table a holding feeds: `fund` rows are looked
   through; `stock` rows are the Stocks table and the direct column of
   Look-through.
 - `group` is optional (`Portfolio` by default); with more than one, the
@@ -166,6 +235,6 @@ IE00BK5BQT80,VWCE,Vanguard FTSE All-World UCITS ETF,fund,12,Portfolio,
   Currencies print `Not available`, because a top 10 gives no country or
   sector per company. A card made from it says `PARTIAL · TOP-10 DEPTH`.
   The `METHOD`'s `Next:` line offers the full view in one line: `Full
-  look-through of every company, with countries and sectors: say "set up
-  Holdnote" and pick GitHub (free).` Each factsheet is a `SOURCES` row.
+  look-through of every company, with countries and sectors: say "set up full
+  look-through" (free, needs GitHub).` Each factsheet is a `SOURCES` row.
 - **Stocks**: the `stock` rows, in the file's order.

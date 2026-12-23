@@ -2016,6 +2016,77 @@ ISIN as it does from a CUSIP. Elsewhere the ISIN says nothing about the
 issuer, so two lines of one company (Chinese A and H shares, a preferred
 share on Xetra) still count apart. Matching those needs a list, not a rule.
 
+## A welcome and a shorter setup, 2026-12-22
+
+**DECIDED 2026-12-22.** The owner asked whether people get any setup on their
+first try. They did only if they knew the words for it, and the directory
+edition had none. He asked for a welcome and a setup that is easy and fast.
+
+- **A card, not a gate.** A new user's first answer carries `Welcome: new
+  user` on `METHOD`; the renderer prints a short card of what to try next,
+  without what they just did. The answer comes first. Never on a halt, a
+  demo or "show the tables". "New" is judged from the conversation and what
+  Claude remembers, and in doubt the card is left out.
+- **"Start Holdnote"** asks one question with three taps: see what I own,
+  check a stock or fund, show me an example.
+- **Setup: attach, two taps, done.** It was a three-question screen, a file,
+  a second confirmation, a folder, and GitHub as one of three equal choices.
+  Now the file comes first, then one screen (read right? file or folder?),
+  then what they own as the Allocation table alone.
+- **The disclaimer is shown, not tapped.** The same four lines, printed in
+  the first message and dated in the profile; every report still ends with
+  it.
+- **GitHub left setup.** It is its own request, "set up full look-through",
+  offered where a look-through shows what is missing.
+- **A first Trading 212 export stopped dead.** Portfolio sync halts without a
+  `pies.md`, no new user has one, and the halt sent them to setup, which sent
+  them back. `t212_holdings.py --holdings-only` now reads the export with the
+  same duplicate removal and ownership split and stops at the holdings. It
+  still asks whose account it is and never infers it. A review the same day
+  caught that it overwrote a saved file's groups and targets, and deleted the
+  file when everything was sold: it now carries them over, and replaces a
+  file only with a good one. An export it can't read ends at "send a
+  screenshot", not at the script's own wording.
+- **Targets are offered, not asked.** The question came on every import and
+  was a step nobody needed for a first answer; it is on `Next:` now.
+- **Fund or stock is looked up, never guessed.** The owner, seeing "stock
+  (guessed)" in the preview: "it should be certain". The guess read brands in
+  the name, so Invesco Ltd, WisdomTree Inc. and Amundi SA were funds and an
+  L&G ETF a stock. A holding is now written only when the fund catalogue, the
+  user's file, UCITS or ETF in the name, or ESMA's FIRDS register has said
+  which. The register's CFI code covered 21 of 21 real securities tried;
+  one fetch asks about six ISINs, as many as WebFetch's address limit takes.
+  It names the user's ISINs together, without amounts, and PRIVACY.md says so.
+- **A list of 65 widely held stocks needs no lookup** (`templates/
+  stock-catalog.csv`). WebFetch hit a shared limit on ESMA's site during the
+  second review, so the register can't be the first stop for Apple. Each ISIN
+  was read from the register that day. It also turns a typed "AAPL" into an
+  ISIN, unless the ticker names more than one listing (SAP, ASML, Shell) or
+  the row's own name is another company's.
+- **Share counts have to add up.** A Trading 212 export has no row for a split
+  before December 2024, so NVIDIA bought before June 2024 came out at a tenth
+  of what is held, with no warning. Dividend rows state the shares they were
+  paid on; when that is more than the trades add up to, the run asks for the
+  app's count. Later splits have rows and are now applied. Stocks bought
+  before then that no dividend confirms are named for the user to check. The
+  owner's own one-year export showed the rest: it started two months after his
+  first trades, five holdings proved it, and SPPW, which pays no dividend, was
+  short with nothing to show it. One proven gap now makes every count suspect. The
+  full sync and the Decision Mirror still stop at a split row and don't have
+  this check yet.
+- **A typed list asks what each holding is worth.** The setup message's own
+  example, "VWCE 12, AAPL 3.5", gave a phone user no percentages: with no
+  values there and no prices to fetch, the first report was one line saying
+  so. Holdings are read back in three columns, not the script's eight.
+- **"Later" stays possible.** Someone who only wants a place for theses isn't
+  asked for holdings first.
+- **The importer knows current Trading 212 files again.** Their time column
+  is now `Time (UTC)`; the check looked for `Time`, so those exports were
+  read as any broker's: no ownership question, and trades in two overlapping
+  exports counted twice.
+- **The directory edition** has no setup to do, so it says so and offers
+  three things it can do. It never offers to read an export.
+
 ## Homepage flow, 2026-12-23
 
 A review of the homepage found the X-ray, the one thing a visitor can use

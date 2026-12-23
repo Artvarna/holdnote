@@ -16,9 +16,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import fund_holdings as fh  # noqa: E402
 import import_holdings as ih  # noqa: E402
+from register import cfi  # noqa: E402
 import market_weights as mw  # noqa: E402
 
 SP500 = "IE00B3XXRP09"
@@ -30,7 +32,7 @@ WORLD = "IE00BFY0GT14"
 def run(module, *args: str) -> tuple[int, str]:
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = module.main(list(args))
+        code = module.main([*args, *(cfi() if module is ih else [])])
     return code, buf.getvalue()
 
 

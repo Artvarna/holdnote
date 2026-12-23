@@ -70,8 +70,9 @@ python3 <skill>/scripts/t212_holdings.py --data-dir <folder of exports> \
   anyway).
 - Its report is the draft. Add `Build:` as `METHOD`'s first line, then
   check and render it exactly as `SKILL.md` → Output says.
-- No `pies.md` or `ownership.md` yet: it halts naming the missing file.
-  Print that halt as it comes, with setup offered on `Next:`. When the user
+- No `pies.md` yet: this is not the route. A first export goes to
+  `references/any-broker.md` → Trading 212, first time.
+- No `ownership.md` yet: it halts naming the missing file. When the user
   states the date their transactions start, `--cutoff YYYY-MM-DD` runs it
   without an ownership file.
 - Weights are on cost basis; market weights only in Mode M (Step 4b).
@@ -86,7 +87,9 @@ python3 <skill>/scripts/t212_holdings.py --data-dir <folder of exports> \
   of the export itself, so say so in the `METHOD` line:
   `Holdings file: holdnote-holdings-2026-12-18.csv — attach it next time
   instead of your Trading 212 export (the lazy twin still needs the
-  export)`. A halted run writes none.
+  export)`. A halted run writes none. `Needs input` after the report means
+  only that file is waiting to learn fund or stock: do as
+  `references/any-broker.md` step 3 says and run it again with `--cfi`.
 
 The engine's rules — export schema, FX direction, row kinds, lots, cash
 consumption, the indeterminate class, cost-basis weights, Step 5's

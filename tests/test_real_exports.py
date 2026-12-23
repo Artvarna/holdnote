@@ -1,7 +1,8 @@
 """Exports as twelve brokers write them (the pre-launch 'stranger test').
 
 Each file is a positions or history export in the shape and language its
-broker uses. The importer must read the ones it can without help, ask for
+broker uses. The importer must read the ones it can with nothing but the
+register's classes (tests/register.py), ask for
 exactly what it cannot know (an ISIN a US export never states, the currency of
 an unlabelled value), and never turn a cell that is not a number into one.
 """
@@ -18,8 +19,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import import_holdings as ih  # noqa: E402
+from register import cfi  # noqa: E402
 import market_weights as mw  # noqa: E402
 
 EXPORTS = ROOT / "tests" / "fixtures" / "exports"
@@ -28,7 +31,7 @@ EXPORTS = ROOT / "tests" / "fixtures" / "exports"
 def run(module, *args: str) -> tuple[int, str]:
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = module.main(list(args))
+        code = module.main([*args, *(cfi() if module is ih else [])])
     return code, buf.getvalue()
 
 
@@ -84,11 +87,18 @@ def test_tickers_only_uk_export_gets_isins_from_the_catalogue(tmp_path):
 
 
 @pytest.mark.parametrize("name, tickers", [
-    ("schwab_us.csv", "VOO, AAPL"), ("fidelity_us.csv", "QQQ, VTI"),
-    ("revolut_trading.csv", "TSLA, NVDA")])
+    ("schwab_us.csv", "VOO"), ("fidelity_us.csv", "QQQ, VTI")])
 def test_us_exports_ask_for_the_isins_they_never_state(tmp_path, name, tickers):
     code, printed, _held, _out = imported(tmp_path, name)
     assert code == 2 and f"no ISIN for {tickers}" in printed
+
+
+def test_well_known_stocks_need_nothing_looked_up(tmp_path):
+    # Revolut names Tesla and NVIDIA by ticker alone: templates/stock-catalog.csv.
+    code, printed, held, _out = imported(tmp_path, "revolut_trading.csv")
+    assert code == 0, printed
+    assert {h.isin: h.kind for h in held.values()} == {"US88160R1014": "stock", "US67066G1040": "stock"}
+    assert "ISIN filled in, not stated in the export - confirm with the user" in printed
 
 
 def test_us_export_reads_once_isins_are_given(tmp_path):

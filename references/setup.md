@@ -2,85 +2,124 @@
 
 Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
-Runs on "set up Holdnote", "get started", or "save my portfolio". The goal
-is the user's first portfolio report in about two minutes: **one screen of
-taps, one file or screenshot, done.** Everything else has a default and is
-changed later only if they want to (Settings, later).
+Runs on "set up Holdnote", "get started" or "save my portfolio". **Attach,
+two taps, done.** The user sees their holdings read back before they are
+asked where to keep them, and everything else has a default.
 
-Setup is never a gate. A stock or fund brief needs no setup at all, and a
-user who attaches any broker export and asks "what do I own?" gets the answer
-straight away (`references/any-broker.md`); setup is only how they keep it.
+Setup is never a gate. A stock or fund brief needs none, and an attached
+export with "what do I own?" is answered straight away
+(`references/any-broker.md`); setup is only how they keep it.
 
-## 1. One screen
+**Keep it fast.** One message, one screen of taps, one closing message. Ask
+nothing that is not below: no currency, lenses, targets, name or GitHub. Skip
+any step the conversation has already answered.
 
-A single `AskUserQuestion` call with three questions. Where that tool is not
-available, ask the same three in one plain message.
+## 1. Attach
 
-1. **Disclaimer** — the question text is these four lines:
-   ```
-   Holdnote is a research tool, not a financial adviser.
-   It describes what filings and fund documents say; it never says buy, sell or hold.
-   It can be wrong. Check anything important in the original documents.
-   It is not affiliated with or endorsed by Warren Buffett or Berkshire Hathaway.
-   ```
-   Options: `I understand` · `Stop`. On `Stop`, end setup politely and save
-   nothing.
-2. **Where should your files live?**
-   - `On this computer` — a folder on their computer, through the Claude
-     desktop app. Nothing to create anywhere.
-   - `GitHub` — a private repo of their own. Adds every fund's full holdings
-     (not just a top 10) and week-on-week holdings changes, fetched daily.
-   - `Don't save` — they attach their export or holdings file when they ask.
-3. **How do you want to add what you own?** — `Upload an export` ·
-   `Screenshot` · `Type it` · `Later`.
+Holdings already attached or typed: go to step 2, with the four disclaimer
+lines printed first. Otherwise send this one message and wait:
 
-The disclaimer's date goes into `me/profile.md` as `Disclaimer seen:` and the
-question is never asked again.
+```
+Attach a screenshot of your holdings or your broker's export. Or type them, with what each is worth: "VWCE 12 shares €1,596, AAPL 3.5 shares €672". That's all I need. Nothing to add yet? Say "later".
 
-## 2. What they own
+Holdnote is a research tool, not a financial adviser.
+It describes what filings and fund documents say; it never says buy, sell or hold.
+It can be wrong. Check anything important in the original documents.
+It is not affiliated with or endorsed by Warren Buffett or Berkshire Hathaway.
+```
 
-Unless they chose `Later`, ask for the file, the screenshot or the list in one
-line, then follow `references/any-broker.md`. A Trading 212 user who uploads
-a full **history** export is routed to Portfolio sync instead
-(`references/portfolio-sync.md`), which keeps a shared account's cutoff: only
-then ask whether the account is only theirs, and if not, the date of their
-first deposit (`me/ownership.md` → `Cutoff`).
+The disclaimer is shown, not asked about: a tap on it was a step that taught
+nobody anything. A screenshot comes first because it carries values, and a
+typed list asks for them, so the weights need no prices fetched: on a phone or
+the web there are none to fetch, and a first report with no percentages is
+no report.
 
-The import's confirm step is the only other question setup asks. Targets are
-offered once, as any-broker step 6 says, and skipping them is fine.
+**"Later", or they only want somewhere to keep theses or tripwires:** no
+holdings are needed for that. Skip to step 3's `Save on my computer` with
+`me/profile.md` alone, and end with one line on what they can do now. With no
+computer linked there is nothing to save yet: say a thesis comes back as text
+to keep, and stop there. Never ask for holdings twice.
 
-## 3. Save
+## 2. One screen
 
-Write only what the conversation gave: `me/profile.md` (from
-`templates/me/profile.md`, with the defaults and `Disclaimer seen:`) and
-`me/holdings.csv`. Never copy blank templates the user has no use for yet;
-`me/theses/` and `me/log/` are created the first time something is written to
-them. Never overwrite a file that already has content: show the difference
-and ask first.
+Import it (`references/any-broker.md`, steps 1–4; a Trading 212 export:
+Trading 212, first time) and show what was read, as step 5 there says. Then a single
+`AskUserQuestion` call with both questions. Where that tool is not available,
+ask both in one plain message.
 
-- **On this computer.** Ask for a folder in one line (suggest
+1. **Did I read this right?** — `Looks right` · `Fix something`. This is
+   any-broker's confirm step, asked once, here. Any `Check:` line is named
+   in it. Whether something is a fund or a stock is looked up, not asked.
+   No value for a holding, and no browser to fetch prices: ask what those are
+   worth in the same message, once.
+2. **How do you want to keep it?**
+   - `Give me a file` (first, recommended) — nothing to set up: they attach
+     it next time. Works on every device.
+   - `Save on my computer` — a folder there, through the Claude desktop app.
+
+A re-attached `holdnote-holdings` file was confirmed when it was made: ask
+only the second question. `Fix something`: fix it through the script, show
+the table again and go on; the second answer stands.
+
+## 3. Done
+
+- **Give me a file.** Send the `--handover` copy (any-broker → Hand it over).
+- **Save on my computer.** Ask for a folder in one line (suggest
   `Documents/Holdnote`), request access to it
-  (`device_request_folder_access`), and write the files into its `me/`.
-  If the computer is not linked, say how to link it (open this chat in the
-  Claude desktop app on that computer, then send a message) and send the
-  files with `SendUserFile` meanwhile.
-- **GitHub.** Give these steps and wait for the repo's `owner/name`:
-  1. Open https://github.com/Artvarna/holdnote and click **Use this
-     template** → **Create a new repository**.
-  2. Name it `holdnote`, choose **Private**, click **Create repository**.
-  3. In the new repo, open **Actions** and enable workflows if GitHub asks.
+  (`device_request_folder_access`), and write `me/holdings.csv` and
+  `me/profile.md` (from `templates/me/profile.md`, with its defaults, their
+  broker, and today as `Disclaimer seen:`) into it. If the computer is not
+  linked, send the file instead and say in one line how to link it: open this
+  chat in the Claude desktop app on that computer. Never stall on it. A
+  Trading 212 user's answer about the account is saved too, so it is asked
+  once: `Broker: Trading 212, only mine` in the profile, or for a shared one
+  `me/ownership.md` with its `Cutoff:`.
 
-  Attach it with push access (`add_repo`, `access: "push"`) and clone it;
-  if attaching is refused, relay the tool's reason (most often: connect
-  GitHub in Claude's settings) and fall back to `On this computer` or
-  `Don't save`. Then fill `me/funds.md` (below), commit as
-  `Set up Holdnote`, push, and — when `funds.md` got any rows — ask them to
-  run the Action once: their repo → **Actions** → **Fund holdings** → **Run
-  workflow**. Before the push it would find no funds and fetch nothing.
-- **Don't save.** Send `holdings.csv` with `SendUserFile`: attaching it next
-  time gives the same portfolio view. Saving can be set up any time.
+Never copy blank templates the user has no use for yet; `me/theses/` and
+`me/log/` are created the first time something is written to them. Never
+overwrite a file that already has content: show the difference and ask first.
 
-### Their funds (GitHub only)
+Then answer "what do I own?" with the **Allocation table only** (`Tables:
+Allocation (asked: setup)`), so the first report doesn't wait on a round of
+fetches for every fund. Still no values and no prices: leave the table out,
+list what they hold and say in one line that a screenshot, or what each is
+worth, adds the percentages. No `Welcome:` line: setup is the welcome. `Next:` is
+one line, made from their own largest holding:
+
+```
+Next: say "quick brief on VWCE" or "what's inside my funds?"
+```
+
+## Full look-through, later
+
+GitHub is never offered during setup: it needs an account, a repository and a
+wait. It is offered on a look-through's `Next:` line, where the user can see
+what is missing, and runs on "set up full look-through" (or when they ask for
+GitHub by name). It adds every fund's full holdings, not just a top 10, and
+week-on-week holdings changes, fetched daily.
+
+Give these steps and wait for the repo's `owner/name`:
+
+1. Open https://github.com/Artvarna/holdnote and click **Use this
+   template** → **Create a new repository**.
+2. Name it `holdnote`, choose **Private**, click **Create repository**.
+3. In the new repo, open **Actions** and enable workflows if GitHub asks.
+
+Attach it with push access (`add_repo`, `access: "push"`) and clone it; if
+attaching is refused, relay the tool's reason (most often: connect GitHub in
+Claude's settings) and keep what they had. Then write `me/holdings.csv`,
+`me/profile.md` and `me/funds.md` (below), commit as `Set up Holdnote`, push,
+and — when `funds.md` got any rows — ask them to run the Action once: their
+repo → **Actions** → **Fund holdings** → **Run workflow**. Before the push it
+would find no funds and fetch nothing.
+
+End with one line: full look-through starts after the Action's first run, and
+week-on-week changes a week after that. The same run fetches the Decision
+Mirror's benchmark history, so "me vs my lazy twin" works from then on for
+anyone with dated trades (a Trading 212 export, or
+`templates/me/transactions.csv` filled in).
+
+### Their funds
 
 For each `fund` row, look its ISIN up in the skill's
 `templates/fund-catalog.md`, in the ISIN column or an `Also` cell (another
@@ -94,23 +133,6 @@ fund page in the browser, and write the row. With no browser, or a fund from
 any other issuer, it gets no row and is briefed from its factsheet; say so in
 one line. The look-through then covers the other funds and names the share
 it could not look through.
-
-## 4. The first report
-
-End with one line saying where the files are, then three things to try with
-their own holdings:
-
-```
-What do I own by sector?
-Brief me on [their largest stock or fund]
-Should I buy [any ticker]?
-```
-
-With GitHub, add one line: full look-through starts after the Action's first
-run, and week-on-week changes a week after that. The same run fetches the
-Decision Mirror's benchmark history, so "me vs my lazy twin" works from then
-on for anyone with dated trades (a Trading 212 export, or
-`templates/me/transactions.csv` filled in).
 
 ## Settings, later
 

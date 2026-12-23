@@ -1,6 +1,6 @@
 ---
 name: holdnote
-description: Research ETFs, stocks and indexes from primary sources (SEC filings, factsheets, KIDs, annual reports) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks for a quick brief or the Buffett scorecard; asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks where the market or an index stands, or what's on the calendar for it next week; or wants to write, save or check a thesis. Not for general money questions or investing terms when no instrument or index is named.
+description: Research ETFs, stocks and indexes from primary sources (SEC filings, factsheets, KIDs, annual reports) and keep a thesis journal. Use when the user names a fund, ETF, index, stock, ticker or ISIN (a brief, costs, holdings, valuation, filings); asks for a quick brief or the Buffett scorecard; asks why one moved or how a company's latest quarter went; compares two ("X vs Y"); asks which ETFs track an index; asks where the market or an index stands, or what's on the calendar for it next week; wants to write, save or check a thesis; or asks to start or set up Holdnote. Not for general money questions or investing terms when no instrument or index is named.
 ---
 
 # Holdnote — directory edition
@@ -30,6 +30,37 @@ The user's own files live in their `me/` folder (a folder on their computer
 or their own private GitHub repo), never in the skill's own folder. Its
 location comes from the user; if it isn't known, ask once. Write there only
 when the user asks, and say so in one line.
+
+## New users
+
+**"Holdnote", "start", "set up Holdnote", "how do I use this?"** with nothing
+else asked: there is nothing to set up, so say so and offer a first step. No
+fetch and no report sections. One line, `Holdnote reads the real fund
+documents and company filings for you. Nothing to set up. Research, not
+financial advice.`, then one `AskUserQuestion`, `What do you want to do
+first?`:
+
+- `Check a stock or fund` → ask which one, then a quick brief on it
+- `Compare two` → ask which two, then the head-to-head
+- `Note why I bought something` → `references/thesis-journal.md`
+
+Where that tool is not available, print the line and the three as a list. If
+they want to see everything they own at once, that is the full edition (Not
+in this edition, below).
+
+**A new user's first answer** ends with this card, after the next step and
+above the footer, without the line for what they just did:
+
+```
+> 👋 **New to Holdnote? Try one of these next**
+> - **Check a stock or fund:** say "quick brief on NVDA"
+> - **Compare two:** say "VWCE vs IWDA"
+> - **Note why you bought something:** say "write a thesis for VWCE"
+```
+
+New means: no Holdnote files are known, nothing in the conversation or in
+what Claude remembers says they have used it before, and no earlier answer
+here carried the card. In doubt, leave it out. Never on a halt.
 
 ## Route the request
 

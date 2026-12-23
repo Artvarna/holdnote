@@ -428,8 +428,8 @@ prints, so `--top` changes nothing in it. No company qualifying prints one
 row, `none`. At factsheet top-10 depth (no full files for a fund) it is
 `Not available - needs every fund's full holdings file; a top 10 leaves out
 routes`, because a company outside one fund's top 10 would lose that route
-and its Total would read low; `METHOD`'s `Next:` line offers the GitHub
-option (`references/setup.md`). The name says what the table finds — exposure no single holding
+and its Total would read low; `METHOD`'s `Next:` line offers "set up
+full look-through" (`references/setup.md`). The name says what the table finds — exposure no single holding
 shows — and no word goes beside it: not "too much", "risky" or
 "concentrated"; what to do about it is the user's (rule 6).
 `contract.hidden_bets_problems` re-adds every row against Look-through.

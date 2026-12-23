@@ -2499,7 +2499,7 @@ def test_missing_files_point_to_setup_not_to_anyones_cutoff(tmp_path):
     with pytest.raises(t.Halt) as info:
         t.load_ownership(tmp_path / "ownership.md")
     assert "set up Holdnote" in info.value.message and "2025-10-13" not in info.value.message
-    with pytest.raises(t.Halt, match="set up Holdnote"):
+    with pytest.raises(t.Halt, match="--holdings-only"):
         t.load_pies(tmp_path / "pies.md")
     with pytest.raises(t.Halt, match="History -> Export"):
         t.load_transactions(tmp_path / "data" / "t212")

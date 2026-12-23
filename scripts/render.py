@@ -674,6 +674,35 @@ def _holdings_file(method: str) -> list[str]:
     return [head + "  ", f"> {rest[0].upper()}{rest[1:]}."]
 
 
+# The welcome (references/welcome.md): what a new user could try next, less
+# whatever they just did. The words live here, so every answer says the same.
+WELCOME = {
+    "own": "**See what you own:** attach your broker's export or a screenshot",
+    "brief": "**Check a stock or fund:** say \"quick brief on NVDA\"",
+    "thesis": "**Note why you bought something:** say \"write a thesis for VWCE\"",
+    "demo": "**See an example:** say \"show me a demo\"",
+}
+
+
+def _welcome(sections: dict[str, str], mode: str) -> list[str]:
+    """METHOD's `Welcome: new user` line as a short card, on a completed answer."""
+    if not re.search(r"^\s*Welcome:\s*new user\s*$", sections.get("METHOD", ""), re.MULTILINE):
+        return []
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return []
+    parts = [p.split(" (")[0] for p in mode.split(" + ")]
+    if "Demo" in parts:
+        return []  # the demo ends on its own invitation
+    if {"Portfolio", "Any broker", "Portfolio sync"} & set(parts):
+        keys = ["brief", "thesis"]
+    elif {"Fund brief", "Stock brief"} & set(parts):
+        keys = ["own", "demo"]
+    else:
+        keys = ["own", "brief", "demo"]
+    rows = ["👋 **New to Holdnote? Try one of these next**"] + [WELCOME[k] for k in keys]
+    return [f"> {r}  " for r in rows[:-1]] + [f"> {rows[-1]}"]
+
+
 def _footer(sections: dict[str, str]) -> str:
     build = re.search(r"^\s*Build:\s*(.+)$", sections.get("METHOD", ""), re.MULTILINE)
     body = [ln.strip() for ln in sections.get("SOURCES", "").splitlines() if ln.strip()]
@@ -931,6 +960,9 @@ def render(text: str, cards: bool = True, summary: bool = False) -> str:
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]
+    hello = _welcome(sections, mode) if summary else []
+    if hello:  # once, with the answer; never again under "show the tables"
+        out += ["", *hello]
     out = _monos(out)
     out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(out).rstrip() + "\n"
@@ -1150,6 +1182,9 @@ def story(text: str) -> str | None:
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         sections_out += ["", f"➡️ **Next** · {nxt}"]
+    hello = _welcome(sections, mode)
+    if hello:
+        sections_out += ["", *hello]
     sections_out = _monos(sections_out)
     sections_out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(sections_out).rstrip() + "\n"

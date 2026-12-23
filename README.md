@@ -143,7 +143,8 @@ marks a winner. Say "show the tables" for every detail.
 
 Holdnote only **reads public documents**. It never sends your holdings,
 amounts or account data anywhere: a request names at most the fund, ticker
-or ISIN being researched. Your own files stay in the `me/` folder you chose.
+or ISIN being researched. The one that can name several is the ESMA register
+lookup below: up to six ISINs, never how much you hold. Your own files stay in the `me/` folder you chose.
 
 - **SEC EDGAR** (sec.gov, data.sec.gov, efts.sec.gov): company filings and
   financial data
@@ -152,12 +153,14 @@ or ISIN being researched. Your own files stay in the `me/` folder you chose.
 - **Exchanges and prices**: London Stock Exchange (londonstockexchange.com),
   Deutsche Börse through the Claude desktop app's built-in browser, and
   Yahoo Finance's public chart data for price history
+- **ESMA's instrument register** (registers.esma.europa.eu): whether an ISIN
+  is a fund or a stock
 - **ECB** (ecb.europa.eu): exchange rates and policy rate decisions
 - **Index providers and companies**: index methodology documents (e.g.
   spglobal.com) and companies' own investor-relations pages
 - **News outlets**, through Claude's web search, only in "why did X move"
   questions, where every reason is quoted with its outlet and date
-- **GitHub**, only if you pick the GitHub option at setup: the daily Action
+- **GitHub**, only if you set up full look-through: the daily Action
   in *your own* copy downloads fund holdings files and commits them to your
   repo. The demo-data workflow in this repo (maintainer only) also reads
   Nasdaq's public price data to refresh the demo snapshot.
@@ -170,10 +173,13 @@ or ISIN being researched. Your own files stay in the `me/` folder you chose.
    setup.
    For your portfolio, attach your broker's export (or a screenshot) and ask
    **"What do I own?"**
-3. To keep your portfolio for next time, say **"set up Holdnote"**: one
-   screen of taps, and you choose where your files live.
+3. To keep your portfolio for next time, say **"set up Holdnote"**: attach a
+   screenshot or export, a couple of taps, done. You get a file to attach next time,
+   or it saves to a folder on your computer.
 
-**Want full fund look-through?** Pick GitHub at setup. Setup walks you
+Not sure where to begin? Say **"start Holdnote"**.
+
+**Want full fund look-through?** Say "set up full look-through". It walks you
 through **Use this template** → a private repo; full look-through starts
 after its Action's first run, and week-on-week changes a week after that.
 
@@ -201,7 +207,7 @@ after its Action's first run, and week-on-week changes a week after that.
 | Claude answers without Holdnote | Check *Code execution and file creation* is on and the skill is enabled, then mention Holdnote by name in your message |
 | Runs stop early or hit limits | Ask for a **quick brief** ("quick brief on KO"), which fetches only what the scorecard needs. Holdnote needs a paid Claude plan |
 | Fund prices show `Not available` | Today's closes need the Claude desktop app's built-in browser. Without it, the portfolio view uses the values in your export |
-| Look-through only covers each fund's top 10 | Full holdings need the GitHub option at setup; without it, funds are looked through from their factsheet top 10 |
+| Look-through only covers each fund's top 10 | Full holdings need the free GitHub option ("set up full look-through"); without it, funds are looked through from their factsheet top 10 |
 | My broker's export isn't recognised | Attach it anyway: Holdnote asks rather than guesses. If it still fails, open an issue with the column headers (no amounts) |
 | Something looks wrong | Say **"show proof"** for every source and calculation, and **"which build is this?"** for the version to quote in an issue |
 
