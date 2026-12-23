@@ -68,3 +68,23 @@ def test_google_shows_the_name_and_icon():
     assert png[16:24] == (192).to_bytes(4, "big") * 2  # IHDR width, height
     ico = (SITE / "public" / "favicon.ico").read_bytes()
     assert 48 in [ico[6 + 16 * i] for i in range(int.from_bytes(ico[4:6], "little"))]
+
+
+def test_the_pile_adds_up():
+    """The homepage picture: its figures agree with each other and with the words beside it."""
+    src = (SITE / "canvas/project/Main.dc.html").read_text(encoding="utf-8")
+    pile = src[src.index("const PILE = {"):src.index("function makePile")]
+    top = [(n, *map(float, v)) for n, *v in re.findall(
+        r"\['([^']+)', ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\]", pile)]
+    held = [float(w) for w in re.findall(r"\['[A-Z0-9]+', ([\d.]+), -?\d+, -?\d+\]", pile)]
+    assert len(top) == 17 and len(held) == 4 and abs(sum(held) - 100) < 0.05
+    for name, direct, spyi, spy5, total in top:
+        assert abs(direct + spyi + spy5 - total) < 0.011, name
+    assert [t[4] for t in top] == sorted((t[4] for t in top), reverse=True)
+    assert "total: 5007" in pile and f"{5007 - len(top):,} smallest companies" in src
+
+
+def test_the_saved_homepage_shows_the_finished_count():
+    page = (SITE / "public" / "index.html").read_text(encoding="utf-8")
+    root = page[page.index('id="inside"'):page.index('id="examples"')]
+    assert ">5,007</span>" in root and "<canvas" not in root

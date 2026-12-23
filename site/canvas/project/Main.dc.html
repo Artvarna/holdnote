@@ -79,6 +79,11 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 
 .in-done ~ #top{--hn-intro:0s!important}
 
+/* the pile: four holdings come apart into 5,007 companies */
+.hn-pile{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);grid-template-areas:"p h" "p b";column-gap:64px;row-gap:24px}.hn-pile>h2{align-self:end;white-space:nowrap;font-size:clamp(34px,3.05vw,44px)}
+.hn-ptip{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity .15s;pointer-events:none;z-index:2;background:#22150f;color:#f6f3ee;font:400 12px/1.5 'IBM Plex Mono',monospace;padding:8px 12px;border-radius:8px;white-space:nowrap}.hn-ptip b{font-weight:500;color:#f0b29c}
+.hn-again{font:inherit;color:#22150f;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+@media (max-width: 1000px){.hn-pile{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "p" "b"}.hn-pile>h2{font-size:clamp(24px,7.4vw,52px)}}
 @media (max-width: 900px){.hn-mid{display:none}}
 @media (max-width: 720px){
 .hn-desk{display:none!important}
@@ -166,6 +171,19 @@ header nav a{white-space:nowrap}
 </div>
 </div>
 <svg aria-hidden="true" viewBox="40 15 190 225" class="hn-rise hn-pclip" style="position: absolute; left: 46%; top: 8px; width: 54px; height: auto; transform: rotate(6deg); animation-delay: calc(var(--hn-intro) + 0.7s)"><path d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#22150f" stroke-width="22" stroke-linecap="round"></path></svg>
+</div>
+</div>
+</section>
+
+<section id="inside" aria-label="What four holdings contain" style="overflow: clip">
+<div class="hn-sec hn-pile" style="max-width: 1200px; margin: 0 auto; padding: 24px 40px 112px">
+<h2 aria-label="You bought 4 things. You own 5,007 companies." style="grid-area: h; margin: 0; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em"><span aria-hidden="true"><span style="display: block">You bought 4&nbsp;things.</span><span style="display: block">You own <span ref="{{pileCount}}" style="color: #a84a2a; font-variant-numeric: tabular-nums">5,007</span> companies.</span></span></h2>
+<div ref="{{pileRef}}" role="img" aria-label="Two ETFs, SPYI and SPY5, and two stocks, Coca-Cola and Amazon, come apart into 5,007 companies. Amazon is the biggest at 10.38%, then Coca-Cola at 9.17%, Apple at 4.61%, Microsoft at 3.05% and NVIDIA at 2.95%." style="grid-area: p; position: relative; width: min(560px, 100%); aspect-ratio: 1; justify-self: center; touch-action: pan-y"><div class="hn-ptip" aria-hidden="true"></div></div>
+<div style="grid-area: b; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; font-size: 18px; line-height: 1.6; color: #3e281d">
+<p data-m="up" style="margin: 0">Two ETFs and two stocks. Open the ETFs and this is where the money really is: the bigger the ball, the more of it you own.</p>
+<p data-m="up" data-d="80" style="margin: 0">Amazon was bought once, for 7.93%. Both ETFs hold it too, so it's really <strong style="font-weight: 600; color: #a84a2a">10.38%</strong>. That's the kind of thing Holdnote finds in yours.</p>
+<div data-m="up" data-d="160" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 500"><a href="Xray.dc.html" style="color: #22150f">Try it with your ETFs</a><button class="hn-again" onClick="{{pileAgain}}">Play again</button></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #624132">Demo portfolio at the prices of 17 December 2026. Hover or tap a ball to see where it comes from. The 4,990 smallest companies are drawn the same size.</p>
 </div>
 </div>
 </section>
@@ -322,6 +340,167 @@ header nav a{white-space:nowrap}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4870}}'>
+// The pile: four holdings come apart into the companies inside them. A ball's
+// area is its share of the money, so the total area is the same before and after.
+// Figures: the built-in demo at 17 December 2026 (demo/data/fund_report.txt).
+const PILE = {
+  total: 5007,
+  held: [['SPYI', 58.58, -110, -66], ['SPY5', 24.63, 142, -104], ['KO', 8.86, 74, 74], ['AMZN', 7.93, -52, 150]],
+  // name, bought directly, inside SPYI, inside SPY5, total
+  top: [['Amazon', 7.93, 1.40, 1.05, 10.38], ['Coca-Cola', 8.86, 0.17, 0.14, 9.17], ['Apple', 0, 2.67, 1.94, 4.61], ['Microsoft', 0, 1.72, 1.33, 3.05],
+    ['NVIDIA', 0, 1.68, 1.27, 2.95], ['Alphabet', 0, 1.62, 1.20, 2.82], ['Broadcom', 0, 0.94, 0.73, 1.67], ['Meta', 0, 0.86, 0.63, 1.49], ['Tesla', 0, 0.60, 0.43, 1.03],
+    ['Eli Lilly', 0, 0.56, 0.41, 0.97], ['TSMC', 0, 0.88, 0, 0.88], ['Berkshire Hathaway', 0, 0.41, 0.42, 0.83], ['Micron', 0, 0.48, 0.34, 0.82], ['JPMorgan Chase', 0, 0.44, 0.32, 0.76],
+    ['AMD', 0, 0.42, 0.30, 0.72], ['Visa', 0, 0.37, 0.30, 0.67], ['ExxonMobil', 0, 0.33, 0.25, 0.58]],
+  shared: 480, // small companies both ETFs hold: 494 shared, less the ones above
+};
+function makePile(stage, count, tip, still) {
+  const SIZE = 560, PAD = 70, TAU = Math.PI * 2, GA = Math.PI * (3 - Math.sqrt(5)), END = 4.6;
+  const ctx2 = document.createElement('canvas'); const ctx = ctx2.getContext('2d'); if (!ctx) return null;
+  ctx2.setAttribute('aria-hidden', 'true'); ctx2.style.cssText = 'position:absolute;pointer-events:none'; stage.insertBefore(ctx2, stage.firstChild);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const K = 19.2, rad = (w) => K * Math.sqrt(w); // radius of a ball holding w% of the money
+  const rest = 100 - PILE.top.reduce((s, c) => s + c[4], 0), N = PILE.total - PILE.top.length, r0 = rad(rest / N);
+  // Where everything ends up: big balls packed around the middle, the rest filling in around them.
+  const big = PILE.top.map((c) => ({ n: c[0], w: c[4], parts: c.slice(1, 4), r: rad(c[4]), x: 0, y: 0 }));
+  big.forEach((b, i) => {
+    if (!i) { b.x = -38; b.y = 14; return; }
+    let best = 1e9;
+    for (let k = 0; k < 720; k++) {
+      const a = k / 720 * TAU;
+      for (let d = 0; d < 260 && d < best; d += 2) {
+        const x = Math.cos(a) * d, y = Math.sin(a) * d;
+        let ok = true;
+        for (let j = 0; j < i; j++) { const o = big[j]; if (Math.hypot(o.x - x, o.y - y) < o.r + b.r + 9 + (i > 5 ? 9 : 0)) { ok = false; break; } }
+        if (ok) { best = d; b.x = x; b.y = y; break; }
+      }
+    }
+  });
+  const fx = new Float32Array(N), fy = new Float32Array(N), c0 = r0 * 1.32; let got = 0;
+  for (let i = 1; got < N && i < 60000; i++) {
+    const d = c0 * Math.sqrt(i), x = Math.cos(i * GA) * d, y = Math.sin(i * GA) * d; let ok = true;
+    for (let j = 0; j < big.length; j++) { const o = big[j]; if ((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y) < (o.r + r0 + 2) * (o.r + r0 + 2)) { ok = false; break; } }
+    if (ok) { fx[got] = x; fy[got] = y; got++; }
+  }
+  const R = Math.hypot(fx[N - 1], fy[N - 1]);
+  // Every grain starts inside the ETF it comes from. Grains both ETFs hold come twice.
+  const G = N + PILE.shared, sx = new Float32Array(G), sy = new Float32Array(G), to = new Uint16Array(G), t0 = new Float32Array(G), du = new Float32Array(G), arc = new Float32Array(G), ox = new Float32Array(N), oy = new Float32Array(N);
+  const [A, B] = PILE.held, ra = rad(A[1]), rb = rad(B[1]);
+  const mix = new Uint16Array(N); for (let i = 0; i < N; i++) mix[i] = i; for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), m = mix[i]; mix[i] = mix[j]; mix[j] = m; }
+  for (let g = 0; g < G; g++) {
+    const own = g < N, k = own ? g : g - N, n = own ? N : PILE.shared, br = own ? ra : rb, H = own ? A : B, d = (br - r0) * Math.sqrt((k + .5) / n);
+    sx[g] = H[2] + Math.cos(k * GA) * d; sy[g] = H[3] + Math.sin(k * GA) * d;
+    to[g] = own ? mix[g] : mix[Math.floor(rnd() * N)];
+    const out = Math.hypot(fx[to[g]], fy[to[g]]) / R;
+    t0[g] = .75 + out * 1.45 + rnd() * .35; du[g] = .85 + rnd() * .45; arc[g] = 26 + rnd() * 44;
+  }
+  const land = new Float32Array(N).fill(1e9); for (let g = 0; g < G; g++) land[to[g]] = Math.min(land[to[g]], t0[g] + du[g]);
+  const order = Array.from(land).sort((a, b) => a - b);
+  // Pieces of the big companies leave the ETFs first.
+  const bits = [];
+  big.forEach((b, i) => [[A, ra, b.parts[1]], [B, rb, b.parts[2]]].forEach(([H, br, w], s) => {
+    if (!w) return; const a = i * GA + s, d = br * (.15 + .6 * ((i * .37 + s * .21) % 1));
+    bits.push({ b, i, w, x: H[2] + Math.cos(a) * d, y: H[3] + Math.sin(a) * d, t: .7 + i * .045 + s * .3, d: 1.05 });
+  }));
+  const solid = PILE.held.slice(2).map((h, i) => ({ h, b: big[i ? 0 : 1] }));
+
+  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, clamp = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
+  let S = 1, D = 1, grain = null, skins = {}, shade = null;
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+  function skin(warm, r) { // a polished ball, lit by the window in the film
+    const key = (warm ? 'o' : 'k') + Math.round(r); if (skins[key]) return skins[key];
+    const q = Math.max(8, Math.ceil(r * S * D)), c = make(q * 2 + 4, q * 2 + 4), g = c.getContext('2d'); g.translate(q + 2, q + 2);
+    const f = g.createRadialGradient(-q * .38, -q * .45, q * .05, 0, 0, q);
+    (warm ? [[0, '#ee9b7b'], [.45, '#d8704d'], [.85, '#b04c2b'], [1, '#8f3a20']] : [[0, '#6b4c3e'], [.35, '#3a251b'], [.8, '#22150f'], [1, '#170d09']]).forEach((s) => f.addColorStop(s[0], s[1]));
+    g.fillStyle = f; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.fill();
+    g.save(); g.rotate(-.5); g.globalAlpha = warm ? .5 : .34; g.fillStyle = '#fff6ec'; const w = q * .17, h = q * .13; g.translate(-q * .2, -q * .66);
+    g.beginPath(); g.rect(-w, -h, w * .92, h * 1.6); g.rect(w * .08, -h, w * .92, h * 1.6); g.filter = 'blur(' + Math.max(.4, q * .012) + 'px)'; g.fill(); g.restore();
+    return (skins[key] = c);
+  }
+  function size() {
+    const w = stage.clientWidth; if (!w) return false;
+    S = w / SIZE; D = Math.min(2, window.devicePixelRatio || 1); const full = (SIZE + PAD * 2) * S;
+    ctx2.width = Math.round(full * D); ctx2.height = Math.round(full * D); ctx2.style.width = ctx2.style.height = full + 'px'; ctx2.style.left = ctx2.style.top = -PAD * S + 'px';
+    skins = {}; const q = r0 * S * D; grain = make(q * 3.4, q * 3.4); const g = grain.getContext('2d'), m = q * 1.3;
+    g.fillStyle = 'rgba(62,40,29,.22)'; g.beginPath(); g.arc(m + q * .55, m + q * .7, q, 0, TAU); g.fill();
+    const f = g.createRadialGradient(m - q * .35, m - q * .4, 0, m, m, q); f.addColorStop(0, '#8b6a5a'); f.addColorStop(.45, '#3e281d'); f.addColorStop(1, '#22150f');
+    g.fillStyle = f; g.beginPath(); g.arc(m, m, q, 0, TAU); g.fill(); grain._m = m;
+    shade = make(128, 128); const s = shade.getContext('2d'), k = s.createRadialGradient(64, 64, 22, 64, 64, 64); k.addColorStop(0, 'rgba(62,40,29,.42)'); k.addColorStop(.55, 'rgba(62,40,29,.16)'); k.addColorStop(1, 'rgba(62,40,29,0)'); s.fillStyle = k; s.fillRect(0, 0, 128, 128);
+    return true;
+  }
+  const X = (x) => (x + SIZE / 2 + PAD) * S * D, Y = X;
+  function shadow(x, y, r, a) { ctx.globalAlpha = a; const q = r * 1.42 * S * D; ctx.drawImage(shade, X(x + r * .26) - q, Y(y + r * .34) - q, q * 2, q * 2); ctx.globalAlpha = 1; }
+  function ball(x, y, r, warm, a, ref) { if (r <= 0 || a <= 0) return; const q = r * S * D; ctx.globalAlpha = a; ctx.drawImage(skin(warm, ref || r), X(x) - q, Y(y) - q, q * 2, q * 2); ctx.globalAlpha = 1; }
+  function words(x, y, r, a, one, two) {
+    const px = Math.min(19, r * .36) * S; if (a <= 0 || px < 8.5) return; ctx.globalAlpha = a; ctx.fillStyle = '#f6f3ee'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 ' + px * D + "px 'Instrument Sans', system-ui, sans-serif"; ctx.fillText(one, X(x), Y(y + r * .02) - px * D * .1);
+    ctx.font = '500 ' + px * D * .78 + "px 'IBM Plex Mono', monospace"; ctx.fillText(two, X(x), Y(y + r * .02) + px * D * .95); ctx.globalAlpha = 1;
+  }
+  let T = still ? END : 0, hot = null, said = '';
+  function say(t) {
+    let n = 2; if (t >= END) n = PILE.total; else { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (order[m] <= t) lo = m + 1; else hi = m; } n += lo; for (let i = 2; i < big.length; i++) if (bits.some((p) => p.i === i && t >= p.t + p.d)) n++; }
+    const v = n.toLocaleString('en-US'); if (v !== said && count) { said = v; count.textContent = v; }
+  }
+  function draw(t) {
+    if (!grain) return; ctx.clearRect(0, 0, ctx2.width, ctx2.height);
+    const open = clamp((t - .45) / .4), fade = 1 - ease(open);
+    if (fade > 0) [A, B].forEach((H) => shadow(H[2], H[3], rad(H[1]), fade));
+    // the big balls: what has arrived so far decides their size
+    const now = big.map((b, i) => { let w = b.parts[0]; bits.forEach((p) => { if (p.b === b) w += p.w * clamp((t - p.t - p.d) / .28); }); const m = b.parts[0] ? ease(clamp((t - .55) / 1.15)) : 1, h = b.parts[0] ? solid[i ? 0 : 1].h : null; return { b, i, r: rad(w), x: h ? h[2] + (b.x - h[2]) * m : b.x, y: h ? h[3] + (b.y - h[3]) * m : b.y }; });
+    now.forEach((o) => { if (o.r > 0) shadow(o.x, o.y, o.r, 1); });
+    if (t > .4) {
+      const m = grain._m, w = grain.width, done = t >= END;
+      for (let g = 0; g < (done ? N : G); g++) {
+        const k = done ? g : to[g]; let x = fx[k], y = fy[k];
+        if (!done) {
+          const u = clamp((t - t0[g]) / du[g]); if (u >= 1 && g >= N) continue;
+          if (u < 1) { const e = ease(u), dx = x - sx[g], dy = y - sy[g], l = Math.hypot(dx, dy) || 1, s = Math.sin(Math.PI * e) * arc[g]; x = sx[g] + dx * e - dy / l * s; y = sy[g] + dy * e + dx / l * s; }
+          else { x += ox[k]; y += oy[k]; }
+        } else { x += ox[k]; y += oy[k]; }
+        ctx.drawImage(grain, X(x) - m, Y(y) - m, w, w);
+      }
+    }
+    if (fade > 0) [A, B].forEach((H) => { const r = rad(H[1]); ball(H[2], H[3], r, false, fade); words(H[2], H[3], r * .62, fade, H[0], H[1].toFixed(2) + '%'); });
+    now.forEach((o) => {
+      const b = o.b, warm = !o.i; ball(o.x, o.y, o.r * (hot === b ? 1.05 : 1), warm, 1, b.r);
+      const was = b.parts[0] ? 1 - clamp((t - .5) / .3) : 0, is = clamp((t - 3) / .4);
+      if (was > 0) words(o.x, o.y, o.r, was, warm ? 'AMZN' : 'KO', b.parts[0].toFixed(2) + '%');
+      if (b.w > 2.5) words(o.x, o.y, o.r, is, b.n, b.w.toFixed(2) + '%');
+    });
+    bits.forEach((p) => { const u = clamp((t - p.t) / p.d); if (t < .45 || u >= 1) return; const e = ease(u), dx = p.b.x - p.x, dy = p.b.y - p.y, l = Math.hypot(dx, dy) || 1, s = Math.sin(Math.PI * e) * 34; ball(p.x + dx * e - dy / l * s, p.y + dy * e + dx / l * s, rad(p.w) * open, p.i === 0, 1, p.b.r); });
+  }
+  let raf = 0, last = 0, mx = 1e9, my = 1e9;
+  function frame(ts) {
+    raf = 0; const dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; let more = false;
+    if (T < END) { T = Math.min(END, T + dt); say(T); more = true; }
+    else if (!still) { // grains make way for the pointer and come back
+      for (let k = 0; k < N; k++) {
+        const dx = fx[k] - mx, dy = fy[k] - my, d2 = dx * dx + dy * dy; let tx = 0, ty = 0;
+        if (d2 < 2600) { const d = Math.sqrt(d2) || 1, f = (1 - d / 51) * 15; tx = dx / d * f; ty = dy / d * f; }
+        else if (!ox[k] && !oy[k]) continue;
+        const ax = tx - ox[k], ay = ty - oy[k]; ox[k] += ax * .16; oy[k] += ay * .16;
+        if (Math.abs(ax) + Math.abs(ay) > .06) more = true; else { ox[k] = tx; oy[k] = ty; }
+      }
+    }
+    draw(T); if (more) go(); else last = 0;
+  }
+  function go() { if (!raf) raf = requestAnimationFrame(frame); }
+  const pct = (w) => w.toFixed(2) + '%';
+  function point(e) {
+    if (T < END) return; const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / S - SIZE / 2, y = (e.clientY - r.top) / S - SIZE / 2; mx = x; my = y;
+    hot = big.find((b) => Math.hypot(b.x - x, b.y - y) < b.r + 3) || null; let text = '';
+    if (hot) { const p = hot.parts, w = []; if (p[0]) w.push(pct(p[0]) + ' bought directly'); if (p[1]) w.push(pct(p[1]) + ' inside SPYI'); if (p[2]) w.push(pct(p[2]) + ' inside SPY5'); text = '<b>' + hot.n + ' ' + pct(hot.w) + '</b><br>' + w.join('<br>'); mx = 1e9; }
+    else if (Math.hypot(x, y) < R + 4) text = 'One of the ' + N.toLocaleString('en-US') + '<br>smaller companies';
+    if (text) { if (tip.innerHTML !== text) tip.innerHTML = text; const hx = hot ? hot.x : x, hy = hot ? hot.y - hot.r : y - 14, half = tip.offsetWidth / 2, cx = (hx + SIZE / 2) * S, lim = Math.max(half + 2, Math.min(stage.clientWidth - half - 2, cx)); tip.style.left = lim + 'px'; tip.style.top = Math.max(tip.offsetHeight - 40, (hy + SIZE / 2) * S - 8) + 'px'; }
+    tip.style.opacity = text ? 1 : 0; stage.style.cursor = hot ? 'pointer' : ''; go();
+  }
+  function leave() { mx = my = 1e9; hot = null; tip.style.opacity = 0; go(); }
+  stage.addEventListener('pointermove', point); stage.addEventListener('pointerdown', point); stage.addEventListener('pointerleave', leave);
+  let started = still; const begin = () => { if (started) return; started = true; go(); };
+  size(); say(T); draw(T); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw(T));
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(T); }) : null; if (ro) ro.observe(stage);
+  let io = null; if (!still) { io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) { io.disconnect(); setTimeout(begin, 350); } }, { threshold: .6 }); io.observe(stage); }
+  return { replay() { leave(); ox.fill(0); oy.fill(0); if (still) return; T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
+}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -337,6 +516,12 @@ class Component extends DCLogic {
       let tx = 0; if (mid - w / 2 < c.left + 8) tx = c.left + 8 - (mid - w / 2); else if (mid + w / 2 > c.right - 8) tx = c.right - 8 - (mid + w / 2);
       b.style.setProperty('--tx', Math.round(tx) + 'px');
     };
+    this.pileCount = (el) => { if (el) this._pileN = el; };
+    this.pileRef = (el) => {
+      if (!el || this._pile || typeof IntersectionObserver === 'undefined' || window.__prerender) return;
+      this._pile = makePile(el, this._pileN, el.querySelector('.hn-ptip'), this._reduce);
+    };
+    this.pileAgain = () => { if (this._pile) this._pile.replay(); };
     this._stuck = true;
     this.chatRef = (el) => {
       if (!el || el === this._chat) return;
@@ -619,6 +804,7 @@ class Component extends DCLogic {
     if (this._print) window.removeEventListener('beforeprint', this._print);
     clearTimeout(this._t); clearInterval(this._iv);
     if (this._vio) this._vio.disconnect();
+    if (this._pile) this._pile.stop();
     if (this._touch) ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.removeEventListener(n, this._touch, true));
   }
   renderVals() {
@@ -710,6 +896,7 @@ class Component extends DCLogic {
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
       tilt: this.tilt, untilt: this.untilt,
+      pileRef: this.pileRef, pileCount: this.pileCount, pileAgain: this.pileAgain,
       recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
     };
   }

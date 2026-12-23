@@ -2210,3 +2210,23 @@ semicolon, so it printed "(the London Stock Exchange did not answer the
 snapshot job." and stopped there. It now splits only outside brackets, so the
 sentence reads "the SPYI, SPY5, KO and AMZN closes, from Yahoo Finance." The
 reasons stay in the tables and the proof, as decided on 2026-12-03.
+
+## What four holdings contain, on the homepage, 2026-12-23
+
+The v3.3 film was made for X and TikTok: big headlines, a logo at the end and
+a line sending people to the site they are already on. The first draft put it
+on the homepage as a video. **DECIDED 2026-12-23:** no video there. The one
+moment that explains something, four holdings coming apart into 5,007
+companies, is drawn live on the page instead, with the words as page text.
+
+A ball's area is its share of the money, so the total area is the same before
+and after. Amazon's parts leave both ETFs and join the Amazon ball, which is
+the point: bought at 7.93%, really 10.38%. The 17 largest companies come from
+`demo/data/fund_report.txt`; the repo keeps no full holdings list, so the
+other 4,990 are drawn alike and the page says so. The figures are frozen at 17
+December 2026 and dated under the picture. It runs once when scrolled to, has
+a "Play again", and with reduced motion or no JavaScript the finished state
+and the text are simply there.
+
+The README's top image was drawn from an older snapshot (5,011 companies,
+Amazon 10.13%). It is rebuilt from the current one.

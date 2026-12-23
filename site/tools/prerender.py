@@ -50,6 +50,8 @@ def main(public):
                 held = []
                 ctx.route("**/data/**", lambda route: held.append(route))  # held unanswered: the page stays on "loading"
                 page = ctx.new_page()
+                # The homepage pile draws on a canvas and counts up from 2: save it as the finished text.
+                page.add_init_script("window.__prerender = true")
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.goto(base + name)

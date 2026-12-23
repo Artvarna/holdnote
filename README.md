@@ -22,7 +22,7 @@ Dist share classes kept apart, the EU KID's risk indicator, and the dividend
 withholding each fund pays, measured from its own annual report.
 
 <p align="center">
-  <img src="assets/readme/holdnote-overview.png" width="760" alt="Holdnote on its built-in demo portfolio: 5,011 companies looked through across 2 funds and 2 stocks, Amazon at 10.13% through 3 holdings, and the Decision Mirror at -5.70% against a lazy twin">
+  <img src="assets/readme/holdnote-overview.png" width="760" alt="Holdnote on its built-in demo portfolio: 5,007 companies looked through across 2 funds and 2 stocks, Amazon at 10.38% through 3 holdings, and the Decision Mirror at -5.70% against a lazy twin">
 </p>
 
 ## Install in one minute
