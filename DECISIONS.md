@@ -2042,3 +2042,9 @@ Holdnote does with paper: ticks draw, a stamp lands and the card takes the
 hit, a clip slides on, a pencil underlines "filing" and strikes out "feed".
 The card checks itself again twice, then only on hover or tap, so nothing
 loops while someone reads.
+
+**Last pass, 2026-12-23.** A check of every page at five widths. The header is
+one row on phones (it was two, three on the smallest). An amount like
+`1234.567` in a CSV is a decimal, not 1.2 million. The FAQ no longer says
+skills need a paid plan (they don't; the Free plan's limits are the problem)
+or that every edition reads broker exports (only the full one does).

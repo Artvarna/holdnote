@@ -127,7 +127,8 @@ class Component extends DCLogic {
       const v = parseFloat(e.target.value);
       if (!isNaN(v)) { this._autoStarted = true; this._stuck = true; this.setState({ t: Math.max(0, Math.min(this.total, v)), away: false }); this.pin(); }
     };
-    this.recheck = () => this.runCheck();
+    // A finger scrolling past isn't asking for a check; a tap or a mouse is.
+    this.recheck = (e) => { if (e.type === 'click' || e.pointerType !== 'touch') this.runCheck(); };
     this.copyDemo = () => {
       try { if (navigator.clipboard) navigator.clipboard.writeText('Holdnote demo'); } catch (e) {}
       this.setState({ copied: true });
@@ -275,6 +276,11 @@ class Component extends DCLogic {
       if (!e.isIntersecting && !passed) return;
       (waiting.get(e.target) || []).forEach((a) => { if (passed) a.finish(); else a.play(); });
       waiting.delete(e.target); this._mio.unobserve(e.target);
+      // A fast flick can jump past something between two looks: it's behind the reader now.
+      waiting.forEach((list, on) => {
+        if (on.getBoundingClientRect().bottom >= 0) return;
+        list.forEach((a) => a.finish()); waiting.delete(on); this._mio.unobserve(on);
+      });
     }), { rootMargin: '0px 0px -10% 0px' });
     document.querySelectorAll('[data-m]').forEach((el) => {
       const k = kinds[el.dataset.m]; if (!k) return;

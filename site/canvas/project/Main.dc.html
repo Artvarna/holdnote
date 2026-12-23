@@ -39,8 +39,8 @@ a{color:#a84a2a}a:hover{color:#22150f}
 @keyframes hnLine{from{transform:scaleX(0)}}
 .hn-a{animation:hnUp .9s cubic-bezier(.2,.7,.2,1) both}.hn-doc{animation:hnDocM 1s cubic-bezier(.2,.7,.2,1) both}
 .hn-stamp{animation:hnStamp .45s cubic-bezier(.3,1.3,.5,1) both}.hn-line{animation:hnLine .9s cubic-bezier(.7,0,.2,1) both;transform-origin:left}
-.hn-btn,.hn-btn2,button{transition:background .2s,color .2s,border-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}.hn-btn:active,.hn-btn2:active,button:active{transform:scale(.97)}.hn-btn:hover{background:#3e281d!important}.hn-btn2:hover{background:#22150f!important;color:#f6f3ee!important}
-.hn-nav{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;padding-bottom:3px;transition:background-size .28s cubic-bezier(.23,1,.32,1),color .2s}
+.hn-btn,.hn-btn2,button{transition:background .2s,color .2s,border-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}.hn-btn:active,.hn-btn2:active,button:active{transform:scale(.97)}@media (hover: hover) and (pointer: fine){.hn-btn:hover{background:#3e281d!important}.hn-btn2:hover{background:#f0b29c!important}}
+.hn-nav{background:linear-gradient(currentColor,currentColor) 0 calc(100% - 3px)/0 1.5px no-repeat;padding:6px 0;transition:background-size .28s cubic-bezier(.23,1,.32,1),color .2s}
 @media (hover: hover) and (pointer: fine){.hn-nav:hover{color:#a84a2a!important;background-size:100% 1.5px}}
 /* the X-ray button is scanned once after the page lands, and again on hover */
 .hn-xb{position:relative;overflow:hidden}
@@ -80,10 +80,12 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 .in-done ~ #top{--hn-intro:0s!important}
 .hn-armed .hn-roll{transform:translateY(0)!important;transition:none!important}
 
+@media (max-width: 900px){.hn-mid{display:none}}
 @media (max-width: 720px){
 .hn-desk{display:none!important}
 .hn-sec{padding-top:64px!important;padding-bottom:64px!important;padding-left:20px!important;padding-right:20px!important}
-header{padding-left:20px!important;padding-right:20px!important}
+header{padding:16px 20px!important}header{flex-wrap:nowrap!important;gap:12px!important}header img{height:23px!important}header nav{flex-wrap:nowrap!important;gap:16px!important;font-size:14px!important}header .hn-btn{padding:9px 14px!important}.hn-lg{display:none}
+h1{font-size:clamp(50px,15.4vw,72px)!important}
 #top{padding:16px 20px 64px!important;gap:56px!important}
 .hn-docm{font-size:14px!important;gap:14px!important;padding-top:36px!important}
 .hn-pclip{width:42px!important;top:14px!important;left:50%!important}
@@ -112,7 +114,8 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 @keyframes hnDocM{from{transform:translate(30px,24px) rotate(5deg)}}
 .hn-grp{animation:hnGroup .7s ease-out both}
 .hn-rise{animation:hnRise .9s cubic-bezier(.2,.7,.2,1) both}
-
+@media (max-width: 350px){header nav{gap:11px!important}header .hn-btn{padding:9px 10px!important}header img{height:21px!important}}
+header nav a{white-space:nowrap}
 </style>
 </helmet>
 <div style="background: #ede3de; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip; hanging-punctuation: first">
@@ -120,11 +123,11 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 <header style="max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="#top" aria-label="Holdnote home" style="display: flex"><img src="/_blob/7704236adee7fcc63845502792cc1fb6" alt="Holdnote" style="height: 28px; width: auto; display: block"></a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500">
-<a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none">Portfolio X-ray</a>
-<a href="Thesis.dc.html" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">Thesis builder</a>
-<a href="#examples" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">Demo</a>
-<a href="#why" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">Why Holdnote</a>
-<a href="#faq" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">FAQ</a>
+<a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none"><span class="hn-lg">Portfolio </span>X-ray</a>
+<a href="Thesis.dc.html" class="hn-nav hn-desk" style="color: #22150f; text-decoration: none">Thesis<span class="hn-lg"> builder</span></a>
+<a href="#examples" class="hn-nav hn-mid" style="color: #22150f; text-decoration: none">Demo</a>
+<a href="#why" class="hn-nav hn-mid" style="color: #22150f; text-decoration: none">Why Holdnote</a>
+<a href="#faq" class="hn-nav hn-mid" style="color: #22150f; text-decoration: none">FAQ</a>
 <a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">GitHub</a>
 </nav>
 </header>
@@ -144,7 +147,7 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 </div>
 
 <div class="hn-float" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center">
-<div class="hn-tilt hn-grp" onMouseMove="{{tilt}}" onMouseLeave="{{untilt}}" onPointerEnter="{{recheck}}" style="animation-delay: calc(var(--hn-intro) + 0.1s); position: relative; width: min(500px, 100%); padding: 40px 6px 22px 16px; box-sizing: border-box">
+<div class="hn-tilt hn-grp" onMouseMove="{{tilt}}" onMouseLeave="{{untilt}}" onPointerEnter="{{recheck}}" onClick="{{recheck}}" style="animation-delay: calc(var(--hn-intro) + 0.1s); position: relative; width: min(500px, 100%); padding: 40px 6px 22px 16px; box-sizing: border-box">
 <div class="hn-rise" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 30px; bottom: 0; background: #c5a89b; border-radius: 6px 16px 16px 16px; transform: rotate(3deg); animation-delay: calc(var(--hn-intro) + 0.1s)">
 <div style="position: absolute; left: 0; top: -34px; height: 36px; padding: 0 18px; display: flex; align-items: center; background: #c5a89b; border-radius: 12px 12px 0 0; color: #22150f; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">VOO</div>
 </div>
@@ -284,8 +287,8 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 <section id="faq" class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 104px 40px; display: flex; flex-direction: column; gap: 40px">
 <h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em"><span data-m="mask" style="display: block">Questions people ask</span></h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 32px 64px; max-width: 960px">
-<div data-m="up" data-d="0" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is it actually free?</h3><p style="margin: 0; color: #624132">The skill is, and it's open source under the MIT licence. You need a paid Claude plan (Pro or higher), because skills run on Claude's code execution. If paid extras come later, the skill stays free and nobody can pay to be recommended.</p></div>
-<div data-m="up" data-d="80" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does it work with my broker?</h3><p style="margin: 0; color: #624132">Probably. Upload an export file or a screenshot of your holdings from any app.</p></div>
+<div data-m="up" data-d="0" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is it actually free?</h3><p style="margin: 0; color: #624132">The skill is, and it's open source under the MIT licence. It works best on a paid Claude plan (Pro or higher): one full report makes dozens of searches, and the Free plan's limits usually stop it early. If paid extras come later, the skill stays free and nobody can pay to be recommended.</p></div>
+<div data-m="up" data-d="80" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does it work with my broker?</h3><p style="margin: 0; color: #624132">Probably. Give the full edition an export file or a screenshot of your holdings from any app. The one from Claude's directory researches funds and stocks but doesn't read portfolios.</p></div>
 <div data-m="up" data-d="0" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does anyone see my portfolio?</h3><p style="margin: 0; color: #624132">No. Holdnote runs inside your own Claude account, so your data never reaches us. More in the <a href="Privacy.dc.html">privacy policy</a>.</p></div>
 <div data-m="up" data-d="80" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is this financial advice?</h3><p style="margin: 0; color: #624132">No. It never tells you what to buy or sell, and it can't trade. Please read the <a href="Disclaimer.dc.html">investment disclaimer</a>.</p></div>
 </div>
@@ -411,7 +414,8 @@ class Component extends DCLogic {
       const v = parseFloat(e.target.value);
       if (!isNaN(v)) { this._autoStarted = true; this._stuck = true; this.setState({ t: Math.max(0, Math.min(this.total, v)), away: false }); this.pin(); }
     };
-    this.recheck = () => this.runCheck();
+    // A finger scrolling past isn't asking for a check; a tap or a mouse is.
+    this.recheck = (e) => { if (e.type === 'click' || e.pointerType !== 'touch') this.runCheck(); };
     this.copyDemo = () => {
       try { if (navigator.clipboard) navigator.clipboard.writeText('Holdnote demo'); } catch (e) {}
       this.setState({ copied: true });
@@ -559,6 +563,11 @@ class Component extends DCLogic {
       if (!e.isIntersecting && !passed) return;
       (waiting.get(e.target) || []).forEach((a) => { if (passed) a.finish(); else a.play(); });
       waiting.delete(e.target); this._mio.unobserve(e.target);
+      // A fast flick can jump past something between two looks: it's behind the reader now.
+      waiting.forEach((list, on) => {
+        if (on.getBoundingClientRect().bottom >= 0) return;
+        list.forEach((a) => a.finish()); waiting.delete(on); this._mio.unobserve(on);
+      });
     }), { rootMargin: '0px 0px -10% 0px' });
     document.querySelectorAll('[data-m]').forEach((el) => {
       const k = kinds[el.dataset.m]; if (!k) return;

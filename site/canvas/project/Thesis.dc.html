@@ -47,7 +47,10 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 .hn-in{animation:hnIn .35s cubic-bezier(.2,.7,.2,1) both}
 .hn-stamp{animation:hnStamp .45s cubic-bezier(.3,1.3,.5,1) both}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-@media (max-width: 720px){header>div{padding:16px 20px!important}.hn-sec{padding:24px 20px 72px!important;gap:48px!important}}
+.hn-nav{padding:6px 0}
+@media (max-width: 720px){header>div{padding:16px 20px!important}header>div{flex-wrap:nowrap!important;gap:12px!important}header img{height:23px!important}header nav{flex-wrap:nowrap!important;gap:16px!important;font-size:14px!important}header .hn-btn{padding:9px 14px!important}.hn-lg{display:none}.hn-sec{padding:24px 20px 72px!important;gap:48px!important}}
+@media (max-width: 350px){header nav{gap:11px!important}header .hn-btn{padding:9px 10px!important}header img{height:21px!important}}
+header nav a{white-space:nowrap}
 </style>
 </helmet>
 <div style="background: #ede3de; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
@@ -55,8 +58,8 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 <div style="max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="Main.dc.html" aria-label="Holdnote home" style="display: flex"><img src="/_blob/7704236adee7fcc63845502792cc1fb6" alt="Holdnote" style="height: 28px; width: auto; display: block"></a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500">
-<a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none">Portfolio X-ray</a>
-<a href="Thesis.dc.html" aria-current="page" class="hn-nav" style="color: #a84a2a; text-decoration: none">Thesis builder</a>
+<a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none"><span class="hn-lg">Portfolio </span>X-ray</a>
+<a href="Thesis.dc.html" aria-current="page" class="hn-nav" style="color: #a84a2a; text-decoration: none">Thesis<span class="hn-lg"> builder</span></a>
 <a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">GitHub</a>
 </nav>
 </div>
