@@ -2086,6 +2086,14 @@ edition had none. He asked for a welcome and a setup that is easy and fast.
   exports counted twice.
 - **The directory edition** has no setup to do, so it says so and offers
   three things it can do. It never offers to read an export.
+- **A walk through setup from the packaged zip (2026-12-23)** found three more.
+  A dividend whose exchange rate reads `Not available`, as Trading 212 writes
+  it, stopped the whole import. "Пазарна стойност" and "Брой" were never
+  matched, because headers lose their accents and й becomes и. A typed "VWCE"
+  was read back with no name, so nobody could tell it was the right fund.
+  Share counts were also checked against a separate calculation on 1,500
+  random accounts with splits, sales, overlapping files and shared owners:
+  all agreed.
 
 ## Homepage flow, 2026-12-23
 

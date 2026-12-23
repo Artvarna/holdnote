@@ -290,7 +290,8 @@ def parse_decimal(raw: str | None, column: str, source: Source) -> Decimal | Non
     if raw is None:
         return None
     text = raw.strip().replace("\u00a0", "")  # non-breaking space
-    if text in ("", "-", "N/A", "n/a"):
+    # Trading 212 writes "Not available" as the exchange rate of a dividend.
+    if text.lower() in ("", "-", "n/a", "not available"):
         return None
     text = text.replace(",", "")
     try:
