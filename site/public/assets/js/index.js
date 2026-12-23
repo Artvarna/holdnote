@@ -271,10 +271,10 @@ function makePile(stage, count, tip, still) {
     if (still && T >= END) n = PILE.total; const v = n.toLocaleString('en-US'); const el = count(); if (v !== said && el) { said = v; el.textContent = v; }
   }
   let raf = 0, last = 0, seen = true, slow = 0, frames = 0, dead = false;
-  const busy = () => T < END || !still || drag || Math.abs(vy) + Math.abs(vp) > .002 || mouse.on || mouse.k > .002 || wave;
+  const busy = () => T < END + 1 || !still || drag || Math.abs(vy) + Math.abs(vp) > .002 || mouse.on || mouse.k > .002 || wave;
   function frame(ts) {
     raf = 0; if (dead) return; const raw = (ts - (last || ts)) / 1000, dt = Math.min(.1, raw); last = ts;
-    if (raw > 0 && raw < .25) { slow += raw; if (++frames === 24) { if (slow / 24 > .027 && cap > 1) { cap = Math.max(1, Math.min(D, cap) - .5); size(); } slow = frames = 0; } } // a weak graphics chip gets fewer pixels, not fewer frames
+    if (raw > 0 && raw < .25) { slow += raw; if (++frames === 24) { if (slow / 24 > .042 && cap > 1) { cap = Math.max(1, Math.min(D, cap) - .5); size(); } slow = frames = 0; } } // a weak graphics chip gets fewer pixels, not fewer frames
     if (T < END) { T += dt; if (T >= END && !still) { wave = big[0].at.map((x) => x / Math.hypot(...big[0].at)); waveAt = 0; } say(T); }
     else { T += dt; if (!still) idle += dt; }
     if (!drag) { yaw += vy * dt; pitch += vp * dt; const q = Math.exp(-2.6 * dt); vy *= q; vp *= q; if (!mouse.on) { const s = 1 - Math.exp(-.55 * dt); yaw -= Math.atan2(Math.sin(yaw), Math.cos(yaw)) * s; pitch -= pitch * s; if (Math.abs(yaw) > Math.PI) yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); } }
@@ -300,30 +300,31 @@ function makePile(stage, count, tip, still) {
     tip.innerHTML = '<b>' + o.n + ' ' + pct(o.w) + '</b><br>' + w.join('<br>'); tip.style.opacity = 1; label();
   }
   function move(e) {
-    if (T < END) return; const [x, y] = at(e);
+    if (T < END || dead) return; const [x, y] = at(e);
     if (drag) { const dx = x - drag.x, dy = y - drag.y, now = performance.now(), dt = Math.max(8, now - drag.t) / 1000; yaw += dx / R; vy = vy * .6 + dx / R / dt * .4; if (e.pointerType === 'mouse') { pitch += -dy / R; vp = vp * .6 - dy / R / dt * .4; } drag.far += Math.hypot(dx, dy); drag.x = x; drag.y = y; drag.t = now; if (drag.far > 6) pick(null); go(); return; }
     if (e.pointerType !== 'mouse') return; mouse.x = x; mouse.y = y; mouse.on = Math.hypot(x, y) < R + 26 ? 1 : 0; pick(under(x, y)); if (!hot) stage.style.cursor = mouse.on ? 'grab' : ''; go();
   }
-  function press(e) { if (T < END || e.button) return; const [x, y] = at(e); if (Math.hypot(x, y) > R + 40) return pick(null); drag = { x, y, t: performance.now(), far: 0 }; vy = vp = 0; try { stage.setPointerCapture(e.pointerId); } catch (x) {} stage.style.cursor = 'grabbing'; }
+  function press(e) { if (T < END || dead || e.button) return; const [x, y] = at(e); if (Math.hypot(x, y) > R + 40) return pick(null); drag = { x, y, t: performance.now(), far: 0 }; vy = vp = 0; try { stage.setPointerCapture(e.pointerId); } catch (x) {} stage.style.cursor = 'grabbing'; }
   function release(e) {
     if (!drag) return; const tap = drag.far < 6, [x, y] = at(e); if (performance.now() - drag.t > 90) vy = vp = 0; drag = null; stage.style.cursor = 'grab'; vy = Math.max(-7, Math.min(7, vy)); vp = Math.max(-4, Math.min(4, vp));
-    if (tap && e.type === 'pointerup') { const q = onto(x, y); hot = null; pick(under(x, y)); if (!still) { wave = q.map((v) => v / R); waveAt = 0; } } go();
+    if (tap && e.type === 'pointerup') { const q = onto(x, y); pick(under(x, y)); if (!still) { wave = q.map((v) => v / R); waveAt = 0; } } go();
   }
-  function leave() { mouse.on = 0; if (!drag) pick(null); go(); }
-  stage.addEventListener('pointermove', move); stage.addEventListener('pointerdown', press); stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release); stage.addEventListener('pointerleave', leave);
-  cv.addEventListener('webglcontextlost', () => { dead = true; if (api.lost) api.lost(); });
+  function leave(e) { if (e.pointerType !== 'mouse') return; mouse.on = 0; if (!drag) pick(null); go(); }
+  const outside = (e) => { if (hot && !stage.contains(e.target)) pick(null); }; // a tap anywhere else closes it
+  stage.addEventListener('pointermove', move); stage.addEventListener('pointerdown', press); stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release); stage.addEventListener('pointerleave', leave); document.addEventListener('pointerdown', outside);
+  cv.addEventListener('webglcontextlost', () => { dead = true; pick(null); if (api.lost) api.lost(); });
 
   // Start once: when it is on screen, packed, and the page's own opening has played.
   let started = still, near = false, wait = 0;
   const opening = () => { const o = document.querySelector('.in-ov'); return !!o && !(o.getAnimations && o.getAnimations().some((a) => a.currentTime > 2000)); };
   const begin = () => { clearTimeout(wait); if (started || !near) return; if (!ready || opening()) { wait = setTimeout(begin, 60); return; } started = true; T = 0; last = 0; say(0); go(); };
   const pack = (all) => { const t = performance.now(); let done = false; do done = relax(); while (!done && (all || performance.now() - t < 7)); if (!done) { setTimeout(pack, 0); return; } plan(); [[bBead, buf], [bCol, cols]].forEach(([b, d]) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); }); ready = true; draw(); if (busy() && started) go(); };
-  size(); names(); if (!still) say(0); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) { names(); draw(); } });
+  size(); names(); if (!still) say(0); if (document.fonts && document.fonts.load) Promise.all(["600 55px 'Instrument Sans'", "500 38px 'IBM Plex Mono'"].map((f) => document.fonts.load(f))).catch(() => {}).then(() => { if (!dead) { names(); draw(); } });
   gl.clearColor(237 / 255, 227 / 255, 222 / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(); }) : null; if (ro) ro.observe(stage);
-  const io = new IntersectionObserver((es) => { const e = es[es.length - 1]; seen = e.isIntersecting; near = e.intersectionRatio >= .5; if (seen && started) go(); begin(); }, { threshold: [0, .5] }); io.observe(stage);
+  const io = new IntersectionObserver((es) => { const e = es[es.length - 1]; seen = e.isIntersecting; near = e.intersectionRatio >= .5 || (!!e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * .6); if (seen && started) go(); begin(); }, { threshold: [0, .1, .2, .3, .4, .5] }); io.observe(stage);
   setTimeout(pack, 0);
-  const api = { replay() { pick(null); mouse.on = 0; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); vy = vp = 0; wave = null; T = 0; last = 0; idle = 0; started = true; say(0); go(); }, stop() { dead = true; cancelAnimationFrame(raf); clearTimeout(wait); io.disconnect(); if (ro) ro.disconnect(); },
+  const api = { replay() { pick(null); mouse.on = 0; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); vy = vp = 0; wave = null; T = 0; last = 0; idle = 0; started = true; say(0); go(); }, stop() { dead = true; cancelAnimationFrame(raf); clearTimeout(wait); document.removeEventListener('pointerdown', outside); io.disconnect(); if (ro) ro.disconnect(); },
     seek(t, i) { if (!ready) { while (!relax()); } if (!ready) pack(true); started = true; seen = false; cancelAnimationFrame(raf); raf = 0; T = t; idle = i || 0; say(t); draw(); } };
   return api;
 }

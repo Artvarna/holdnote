@@ -98,3 +98,10 @@ def test_play_works_with_reduced_motion():
     src = (SITE / "canvas/project/Main.dc.html").read_text(encoding="utf-8")
     replay = src[src.index("const api = { replay()"):src.index("stop() { dead = true")]
     assert "still" not in replay
+
+
+def test_a_finger_keeps_the_label_it_opened():
+    """A touch leaves the page when it lifts. Only a mouse leaving closes the label."""
+    src = (SITE / "canvas/project/Main.dc.html").read_text(encoding="utf-8")
+    leave = src[src.index("function leave(e)"):src.index("const outside")]
+    assert leave.index("e.pointerType !== 'mouse'") < leave.index("pick(null)")
