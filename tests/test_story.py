@@ -122,6 +122,12 @@ def test_one_source_warning_reads_plainly():
     assert render._plain(w) == "**One source only:** the SPYI and SPY5 closes, from Yahoo Finance."
     one = "**Confirmation:** AAA closes rest on one source, the exchange (no second source)"
     assert render._plain(one) == "**One source only:** the AAA close, from the exchange."
+    # two reasons inside one bracket: the demo line since 2026-12-23
+    both = ("**Confirmation:** SPYI, SPY5, KO, AMZN closes rest on one source, Yahoo Finance "
+            "(the London Stock Exchange did not answer the snapshot job; Nasdaq did not answer "
+            "the snapshot job); GOOGL match Yahoo Finance (GOOGL 0.000%)")
+    assert render._plain(both) == ("**One source only:** the SPYI, SPY5, KO and AMZN closes, "
+                                   "from Yahoo Finance.")
     mirror = "**Confirmation:** these closes rest on one source: AAPL, MSFT, NVDA"
     assert render._plain(mirror) == "**One source only:** the AAPL, MSFT and NVDA closes."
     assert render._plain("**Stale:** factsheet 2026-08-31") == "**Stale:** factsheet 2026-08-31"

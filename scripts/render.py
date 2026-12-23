@@ -1024,6 +1024,21 @@ def _route(label: str, cell: str) -> str:
     return f"{cell}% directly" if label == "Direct" else f"{cell}% through {label.removeprefix('via ')}"
 
 
+def _clauses(line: str) -> list[str]:
+    """Split on semicolons, except those inside brackets: a one-source reason
+    can hold several ("(London did not answer; Nasdaq did not answer)")."""
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(line):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch == ";" and depth == 0:
+            out.append(line[start:i].strip())
+            start = i + 1
+    return [*out, line[start:].strip()]
+
+
 def _plain(warning: str) -> str:
     """A METHOD warning as the story prints it: a one-source Confirmation
     keeps only its one-source clause, without the bracketed detail, which
@@ -1031,7 +1046,7 @@ def _plain(warning: str) -> str:
     m = re.match(r"^\*\*Confirmation:\*\* (.+)$", warning)
     if not m:
         return warning
-    clauses = [c.strip() for c in m.group(1).split(";")]
+    clauses = _clauses(m.group(1))
     single = [_one_source(re.sub(r"\s*\([^)]*\)", "", c).strip()) for c in clauses
               if "one source" in c.lower() or "single source" in c.lower()]
     return f"**One source only:** {'; '.join(single)}." if single else warning

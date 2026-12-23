@@ -2201,3 +2201,12 @@ Cloudflare's own Web Analytics setting for holdnote.app.
 
 The homepage card said "Next check: tomorrow, 08:00". The Watchdog runs
 weekly, so it now says "in a week".
+
+## A one-source warning no longer ends inside its brackets, 2026-12-23
+
+With Nasdaq silent too, the demo's Confirmation line gives two reasons in one
+bracket, separated by a semicolon. The story split the line at every
+semicolon, so it printed "(the London Stock Exchange did not answer the
+snapshot job." and stopped there. It now splits only outside brackets, so the
+sentence reads "the SPYI, SPY5, KO and AMZN closes, from Yahoo Finance." The
+reasons stay in the tables and the proof, as decided on 2026-12-03.
