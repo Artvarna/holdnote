@@ -2056,3 +2056,16 @@ fold into one line, and glides instead of snapping. Scrolling away and back
 carries on from the same second, and a finished chat stays finished. While it
 plays, a finger on it scrolls the page: the chat used to pull against it.
 Checked in WebKit (webkit2gtk) as well as Chrome.
+
+## Directory edition: the fund finder stays out, 2026-12-23
+
+The Claude directory refused v3.1.0 and v3.2.0, so people adding Holdnote
+there still got v3.0.7. PR #39 had been merged before its last four commits
+were pushed: the ones that leave out `fund-finder.md` and rewrite `<slots>`
+and tildes, which is what got v3.0.7 approved. The release workflow builds
+from `main`, so both releases shipped the refused file again.
+
+**DECIDED 2026-12-23.** Those commits are on `main`, and a test fails if the
+fund finder, a `<slot>` or a tilde comes back. The fund finder stays in the
+full edition. v3.2.1 is a directory-only version, so the next release starts
+at v3.2.2 or later.
