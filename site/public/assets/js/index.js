@@ -5,6 +5,17 @@ class Component extends DCLogic {
     let done = false;
     // With reduced motion the curtain has no animation, so it never reports its end: start without it.
     try { done = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    // It greets people arriving. Coming back from another page here, reloading or
+    // pressing Back goes straight to the page. Nothing is stored to know this.
+    try {
+      if (this.props.embedded === true) {
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type !== 'navigate') done = true;
+        if (document.referrer && new URL(document.referrer).origin === location.origin) done = true;
+        if (location.hash) done = true;
+      }
+    } catch (e) {}
+    this._skipped = done;
     // On the live site, play the intro only for visitors arriving from outside it.
     try { done = done || (!!document.referrer && new URL(document.referrer).origin === location.origin); } catch (e) {}
     this.state = { done: done };
@@ -12,11 +23,10 @@ class Component extends DCLogic {
   renderVals() {
     const embedded = this.props.embedded === true;
     return {
-      rootClass: embedded ? 'in-emb' : 'in-solo',
+      rootClass: embedded ? (this._skipped ? 'in-emb in-done' : 'in-emb') : 'in-solo',
       isSolo: !embedded,
       showOverlay: !this.state.done,
       ended: (e) => { if (e && e.animationName === 'inCurtain') this.setState({ done: true }); },
-      skip: () => this.setState({ done: true }),
       replay: () => this.setState({ done: false })
     };
   }
@@ -30,7 +40,7 @@ class Component extends DCLogic {
     this._reduce = false;
     try { this._reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     this.buildTimeline();
-    this.state = { copied: false, armed: false, t: typeof IntersectionObserver === 'undefined' ? this.scenes[0].done + 0.3 : 0, playing: false, away: false, copiedTurn: -1, votes: {} };
+    this.state = { copied: false, t: typeof IntersectionObserver === 'undefined' ? this.scenes[0].done + 0.3 : 0, playing: false, away: false, copiedTurn: -1, votes: {} };
     this.tip = (e) => {
       const b = e.currentTarget; const chat = b.closest && b.closest('.hn-chat'); if (!chat) return;
       const r = b.getBoundingClientRect(), c = chat.getBoundingClientRect();
@@ -61,16 +71,6 @@ class Component extends DCLogic {
       el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg');
     };
     this.untilt = (e) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); };
-    this.zeroRef = (el) => {
-      if (!el || this._io || typeof IntersectionObserver === 'undefined') return;
-      this._io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          this._io.disconnect();
-          setTimeout(() => this.setState({ armed: false }), 80);
-        }
-      }, { threshold: 0.4 });
-      this._io.observe(el);
-    };
     this.videoRef = (el) => {
       if (!el || this._vEl === el) return;
       this._vEl = el;
@@ -79,19 +79,19 @@ class Component extends DCLogic {
       if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
       const check = () => {
         if (!this._ioVis) {
-          this._doneInView = false;
-          if (this.state.playing && !this._userPaused) { this.stop(); this._leftAt = Date.now(); }
+          if (this.state.playing && !this._userPaused) this.stop();
           return;
         }
         // Wait for the visitor to scroll, swipe or click on the page at least once,
         // so a preview that shows the whole page at load doesn't start it early.
         if (!this._touched || this.state.playing || this._userPaused || this._doneInView) return;
-        const goneLong = this._leftAt && Date.now() - this._leftAt > 15000;
-        if (!this._autoStarted || goneLong || this.state.t >= this.total - 0.05) {
-          this._autoStarted = true; this._stuck = true;
-          this.setState({ t: 0, away: false });
+        // Let the window arrive before anyone starts typing in it.
+        if (!this._entered) {
+          if (!this._entT) this._entT = setTimeout(() => { this._entered = true; check(); }, this._reduce ? 200 : 950);
+          return;
         }
-        this._leftAt = 0;
+        // Scrolled away and back: it carries on from the same second. Once finished it stays finished.
+        this._autoStarted = true;
         this.play();
       };
       this._check = check;
@@ -111,12 +111,14 @@ class Component extends DCLogic {
     };
     this.togglePlay = () => {
       if (this.state.playing) { this._userPaused = true; this.stop(); }
-      else { this._userPaused = false; this._autoStarted = true; this._doneInView = false; this.play(); }
+      else { this._userPaused = false; this._autoStarted = true; this.play(); }
     };
     this.seek = (e) => {
       const v = parseFloat(e.target.value);
       if (!isNaN(v)) { this._autoStarted = true; this._stuck = true; this.setState({ t: Math.max(0, Math.min(this.total, v)), away: false }); this.pin(); }
     };
+    // A finger scrolling past isn't asking for a check; a tap or a mouse is.
+    this.recheck = (e) => { if (e.type === 'click' || e.pointerType !== 'touch') this.runCheck(); };
     this.copyDemo = () => {
       try { if (navigator.clipboard) navigator.clipboard.writeText('Holdnote demo'); } catch (e) {}
       this.setState({ copied: true });
@@ -212,7 +214,7 @@ class Component extends DCLogic {
     this.total = this.scenes[this.scenes.length - 1].done + 1.2;
   }
   play() {
-    clearInterval(this._iv);
+    clearInterval(this._iv); this._doneInView = false;
     let t0 = this.state.t >= this.total - 0.05 ? 0 : this.state.t;
     this.setState({ t: t0, playing: true });
     let last = Date.now();
@@ -238,17 +240,97 @@ class Component extends DCLogic {
       const x = btn.offsetLeft - cp.offsetLeft - 20; try { cp.scrollTo({ left: x, behavior: 'smooth' }); } catch (e) { cp.scrollLeft = x; }
     });
     const el = this._chat;
-    if (!el || !this._stuck) return;
-    const go = () => { const top = el.scrollHeight - el.clientHeight; if (top - el.scrollTop > 1) { this._lastTop = top; el.scrollTop = top; } else this._lastTop = el.scrollTop; };
-    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(go); else go();
+    if (!el || !this._stuck || typeof requestAnimationFrame === 'undefined') return;
+    const list = el.firstElementChild, t = this.state.t;
+    // Jumped to another moment (chapter, timeline, replay): start clean and go straight there.
+    if (t < (this._pt || 0) - 0.01 || t > (this._pt || 0) + 0.5) { list.style.minHeight = ''; this._snap = true; }
+    this._pt = t;
+    if (this._glide) return;
+    const step = () => {
+      this._glide = 0;
+      if (!this._stuck) return;
+      // Steps fold into one line when they're done. The list keeps its height so nothing jumps.
+      const h = list.offsetHeight; if (this.state.playing && h > (parseFloat(list.style.minHeight) || 0)) list.style.minHeight = h + 'px';
+      const top = el.scrollHeight - el.clientHeight;
+      let at = this._pos != null && Math.abs(this._pos - el.scrollTop) < 2 ? this._pos : el.scrollTop;
+      const d = top - at;
+      if (this._snap || this._reduce || d <= 0.6) { this._snap = false; this._pos = null; if (Math.abs(top - el.scrollTop) > 0.6) el.scrollTop = top; this._lastTop = el.scrollTop; return; }
+      at += Math.max(0.6, d * 0.14); this._pos = at; el.scrollTop = at; this._lastTop = el.scrollTop;
+      this._glide = requestAnimationFrame(step);
+    };
+    this._glide = requestAnimationFrame(step);
   }
   stop() { clearInterval(this._iv); this.setState({ playing: false }); }
+  // Scroll motion. Each [data-m] element waits on the first frame of its entrance and
+  // plays it once, when it comes into view. Without this script everything is simply there.
+  motion() {
+    if (this._reduce || typeof IntersectionObserver === 'undefined' || !Element.prototype.animate) return;
+    const out = 'cubic-bezier(.2,.7,.2,1)';
+    const kinds = {
+      up: [{ opacity: 0, transform: 'translateY(26px)' }, 750, out],
+      mask: [{ clipPath: 'inset(0 -5% 100% -5%)', transform: 'translateY(100%)' }, 900, 'cubic-bezier(.2,.8,.2,1)', { clipPath: 'inset(-10% -5% -25% -5%)', transform: 'none' }],
+      line: [{ transform: 'scaleX(0)' }, 900, 'cubic-bezier(.7,0,.2,1)'],
+      stand: [{ opacity: 0, transform: 'translateY(70px) scale(.97)' }, 800, out, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+      // The number tries to climb and is pulled back down to zero.
+      held: [[{ transform: 'translateY(0)', easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'translateY(-.17em)', offset: 0.34, easing: 'cubic-bezier(.6,0,.9,.6)' }, { transform: 'translateY(.035em)', offset: 0.62, easing: 'ease-out' }, { transform: 'translateY(0)' }], 620],
+      paper: [{ opacity: 0, transform: 'translate(-30px, 90px) rotate(-5deg)' }, 1000, out],
+      clip: [{ opacity: 0, transform: 'translateY(-46px) rotate(-32deg)' }, 600, 'cubic-bezier(.3,1.4,.5,1)'],
+      pen: [{ strokeDashoffset: 1 }, 550, 'cubic-bezier(.5,0,.3,1)', { strokeDashoffset: 0 }],
+      trace: [{ strokeDashoffset: 1 }, 2200, 'cubic-bezier(.6,0,.2,1)', { strokeDashoffset: 0 }]
+    };
+    const waiting = new Map();
+    this._mio = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const passed = e.boundingClientRect.bottom < 0;
+      if (!e.isIntersecting && !passed) return;
+      (waiting.get(e.target) || []).forEach((a) => { if (passed) a.finish(); else a.play(); });
+      waiting.delete(e.target); this._mio.unobserve(e.target);
+      // A fast flick can jump past something between two looks: it's behind the reader now.
+      waiting.forEach((list, on) => {
+        if (on.getBoundingClientRect().bottom >= 0) return;
+        list.forEach((a) => a.finish()); waiting.delete(on); this._mio.unobserve(on);
+      });
+    }), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('[data-m]').forEach((el) => {
+      const k = kinds[el.dataset.m]; if (!k) return;
+      const held = Array.isArray(k[0]);
+      const a = el.animate(held ? k[0] : k[3] ? [k[0], k[3]] : [k[0], {}], { duration: k[1], delay: +(el.dataset.d || 0), easing: held ? 'linear' : k[2], fill: 'backwards' });
+      a.pause();
+      // Watch something that stays put: the parent of whatever is moved, clipped or drawn.
+      const on = el.dataset.on ? document.querySelector(el.dataset.on) : el.dataset.m === 'up' ? el : el.dataset.m === 'held' ? el.closest('[data-m="up"]') : (el.ownerSVGElement || el).parentElement;
+      if (!waiting.has(on)) waiting.set(on, []);
+      waiting.get(on).push(a);
+    });
+    waiting.forEach((_, on) => this._mio.observe(on));
+    this._print = () => document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
+    window.addEventListener('beforeprint', this._print);
+  }
+  // The card checks itself again, which is what Holdnote does: twice on its own, then on hover.
+  runCheck(auto) {
+    const rows = document.querySelector('.hn-rows');
+    if (this._reduce || !rows || !rows.animate || (this._busy || 0) > Date.now()) return;
+    if (auto && (document.hidden || rows.getBoundingClientRect().bottom < 0)) return;
+    if (document.querySelector('.in-ov')) return;
+    this._busy = Date.now() + 2600;
+    const h = rows.offsetHeight, ms = 1000;
+    rows.querySelector('.hn-scan').animate([{ opacity: 0, transform: 'translateY(0)' }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0, transform: 'translateY(' + h + 'px)' }], { duration: ms, easing: 'linear' });
+    rows.querySelectorAll('.hn-tick').forEach((t, i) => {
+      const delay = ms * (i + 0.6) / 3;
+      t.animate([{ transform: 'scale(1)' }, { transform: 'scale(.78)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 380, delay, easing: 'cubic-bezier(.23,1,.32,1)' });
+      t.querySelector('path').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 300, delay: delay + 60, easing: 'cubic-bezier(.6,0,.25,1)' });
+    });
+    const doc = rows.closest('.hn-doc');
+    doc.querySelector('.hn-stamp').animate([{ transform: 'rotate(-8deg) scale(1)', opacity: 1 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.45 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.62 }, { transform: 'rotate(-8deg) scale(.95)', opacity: 1, offset: 0.88 }, { transform: 'rotate(-8deg) scale(1)', opacity: 1 }], { duration: 850, delay: ms - 250, easing: 'ease-out' });
+    doc.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 4px', rotate: '-.5deg', offset: 0.35 }, { translate: '0 -1px', rotate: '.15deg', offset: 0.7 }, { translate: '0 0', rotate: '0deg' }], { duration: 360, delay: ms + 470, easing: 'ease-out' });
+  }
   componentDidMount() {
-    if (!this._reduce && typeof IntersectionObserver !== 'undefined') this.setState({ armed: true });
+    this.motion();
+    this._checks = [9000, 18000].map((ms) => setTimeout(() => this.runCheck(true), ms));
   }
   componentWillUnmount() {
+    (this._checks || []).forEach(clearTimeout); clearTimeout(this._entT); if (this._mio) this._mio.disconnect();
+    if (this._print) window.removeEventListener('beforeprint', this._print);
     clearTimeout(this._t); clearInterval(this._iv);
-    if (this._io) this._io.disconnect(); if (this._vio) this._vio.disconnect();
+    if (this._vio) this._vio.disconnect();
     if (this._touch) ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.removeEventListener(n, this._touch, true));
   }
   renderVals() {
@@ -325,6 +407,7 @@ class Component extends DCLogic {
     return {
       chipOp: composer.length ? '0' : '1',
       composeEmpty: !!typing && !composer.length,
+      liveCls: this.state.playing ? 'hn-live' : '', listTop: t < s0.sent ? 'auto' : '0',
       vmsgs, greet: t < s0.sent, chatTitle, recents, newBg: titled ? 'transparent' : '#ede3de', caretCls,
       segs: segs.map((g) => ({ flex: g.flex, pct: g.pct })), knob, ended, curLabel: this.scenes[cur].label, clockText: fmt(t) + ' of ' + fmt(this.total),
       composer, composing: !!typing, idle: !typing,
@@ -339,8 +422,7 @@ class Component extends DCLogic {
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
       tilt: this.tilt, untilt: this.untilt,
-      copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied,
-      zeroRef: this.zeroRef, zeroClass: this.state.armed ? 'hn-armed' : ''
+      recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
     };
   }
 }
