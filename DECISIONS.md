@@ -2031,8 +2031,9 @@ the full edition adds before its steps. The intro lasts 2.4 seconds, has no
 tagline (the headline says the same words right after) and no Skip button,
 and plays only for someone arriving from outside. The page reads that from
 the referrer and the navigation type, so nothing is stored and the cookie
-policy stays true. The counters roll through zeros only: at no moment may the
-page show a number that is not true.
+policy stays true. Each counter is a plain 0 that tries to climb and is
+pulled back: at no moment may the page show a number that is not true. (A roll
+through zeros came first. In Safari it read as sliced digits.)
 
 **Motion, 2026-12-23.** The scroll reveals used scroll-driven CSS, which many
 phones skip, so below the hero the page stood still. They now run from one
@@ -2048,3 +2049,10 @@ one row on phones (it was two, three on the smallest). An amount like
 `1234.567` in a CSV is a decimal, not 1.2 million. The FAQ no longer says
 skills need a paid plan (they don't; the Free plan's limits are the problem)
 or that every edition reads broker exports (only the full one does).
+
+**Chat demo, 2026-12-23.** Playback waits until the window has arrived. The
+conversation starts at the top and grows down, keeps its height when the steps
+fold into one line, and glides instead of snapping. Scrolling away and back
+carries on from the same second, and a finished chat stays finished. While it
+plays, a finger on it scrolls the page: the chat used to pull against it.
+Checked in WebKit (webkit2gtk) as well as Chrome.

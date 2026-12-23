@@ -78,7 +78,6 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 @media (hover: none){.hn-float{animation:hnFloat 6s ease-in-out infinite}}
 
 .in-done ~ #top{--hn-intro:0s!important}
-.hn-armed .hn-roll{transform:translateY(0)!important;transition:none!important}
 
 @media (max-width: 900px){.hn-mid{display:none}}
 @media (max-width: 720px){
@@ -101,6 +100,8 @@ h1{font-size:clamp(50px,15.4vw,72px)!important}
 @keyframes hnShim{to{background-position:-200% 0}}.hn-shim{align-self:flex-start;background:linear-gradient(90deg,#a98270 30%,#977566 35%,#664c40 40%,#382419 45%,#22150f 50%,#382419 55%,#664c40 60%,#977566 65%,#a98270 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hnShim 1.6s linear infinite}
 @keyframes hnPulse{50%{transform:scale(.6);opacity:.5}}.hn-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22150f;margin-left:3px;vertical-align:-1px;animation:hnPulse .9s ease-in-out infinite}
 .hn-act{width:30px;height:30px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+/* While it plays, a finger on the chat scrolls the page, not the chat. */
+@media (hover: none){.hn-chat.hn-live{overflow:hidden!important}}
 .hn-chat::-webkit-scrollbar{width:6px}.hn-chat::-webkit-scrollbar-thumb{background:#dccac1;border-radius:3px}
 .hn-q{transition:background .2s,border-color .2s}.hn-q:hover{border-color:#c5a89b!important}
 
@@ -191,8 +192,8 @@ header nav a{white-space:nowrap}
 <div style="margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 8px; border-top: 1px solid #dccac1"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; background: #3e281d; color: #f6f3ee; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">S</span><span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-weight: 500">Sam</span><span style="font-size: 11px; color: #865e4b">4 holdings</span></span></div>
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative">
-<div ref="{{chatRef}}" class="hn-chat" role="log" aria-live="off" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; font-variant-numeric: tabular-nums; -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.06) 4px, rgba(0,0,0,.22) 8px, rgba(0,0,0,.42) 13px, rgba(0,0,0,.65) 17px, rgba(0,0,0,.84) 21px, rgba(0,0,0,.97) 25px, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.06) 4px, rgba(0,0,0,.22) 8px, rgba(0,0,0,.42) 13px, rgba(0,0,0,.65) 17px, rgba(0,0,0,.84) 21px, rgba(0,0,0,.97) 25px, #000 28px); display: flex; flex-direction: column; padding: 24px 28px 10px; box-sizing: border-box; font-size: 15px; line-height: 1.6; scrollbar-width: thin; scrollbar-color: #dccac1 transparent">
-<div style="margin-top: auto; width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; display: flex; flex-direction: column; gap: 20px">
+<div ref="{{chatRef}}" class="hn-chat {{liveCls}}" role="log" aria-live="off" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; font-variant-numeric: tabular-nums; -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.06) 4px, rgba(0,0,0,.22) 8px, rgba(0,0,0,.42) 13px, rgba(0,0,0,.65) 17px, rgba(0,0,0,.84) 21px, rgba(0,0,0,.97) 25px, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.06) 4px, rgba(0,0,0,.22) 8px, rgba(0,0,0,.42) 13px, rgba(0,0,0,.65) 17px, rgba(0,0,0,.84) 21px, rgba(0,0,0,.97) 25px, #000 28px); display: flex; flex-direction: column; padding: 24px 28px 10px; box-sizing: border-box; font-size: 15px; line-height: 1.6; scrollbar-width: thin; scrollbar-color: #dccac1 transparent">
+<div style="flex: none; margin-top: {{listTop}}; width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; display: flex; flex-direction: column; gap: 20px">
 <sc-if value="{{greet}}" hint-placeholder-val="{{false}}"><div class="hn-in" style="animation-duration: .5s; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 90px; text-align: center"><img src="/_blob/b2441cac7a93e987d70226f5bbfa8e0a" alt="" width="40" height="40" style="display: block"><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.02em">What do you hold?</span><span style="font-size: 14px; color: #865e4b">Name a fund, a stock or a ticker.</span><span style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; transition: opacity .25s; opacity: {{chipOp}}"><span class="hn-chip">Brief a fund</span><span class="hn-chip">Compare two ETFs</span><span class="hn-chip">Check my tripwires</span></span></div></sc-if>
 <sc-for list="{{vmsgs}}" as="m" hint-placeholder-count="2">
 <sc-if value="{{m.isUser}}" hint-placeholder-val="{{true}}"><div class="hn-in" style="animation-duration: .3s; align-self: flex-end; background: #ede3de; border-radius: 18px; padding: 9px 16px; max-width: 78%; line-height: 1.45; overflow-wrap: anywhere">{{m.text}}</div></sc-if>
@@ -261,11 +262,11 @@ header nav a{white-space:nowrap}
 <section aria-label="Held at zero" style="background: #d97757; color: #22150f; position: relative; z-index: 1; margin-top: -5vw; clip-path: polygon(0 5vw, 100% 0, 100% calc(100% - 5vw), 0 100%)">
 <div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: calc(96px + 5vw) 40px; display: flex; flex-direction: column; gap: 48px">
 <h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em"><span data-m="mask" style="display: block">Held at zero.</span></h2>
-<div ref="{{zeroRef}}" class="{{zeroClass}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 32px 20px; position: relative; padding-top: 30px"><span data-m="line" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #22150f; transform-origin: left"></span>
-<div data-m="up" data-d="150" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.00s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">trades placed for you</div></div>
-<div data-m="up" data-d="220" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.15s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">funds or brokers paying to be recommended</div></div>
-<div data-m="up" data-d="290" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em">€<span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.30s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">for the open-source skill</div></div>
-<div data-m="up" data-d="360" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.45s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">of your data sold, ever</div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 32px 20px; position: relative; padding-top: 30px"><span data-m="line" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #22150f; transform-origin: left"></span>
+<div data-m="up" data-d="150" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span data-m="held" data-d="950" style="display: inline-block">0</span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">trades placed for you</div></div>
+<div data-m="up" data-d="220" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span data-m="held" data-d="1090" style="display: inline-block">0</span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">funds or brokers paying to be recommended</div></div>
+<div data-m="up" data-d="290" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em">€<span data-m="held" data-d="1230" style="display: inline-block">0</span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">for the open-source skill</div></div>
+<div data-m="up" data-d="360" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span data-m="held" data-d="1370" style="display: inline-block">0</span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">of your data sold, ever</div></div>
 </div>
 </div>
 </section>
@@ -327,7 +328,7 @@ class Component extends DCLogic {
     this._reduce = false;
     try { this._reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     this.buildTimeline();
-    this.state = { copied: false, armed: false, t: typeof IntersectionObserver === 'undefined' ? this.scenes[0].done + 0.3 : 0, playing: false, away: false, copiedTurn: -1, votes: {} };
+    this.state = { copied: false, t: typeof IntersectionObserver === 'undefined' ? this.scenes[0].done + 0.3 : 0, playing: false, away: false, copiedTurn: -1, votes: {} };
     this.tip = (e) => {
       const b = e.currentTarget; const chat = b.closest && b.closest('.hn-chat'); if (!chat) return;
       const r = b.getBoundingClientRect(), c = chat.getBoundingClientRect();
@@ -358,16 +359,6 @@ class Component extends DCLogic {
       el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg');
     };
     this.untilt = (e) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); };
-    this.zeroRef = (el) => {
-      if (!el || this._io || typeof IntersectionObserver === 'undefined') return;
-      this._io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          this._io.disconnect();
-          setTimeout(() => this.setState({ armed: false }), 80);
-        }
-      }, { threshold: 0.4 });
-      this._io.observe(el);
-    };
     this.videoRef = (el) => {
       if (!el || this._vEl === el) return;
       this._vEl = el;
@@ -376,19 +367,19 @@ class Component extends DCLogic {
       if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
       const check = () => {
         if (!this._ioVis) {
-          this._doneInView = false;
-          if (this.state.playing && !this._userPaused) { this.stop(); this._leftAt = Date.now(); }
+          if (this.state.playing && !this._userPaused) this.stop();
           return;
         }
         // Wait for the visitor to scroll, swipe or click on the page at least once,
         // so a preview that shows the whole page at load doesn't start it early.
         if (!this._touched || this.state.playing || this._userPaused || this._doneInView) return;
-        const goneLong = this._leftAt && Date.now() - this._leftAt > 15000;
-        if (!this._autoStarted || goneLong || this.state.t >= this.total - 0.05) {
-          this._autoStarted = true; this._stuck = true;
-          this.setState({ t: 0, away: false });
+        // Let the window arrive before anyone starts typing in it.
+        if (!this._entered) {
+          if (!this._entT) this._entT = setTimeout(() => { this._entered = true; check(); }, this._reduce ? 200 : 950);
+          return;
         }
-        this._leftAt = 0;
+        // Scrolled away and back: it carries on from the same second. Once finished it stays finished.
+        this._autoStarted = true;
         this.play();
       };
       this._check = check;
@@ -408,7 +399,7 @@ class Component extends DCLogic {
     };
     this.togglePlay = () => {
       if (this.state.playing) { this._userPaused = true; this.stop(); }
-      else { this._userPaused = false; this._autoStarted = true; this._doneInView = false; this.play(); }
+      else { this._userPaused = false; this._autoStarted = true; this.play(); }
     };
     this.seek = (e) => {
       const v = parseFloat(e.target.value);
@@ -511,7 +502,7 @@ class Component extends DCLogic {
     this.total = this.scenes[this.scenes.length - 1].done + 1.2;
   }
   play() {
-    clearInterval(this._iv);
+    clearInterval(this._iv); this._doneInView = false;
     let t0 = this.state.t >= this.total - 0.05 ? 0 : this.state.t;
     this.setState({ t: t0, playing: true });
     let last = Date.now();
@@ -537,9 +528,25 @@ class Component extends DCLogic {
       const x = btn.offsetLeft - cp.offsetLeft - 20; try { cp.scrollTo({ left: x, behavior: 'smooth' }); } catch (e) { cp.scrollLeft = x; }
     });
     const el = this._chat;
-    if (!el || !this._stuck) return;
-    const go = () => { const top = el.scrollHeight - el.clientHeight; if (top - el.scrollTop > 1) { this._lastTop = top; el.scrollTop = top; } else this._lastTop = el.scrollTop; };
-    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(go); else go();
+    if (!el || !this._stuck || typeof requestAnimationFrame === 'undefined') return;
+    const list = el.firstElementChild, t = this.state.t;
+    // Jumped to another moment (chapter, timeline, replay): start clean and go straight there.
+    if (t < (this._pt || 0) - 0.01 || t > (this._pt || 0) + 0.5) { list.style.minHeight = ''; this._snap = true; }
+    this._pt = t;
+    if (this._glide) return;
+    const step = () => {
+      this._glide = 0;
+      if (!this._stuck) return;
+      // Steps fold into one line when they're done. The list keeps its height so nothing jumps.
+      const h = list.offsetHeight; if (this.state.playing && h > (parseFloat(list.style.minHeight) || 0)) list.style.minHeight = h + 'px';
+      const top = el.scrollHeight - el.clientHeight;
+      let at = this._pos != null && Math.abs(this._pos - el.scrollTop) < 2 ? this._pos : el.scrollTop;
+      const d = top - at;
+      if (this._snap || this._reduce || d <= 0.6) { this._snap = false; this._pos = null; if (Math.abs(top - el.scrollTop) > 0.6) el.scrollTop = top; this._lastTop = el.scrollTop; return; }
+      at += Math.max(0.6, d * 0.14); this._pos = at; el.scrollTop = at; this._lastTop = el.scrollTop;
+      this._glide = requestAnimationFrame(step);
+    };
+    this._glide = requestAnimationFrame(step);
   }
   stop() { clearInterval(this._iv); this.setState({ playing: false }); }
   // Scroll motion. Each [data-m] element waits on the first frame of its entrance and
@@ -551,7 +558,9 @@ class Component extends DCLogic {
       up: [{ opacity: 0, transform: 'translateY(26px)' }, 750, out],
       mask: [{ clipPath: 'inset(0 -5% 100% -5%)', transform: 'translateY(100%)' }, 900, 'cubic-bezier(.2,.8,.2,1)', { clipPath: 'inset(-10% -5% -25% -5%)', transform: 'none' }],
       line: [{ transform: 'scaleX(0)' }, 900, 'cubic-bezier(.7,0,.2,1)'],
-      stand: [{ opacity: 0.2, transform: 'perspective(1400px) translateY(80px) rotateX(-16deg) scale(.94)' }, 1100, out, { opacity: 1, transform: 'perspective(1400px) translateY(0) rotateX(0deg) scale(1)' }],
+      stand: [{ opacity: 0, transform: 'translateY(70px) scale(.97)' }, 800, out, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+      // The number tries to climb and is pulled back down to zero.
+      held: [[{ transform: 'translateY(0)', easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'translateY(-.17em)', offset: 0.34, easing: 'cubic-bezier(.6,0,.9,.6)' }, { transform: 'translateY(.035em)', offset: 0.62, easing: 'ease-out' }, { transform: 'translateY(0)' }], 620],
       paper: [{ opacity: 0, transform: 'translate(-30px, 90px) rotate(-5deg)' }, 1000, out],
       clip: [{ opacity: 0, transform: 'translateY(-46px) rotate(-32deg)' }, 600, 'cubic-bezier(.3,1.4,.5,1)'],
       pen: [{ strokeDashoffset: 1 }, 550, 'cubic-bezier(.5,0,.3,1)', { strokeDashoffset: 0 }],
@@ -571,10 +580,11 @@ class Component extends DCLogic {
     }), { rootMargin: '0px 0px -10% 0px' });
     document.querySelectorAll('[data-m]').forEach((el) => {
       const k = kinds[el.dataset.m]; if (!k) return;
-      const a = el.animate(k[3] ? [k[0], k[3]] : [k[0], {}], { duration: k[1], delay: +(el.dataset.d || 0), easing: k[2], fill: 'backwards' });
+      const held = Array.isArray(k[0]);
+      const a = el.animate(held ? k[0] : k[3] ? [k[0], k[3]] : [k[0], {}], { duration: k[1], delay: +(el.dataset.d || 0), easing: held ? 'linear' : k[2], fill: 'backwards' });
       a.pause();
       // Watch something that stays put: the parent of whatever is moved, clipped or drawn.
-      const on = el.dataset.on ? document.querySelector(el.dataset.on) : el.dataset.m === 'up' ? el : (el.ownerSVGElement || el).parentElement;
+      const on = el.dataset.on ? document.querySelector(el.dataset.on) : el.dataset.m === 'up' ? el : el.dataset.m === 'held' ? el.closest('[data-m="up"]') : (el.ownerSVGElement || el).parentElement;
       if (!waiting.has(on)) waiting.set(on, []);
       waiting.get(on).push(a);
     });
@@ -603,13 +613,12 @@ class Component extends DCLogic {
   componentDidMount() {
     this.motion();
     this._checks = [9000, 18000].map((ms) => setTimeout(() => this.runCheck(true), ms));
-    if (!this._reduce && typeof IntersectionObserver !== 'undefined') this.setState({ armed: true });
   }
   componentWillUnmount() {
-    (this._checks || []).forEach(clearTimeout); if (this._mio) this._mio.disconnect();
+    (this._checks || []).forEach(clearTimeout); clearTimeout(this._entT); if (this._mio) this._mio.disconnect();
     if (this._print) window.removeEventListener('beforeprint', this._print);
     clearTimeout(this._t); clearInterval(this._iv);
-    if (this._io) this._io.disconnect(); if (this._vio) this._vio.disconnect();
+    if (this._vio) this._vio.disconnect();
     if (this._touch) ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.removeEventListener(n, this._touch, true));
   }
   renderVals() {
@@ -686,6 +695,7 @@ class Component extends DCLogic {
     return {
       chipOp: composer.length ? '0' : '1',
       composeEmpty: !!typing && !composer.length,
+      liveCls: this.state.playing ? 'hn-live' : '', listTop: t < s0.sent ? 'auto' : '0',
       vmsgs, greet: t < s0.sent, chatTitle, recents, newBg: titled ? 'transparent' : '#ede3de', caretCls,
       segs: segs.map((g) => ({ flex: g.flex, pct: g.pct })), knob, ended, curLabel: this.scenes[cur].label, clockText: fmt(t) + ' of ' + fmt(this.total),
       composer, composing: !!typing, idle: !typing,
@@ -700,8 +710,7 @@ class Component extends DCLogic {
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
       tilt: this.tilt, untilt: this.untilt,
-      recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied,
-      zeroRef: this.zeroRef, zeroClass: this.state.armed ? 'hn-armed' : ''
+      recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
     };
   }
 }
