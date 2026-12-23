@@ -5,6 +5,16 @@ class Component extends DCLogic {
     let done = false;
     // With reduced motion the curtain has no animation, so it never reports its end: start without it.
     try { done = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    // It greets people arriving. Coming back from another page here, reloading or
+    // pressing Back goes straight to the page. Nothing is stored to know this.
+    try {
+      if (this.props.embedded === true) {
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type !== 'navigate') done = true;
+        if (document.referrer && new URL(document.referrer).origin === location.origin) done = true;
+        if (location.hash) done = true;
+      }
+    } catch (e) {}
     // On the live site, play the intro only for visitors arriving from outside it.
     try { done = done || (!!document.referrer && new URL(document.referrer).origin === location.origin); } catch (e) {}
     this.state = { done: done };
@@ -12,11 +22,10 @@ class Component extends DCLogic {
   renderVals() {
     const embedded = this.props.embedded === true;
     return {
-      rootClass: embedded ? 'in-emb' : 'in-solo',
+      rootClass: embedded ? (this.state.done ? 'in-emb in-done' : 'in-emb') : 'in-solo',
       isSolo: !embedded,
       showOverlay: !this.state.done,
       ended: (e) => { if (e && e.animationName === 'inCurtain') this.setState({ done: true }); },
-      skip: () => this.setState({ done: true }),
       replay: () => this.setState({ done: false })
     };
   }

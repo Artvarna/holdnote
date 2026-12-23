@@ -2015,3 +2015,21 @@ and only US and Canadian share classes were being combined.
 ISIN as it does from a CUSIP. Elsewhere the ISIN says nothing about the
 issuer, so two lines of one company (Chinese A and H shares, a preferred
 share on Xetra) still count apart. Matching those needs a list, not a rule.
+
+## Homepage flow, 2026-12-23
+
+A review of the homepage found the X-ray, the one thing a visitor can use
+without installing anything, only in the menu and the footer, and the main
+button leading to GitHub. The intro covered the page for 3.4 seconds, played
+again on every return to the homepage, and Skip still left the headline
+hidden until its timer ran out. The "Held at zero" numbers read 9 until they
+rolled.
+
+**DECIDED 2026-12-23.** The main button is "X-ray my ETFs". The install
+section leads with the directory edition, one click in Claude, and says what
+the full edition adds before its steps. The intro lasts 1.4 seconds, has no
+tagline (the headline says the same words right after) and no Skip button,
+and plays only for someone arriving from outside. The page reads that from
+the referrer and the navigation type, so nothing is stored and the cookie
+policy stays true. The counters roll through zeros only: at no moment may the
+page show a number that is not true.
