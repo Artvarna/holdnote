@@ -39,7 +39,8 @@ var HX = {
     if (lc > -1 && ld > -1) { s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); }
     else if (lc > -1 || ld > -1) {
       var sep = lc > -1 ? ',' : '.', parts = s.split(sep);
-      var thousands = parts.length > 2 || parts[parts.length - 1].length === 3;
+      // 1.500 is fifteen hundred; 1234.567 and 0.125 are decimals.
+      var thousands = parts.length > 2 || (parts[1].length === 3 && /^[1-9]\d{0,2}$/.test(parts[0]));
       s = thousands ? parts.join('') : parts.join('.');
     }
     var v = parseFloat(s);
@@ -289,7 +290,7 @@ class Component extends DCLogic {
       vsPrompt: 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
       vsCopy: function () { self.copyPrompt('vs', 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB); },
       vsBtn: s.copied === 'vs' ? 'Copied. Paste it into Claude.' : s.copied === 'vs-no' ? 'Couldn\u2019t copy. Type: Holdnote, ' + s.cmpA + ' vs ' + s.cmpB : 'Compare them in Claude: copy the prompt',
-      vsLabel: s.copied === 'vs' ? 'Copied' : 'Copy the prompt: Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
+      vsLabel: s.copied === 'vs' ? 'Copied' : 'Compare them in Claude: copy the prompt. Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
       setA: function (e) { self.setState({ cmpA: e.target.value }); },
       setB: function (e) { self.setState({ cmpB: e.target.value }); },
       options: s.rows.map(function (r) { return r.ticker; }).concat([s.cmpA, s.cmpB]).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).map(function (t) { return { ticker: t, label: t }; }),

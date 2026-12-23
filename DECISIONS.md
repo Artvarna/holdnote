@@ -2015,3 +2015,44 @@ and only US and Canadian share classes were being combined.
 ISIN as it does from a CUSIP. Elsewhere the ISIN says nothing about the
 issuer, so two lines of one company (Chinese A and H shares, a preferred
 share on Xetra) still count apart. Matching those needs a list, not a rule.
+
+## Homepage flow, 2026-12-23
+
+A review of the homepage found the X-ray, the one thing a visitor can use
+without installing anything, only in the menu and the footer, and the main
+button leading to GitHub. The intro covered the page for 3.4 seconds, played
+again on every return to the homepage, and Skip still left the headline
+hidden until its timer ran out. The "Held at zero" numbers read 9 until they
+rolled.
+
+**DECIDED 2026-12-23.** The main button is "X-ray my ETFs". The install
+section leads with the directory edition, one click in Claude, and says what
+the full edition adds before its steps. The intro lasts 2.4 seconds, has no
+tagline (the headline says the same words right after) and no Skip button,
+and plays only for someone arriving from outside. The page reads that from
+the referrer and the navigation type, so nothing is stored and the cookie
+policy stays true. Each counter is a plain 0 that tries to climb and is
+pulled back: at no moment may the page show a number that is not true. (A roll
+through zeros came first. In Safari it read as sliced digits.)
+
+**Motion, 2026-12-23.** The scroll reveals used scroll-driven CSS, which many
+phones skip, so below the hero the page stood still. They now run from one
+small script on the Web Animations API: everything is visible without it, each
+entrance plays once, and reduced motion turns it all off. What moves is what
+Holdnote does with paper: ticks draw, a stamp lands and the card takes the
+hit, a clip slides on, a pencil underlines "filing" and strikes out "feed".
+The card checks itself again twice, then only on hover or tap, so nothing
+loops while someone reads.
+
+**Last pass, 2026-12-23.** A check of every page at five widths. The header is
+one row on phones (it was two, three on the smallest). An amount like
+`1234.567` in a CSV is a decimal, not 1.2 million. The FAQ no longer says
+skills need a paid plan (they don't; the Free plan's limits are the problem)
+or that every edition reads broker exports (only the full one does).
+
+**Chat demo, 2026-12-23.** Playback waits until the window has arrived. The
+conversation starts at the top and grows down, keeps its height when the steps
+fold into one line, and glides instead of snapping. Scrolling away and back
+carries on from the same second, and a finished chat stays finished. While it
+plays, a finger on it scrolls the page: the chat used to pull against it.
+Checked in WebKit (webkit2gtk) as well as Chrome.
