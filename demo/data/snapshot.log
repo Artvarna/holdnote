@@ -1,4 +1,4 @@
-as_of 2026-12-17 · run 2026-12-23 11:20 UTC
+as_of 2026-12-17 · run 2026-12-23 11:31 UTC
 Nasdaq did not answer (https://api.nasdaq.com/api/quote/KO/historical?assetclass=stocks&fromdate=2026-12-09&limit=30&todate=2026-12-23 not reached (The read operation timed out)); US closes from Yahoo Finance alone
 LSE did not answer (https://api.londonstockexchange.com/api/gw/lse/instruments/alldata/IMID not reached ([Errno -5] No address associated with hostname)); London closes from Yahoo Finance alone
 Yahoo IMID.L: USD 12.2650 on 2026-12-17
