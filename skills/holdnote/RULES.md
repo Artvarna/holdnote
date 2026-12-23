@@ -1,6 +1,6 @@
 # RULES.md — Research Agent Constitution
 
-Version 20 · Last edited 2026-12-21
+Version 21 · Last edited 2026-12-22
 
 Every module obeys these rules; if a rule conflicts with a request, the rule
 wins. Rule numbers are append-only — a new rule takes the next number and is
@@ -48,6 +48,12 @@ figure. A blank field is useful; a wrong one is expensive.
 Never rank a summary above the document it summarizes. On conflict, report
 both and flag it — never resolve it silently. A conflict usually means one
 side was fetched for the wrong share class, entity or period.
+
+**A search result is a lead, never a source.** Its text can be months older
+than the page it links to. A figure, and any statement about what a site
+shows ("X still shows 0.19%"), comes only from the page itself, opened this
+session. A page that was not opened, or would not open, is not named as
+wrong, outdated or in conflict.
 
 ### 5. Freshness is declared, not assumed
 
@@ -442,7 +448,8 @@ also confirm:
       tables only, one per question; every suppressed column named in
       `METHOD`
 - [ ] Conflicts, single-source rows and fallbacks are `METHOD` lines when
-      `PROOF` is hidden
+      `PROOF` is hidden; every site named in a conflict was opened this
+      session, not read from a search result (rule 4)
 - [ ] Every percentage re-derivable from the column beside it; `PROOF`, when
       printed, carries addends
 - [ ] Claims about a previous run quoted from its text, or unverifiable

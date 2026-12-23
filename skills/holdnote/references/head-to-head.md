@@ -88,6 +88,8 @@ Funds: five tables, in this order — Buffett scorecard, Side by side,
 Overlap, Shared holdings, Countries and sectors. Stocks: two — Buffett
 scorecard, Side by side. Every table prints on every run of its kind; a
 table that cannot be built prints its `Not available` row with the reason.
+The figures in the examples below show the shape only: every printed figure
+is fetched this session (rule 1).
 
 ### 1. Buffett scorecard
 
@@ -98,7 +100,7 @@ funds, the stock version for stocks — run on both, one row per check:
 Buffett scorecard
 | Check | Threshold | VWCE | IWDA |
 |---|---|---|---|
-| Low cost | 0.20% or less | Not met (0.22%) | Met (0.20%) |
+| Low cost | 0.20% or less | Met (0.14%) | Met (0.20%) |
 | Broad | 500 or more | Met (3,712) | Met (1,395) |
 | Not concentrated | 40% or less | Met (21.4%) | Met (25.9%) |
 | Tracks its index | No worse than −(TER + 0.10pp) | Met (−0.18pp) | Met (−0.12pp) |
@@ -107,7 +109,7 @@ Buffett scorecard
 ```
 
 - Each instrument cell is its result — `Met`, `Not met` or `Not
-  available` — then its value in brackets; `Not available — <reason>` where
+  available` — then its value in brackets; `Not available — [reason]` where
   the value could not be fetched. Nothing else.
 - Checks, metrics and thresholds are the scorecard file's, unchanged. The
   threshold prints once because it is the same test for both.
@@ -124,7 +126,7 @@ Side by side (Difference = IWDA − VWCE)
 | Fact | VWCE | IWDA | Difference |
 |---|---|---|---|
 | Index tracked | FTSE All-World (net) | MSCI World (net) | — |
-| TER | 0.22% | 0.20% | -0.02pp |
+| TER | 0.14% | 0.20% | +0.06pp |
 | Holdings | 3,712 | 1,395 | -2,317 |
 | Top-10 weight | 21.4% | 25.9% | +4.5pp |
 | Replication | Physical, sampled | Physical, sampled | — |
