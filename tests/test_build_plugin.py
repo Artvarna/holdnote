@@ -108,3 +108,21 @@ def test_addresses_with_slots_and_script_names_are_caught(tmp_path):
     for what in ("a download or install word", "a query string", "an address with a <slot>",
                  "a script name or shell"):
         assert any(p.startswith(what) for p in problems), what
+
+
+def test_the_fund_finder_stays_out_of_the_directory_edition(tmp_path):
+    # The directory policy refused every version that shipped fund-finder.md
+    # (v3.0.3-v3.0.6, v3.1.0, v3.2.0) and approved the one without it (v3.0.7).
+    out = _build(tmp_path)
+    assert not list(out.rglob("fund-finder.md"))
+    skill = (out / "skills" / "holdnote" / "SKILL.md").read_text(encoding="utf-8")
+    assert "references/fund-finder.md" not in skill
+    listing = (out / "README.md").read_text(encoding="utf-8") + build_plugin.DESCRIPTION
+    assert "fund finder" not in listing.lower()
+
+
+def test_slots_and_tildes_are_rewritten(tmp_path):
+    out = _build(tmp_path)
+    for p in out.rglob("*.md"):
+        text = p.read_text(encoding="utf-8")
+        assert not re.search(r"<[A-Za-z][^<>`\n]{0,48}>|~[0-9/]", text), p.name

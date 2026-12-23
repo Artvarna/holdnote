@@ -49,10 +49,12 @@ SKILL_FILES = {
     "DISCLAIMER.md": "DISCLAIMER.md",
     "templates/me/profile.md": "templates/me/profile.md",
     "templates/me/theses/README.md": "templates/me/theses/README.md",
+    # fund-finder.md is left out: the directory's policy check refused it in
+    # v3.0.3-v3.0.6 without naming the text (appeal CASE-46D08FC0).
     **{f"references/{name}.md": f"references/{name}.md" for name in (
         "etf-brief", "fund-documents", "stock-brief", "brief-layout",
         "buffett-scorecard", "buffett", "lenses", "checklist", "price-move",
-        "earnings-recap", "head-to-head", "fund-finder", "market-context",
+        "earnings-recap", "head-to-head", "market-context",
         "thesis-journal", "no-browser",
     )},
 }
@@ -91,6 +93,14 @@ EDITS = {
          "the annual report on assetmanagement.hsbc.co.uk, found from the fund's ISIN"),
         ("In the browser, the same pdf.js route as factsheets (`references/no-browser.md`).",
          "In the browser, read it as text the same way as factsheets (`references/no-browser.md`)."),
+        # Policy refused v3.0.5 for fund-finder.md still: the address with a slot,
+        # the tilde, "(%)" and full file paths go too (2026-12-20).
+        ("monthly factsheet PDF on amundietf.<cc>,", "monthly factsheet PDF on Amundi's country site,"),
+        ("~4 million characters", "about 4 million characters"),
+        ("`Calendar year performance (%)` table", "calendar-year performance table"),
+        ("`ssga.com/library-content/products/fund-docs/etfs/emea/1-GENERIC-EN-AR-IRISH-SPDR-I.pdf`",
+         "the umbrella's annual report on ssga.com"),
+        ("`fund-docs.vanguard.com/etf-annual-report.pdf`", "the annual report on fund-docs.vanguard.com"),
         ("prints `Funds` as a compact table (`scripts/render.py`): one row per fund",
          "prints `Funds` as a compact table: one row per fund"),
         ("`python3 scripts/ledger.py table` is the current list; this\nline is not.",
@@ -217,8 +227,8 @@ def edited(src: str, text: str) -> str:
 
 
 DESCRIPTION = ("Research ETFs, stocks and indexes from SEC filings, factsheets, KIDs and "
-               "annual reports: fund and stock briefs with a Buffett scorecard, fund "
-               "finder, head-to-head, earnings recaps, why-did-it-move and a thesis "
+               "annual reports: fund and stock briefs with a Buffett scorecard, "
+               "head-to-head, earnings recaps, why-did-it-move and a thesis "
                "journal. Instructions only. Not financial advice.")
 
 NAME = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$")
@@ -230,6 +240,9 @@ TEXT_NAMES = {"LICENSE"}
 RESERVED = {"claude.md", "claude.local.md", "agents.md"}
 MAX_NON_IMAGE = 500 * 1024
 MAX_ANY = 5 * 1024 * 1024
+
+
+SLOT = re.compile(r"<([A-Za-z][^<>`\n]{0,48})>")
 
 
 def manifest(version: str | None) -> dict:
@@ -252,7 +265,13 @@ def build(out: Path = OUT, version: str | None = None) -> Path:
         f"{SKILL_DIR}/BUILD.txt": f"{build_stamp()} · directory edition\n".encode(),
     }
     for src, dst in SKILL_FILES.items():
-        files[f"{SKILL_DIR}/{dst}"] = edited(src, committed(src).decode("utf-8")).encode("utf-8")
+        text = edited(src, committed(src).decode("utf-8"))
+        if dst.endswith(".md"):
+            # <slot> reads as shell redirection or a variable; [slot] is the
+            # skill's own placeholder style.
+            text = SLOT.sub(r"[\1]", text)
+            text = re.sub(r"(^|(?<=\s))~(?=\d)", lambda m: m.group(1) + "about ", text, flags=re.M)
+        files[f"{SKILL_DIR}/{dst}"] = text.encode("utf-8")
     for rel, data in files.items():
         path = out / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -351,6 +370,7 @@ def check(out: Path = OUT) -> list[str]:
                               (r"(?i)\b(download\w*|install\w*|url-encod\w*)", "a download or install word"),
                               (r"[?&][A-Za-z_]+=", "a query string"),
                               (r"`[^`\n]*/[^`\n]*<[^`\n]*>[^`\n]*`", "an address with a <slot>"),
+                              (r"<[A-Za-z][^<>`\n]{0,48}>|~[0-9/]", "a <slot> or tilde"),
                               (r"\b[\w/]*\.py\b|\bpython3?\b|\bshell\b|\bpdf\.js\b|\bcdnjs\b", "a script name or shell")):
             for hit in re.finditer(pattern, text):
                 problems.append(f"{what}: {rel}: {hit.group(0)}")
