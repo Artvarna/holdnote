@@ -390,3 +390,26 @@ def test_a_holdnote_format_file_keeps_its_own_decisions(tmp_path):
     rows = {r.split(",")[1]: r.split(",") for r in text.splitlines() if r and not r.startswith("#")}
     assert rows["SPYI"][3] == "fund" and rows["SPYI"][6] == "60"
     assert rows["KO"][3] == "stock" and rows["KO"][6] == "8"
+
+
+# --- what a full walk through setup turned up (2026-12-23) --------------------
+
+
+@pytest.mark.parametrize("count", ["Брой", "Количество"])
+def test_a_bulgarian_export_keeps_its_counts_and_values(tmp_path, count):
+    src = tmp_path / "portfolio.csv"
+    src.write_text(f"Инструмент;ISIN;{count};Пазарна стойност\n"
+                   "Vanguard FTSE All-World UCITS ETF;IE00BK5BQT80;12,5;1 662,50 €\n", encoding="utf-8")
+    out = tmp_path / "h.csv"
+    assert ih.main([str(src), "-o", str(out), "--as-of", "2026-12-23"]) == 0
+    (h,) = ih.load_holdings(out).holdings
+    assert (h.quantity, h.value, h.value_ccy) == (Decimal("12.5"), Decimal("1662.5"), "EUR")
+
+
+@pytest.mark.parametrize("ticker, name", [("VWCE", "Vanguard FTSE All-World"), ("VUAA", "Vanguard S&P 500")])
+def test_a_typed_fund_is_read_back_by_name(tmp_path, ticker, name):
+    src = tmp_path / "typed.csv"
+    src.write_text(f"ticker,name,isin,quantity,value\n{ticker},,,12,€1596\n", encoding="utf-8")
+    out = tmp_path / "h.csv"
+    assert ih.main([str(src), "-o", str(out), "--as-of", "2026-12-23"]) == 0
+    assert ih.load_holdings(out).holdings[0].name == name
