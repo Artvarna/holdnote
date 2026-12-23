@@ -2148,3 +2148,29 @@ from `main`, so both releases shipped the refused file again.
 fund finder, a `<slot>` or a tilde comes back. The fund finder stays in the
 full edition. v3.2.1 is a directory-only version, so the next release starts
 at v3.2.2 or later.
+
+## Demo data: Nasdaq stopped answering, 2026-12-23
+
+The Demo data job failed three times in a row (two release runs on
+2026-12-20, one on 2026-12-21). Each time Nasdaq's API let the request for
+KO time out, so the demo kept its older snapshot.
+
+**DECIDED 2026-12-23.** A source that times out or returns a 5xx is asked
+once more; a 4xx is taken as its answer. If Nasdaq still does not answer, the
+US closes come from Yahoo Finance alone, marked as one source, the same
+backup London has had since November. Yahoo leaves some finished days empty
+(KO on 2026-12-22), so when neither exchange answers, the snapshot is for the
+newest day Yahoo has for every holding. Only once New York has shut: before
+that Yahoo's price for the day is live, and the run is skipped.
+
+## Cloudflare's visitor script stays blocked, 2026-12-23
+
+A visitor reported that the site's security policy blocks
+`static.cloudflareinsights.com/beacon.min.js`. Cloudflare adds that script by
+itself; it is not in the site's code. The cookie policy says the site has no
+analytics and will ask for consent before adding any, so the block is right
+and the policy header does not change. The place to stop the console error is
+Cloudflare's own Web Analytics setting for holdnote.app.
+
+The homepage card said "Next check: tomorrow, 08:00". The Watchdog runs
+weekly, so it now says "in a week".
