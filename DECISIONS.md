@@ -2148,3 +2148,14 @@ from `main`, so both releases shipped the refused file again.
 fund finder, a `<slot>` or a tilde comes back. The fund finder stays in the
 full edition. v3.2.1 is a directory-only version, so the next release starts
 at v3.2.2 or later.
+
+## Claude Code installs get updates again, 2026-12-23
+
+`.claude-plugin/plugin.json` said 3.0.0 from v3.0.0 to v3.2.0. Claude Code
+compares that number to decide whether an installed plugin has an update, so
+people who installed with `/plugin install` stayed on the copy they had.
+
+**DECIDED 2026-12-23.** The number is the release's own version, and the
+release workflow stops before publishing when they differ. Merge the change
+right before releasing: Claude Code reads `main`, so those users get the new
+version at the merge, not at the release.

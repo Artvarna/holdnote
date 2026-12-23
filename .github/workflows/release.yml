@@ -56,6 +56,16 @@ jobs:
           fi
           echo "RELEASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
+      # Claude Code updates an installed plugin only when this number changes.
+      # It stayed at 3.0.0 through v3.2.0, so those installs never updated.
+      - name: Check plugin.json has this version
+        run: |
+          have=$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')
+          if [ "$have" != "${VERSION#v}" ]; then
+            echo "::error::.claude-plugin/plugin.json says $have, not ${VERSION#v}. Change it on main, then release again (if you pushed the tag $VERSION, delete it first)."
+            exit 1
+          fi
+
       - name: Run the tests
         run: |
           python3 -m pip install -q pytest
