@@ -34,10 +34,9 @@
 body{margin:0;background:#ede3de}
 a{color:#a84a2a}a:hover{color:#22150f}
 @keyframes hnUp{from{opacity:0;transform:translateY(20px)}}
-@keyframes hnDoc{from{opacity:0;transform:translate(30px,24px) rotate(5deg)}}
 @keyframes hnStamp{0%{opacity:0;transform:rotate(-10deg) scale(2.2)}70%{opacity:1;transform:rotate(-10deg) scale(.94)}}
 @keyframes hnLine{from{transform:scaleX(0)}}
-.hn-a{animation:hnUp .9s cubic-bezier(.2,.7,.2,1) both}.hn-doc{animation:hnDocM 1s cubic-bezier(.2,.7,.2,1) both}
+.hn-a{animation:hnUp .9s cubic-bezier(.2,.7,.2,1) both}
 .hn-stamp{animation:hnStamp .45s cubic-bezier(.3,1.3,.5,1) both}.hn-line{animation:hnLine .9s cubic-bezier(.7,0,.2,1) both;transform-origin:left}
 .hn-btn,.hn-btn2,button{transition:background .2s,color .2s,border-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}.hn-btn:active,.hn-btn2:active,button:active{transform:scale(.97)}@media (hover: hover) and (pointer: fine){.hn-btn:hover{background:#3e281d!important}.hn-btn2:hover{background:#f0b29c!important}}
 .hn-nav{background:linear-gradient(currentColor,currentColor) 0 calc(100% - 3px)/0 1.5px no-repeat;padding:6px 0;transition:background-size .28s cubic-bezier(.23,1,.32,1),color .2s}
@@ -48,21 +47,12 @@ a{color:#a84a2a}a:hover{color:#22150f}
 @keyframes hnScanX{to{transform:translateX(320%)}}
 @media (hover: hover) and (pointer: fine){.hn-xb:hover::after{animation:hnScanX2 .8s cubic-bezier(.6,0,.3,1)}}
 @keyframes hnScanX2{to{transform:translateX(320%)}}
-/* the thesis card: ticks draw, the stamp lands, the paper takes the hit */
-.hn-tick{animation:hnTick .32s cubic-bezier(.2,1.3,.4,1) both}.hn-tick path{stroke-dasharray:1;animation:hnDraw .28s cubic-bezier(.6,0,.25,1) both;animation-delay:inherit}
-@keyframes hnTick{from{opacity:0;transform:scale(.6)}}
-@keyframes hnThud{35%{translate:0 4px;rotate:-.5deg}70%{translate:0 -1px;rotate:.15deg}}
-.hn-doc{animation:hnDocM 1s cubic-bezier(.2,.7,.2,1) both,hnThud .36s ease-out}
-.hn-scan{position:absolute;left:0;right:0;top:0;height:2px;background:#d97757;box-shadow:0 -10px 18px 2px rgba(217,119,87,.28);opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 h1,h2{text-wrap:balance}p{text-wrap:pretty}
 .hn-range{accent-color:#d97757;height:28px;cursor:pointer}
 .hn-wm{display:inline-block;overflow:clip;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
 .hn-wi{display:inline-block;animation:hnWord .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes hnWord{from{transform:translateY(115%)}}
-@keyframes hnFloat{50%{transform:translateY(-10px)}}
-@keyframes hnDraw{from{stroke-dashoffset:1}}
-@keyframes hnClipOn{from{opacity:0;transform:translateY(-40px) rotate(-35deg)}}
 @keyframes hnCaret{50%{opacity:0}}
 .hn-caret.hn-solid{animation:none}
 .hn-act{font:inherit;border:0;background:transparent;cursor:pointer;padding:0;transition:background .15s,color .15s}.hn-act:hover{background:#ede3de;color:#22150f}
@@ -74,11 +64,12 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 .hn-knob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f6f3ee;box-shadow:0 1px 4px rgba(21,13,9,.5);transition:transform .15s;pointer-events:none}.hn-bar:hover .hn-knob{transform:scale(1.15)}.hn-bar:focus-within .hn-knob{box-shadow:0 0 0 3px #d97757}
 .hn-src.hn-below .hn-tip{bottom:auto;top:calc(100% + 8px)}
 .hn-caret{display:inline-block;width:2px;height:1.05em;background:#22150f;margin-left:2px;vertical-align:-.15em;animation:hnCaret .8s steps(2) infinite}
-.hn-tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-@media (hover: none){.hn-float{animation:hnFloat 6s ease-in-out infinite}}
 
 .in-done ~ #top{--hn-intro:0s!important}
 
+/* the pile: four holdings open up into 5,007 companies */
+.hn-ptip{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity .15s;pointer-events:none;z-index:2;background:#22150f;color:#f6f3ee;font:400 12px/1.5 'IBM Plex Mono',monospace;padding:8px 12px;border-radius:8px;white-space:nowrap}.hn-ptip b{font-weight:500;color:#f0b29c}
+.hn-again{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;font:500 14px/1 'Instrument Sans',system-ui,sans-serif;color:#22150f;background:#f6f3ee;border:1px solid #dccac1;border-radius:999px;cursor:pointer}@media (hover: hover) and (pointer: fine){.hn-again:hover{background:#fff}}
 @media (max-width: 900px){.hn-mid{display:none}}
 @media (max-width: 720px){
 .hn-desk{display:none!important}
@@ -86,8 +77,6 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 header{padding:16px 20px!important}header{flex-wrap:nowrap!important;gap:12px!important}header img{height:23px!important}header nav{flex-wrap:nowrap!important;gap:16px!important;font-size:14px!important}header .hn-btn{padding:9px 14px!important}.hn-lg{display:none}
 h1{font-size:clamp(50px,15.4vw,72px)!important}
 #top{padding:16px 20px 64px!important;gap:56px!important}
-.hn-docm{font-size:14px!important;gap:14px!important;padding-top:36px!important}
-.hn-pclip{width:42px!important;top:14px!important;left:50%!important}
 .hn-cw{height:500px!important}.hn-chat{padding:16px 14px 8px!important}.hn-comp{padding:4px 10px 10px!important}.hn-av{display:none!important}.hn-chaps{flex-wrap:nowrap!important;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}.hn-chaps::-webkit-scrollbar{display:none}.hn-chaps button{flex:none}
 .hn-tip{white-space:normal;width:200px;text-align:center}
 }
@@ -110,18 +99,13 @@ h1{font-size:clamp(50px,15.4vw,72px)!important}
 .hn-btn,.hn-btn2,button{white-space:nowrap}.hn-src{white-space:normal}
 [style*="Plex Mono"],code,.hn-tip{font-variant-numeric:slashed-zero}
 p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
-@keyframes hnGroup{from{opacity:0}}
-@keyframes hnRise{from{transform:translateY(20px)}}
-@keyframes hnDocM{from{transform:translate(30px,24px) rotate(5deg)}}
-.hn-grp{animation:hnGroup .7s ease-out both}
-.hn-rise{animation:hnRise .9s cubic-bezier(.2,.7,.2,1) both}
 @media (max-width: 350px){header nav{gap:11px!important}header .hn-btn{padding:9px 10px!important}header img{height:21px!important}}
 header nav a{white-space:nowrap}
 </style>
 </helmet>
 <div style="background: #ede3de; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip; hanging-punctuation: first">
 
-<header style="max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<header style="position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="#top" aria-label="Holdnote home" style="display: flex"><img src="/_blob/7704236adee7fcc63845502792cc1fb6" alt="Holdnote" style="height: 28px; width: auto; display: block"></a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500">
 <a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none"><span class="hn-lg">Portfolio </span>X-ray</a>
@@ -136,7 +120,7 @@ header nav a{white-space:nowrap}
 <dc-import name="Intro" embedded="{{ true }}" hint-size="100%,0px"></dc-import>
 
 
-<section id="top" style="--hn-intro: 1.9s; max-width: 1200px; margin: 0 auto; padding: 40px 40px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<section id="top" style="--hn-intro: 1.9s; position: relative; isolation: isolate; max-width: 1200px; margin: 0 auto; padding: 40px 40px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
 <div style="flex: 1 1 500px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
 <h1 style="margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: 0.92; font-weight: 600; letter-spacing: -0.045em"><span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0s)">Know</span></span> <span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.07s)">what</span></span> <span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.14s)">you</span></span> <span style="position: relative; display: inline-block; white-space: nowrap"><span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.21s)">hold.</span></span><span class="hn-line" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.02em; height: 0.09em; background: #d97757; animation-delay: calc(var(--hn-intro) + .9s)"></span></span></h1>
 <p class="hn-a" style="margin: 0; font-size: 21px; line-height: 1.5; max-width: 33ch; animation-delay: calc(var(--hn-intro) + .12s)">Holdnote is a free Claude skill that reads the real fund documents and filings for you, keeps a note of why you bought something, and tells you when that reason stops being true. It never trades and never takes money to recommend anything.</p>
@@ -147,25 +131,15 @@ header nav a{white-space:nowrap}
 <p class="hn-a" style="margin: 0; font-size: 15px; color: #624132; animation-delay: calc(var(--hn-intro) + .28s)">The X-ray runs in your browser. Nothing to install, nothing leaves your device.</p>
 </div>
 
-<div class="hn-float" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center">
-<div class="hn-tilt hn-grp" onMouseMove="{{tilt}}" onMouseLeave="{{untilt}}" onPointerEnter="{{recheck}}" onClick="{{recheck}}" style="animation-delay: calc(var(--hn-intro) + 0.1s); position: relative; width: min(500px, 100%); padding: 40px 6px 22px 16px; box-sizing: border-box">
-<div class="hn-rise" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 30px; bottom: 0; background: #c5a89b; border-radius: 6px 16px 16px 16px; transform: rotate(3deg); animation-delay: calc(var(--hn-intro) + 0.1s)">
-<div style="position: absolute; left: 0; top: -34px; height: 36px; padding: 0 18px; display: flex; align-items: center; background: #c5a89b; border-radius: 12px 12px 0 0; color: #22150f; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">VOO</div>
+<div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; align-items: center">
+<div ref="{{pileRef}}" role="img" aria-label="Two ETFs, SPYI and SPY5, and two stocks, Coca-Cola and Amazon, open up into 5,007 companies. Amazon is the biggest at 10.38%, then Coca-Cola at 9.17%, Apple at 4.61%, Microsoft at 3.05% and NVIDIA at 2.95%." style="position: relative; width: min(560px, 100%); aspect-ratio: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none"><div class="hn-ptip" aria-hidden="true"></div></div>
+<div class="hn-a" style="width: min(500px, 100%); display: flex; flex-direction: column; gap: 12px; animation-delay: calc(var(--hn-intro) + .36s)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px">
+<h2 aria-label="You bought 4 things. You own 5,007 companies." style="margin: 0; font-size: clamp(23px, 2.2vw, 28px); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap"><span aria-hidden="true"><span style="display: block">You bought 4&nbsp;things.</span><span style="display: block">You own <span ref="{{pileCount}}" style="color: #a84a2a; font-variant-numeric: tabular-nums">5,007</span> companies.</span></span></h2>
+<button class="hn-again" onClick="{{pileAgain}}"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2 10.5 6 2.5 10.8Z" fill="currentColor"></path></svg>{{pileLabel}}</button>
 </div>
-<div class="hn-doc hn-docm" style="position: relative; background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; box-shadow: 0 40px 70px -40px rgba(34,21,15,.45); transform: rotate(-1.5deg); padding: clamp(24px, 7%, 40px); display: flex; flex-direction: column; gap: 18px; font-size: 15px; animation-delay: calc(var(--hn-intro) + 0.3s), calc(var(--hn-intro) + 2.08s)">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: #624132"><span>THESIS · VOO</span><span>CHECKED TODAY, 08:00</span></div>
-<div style="font-size: 1.65em; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Vanguard S&amp;P 500 ETF</div>
-<div class="hn-rows" style="position: relative; display: flex; flex-direction: column; border-top: 1px solid #dccac1"><span class="hn-scan" aria-hidden="true"></span>
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.75s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Expense ratio under 0.10%</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">0.03%</span><span aria-hidden="true" class="hn-tick" style="animation-delay: calc(var(--hn-intro) + 1.05s); width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path pathLength="1" d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.92s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Tracks the S&amp;P 500</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">yes</span><span aria-hidden="true" class="hn-tick" style="animation-delay: calc(var(--hn-intro) + 1.25s); width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path pathLength="1" d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.09s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0;"><span>Pays dividends out</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">quarterly</span><span aria-hidden="true" class="hn-tick" style="animation-delay: calc(var(--hn-intro) + 1.45s); width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path pathLength="1" d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
-</div>
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 16px; border-top: 1px dashed #c5a89b; padding-top: 16px">
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.55s); animation-duration: .5s; font-size: 13px; line-height: 1.5; color: #624132">Sources: VOO prospectus, fact sheet<br>Next check: in a week</div>
-<div class="hn-stamp" style="transform: rotate(-8deg); border: 3px solid #a84a2a; color: #a84a2a; border-radius: 8px; padding: 6px 14px; font-family: 'IBM Plex Mono', monospace; font-size: clamp(15px, 1.8vw, 19px); font-weight: 500; letter-spacing: 0.12em; white-space: nowrap; animation-delay: calc(var(--hn-intro) + 1.8s)">STILL TRUE</div>
-</div>
-</div>
-<svg aria-hidden="true" viewBox="40 15 190 225" class="hn-rise hn-pclip" style="position: absolute; left: 46%; top: 8px; width: 54px; height: auto; transform: rotate(6deg); animation-delay: calc(var(--hn-intro) + 0.7s)"><path d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#22150f" stroke-width="22" stroke-linecap="round"></path></svg>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3e281d">Two ETFs and two stocks, opened up. Amazon was bought once, for 7.93%. Both ETFs hold it too, so it's really <strong style="font-weight: 600; color: #a84a2a">10.38%</strong>.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #624132">Demo portfolio, 17 December 2026. Drag to spin it, tap a ball to see where it comes from. The 4,990 smallest companies are not to scale.</p>
 </div>
 </div>
 </section>
@@ -322,6 +296,300 @@ header nav a{white-space:nowrap}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4870}}'>
+// The pile: four holdings open up into the companies inside them, in 3D (WebGL, no library).
+// A ball's volume is its share of the money; the 4,990 smallest are not to scale.
+// Figures: the built-in demo at 17 December 2026 (demo/data/fund_report.txt).
+const POSTER = '/_blob/273407e99ecdd6a5e57ea79c70092067'; // the finished planet, for browsers that can't draw it
+const PILE = {
+  total: 5007,
+  held: [['SPYI', 58.58], ['SPY5', 24.63], ['KO', 8.86], ['AMZN', 7.93]],
+  // name, bought directly, inside SPYI, inside SPY5, total
+  top: [['Amazon', 7.93, 1.40, 1.05, 10.38], ['Coca-Cola', 8.86, 0.17, 0.14, 9.17], ['Apple', 0, 2.67, 1.94, 4.61], ['Microsoft', 0, 1.72, 1.33, 3.05],
+    ['NVIDIA', 0, 1.68, 1.27, 2.95], ['Alphabet', 0, 1.62, 1.20, 2.82], ['Broadcom', 0, 0.94, 0.73, 1.67], ['Meta', 0, 0.86, 0.63, 1.49], ['Tesla', 0, 0.60, 0.43, 1.03],
+    ['Eli Lilly', 0, 0.56, 0.41, 0.97], ['TSMC', 0, 0.88, 0, 0.88], ['Berkshire Hathaway', 0, 0.41, 0.42, 0.83], ['Micron', 0, 0.48, 0.34, 0.82], ['JPMorgan Chase', 0, 0.44, 0.32, 0.76],
+    ['AMD', 0, 0.42, 0.30, 0.72], ['Visa', 0, 0.37, 0.30, 0.67], ['ExxonMobil', 0, 0.33, 0.25, 0.58]],
+  shared: 480, // small companies both ETFs hold: 494 shared, less the ones above
+};
+function makePile(stage, count, tip, still) {
+  const TAU = Math.PI * 2, GA = Math.PI * (3 - Math.sqrt(5)), SIZE = 560, PAD = 110, FULL = SIZE + PAD * 2, CAM = 1500, UP = 22, END = 5.6;
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;pointer-events:none;z-index:-1'; stage.insertBefore(cv, stage.firstChild);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const clamp = (x) => x < 0 ? 0 : x > 1 ? 1 : x, smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+  const K = 28.5, rad = (w) => K * Math.cbrt(w); // a ball's volume is its share of the money
+  const M = PILE.top.length, N = PILE.total - M, B = PILE.shared, G = N + B;
+
+  // Where everything ends up: a planet with the biggest companies facing the reader.
+  const r = new Float32Array(N), h = new Float32Array(N), p = new Float32Array(N * 3); let area = 0;
+  for (let i = 0; i < N; i++) { const u = rnd(); r[i] = i < B ? K * (.26 + .26 * u * u) : K * (.125 + .085 * u * u); area += r[i] * r[i]; }
+  const big = PILE.top.map((c) => { const b = { n: c[0], w: c[4], parts: c.slice(1, 4), r: rad(c[4]) }; area += b.r * b.r * .9; return b; });
+  const R = Math.sqrt(area / (4 * .8));
+  big.forEach((b, i) => {
+    const d = R + b.r * .28; b.p = [0, 0, d]; if (!i) { const a = -.3, e = .08; b.p = [Math.sin(a) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d]; return; }
+    for (let th = .1; th < 3; th += .025) for (let k = 0; k < 72; k++) {
+      const a = k * TAU / 72 + i, q = [Math.sin(th) * Math.cos(a) * d * 1, Math.sin(th) * Math.sin(a) * d, Math.cos(th) * d];
+      if (big.slice(0, i).every((o) => Math.hypot(o.p[0] - q[0], o.p[1] - q[1], o.p[2] - q[2]) > o.r + b.r + (i < 6 ? 9 : 20))) { b.p = q; return; }
+    }
+  });
+  const mix = new Uint16Array(N); for (let i = 0; i < N; i++) mix[i] = i;
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), m = mix[i]; mix[i] = mix[j]; mix[j] = m; }
+  for (let i = 0; i < N; i++) { const k = mix[i], y = 1 - 2 * (k + .5) / N, q = Math.sqrt(1 - y * y); h[i] = R + r[i] * .35; p[i * 3] = Math.cos(k * GA) * q * h[i]; p[i * 3 + 1] = y * h[i]; p[i * 3 + 2] = Math.sin(k * GA) * q * h[i]; }
+  // Pack them: push overlapping balls apart, keep each one on the surface. Done in slices, so nothing waits for it.
+  let round = 0, pairs = null; const ROUNDS = 72;
+  function neighbours() {
+    const C = K * 1.1, W = 64, cells = new Map(), out = [], id = (x, y, z) => ((x + 32) * W + y + 32) * W + z + 32;
+    for (let i = 0; i < N; i++) { const k = id(Math.floor(p[i * 3] / C), Math.floor(p[i * 3 + 1] / C), Math.floor(p[i * 3 + 2] / C)); const c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]); }
+    for (let i = 0; i < N; i++) {
+      const X = Math.floor(p[i * 3] / C), Y = Math.floor(p[i * 3 + 1] / C), Z = Math.floor(p[i * 3 + 2] / C);
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let d = -1; d < 2; d++) { const c = cells.get(id(X + a, Y + b, Z + d)); if (c) for (let q = 0; q < c.length; q++) { const j = c[q]; if (j <= i) continue; const x = p[i * 3] - p[j * 3], y = p[i * 3 + 1] - p[j * 3 + 1], z = p[i * 3 + 2] - p[j * 3 + 2], m = r[i] + r[j] + 5; if (x * x + y * y + z * z < m * m) out.push(i, j); } }
+    }
+    return Uint16Array.from(out);
+  }
+  function relax() {
+    if (round % 6 === 0) pairs = neighbours();
+    for (let q = 0; q < pairs.length; q += 2) {
+      const i = pairs[q] * 3, j = pairs[q + 1] * 3, ri = r[pairs[q]], rj = r[pairs[q + 1]], x = p[i] - p[j], y = p[i + 1] - p[j + 1], z = p[i + 2] - p[j + 2], d2 = x * x + y * y + z * z, m = ri + rj;
+      if (d2 >= m * m || !d2) continue; const d = Math.sqrt(d2), f = (m - d) / d * .55, a = rj / m, b = ri / m;
+      p[i] += x * f * a; p[i + 1] += y * f * a; p[i + 2] += z * f * a; p[j] -= x * f * b; p[j + 1] -= y * f * b; p[j + 2] -= z * f * b;
+    }
+    for (let i = 0; i < N; i++) {
+      const k = i * 3;
+      for (let j = 0; j < M; j++) { const o = big[j], x = p[k] - o.p[0], y = p[k + 1] - o.p[1], z = p[k + 2] - o.p[2], m = o.r + r[i] + .6, d2 = x * x + y * y + z * z; if (d2 < m * m) { const f = m / Math.sqrt(d2) - 1; p[k] += x * f; p[k + 1] += y * f; p[k + 2] += z * f; } }
+      const l = h[i] / Math.hypot(p[k], p[k + 1], p[k + 2]); p[k] *= l; p[k + 1] *= l; p[k + 2] *= l;
+    }
+    return ++round >= ROUNDS;
+  }
+
+  // The four things that were bought.
+  const four = [{ w: PILE.held[0][1], n: PILE.held[0][0], c: [-112, 70, 0] }, { w: PILE.held[1][1], n: PILE.held[1][0], c: [112, 104, -10] }, { w: PILE.held[2][1], n: PILE.held[2][0], c: [98, -84, 20] }, { w: PILE.held[3][1], n: PILE.held[3][0], c: [-46, -138, 30] }];
+  four.forEach((f) => { f.r = rad(f.w); });
+  const OPEN = 1.55, POUR = 1.75, TILT = .2; // when the ETFs start to open, for how long they pour, how far the planet leans
+  const left = (t) => Math.cbrt(1 - clamp((t - OPEN) / POUR)); // an ETF shrinks as companies leave it
+  const yawAt = (t) => -4.4 * Math.pow(1 - clamp(t / (END + .3)), 2.4);
+  const tl = new Float32Array(G), buf = new Float32Array(G * 12), order = new Float32Array(N);
+  const lin = (c) => [1, 3, 5].map((i) => Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 2.2));
+  const DARK = ['#2a1a13', '#3a251b', '#4a3024', '#5b3d2f', '#6f4c3c'].map(lin), PALE = ['#f3e7dd', '#ead3c5', '#dcb5a2', '#c98f76', '#f6efe6'].map(lin), ORANGE = lin('#d2603a'), CLAY = lin('#ad7059'), INK = lin('#2b1a12'), COLA = lin('#7a2817');
+  function plan() {
+    const ct = Math.cos(-TILT), st = Math.sin(-TILT);
+    for (let g = 0; g < G; g++) {
+      const k = g < N ? g : g - N, f = four[g < N ? 0 : 1], t0 = OPEN + POUR * Math.pow(rnd(), .85) * .985, d = 1.45 + rnd() * .75, y = 1 - 2 * rnd(), q = Math.sqrt(1 - y * y), a = rnd() * TAU, er = f.r * left(t0);
+      const X = f.c[0] + Math.cos(a) * q * er, Y0 = f.c[1] + y * er, Z0 = f.c[2] + Math.sin(a) * q * er, Y = Y0 * ct - Z0 * st, Z = Y0 * st + Z0 * ct; // seen from the leaning planet
+      const th = Math.atan2(X, Z), px = p[k * 3], py = p[k * 3 + 1], pz = p[k * 3 + 2]; tl[g] = t0 + d;
+      let turn = Math.atan2(px, pz) + yawAt(tl[g]) - th; turn = ((turn % TAU) + TAU) % TAU; if (turn < 2.2) turn += TAU;
+      const c = k < B ? PALE[Math.floor(rnd() * 5)] : DARK[Math.floor(rnd() * 5)];
+      buf.set([px, py, pz, g < N ? r[k] : -r[k] * .8, th, Math.hypot(X, Z), Y, turn - yawAt(tl[g]), t0, d, rnd(), c[0]], g * 12); cols.set(c, g * 3);
+      if (g < N) order[k] = tl[g];
+    }
+    order.sort();
+  }
+  const cols = new Float32Array(G * 3);
+  // Pieces of the big companies leave the ETFs as well, and join up where they land.
+  const bits = [];
+  big.forEach((b, i) => [1, 2].forEach((s) => { if (b.parts[s]) { const f = four[s - 1], a = i * GA + s, y = 1 - 2 * ((i * .37 + s * .2) % 1), q = Math.sqrt(1 - y * y); bits.push({ b, i, f, w: b.parts[s], r: rad(b.parts[s]), dir: [Math.cos(a) * q, y, Math.abs(Math.sin(a)) * q], t0: OPEN + .1 + i * .06 + s * .12, d: 1.75 }); } }));
+
+  // ---- drawing
+  const LIT = `
+  uniform vec3 uL; uniform float uR, uForm, uPx;
+  vec3 light(vec3 base, vec3 n, vec3 P, float px, float sh, float gloss) {
+    float len = length(P), near = uForm * (1. - smoothstep(10., 80., len - uR));
+    float self = mix(1., smoothstep(-.5, .8, dot(P / max(len, 1.), uL)), near), ao = mix(1., .12 + .88 * smoothstep(uR - 5., uR + 10., len), uForm);
+    float dif = max(0., (dot(n, uL) + .3) / 1.3) * self * sh, up = n.y * .5 + .5;
+    vec3 amb = mix(vec3(.66, .37, .26), mix(vec3(.68, .41, .31), vec3(1., .95, .9), sh * self), up) * (.5 + .22 * self) * ao * mix(1., sh, .6);
+    base *= mix(vec3(.8, .58, .47), vec3(1.), sh); vec3 col = base * (dif * dif * 1.1 + dif * .75) * vec3(1.12, 1.03, .94) * mix(1., ao, .6) + base * amb;
+    float fr = pow(1. - n.z, 3.5); col += fr * .2 * ao * mix(.45, 1., self) * vec3(1., .86, .77) * gloss;
+    vec3 H = normalize(uL + vec3(0., 0., 1.)); float soft = pow(max(0., dot(n, H)), 42.) * .5 * self * sh * ao;
+    float big = smoothstep(9., 20., px);
+    if (big > 0.) { // a window, reflected the way a real ball would bend it
+      vec3 Rf = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.), F = normalize(vec3(-.6, .92, -.02)), U = normalize(vec3(0., 1., 0.) - F * F.y), S = cross(U, F);
+      float f = dot(Rf, F); vec2 w = vec2(dot(Rf, S), dot(Rf, U)) / max(f, .05) / .95, e = min(vec2(fwidth(w.x), fwidth(w.y)) + .02, .3);
+      vec2 a = 1. - smoothstep(vec2(.5) - e, vec2(.5) + e, abs(w)), bar = smoothstep(vec2(.02), vec2(.02) + e, abs(w)); float win = f > .1 ? a.x * a.y * bar.x * bar.y : 0.;
+      float low = pow(max(0., dot(Rf, normalize(vec3(.7, -.35, .3)))), 9.);
+      soft = mix(soft, (win * (.5 + .3 * (w.y + .5)) + pow(max(0., dot(n, H)), 9.) * .1) * mix(.35, 1., sh), big); col += low * .10 * vec3(1., .62, .45) * ao * big * gloss;
+    }
+    return col + soft * vec3(1., .96, .9) * gloss;
+  }
+  vec4 finish(vec3 c, float a) { return vec4(pow(c / (1. + max(0., max(c.r, max(c.g, c.b)) - .85) * .6), vec3(1. / 2.2)), a); }`;
+  const VIEW = `
+  uniform vec2 uC; uniform float uS, uUp;
+  vec4 place(vec3 c, float r, vec2 q, out float s, out float px) { s = ${CAM}. / (${CAM}. - c.z); px = r * s * uS; float g = 1. + 1.5 / max(px, .5); return vec4((c.xy * s + q * g * r * s + vec2(0., uUp)) / ${FULL / 2}., 0., 1.); }`;
+  const HEAD = '#version 300 es\nprecision highp float; precision highp int;\n';
+  const LIFT = `
+  uniform vec4 uM; uniform vec4 uW; // pointer on the surface and how strongly; a wave and its age
+  vec3 lift(vec3 P, float r) {
+    if (uM.w > .001) { vec3 d = P - uM.xyz; float g = exp(-dot(d, d) / 3600.) * uM.w; vec3 o = normalize(P); P += o * g * 30. + (d - o * dot(d, o)) * g * .42; }
+    if (uW.w > 0.) { float a = acos(clamp(dot(normalize(P), uW.xyz), -1., 1.)) - uW.w * 2.3; P += normalize(P) * 17. * exp(-a * a * 26.) * exp(-uW.w * 1.5); }
+    return P;
+  }`;
+  const beadV = HEAD + `
+  layout(location=0) in vec2 q; layout(location=1) in vec4 aT; layout(location=2) in vec4 aS; layout(location=3) in vec4 aK; layout(location=4) in vec3 aCol;
+  uniform float uT, uYaw, uTilt, uForm; uniform vec4 uBig[${M}]; uniform vec3 uL;` + VIEW + LIFT + `
+  out vec2 v; flat out vec3 fc; flat out vec4 fk; flat out vec3 col;
+  void main() {
+    float t0 = aK.x, d = aK.y, sd = aK.z, r = abs(aT.w), u = clamp((uT - t0) / d, 0., 1.), e = u * u * (3. - 2. * u); e = mix(e, 1. - pow(1. - u, 2.6), .35 * u);
+    float hump = sin(3.14159 * pow(u, .8)), rho = mix(aS.y, length(aT.xz), e) + hump * (62. + 86. * sd), th = aS.x + e * (aS.w + uYaw), y = mix(aS.z, aT.y, e * e) * (1. - .72 * hump) + hump * (sd - .5) * 44.;
+    float grow = clamp((uT - t0 + .3) / .34, 0., 1.); grow = 1. + 2.2 * pow(grow - 1., 3.) + 1.2 * pow(grow - 1., 2.);
+    if (aT.w < 0. && u >= 1.) grow = 0.;
+    float x = uT - t0 - d; if (x > 0.) { float k = 1. + (7. * exp(-6. * x) * sin(15. * x) * -1.) / length(aT.xyz); rho *= k; y *= k; }
+    vec3 P = vec3(sin(th) * rho, y, cos(th) * rho); float ct = cos(uTilt), st = sin(uTilt); P = vec3(P.x, P.y * ct - P.z * st, P.y * st + P.z * ct); float ro = .42 * hump; P.xy = vec2(P.x * cos(ro) - P.y * sin(ro), P.x * sin(ro) + P.y * cos(ro));
+    if (u >= 1.) P = lift(P, r);
+    float sh = mix(1., smoothstep(-150., 40., P.z), uForm * step(1., u));
+    for (int i = 0; i < ${M}; i++) { vec4 b = uBig[i]; if (b.w < 1.) continue; vec3 c = b.xyz - P; float a = dot(c, uL), l2 = dot(c, c); if (a > 0.) sh *= 1. - .8 * (1. - smoothstep(b.w * .72, b.w * 1.18, sqrt(max(0., l2 - a * a)))) * (1. - smoothstep(b.w * 1.5, b.w * 7., a)); sh *= 1. - .55 * clamp(b.w * b.w / l2, 0., 1.) * clamp(b.w * b.w / l2, 0., 1.); }
+    float s, px; r *= max(grow, 0.); gl_Position = place(P, r, q, s, px); if (r <= .01) gl_Position = vec4(9., 9., 0., 1.);
+    v = q * (1. + 1.5 / max(px, .5)); fc = P; fk = vec4(r, px, sh, 0.); col = aCol;
+  }`;
+  const SHAPE = `
+    float d = length(v), a = clamp((1. - d) * fk.y + .5, 0., 1.); if (a < .02) discard; float z = sqrt(max(0., 1. - min(d, 1.) * min(d, 1.))); vec3 n = vec3(v / max(d, 1.) , z), P = fc + n * fk.x; gl_FragDepth = .5 - P.z / 2400.;`;
+  const beadF = HEAD + LIT + `
+  in vec2 v; flat in vec3 fc; flat in vec4 fk; flat in vec3 col; out vec4 o;
+  void main() {` + SHAPE + `o = finish(light(col, n, P, fk.y, fk.z, 1.), a); }`;
+  const ballV = HEAD + `
+  layout(location=0) in vec2 q; layout(location=1) in vec4 aP; layout(location=2) in vec4 aCol; layout(location=3) in vec2 aL;` + VIEW + `
+  out vec2 v; flat out vec3 fc; flat out vec4 fk; flat out vec4 col; flat out vec2 lab;
+  void main() { float s, px; gl_Position = place(aP.xyz, max(aP.w, .001), q, s, px); if (aP.w <= .01) gl_Position = vec4(9., 9., 0., 1.); v = q * (1. + 1.5 / max(px, .5)); fc = aP.xyz; fk = vec4(aP.w, px, 1., 0.); col = aCol; lab = aL; }`;
+  const ballF = HEAD + LIT + `
+  in vec2 v; flat in vec3 fc; flat in vec4 fk; flat in vec4 col; flat in vec2 lab; uniform sampler2D uTex; uniform vec4 uBig[${M}]; out vec4 o;
+  void main() {` + SHAPE + `
+    float sh = 1.; if (col.a > .5) for (int i = 0; i < ${M}; i++) { vec4 b = uBig[i]; vec3 c = b.xyz - P; if (b.w < 1. || dot(b.xyz - fc, b.xyz - fc) < 1.) continue; float t = dot(c, uL); if (t > 0.) sh *= 1. - .75 * (1. - smoothstep(b.w * .75, b.w * 1.15, sqrt(max(0., dot(c, c) - t * t)))) * (1. - smoothstep(b.w, b.w * 6., t)); }
+    vec3 c = light(col.rgb, n, P, fk.y, sh, col.a > .5 ? 1. : .0);
+    if (lab.y > 0.) { vec2 w = vec2(atan(n.x, n.z), asin(clamp(n.y, -1., 1.))) / 1.15; if (max(abs(w.x), abs(w.y)) < 1.) { vec2 cell = vec2(mod(lab.x, 6.), floor(lab.x / 6.)); float m = texture(uTex, (cell + vec2(w.x, -w.y) * .5 + .5) / vec2(6., 4.)).r; c = mix(c, vec3(.93, .87, .82), m * lab.y); } }
+    o = finish(c, col.a < .5 ? a * min(1., col.a * 2.05) : a); }`;
+  const backV = HEAD + 'layout(location=0) in vec2 q; out vec2 v; void main() { v = q; gl_Position = vec4(q, 0., 1.); }';
+  const backF = HEAD + `in vec2 v; uniform vec4 uF[5]; uniform float uUp; out vec4 o; // the page, with soft shadows on it
+  void main() { vec2 p = v * ${FULL / 2}. - vec2(0., uUp); float s = 0.; for (int i = 0; i < 5; i++) { vec4 f = uF[i]; if (f.w <= 0.) continue; vec2 d = (p - f.xy) / vec2(f.z, f.z * .2); float q = dot(d, d); s += f.w * (exp(-q * 1.3) * .75 + exp(-q * 5.) * .35); }
+    float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5; o = vec4(mix(vec3(237., 227., 222.), vec3(112., 74., 56.), min(s, 1.) * .62) / 255. + (s > .002 ? g / 255. : 0.), 1.); }`;
+  function program(vs, fs) {
+    const g = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(g, s); });
+    gl.linkProgram(g); if (!gl.getProgramParameter(g, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(g) || 'shader'); const at = {}; return { g, u: (n) => n in at ? at[n] : (at[n] = gl.getUniformLocation(g, n)) };
+  }
+  let bead, ball, back;
+  try { bead = program(beadV, beadF); ball = program(ballV, ballF); back = program(backV, backF); } catch (e) { if (window.console) console.warn('pile:', e.message); cv.remove(); return null; }
+  const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const corner = () => { gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); };
+  const inst = (loc, n, stride, off) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(loc, 1); };
+  const vBack = gl.createVertexArray(); gl.bindVertexArray(vBack); corner();
+  const vBead = gl.createVertexArray(), bBead = gl.createBuffer(), bCol = gl.createBuffer(); gl.bindVertexArray(vBead); corner(); gl.bindBuffer(gl.ARRAY_BUFFER, bBead); inst(1, 4, 48, 0); inst(2, 4, 48, 16); inst(3, 4, 48, 32); gl.bindBuffer(gl.ARRAY_BUFFER, bCol); inst(4, 3, 12, 0);
+  const MAX = 64, balls = new Float32Array(MAX * 10), vBall = gl.createVertexArray(), bBall = gl.createBuffer(); gl.bindVertexArray(vBall); corner(); gl.bindBuffer(gl.ARRAY_BUFFER, bBall); gl.bufferData(gl.ARRAY_BUFFER, balls.byteLength, gl.DYNAMIC_DRAW); inst(1, 4, 40, 0); inst(2, 4, 40, 16); inst(3, 2, 40, 32);
+  const tex = gl.createTexture();
+  function names() { // the words on the balls: one cell each
+    const c = document.createElement('canvas'), Q = 256; c.width = Q * 6; c.height = Q * 4; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const put = (i, one, two) => { const x = (i % 6 + .5) * Q, y = (Math.floor(i / 6) + .5) * Q; let s = 55; g.font = '600 ' + s + "px 'Instrument Sans', system-ui, sans-serif"; const w = g.measureText(one).width; if (w > Q * .74) { s *= Q * .74 / w; g.font = '600 ' + s + "px 'Instrument Sans', system-ui, sans-serif"; } g.fillText(one, x, y - 8); g.font = "500 38px 'IBM Plex Mono', monospace"; g.fillText(two, x, y + 42); return s / 55; };
+    big.forEach((b, i) => { b.fit = put(i, b.n, b.w.toFixed(2) + '%'); }); four.forEach((f, i) => put(M + i, f.n, f.w.toFixed(2) + '%'));
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  }
+  let S = 1, D = 1, cap = 2, ready = false, T = still ? END + 9 : 0, said = '', idle = 0;
+  function size() { const w = stage.clientWidth; if (!w) return false; S = w / SIZE; D = Math.min(cap, window.devicePixelRatio || 1); cv.width = cv.height = Math.round(FULL * S * D); cv.style.width = cv.style.height = FULL * S + 'px'; cv.style.left = cv.style.top = -PAD * S + 'px'; return true; }
+
+  // ---- the moment T, in full
+  let yaw = 0, pitch = 0, vy = 0, vp = 0, drag = null, hot = null, wave = null, waveAt = -9; const mouse = { x: 0, y: 0, on: 0, k: 0, p: [0, 0, R] };
+  const L = (() => { const v = [-.5, .68, .56], l = Math.hypot(...v); return v.map((x) => x / l); })();
+  const bigs = new Float32Array(M * 4);
+  const turnPoint = (q, a, b) => { const x = q[0] * Math.cos(a) + q[2] * Math.sin(a), z = -q[0] * Math.sin(a) + q[2] * Math.cos(a); return [x, q[1] * Math.cos(b) - z * Math.sin(b), q[1] * Math.sin(b) + z * Math.cos(b)]; };
+  const back0 = (u) => { u = clamp(u); return 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); }, inout = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+  function lifted(P) {
+    let [x, y, z] = P; const l = Math.hypot(x, y, z);
+    if (mouse.k > .001 && !hot) { const dx = x - mouse.p[0], dy = y - mouse.p[1], dz = z - mouse.p[2], g = Math.exp(-(dx * dx + dy * dy + dz * dz) / 3600) * mouse.k * 14 / l; x += x * g; y += y * g; z += z * g; }
+    if (wave) { const a = Math.acos(Math.max(-1, Math.min(1, (P[0] * wave[0] + P[1] * wave[1] + P[2] * wave[2]) / l))) - waveAt * 2.3, g = 17 * Math.exp(-a * a * 26) * Math.exp(-waveAt * 1.5) / l; x += x * g; y += y * g; z += z * g; }
+    return [x, y, z];
+  }
+  function draw() {
+    if (!ready) return; const t = T, a = yawAt(t) + yaw + Math.sin(idle * .42) * .2, b = TILT + pitch + Math.sin(idle * .31) * .05, bob = Math.sin(idle * 1.05) * 5, form = smooth(2.5, 4.1, t); let n = 0;
+    const put = (P, rr, c, body, lab, la) => { balls.set([P[0], P[1], P[2], rr, c[0], c[1], c[2], body, lab, la], n++ * 10); };
+    const floor = []; const FL = -R - 40;
+    four.forEach((f, i) => {
+      const u = back0((t - .1 - i * .13) / .7), y = f.c[1] - 60 * (1 - clamp((t - .1 - i * .13) / .5)) + Math.sin(t * 2 + i * 1.7) * 3 * (1 - smooth(OPEN - .4, OPEN + .3, t)); f.at = [f.c[0], y, f.c[2]];
+      if (i < 2) { const rr = f.r * u * (t < OPEN ? 1 + .035 * Math.sin((t - OPEN + .32) * 20) * smooth(OPEN - .4, OPEN - .05, t) : left(t)); if (rr > 1) put(f.at, rr, i ? CLAY : DARK[1], 1, M + i, (1 - smooth(OPEN - .1, OPEN + .35, t)) * smooth(.3, .7, t)); floor.push([f.c[0], FL, rr * 1.25, clamp(u) * .5 * clamp(rr / f.r)]); }
+    });
+    const core = smooth(4.2, 5.1, t); if (core > 0) put([0, 0, 0], R - 2.5, [.02, .01, .007], core * .49, 0, 0);
+    big.forEach((o, i) => {
+      let w = o.parts[0], P = lifted(turnPoint(o.p, a, b)); bits.forEach((q) => { if (q.b === o) w += q.w * smooth(q.t0 + q.d - .12, q.t0 + q.d + .25, t); });
+      const f = o.parts[0] ? four[i ? 2 : 3] : null; let u = 1;
+      if (f) { u = inout((t - OPEN - .1) / 2.2); const pop = back0((t - .1 - (i ? 2 : 3) * .13) / .7), k = Math.sin(Math.PI * u) * 46; P = f.at.map((v, j) => v + (P[j] - v) * u + (j === 2 ? k * 1.6 : 0)); w *= Math.pow(Math.max(0, pop), 3); if (u < 1) floor.push([f.c[0] * (1 - u), FL, f.r * 1.25, .5 * clamp(pop) * (1 - u)]); }
+      const land = f ? 0 : t - bits.find((q) => q.b === o).t0 - 1.75, boing = land > 0 && land < 1.2 ? 1 + .22 * Math.exp(-5 * land) * Math.sin(17 * land) : 1;
+      o.at = P; o.now = rad(w) * boing * (hot === o ? 1.07 : 1); bigs.set([P[0], P[1], P[2], o.now], i * 4);
+      const fits = (o.r * S * .39 * o.fit > 7.4 ? 1 : 0), c = i ? i === 1 ? COLA : INK : ORANGE;
+      if (f) { const x = smooth(.42, .58, u); put(P, o.now, c, 1, x < .5 ? M + (i ? 2 : 3) : i, Math.abs(x - .5) * 2 * smooth(.35, .75, t) * (x < .5 ? 1 : fits)); } else put(P, o.now, c, 1, i, fits * smooth(3.7, 4.3, t));
+    });
+    bits.forEach((q) => { // same galaxy as the small ones
+      const u = clamp((t - q.t0) / q.d); if (t < q.t0 - .25 || u >= 1) return; const s = q.f.r * left(q.t0), A = q.f.c.map((v, j) => v + q.dir[j] * s), Z = turnPoint(q.b.p, a, b), e = u * u * (3 - 2 * u), hump = Math.sin(Math.PI * u);
+      const x0 = Math.atan2(A[0], A[2]), x1 = Math.atan2(q.b.p[0], q.b.p[2]) + yawAt(q.t0 + q.d); let turn = (((x1 - x0) % TAU) + TAU) % TAU; if (turn < 1.5) turn += TAU; const th = x0 + e * (turn + a - yawAt(q.t0 + q.d)) , rho = Math.hypot(A[0], A[2]) * (1 - e) + Math.hypot(q.b.p[0], q.b.p[2]) * e + hump * 80, y = (A[1] * (1 - e) + q.b.p[1] * e) * (1 - .7 * hump);
+      let P = turnPoint([Math.sin(th) * rho, y, Math.cos(th) * rho], 0, b * e); { const c = Math.cos(.42 * hump), s = Math.sin(.42 * hump); P = [P[0] * c - P[1] * s, P[0] * s + P[1] * c, P[2]]; } if (e > .9) P = P.map((v, j) => v + (Z[j] - v) * (e - .9) * 10); put(P, q.r * back0((t - q.t0 + .25) / .3), q.i ? q.i === 1 ? COLA : INK : ORANGE, 1, 0, 0);
+    });
+    if (form > 0) floor.push([0, FL, R * .92, form * (.72 - bob * .012)]);
+    const up = UP + bob * form, F = new Float32Array(20); floor.slice(0, 5).forEach((f, i) => { f[1] -= bob * form; F.set(f, i * 4); });
+    gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.useProgram(back.g); gl.uniform4fv(back.u('uF'), F); gl.uniform1f(back.u('uUp'), up); gl.bindVertexArray(vBack); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    [ball, bead].forEach((g) => { gl.useProgram(g.g); gl.uniform1f(g.u('uS'), S * D); gl.uniform1f(g.u('uUp'), up); gl.uniform3fv(g.u('uL'), L); gl.uniform1f(g.u('uR'), R); gl.uniform1f(g.u('uForm'), form); gl.uniform4fv(g.u('uBig'), bigs); });
+    gl.uniform1f(bead.u('uT'), t); gl.uniform1f(bead.u('uYaw'), a); gl.uniform1f(bead.u('uTilt'), b); gl.uniform4f(bead.u('uM'), mouse.p[0], mouse.p[1], mouse.p[2], mouse.k); gl.uniform4f(bead.u('uW'), wave ? wave[0] : 0, wave ? wave[1] : 0, wave ? wave[2] : 1, wave ? waveAt : 0);
+    gl.useProgram(ball.g); gl.bindVertexArray(vBall); gl.bindBuffer(gl.ARRAY_BUFFER, bBall); gl.bufferSubData(gl.ARRAY_BUFFER, 0, balls.subarray(0, n * 10)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    if (t > OPEN - .4) { gl.useProgram(bead.g); gl.bindVertexArray(vBead); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, G); }
+  }
+
+  // ---- the count, the pointer, the clock
+  function say(t) {
+    let n = 4; if (t >= END - .3) n = PILE.total; else if (t < OPEN) n = 4; else { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (order[m] <= t) lo = m + 1; else hi = m; } n = lo; big.forEach((o) => { if (o.parts[0] || bits.some((q) => q.b === o && t >= q.t0 + q.d)) n++; }); n = Math.max(4, n); }
+    if (still && T >= END) n = PILE.total; const v = n.toLocaleString('en-US'); const el = count(); if (v !== said && el) { said = v; el.textContent = v; }
+  }
+  let raf = 0, last = 0, seen = true, slow = 0, frames = 0, dead = false;
+  const busy = () => T < END + 1 || !still || drag || Math.abs(vy) + Math.abs(vp) > .002 || mouse.on || mouse.k > .002 || wave;
+  function frame(ts) {
+    raf = 0; if (dead) return; const raw = (ts - (last || ts)) / 1000, dt = Math.min(.1, raw); last = ts;
+    if (raw > 0 && raw < .25) { slow += raw; if (++frames === 24) { if (slow / 24 > .042 && cap > 1) { cap = Math.max(1, Math.min(D, cap) - .5); size(); } slow = frames = 0; } } // a weak graphics chip gets fewer pixels, not fewer frames
+    if (T < END) { T += dt; if (T >= END && !still) { wave = big[0].at.map((x) => x / Math.hypot(...big[0].at)); waveAt = 0; } say(T); }
+    else { T += dt; if (!still) idle += dt; }
+    if (!drag) { yaw += vy * dt; pitch += vp * dt; const q = Math.exp(-2.6 * dt); vy *= q; vp *= q; if (!mouse.on) { const s = 1 - Math.exp(-.55 * dt); yaw -= Math.atan2(Math.sin(yaw), Math.cos(yaw)) * s; pitch -= pitch * s; if (Math.abs(yaw) > Math.PI) yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); } }
+    pitch = Math.max(-.9, Math.min(.9, pitch));
+    mouse.k += ((mouse.on && !drag ? 1 : 0) - mouse.k) * (1 - Math.exp(-8 * dt)); if (wave) { waveAt += dt; if (waveAt > 2.2) wave = null; }
+    if (mouse.on) aim(1 - Math.exp(-14 * dt));
+    draw(); if (hot) label(); if (busy() && seen) go(); else last = 0;
+  }
+  function go() { if (!raf && !dead) raf = requestAnimationFrame(frame); }
+  const at = (e) => { const q = stage.getBoundingClientRect(); return [(e.clientX - q.left) / S - SIZE / 2, SIZE / 2 - (e.clientY - q.top) / S - UP]; };
+  const onto = (x, y) => { const l = Math.hypot(x, y), m = R * .995; if (l > m) { x *= m / l; y *= m / l; } return [x, y, Math.sqrt(Math.max(0, R * R - x * x - y * y))]; };
+  function aim(k) { const q = onto(mouse.x, mouse.y); if (mouse.k < .02) k = 1; mouse.p = mouse.p.map((v, i) => v + (q[i] - v) * k); }
+  const under = (x, y) => { let best = null; big.forEach((o) => { if (!o.at || o.at[2] < 0) return; const s = CAM / (CAM - o.at[2]); if (Math.hypot(o.at[0] * s - x, o.at[1] * s - y) < o.now * s + 2 && (!best || o.at[2] > best.at[2])) best = o; }); return best; };
+  const pct = (w) => w.toFixed(2) + '%';
+  function label() {
+    if (hot.at[2] < -20) { hot = null; tip.style.opacity = 0; return; }
+    const s = CAM / (CAM - hot.at[2]), half = tip.offsetWidth / 2, x = (hot.at[0] * s + SIZE / 2) * S, y = (SIZE / 2 - UP - hot.at[1] * s - hot.now * s) * S - 8;
+    tip.style.left = Math.max(half + 2, Math.min(stage.clientWidth - half - 2, x)) + 'px'; tip.style.top = Math.max(tip.offsetHeight - 30, y) + 'px';
+  }
+  function pick(o) {
+    if (o === hot) return; hot = o; stage.style.cursor = o ? 'pointer' : 'grab'; if (!o) { tip.style.opacity = 0; return; }
+    const p = o.parts, w = []; if (p[0]) w.push(pct(p[0]) + ' bought directly'); if (p[1]) w.push(pct(p[1]) + ' inside SPYI'); if (p[2]) w.push(pct(p[2]) + ' inside SPY5');
+    tip.innerHTML = '<b>' + o.n + ' ' + pct(o.w) + '</b><br>' + w.join('<br>'); tip.style.opacity = 1; label();
+  }
+  function move(e) {
+    if (T < END || dead) return; const [x, y] = at(e);
+    if (drag) { const dx = x - drag.x, dy = y - drag.y, now = performance.now(), dt = Math.max(8, now - drag.t) / 1000; yaw += dx / R; vy = vy * .6 + dx / R / dt * .4; if (e.pointerType === 'mouse') { pitch += -dy / R; vp = vp * .6 - dy / R / dt * .4; } drag.far += Math.hypot(dx, dy); drag.x = x; drag.y = y; drag.t = now; if (drag.far > 6) pick(null); go(); return; }
+    if (e.pointerType !== 'mouse') return; mouse.x = x; mouse.y = y; mouse.on = Math.hypot(x, y) < R + 26 ? 1 : 0; pick(under(x, y)); if (!hot) stage.style.cursor = mouse.on ? 'grab' : ''; go();
+  }
+  function press(e) { if (T < END || dead || e.button) return; const [x, y] = at(e); if (Math.hypot(x, y) > R + 40) return pick(null); drag = { x, y, t: performance.now(), far: 0 }; vy = vp = 0; try { stage.setPointerCapture(e.pointerId); } catch (x) {} stage.style.cursor = 'grabbing'; }
+  function release(e) {
+    if (!drag) return; const tap = drag.far < 6, [x, y] = at(e); if (performance.now() - drag.t > 90) vy = vp = 0; drag = null; stage.style.cursor = 'grab'; vy = Math.max(-7, Math.min(7, vy)); vp = Math.max(-4, Math.min(4, vp));
+    if (tap && e.type === 'pointerup') { const q = onto(x, y); pick(under(x, y)); if (!still) { wave = q.map((v) => v / R); waveAt = 0; } } go();
+  }
+  function leave(e) { if (e.pointerType !== 'mouse') return; mouse.on = 0; if (!drag) pick(null); go(); }
+  const outside = (e) => { if (hot && !stage.contains(e.target)) pick(null); }; // a tap anywhere else closes it
+  stage.addEventListener('pointermove', move); stage.addEventListener('pointerdown', press); stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release); stage.addEventListener('pointerleave', leave); document.addEventListener('pointerdown', outside);
+  cv.addEventListener('webglcontextlost', () => { dead = true; pick(null); if (api.lost) api.lost(); });
+
+  // Start once: when it is on screen, packed, and the page's own opening has played.
+  let started = still, near = false, wait = 0;
+  const opening = () => { const o = document.querySelector('.in-ov'); return !!o && !(o.getAnimations && o.getAnimations().some((a) => a.currentTime > 2000)); };
+  const begin = () => { clearTimeout(wait); if (started || !near) return; if (!ready || opening()) { wait = setTimeout(begin, 60); return; } started = true; T = 0; last = 0; say(0); go(); };
+  const pack = (all) => { const t = performance.now(); let done = false; do done = relax(); while (!done && (all || performance.now() - t < 7)); if (!done) { setTimeout(pack, 0); return; } plan(); [[bBead, buf], [bCol, cols]].forEach(([b, d]) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); }); ready = true; draw(); if (busy() && started) go(); };
+  size(); names(); if (!still) say(0); if (document.fonts && document.fonts.load) Promise.all(["600 55px 'Instrument Sans'", "500 38px 'IBM Plex Mono'"].map((f) => document.fonts.load(f))).catch(() => {}).then(() => { if (!dead) { names(); draw(); } });
+  gl.clearColor(237 / 255, 227 / 255, 222 / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(); }) : null; if (ro) ro.observe(stage);
+  const io = new IntersectionObserver((es) => { const e = es[es.length - 1]; seen = e.isIntersecting; near = e.intersectionRatio >= .5 || (!!e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * .6); if (seen && started) go(); begin(); }, { threshold: [0, .1, .2, .3, .4, .5] }); io.observe(stage);
+  setTimeout(pack, 0);
+  const api = { replay() { pick(null); mouse.on = 0; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); vy = vp = 0; wave = null; T = 0; last = 0; idle = 0; started = true; say(0); go(); }, stop() { dead = true; cancelAnimationFrame(raf); clearTimeout(wait); document.removeEventListener('pointerdown', outside); io.disconnect(); if (ro) ro.disconnect(); },
+    seek(t, i) { if (!ready) { while (!relax()); } if (!ready) pack(true); started = true; seen = false; cancelAnimationFrame(raf); raf = 0; T = t; idle = i || 0; say(t); draw(); } };
+  return api;
+}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -337,6 +605,17 @@ class Component extends DCLogic {
       let tx = 0; if (mid - w / 2 < c.left + 8) tx = c.left + 8 - (mid - w / 2); else if (mid + w / 2 > c.right - 8) tx = c.right - 8 - (mid + w / 2);
       b.style.setProperty('--tx', Math.round(tx) + 'px');
     };
+    this.pileCount = (el) => { if (el) this._pileN = el; };
+    this.pileRef = (el) => {
+      if (!el || this._pile) return;
+      const picture = '<img src="' + POSTER + '" alt="" style="position:absolute;inset:0;width:100%;height:100%">';
+      if (window.__prerender) { el.insertAdjacentHTML('beforeend', '<noscript>' + picture + '</noscript>'); return; }
+      this._pile = typeof IntersectionObserver === 'undefined' ? null : makePile(el, () => this._pileN, el.querySelector('.hn-ptip'), this._reduce);
+      const instead = () => { el.insertAdjacentHTML('beforeend', picture); if (this._pileN) this._pileN.textContent = PILE.total.toLocaleString('en-US'); const b = el.parentElement.querySelector('.hn-again'); if (b) b.style.display = 'none'; };
+      if (this._pile) this._pile.lost = instead; else instead();
+    };
+    // Reduced motion: nothing moves by itself, but pressing Play is asking for it.
+    this.pileAgain = () => { if (this._pile) this._pile.replay(); };
     this._stuck = true;
     this.chatRef = (el) => {
       if (!el || el === this._chat) return;
@@ -351,14 +630,6 @@ class Component extends DCLogic {
     };
     this.chapsRef = (el) => { if (el) this._chaps = el; };
     this.toBottom = () => { this._stuck = true; this.setState({ away: false }); this.pin(); };
-    this.tilt = (e) => {
-      if (this._reduce) return;
-      const el = e.currentTarget; const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty('--ry', (x * 12).toFixed(2) + 'deg');
-      el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg');
-    };
-    this.untilt = (e) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); };
     this.videoRef = (el) => {
       if (!el || this._vEl === el) return;
       this._vEl = el;
@@ -405,8 +676,6 @@ class Component extends DCLogic {
       const v = parseFloat(e.target.value);
       if (!isNaN(v)) { this._autoStarted = true; this._stuck = true; this.setState({ t: Math.max(0, Math.min(this.total, v)), away: false }); this.pin(); }
     };
-    // A finger scrolling past isn't asking for a check; a tap or a mouse is.
-    this.recheck = (e) => { if (e.type === 'click' || e.pointerType !== 'touch') this.runCheck(); };
     this.copyDemo = () => {
       try { if (navigator.clipboard) navigator.clipboard.writeText('Holdnote demo'); } catch (e) {}
       this.setState({ copied: true });
@@ -592,33 +861,15 @@ class Component extends DCLogic {
     this._print = () => document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
     window.addEventListener('beforeprint', this._print);
   }
-  // The card checks itself again, which is what Holdnote does: twice on its own, then on hover.
-  runCheck(auto) {
-    const rows = document.querySelector('.hn-rows');
-    if (this._reduce || !rows || !rows.animate || (this._busy || 0) > Date.now()) return;
-    if (auto && (document.hidden || rows.getBoundingClientRect().bottom < 0)) return;
-    if (document.querySelector('.in-ov')) return;
-    this._busy = Date.now() + 2600;
-    const h = rows.offsetHeight, ms = 1000;
-    rows.querySelector('.hn-scan').animate([{ opacity: 0, transform: 'translateY(0)' }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0, transform: 'translateY(' + h + 'px)' }], { duration: ms, easing: 'linear' });
-    rows.querySelectorAll('.hn-tick').forEach((t, i) => {
-      const delay = ms * (i + 0.6) / 3;
-      t.animate([{ transform: 'scale(1)' }, { transform: 'scale(.78)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 380, delay, easing: 'cubic-bezier(.23,1,.32,1)' });
-      t.querySelector('path').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 300, delay: delay + 60, easing: 'cubic-bezier(.6,0,.25,1)' });
-    });
-    const doc = rows.closest('.hn-doc');
-    doc.querySelector('.hn-stamp').animate([{ transform: 'rotate(-8deg) scale(1)', opacity: 1 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.45 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.62 }, { transform: 'rotate(-8deg) scale(.95)', opacity: 1, offset: 0.88 }, { transform: 'rotate(-8deg) scale(1)', opacity: 1 }], { duration: 850, delay: ms - 250, easing: 'ease-out' });
-    doc.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 4px', rotate: '-.5deg', offset: 0.35 }, { translate: '0 -1px', rotate: '.15deg', offset: 0.7 }, { translate: '0 0', rotate: '0deg' }], { duration: 360, delay: ms + 470, easing: 'ease-out' });
-  }
   componentDidMount() {
     this.motion();
-    this._checks = [9000, 18000].map((ms) => setTimeout(() => this.runCheck(true), ms));
   }
   componentWillUnmount() {
-    (this._checks || []).forEach(clearTimeout); clearTimeout(this._entT); if (this._mio) this._mio.disconnect();
+    clearTimeout(this._entT); if (this._mio) this._mio.disconnect();
     if (this._print) window.removeEventListener('beforeprint', this._print);
     clearTimeout(this._t); clearInterval(this._iv);
     if (this._vio) this._vio.disconnect();
+    if (this._pile) this._pile.stop();
     if (this._touch) ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.removeEventListener(n, this._touch, true));
   }
   renderVals() {
@@ -709,8 +960,8 @@ class Component extends DCLogic {
       tval: String(Math.round(t * 10) / 10), tmax: String(Math.round(this.total * 10) / 10),
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
-      tilt: this.tilt, untilt: this.untilt,
-      recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
+      pileRef: this.pileRef, pileCount: this.pileCount, pileAgain: this.pileAgain, pileLabel: this._reduce ? 'Play' : 'Play again',
+      copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
     };
   }
 }

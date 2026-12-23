@@ -2201,3 +2201,43 @@ Cloudflare's own Web Analytics setting for holdnote.app.
 
 The homepage card said "Next check: tomorrow, 08:00". The Watchdog runs
 weekly, so it now says "in a week".
+
+## A one-source warning no longer ends inside its brackets, 2026-12-23
+
+With Nasdaq silent too, the demo's Confirmation line gives two reasons in one
+bracket, separated by a semicolon. The story split the line at every
+semicolon, so it printed "(the London Stock Exchange did not answer the
+snapshot job." and stopped there. It now splits only outside brackets, so the
+sentence reads "the SPYI, SPY5, KO and AMZN closes, from Yahoo Finance." The
+reasons stay in the tables and the proof, as decided on 2026-12-03.
+
+## What four holdings contain, on the homepage, 2026-12-23
+
+The v3.3 film was made for X and TikTok: big headlines, a logo at the end and
+a line sending people to the site they are already on. The first draft put it
+on the homepage as a video. **DECIDED 2026-12-23:** no video there. The one
+moment that explains something, four holdings coming apart into 5,007
+companies, is drawn live on the page instead, with the words as page text.
+
+**Later the same evening:** the first version was a flat disc of dots under the
+hero, with the thesis folder above it. It read as a chart. It is now the hero:
+a 3D planet drawn with WebGL (no library, no download, CSP unchanged). The
+folder is gone from the homepage: the chat demo right below shows the same VOO
+card being checked, so it said the same thing twice.
+
+A ball's volume is its share of the money. Amazon's parts leave both ETFs and
+join the Amazon ball, which is the point: bought at 7.93%, really 10.38%. The
+17 largest companies come from `demo/data/fund_report.txt`; the repo keeps no
+full holdings list, so the other 4,990 are not to scale and the page says so.
+The pale ones stand for the companies both ETFs hold. The figures are frozen at
+17 December 2026 and dated under the picture.
+
+It starts after the page's own opening, once, and has a "Play again". Dragging
+spins it, and a slow graphics chip gets fewer pixels. With reduced motion
+(Windows "Animation effects" off, which plenty of people have) it starts
+finished and nothing moves by itself, but Play still plays it: that is the
+visitor asking. Without WebGL or JavaScript, `planet.webp` shows the finished
+planet; when the drawing changes, that picture has to be made again.
+
+The README's top image was drawn from an older snapshot (5,011 companies,
+Amazon 10.13%). It is rebuilt from the current one.
