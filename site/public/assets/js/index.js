@@ -98,7 +98,8 @@ function makePile(stage, count, tip, still) {
   const solid = PILE.held.slice(2).map((h, i) => ({ h, b: big[i ? 0 : 1] }));
 
   const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, clamp = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
-  let S = 1, D = 1, grain = null, skins = {}, shade = null;
+  let S = 1, D = 1, grain = null, skins = {}, shade = null, laid = null, rc = null, was = 0, moved = false;
+  const down = new Uint8Array(N); // grains that have landed are painted once, on their own layer
   const make = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
   function skin(warm, r) { // a polished ball, lit by the window in the film
     const key = (warm ? 'o' : 'k') + Math.round(r); if (skins[key]) return skins[key];
@@ -113,7 +114,7 @@ function makePile(stage, count, tip, still) {
   function size() {
     const w = stage.clientWidth; if (!w) return false;
     S = w / SIZE; D = Math.min(2, window.devicePixelRatio || 1); const full = (SIZE + PAD * 2) * S;
-    ctx2.width = Math.round(full * D); ctx2.height = Math.round(full * D); ctx2.style.width = ctx2.style.height = full + 'px'; ctx2.style.left = ctx2.style.top = -PAD * S + 'px';
+    ctx2.width = Math.round(full * D); ctx2.height = Math.round(full * D); ctx2.style.width = ctx2.style.height = full + 'px'; ctx2.style.left = ctx2.style.top = -PAD * S + 'px'; laid = make(ctx2.width, ctx2.height); rc = laid.getContext('2d'); down.fill(0);
     skins = {}; const q = r0 * S * D; grain = make(q * 3.4, q * 3.4); const g = grain.getContext('2d'), m = q * 1.3;
     g.fillStyle = 'rgba(62,40,29,.22)'; g.beginPath(); g.arc(m + q * .55, m + q * .7, q, 0, TAU); g.fill();
     const f = g.createRadialGradient(m - q * .35, m - q * .4, 0, m, m, q); f.addColorStop(0, '#8b6a5a'); f.addColorStop(.45, '#3e281d'); f.addColorStop(1, '#22150f');
@@ -141,16 +142,18 @@ function makePile(stage, count, tip, still) {
     // the big balls: what has arrived so far decides their size
     const now = big.map((b, i) => { let w = b.parts[0]; bits.forEach((p) => { if (p.b === b) w += p.w * clamp((t - p.t - p.d) / .28); }); const m = b.parts[0] ? ease(clamp((t - .55) / 1.15)) : 1, h = b.parts[0] ? solid[i ? 0 : 1].h : null; return { b, i, r: rad(w), x: h ? h[2] + (b.x - h[2]) * m : b.x, y: h ? h[3] + (b.y - h[3]) * m : b.y }; });
     now.forEach((o) => { if (o.r > 0) shadow(o.x, o.y, o.r, 1); });
+    if (t < was) { rc.clearRect(0, 0, laid.width, laid.height); down.fill(0); } was = t;
     if (t > .4) {
-      const m = grain._m, w = grain.width, done = t >= END;
-      for (let g = 0; g < (done ? N : G); g++) {
-        const k = done ? g : to[g]; let x = fx[k], y = fy[k];
-        if (!done) {
-          const u = clamp((t - t0[g]) / du[g]); if (u >= 1 && g >= N) continue;
-          if (u < 1) { const e = ease(u), dx = x - sx[g], dy = y - sy[g], l = Math.hypot(dx, dy) || 1, s = Math.sin(Math.PI * e) * arc[g]; x = sx[g] + dx * e - dy / l * s; y = sy[g] + dy * e + dx / l * s; }
-          else { x += ox[k]; y += oy[k]; }
-        } else { x += ox[k]; y += oy[k]; }
-        ctx.drawImage(grain, X(x) - m, Y(y) - m, w, w);
+      const m = grain._m, w = grain.width;
+      if (!moved) for (let g = 0; g < N; g++) { const k = to[g]; if (!down[k] && t >= t0[g] + du[g]) { down[k] = 1; rc.drawImage(grain, X(fx[k]) - m, Y(fy[k]) - m, w, w); } }
+      if (moved) for (let k = 0; k < N; k++) ctx.drawImage(grain, X(fx[k] + ox[k]) - m, Y(fy[k] + oy[k]) - m, w, w);
+      else {
+        ctx.drawImage(laid, 0, 0);
+        if (t < END) for (let g = 0; g < G; g++) {
+          const u = clamp((t - t0[g]) / du[g]); if (u >= 1) continue;
+          const k = to[g], e = ease(u), dx = fx[k] - sx[g], dy = fy[k] - sy[g], l = Math.hypot(dx, dy) || 1, s = Math.sin(Math.PI * e) * arc[g];
+          ctx.drawImage(grain, X(sx[g] + dx * e - dy / l * s) - m, Y(sy[g] + dy * e + dx / l * s) - m, w, w);
+        }
       }
     }
     if (fade > 0) [A, B].forEach((H) => { const r = rad(H[1]); ball(H[2], H[3], r, false, fade); words(H[2], H[3], r * .62, fade, H[0], H[1].toFixed(2) + '%'); });
@@ -164,18 +167,19 @@ function makePile(stage, count, tip, still) {
   }
   let raf = 0, last = 0, mx = 1e9, my = 1e9;
   function frame(ts) {
-    raf = 0; const dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; let more = false;
+    raf = 0; const dt = Math.min(.1, (ts - (last || ts)) / 1000); last = ts; let more = false;
     if (T < END) { T = Math.min(END, T + dt); say(T); more = true; }
     else if (!still) { // grains make way for the pointer and come back
+      moved = false;
       for (let k = 0; k < N; k++) {
         const dx = fx[k] - mx, dy = fy[k] - my, d2 = dx * dx + dy * dy; let tx = 0, ty = 0;
         if (d2 < 2600) { const d = Math.sqrt(d2) || 1, f = (1 - d / 51) * 15; tx = dx / d * f; ty = dy / d * f; }
         else if (!ox[k] && !oy[k]) continue;
-        const ax = tx - ox[k], ay = ty - oy[k]; ox[k] += ax * .16; oy[k] += ay * .16;
+        const ax = tx - ox[k], ay = ty - oy[k]; ox[k] += ax * .16; oy[k] += ay * .16; moved = true;
         if (Math.abs(ax) + Math.abs(ay) > .06) more = true; else { ox[k] = tx; oy[k] = ty; }
       }
     }
-    draw(T); if (more) go(); else last = 0;
+    draw(T); if (more || (moved && mx > 1e8)) go(); else last = 0;
   }
   function go() { if (!raf) raf = requestAnimationFrame(frame); }
   const pct = (w) => w.toFixed(2) + '%';
@@ -193,7 +197,7 @@ function makePile(stage, count, tip, still) {
   size(); say(T); draw(T); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw(T));
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(T); }) : null; if (ro) ro.observe(stage);
   let io = null; if (!still) { io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) { io.disconnect(); setTimeout(begin, 350); } }, { threshold: .6 }); io.observe(stage); }
-  return { replay() { leave(); ox.fill(0); oy.fill(0); if (io) io.disconnect(); T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
+  return { replay() { leave(); ox.fill(0); oy.fill(0); moved = false; if (io) io.disconnect(); T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
 }
 class Component extends DCLogic {
   constructor(props) {
