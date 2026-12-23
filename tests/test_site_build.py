@@ -86,7 +86,7 @@ def test_the_pile_adds_up():
 
 def test_the_saved_homepage_shows_the_finished_count():
     page = (SITE / "public" / "index.html").read_text(encoding="utf-8")
-    root = page[page.index('id="top"'):page.index('id="journal"')]
+    root = page[page.index('id="top"'):page.index('id="examples"')]
     assert ">5,007</span>" in root and "<canvas" not in root
     # Without JavaScript the finished planet is a picture.
     picture = re.search(r'<noscript><img src="(/assets/img/[\w.-]+)"', root)

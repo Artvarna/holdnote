@@ -367,14 +367,6 @@ class Component extends DCLogic {
     };
     this.chapsRef = (el) => { if (el) this._chaps = el; };
     this.toBottom = () => { this._stuck = true; this.setState({ away: false }); this.pin(); };
-    this.tilt = (e) => {
-      if (this._reduce) return;
-      const el = e.currentTarget; const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty('--ry', (x * 12).toFixed(2) + 'deg');
-      el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg');
-    };
-    this.untilt = (e) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); };
     this.videoRef = (el) => {
       if (!el || this._vEl === el) return;
       this._vEl = el;
@@ -421,8 +413,6 @@ class Component extends DCLogic {
       const v = parseFloat(e.target.value);
       if (!isNaN(v)) { this._autoStarted = true; this._stuck = true; this.setState({ t: Math.max(0, Math.min(this.total, v)), away: false }); this.pin(); }
     };
-    // A finger scrolling past isn't asking for a check; a tap or a mouse is.
-    this.recheck = (e) => { if (e.type === 'click' || e.pointerType !== 'touch') this.runCheck(); };
     this.copyDemo = () => {
       try { if (navigator.clipboard) navigator.clipboard.writeText('Holdnote demo'); } catch (e) {}
       this.setState({ copied: true });
@@ -608,35 +598,11 @@ class Component extends DCLogic {
     this._print = () => document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
     window.addEventListener('beforeprint', this._print);
   }
-  // The card checks itself again, which is what Holdnote does: twice on its own, then on hover.
-  runCheck(auto) {
-    const rows = document.querySelector('.hn-rows');
-    if (this._reduce || !rows || !rows.animate || (this._busy || 0) > Date.now()) return;
-    if (auto && (document.hidden || rows.getBoundingClientRect().bottom < 0)) return;
-    if (document.querySelector('.in-ov')) return;
-    this._busy = Date.now() + 2600;
-    const h = rows.offsetHeight, ms = 1000;
-    rows.querySelector('.hn-scan').animate([{ opacity: 0, transform: 'translateY(0)' }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0, transform: 'translateY(' + h + 'px)' }], { duration: ms, easing: 'linear' });
-    rows.querySelectorAll('.hn-tick').forEach((t, i) => {
-      const delay = ms * (i + 0.6) / 3;
-      t.animate([{ transform: 'scale(1)' }, { transform: 'scale(.78)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 380, delay, easing: 'cubic-bezier(.23,1,.32,1)' });
-      t.querySelector('path').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 300, delay: delay + 60, easing: 'cubic-bezier(.6,0,.25,1)' });
-    });
-    const doc = rows.closest('.hn-doc');
-    doc.querySelector('.hn-stamp').animate([{ transform: 'rotate(-8deg) scale(1)', opacity: 1 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.45 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.62 }, { transform: 'rotate(-8deg) scale(.95)', opacity: 1, offset: 0.88 }, { transform: 'rotate(-8deg) scale(1)', opacity: 1 }], { duration: 850, delay: ms - 250, easing: 'ease-out' });
-    doc.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 4px', rotate: '-.5deg', offset: 0.35 }, { translate: '0 -1px', rotate: '.15deg', offset: 0.7 }, { translate: '0 0', rotate: '0deg' }], { duration: 360, delay: ms + 470, easing: 'ease-out' });
-  }
   componentDidMount() {
     this.motion();
-    // The folder drops in when it is scrolled to, then checks itself twice.
-    const card = document.querySelector('.hn-grp'), later = () => { this._checks = [5000, 14000].map((ms) => setTimeout(() => this.runCheck(true), ms)); };
-    if (!card || this._reduce || typeof IntersectionObserver === 'undefined') return;
-    card.classList.add('hn-wait');
-    this._cio = new IntersectionObserver((es) => { const e = es[es.length - 1]; if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) return; this._cio.disconnect(); card.classList.remove('hn-wait'); later(); }, { threshold: .3 });
-    this._cio.observe(card);
   }
   componentWillUnmount() {
-    (this._checks || []).forEach(clearTimeout); clearTimeout(this._entT); if (this._mio) this._mio.disconnect(); if (this._cio) this._cio.disconnect();
+    clearTimeout(this._entT); if (this._mio) this._mio.disconnect();
     if (this._print) window.removeEventListener('beforeprint', this._print);
     clearTimeout(this._t); clearInterval(this._iv);
     if (this._vio) this._vio.disconnect();
@@ -731,9 +697,8 @@ class Component extends DCLogic {
       tval: String(Math.round(t * 10) / 10), tmax: String(Math.round(this.total * 10) / 10),
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
-      tilt: this.tilt, untilt: this.untilt,
       pileRef: this.pileRef, pileCount: this.pileCount, pileAgain: this.pileAgain, pileLabel: this._reduce ? 'Play' : 'Play again',
-      recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
+      copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
     };
   }
 }

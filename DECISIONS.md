@@ -2221,8 +2221,9 @@ companies, is drawn live on the page instead, with the words as page text.
 
 **Later the same evening:** the first version was a flat disc of dots under the
 hero, with the thesis folder above it. It read as a chart. It is now the hero:
-a 3D planet drawn with WebGL (no library, no download, CSP unchanged), and the
-folder has its own section below it, where it plays when scrolled to.
+a 3D planet drawn with WebGL (no library, no download, CSP unchanged). The
+folder is gone from the homepage: the chat demo right below shows the same VOO
+card being checked, so it said the same thing twice.
 
 A ball's volume is its share of the money. Amazon's parts leave both ETFs and
 join the Amazon ball, which is the point: bought at 7.93%, really 10.38%. The
