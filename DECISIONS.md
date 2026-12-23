@@ -2159,3 +2159,19 @@ people who installed with `/plugin install` stayed on the copy they had.
 release workflow stops before publishing when they differ. Merge the change
 right before releasing: Claude Code reads `main`, so those users get the new
 version at the merge, not at the release.
+
+## The directory refuses every text update, 2026-12-23
+
+v3.2.1 was refused too, so the entry above ("the fund finder stays out") had
+the wrong cause. The finding is "Text changed in a plugin with commands": the
+check matches words (web addresses, code blocks, "S&P DJI;" may read as a
+character code), and while a plugin has any, it accepts no text change
+automatically. Holdnote names its sources and shows its report layouts in
+code blocks, so it can't drop them. v3.2.1 has no script, no command and no
+web address that v3.0.7 lacked.
+
+**DECIDED 2026-12-23.** Each directory update goes through an appeal, which
+the portal offers for this. A release no longer updates the directory by
+itself: "Run workflow" has a box for it, off by default, and a pushed tag
+never does. So the full edition doesn't wait for the directory, an open
+appeal isn't closed by a new commit, and changes go there in batches.
