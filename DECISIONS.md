@@ -2027,7 +2027,7 @@ rolled.
 
 **DECIDED 2026-12-23.** The main button is "X-ray my ETFs". The install
 section leads with the directory edition, one click in Claude, and says what
-the full edition adds before its steps. The intro lasts 1.4 seconds, has no
+the full edition adds before its steps. The intro lasts 2.4 seconds, has no
 tagline (the headline says the same words right after) and no Skip button,
 and plays only for someone arriving from outside. The page reads that from
 the referrer and the navigation type, so nothing is stored and the cookie
