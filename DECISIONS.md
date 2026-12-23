@@ -2158,7 +2158,9 @@ KO time out, so the demo kept its older snapshot.
 **DECIDED 2026-12-23.** A source that times out or returns a 5xx is asked
 once more; a 4xx is taken as its answer. If Nasdaq still does not answer, the
 US closes come from Yahoo Finance alone, marked as one source, the same
-backup London has had since November. Only once New York has shut: before
+backup London has had since November. Yahoo leaves some finished days empty
+(KO on 2026-12-22), so when neither exchange answers, the snapshot is for the
+newest day Yahoo has for every holding. Only once New York has shut: before
 that Yahoo's price for the day is live, and the run is skipped.
 
 ## Cloudflare's visitor script stays blocked, 2026-12-23

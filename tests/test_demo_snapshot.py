@@ -57,6 +57,18 @@ def test_new_york_close_from_yahoo_when_nasdaq_does_not_answer():
     assert ds.new_york_from_yahoo("KO", KO, "2026-12-18", at("2026-12-18T22:05"))[0] == Decimal("70.25")
 
 
+def test_both_exchanges_silent_uses_a_day_every_holding_has():
+    # Yahoo had no KO close for 22 Dec on the 2026-12-23 run.
+    funds = {"A": ({"2026-12-17": Decimal("1"), "2026-12-18": Decimal("2"),
+                    "2026-12-22": Decimal("3")}, "USD", "a")}
+    day, closes = ds.london_from_yahoo(funds, at("2026-12-23T11:16"), {"KO": KO})
+    assert day == "2026-12-18" and closes["A"][0] == Decimal("2")
+    # Nasdaq answering changes nothing: London's newest session stands.
+    assert ds.london_from_yahoo(funds, at("2026-12-23T11:16"))[0] == "2026-12-22"
+    with pytest.raises(ds.Failed):
+        ds.london_from_yahoo(funds, at("2026-12-23T11:16"), {"KO": ({}, "USD", "u")})
+
+
 def test_new_york_live_price_is_never_a_close():
     # London has shut, New York has not: Yahoo's point for today is live.
     with pytest.raises(ds.NotYet):
@@ -84,7 +96,7 @@ def fake_open(monkeypatch, *answers):
 
 
 def http(code):
-    return urllib.error.HTTPError("https://x.test", code, "no", {}, None)
+    return urllib.error.HTTPError("https://x.test", code, "no", {}, io.BytesIO())
 
 
 def test_a_timeout_is_asked_once_more(monkeypatch):
