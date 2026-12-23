@@ -2033,3 +2033,12 @@ and plays only for someone arriving from outside. The page reads that from
 the referrer and the navigation type, so nothing is stored and the cookie
 policy stays true. The counters roll through zeros only: at no moment may the
 page show a number that is not true.
+
+**Motion, 2026-12-23.** The scroll reveals used scroll-driven CSS, which many
+phones skip, so below the hero the page stood still. They now run from one
+small script on the Web Animations API: everything is visible without it, each
+entrance plays once, and reduced motion turns it all off. What moves is what
+Holdnote does with paper: ticks draw, a stamp lands and the card takes the
+hit, a clip slides on, a pencil underlines "filing" and strikes out "feed".
+The card checks itself again twice, then only on hover or tap, so nothing
+loops while someone reads.

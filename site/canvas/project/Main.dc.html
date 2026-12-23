@@ -39,10 +39,22 @@ a{color:#a84a2a}a:hover{color:#22150f}
 @keyframes hnLine{from{transform:scaleX(0)}}
 .hn-a{animation:hnUp .9s cubic-bezier(.2,.7,.2,1) both}.hn-doc{animation:hnDocM 1s cubic-bezier(.2,.7,.2,1) both}
 .hn-stamp{animation:hnStamp .45s cubic-bezier(.3,1.3,.5,1) both}.hn-line{animation:hnLine .9s cubic-bezier(.7,0,.2,1) both;transform-origin:left}
-.hn-btn{transition:background .2s,color .2s}.hn-btn:hover{background:#3e281d!important}.hn-btn2:hover{background:#22150f!important;color:#f6f3ee!important}
-.hn-nav:hover{color:#a84a2a!important}
-@supports (animation-timeline: view()){@media (prefers-reduced-motion: no-preference){.hn-r{animation:hnUp linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.hn-btn,.hn-btn2,button{transition:background .2s,color .2s,border-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}.hn-btn:active,.hn-btn2:active,button:active{transform:scale(.97)}.hn-btn:hover{background:#3e281d!important}.hn-btn2:hover{background:#22150f!important;color:#f6f3ee!important}
+.hn-nav{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;padding-bottom:3px;transition:background-size .28s cubic-bezier(.23,1,.32,1),color .2s}
+@media (hover: hover) and (pointer: fine){.hn-nav:hover{color:#a84a2a!important;background-size:100% 1.5px}}
+/* the X-ray button is scanned once after the page lands, and again on hover */
+.hn-xb{position:relative;overflow:hidden}
+.hn-xb::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(217,119,87,.75) 85%,#f0b29c 97%,transparent);transform:translateX(-110%);animation:hnScanX 1s cubic-bezier(.6,0,.3,1) calc(var(--hn-intro) + 2.6s)}
+@keyframes hnScanX{to{transform:translateX(320%)}}
+@media (hover: hover) and (pointer: fine){.hn-xb:hover::after{animation:hnScanX2 .8s cubic-bezier(.6,0,.3,1)}}
+@keyframes hnScanX2{to{transform:translateX(320%)}}
+/* the thesis card: ticks draw, the stamp lands, the paper takes the hit */
+.hn-tick{animation:hnTick .32s cubic-bezier(.2,1.3,.4,1) both}.hn-tick path{stroke-dasharray:1;animation:hnDraw .28s cubic-bezier(.6,0,.25,1) both;animation-delay:inherit}
+@keyframes hnTick{from{opacity:0;transform:scale(.6)}}
+@keyframes hnThud{35%{translate:0 4px;rotate:-.5deg}70%{translate:0 -1px;rotate:.15deg}}
+.hn-doc{animation:hnDocM 1s cubic-bezier(.2,.7,.2,1) both,hnThud .36s ease-out}
+.hn-scan{position:absolute;left:0;right:0;top:0;height:2px;background:#d97757;box-shadow:0 -10px 18px 2px rgba(217,119,87,.28);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 h1,h2{text-wrap:balance}p{text-wrap:pretty}
 .hn-range{accent-color:#d97757;height:28px;cursor:pointer}
 .hn-wm{display:inline-block;overflow:clip;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
@@ -64,12 +76,6 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 .hn-caret{display:inline-block;width:2px;height:1.05em;background:#22150f;margin-left:2px;vertical-align:-.15em;animation:hnCaret .8s steps(2) infinite}
 .hn-tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 @media (hover: none){.hn-float{animation:hnFloat 6s ease-in-out infinite}}
-@supports (animation-timeline: view()){@media (prefers-reduced-motion: no-preference){
-.hn-clipon{animation:hnClipOn linear both;animation-timeline:view();animation-range:entry 20% cover 35%}
-.hn-sig{animation:hnDraw linear both;animation-timeline:view();animation-range:entry 30% cover 50%}
-#start{view-timeline:--hn-start}.hn-trace{animation:hnDraw linear both;animation-timeline:--hn-start;animation-range:entry 0% entry 100%}
-.hn-uline{animation:hnLine linear both;animation-timeline:--hn-start;animation-range:entry 30% entry 90%}
-}}
 
 .in-done ~ #top{--hn-intro:0s!important}
 .hn-armed .hn-roll{transform:translateY(0)!important;transition:none!important}
@@ -131,28 +137,28 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 <h1 style="margin: 0; font-size: clamp(60px, 8vw, 112px); line-height: 0.92; font-weight: 600; letter-spacing: -0.045em"><span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0s)">Know</span></span> <span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.07s)">what</span></span> <span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.14s)">you</span></span> <span style="position: relative; display: inline-block; white-space: nowrap"><span class="hn-wm"><span class="hn-wi" style="animation-delay: calc(var(--hn-intro) + 0.21s)">hold.</span></span><span class="hn-line" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.02em; height: 0.09em; background: #d97757; animation-delay: calc(var(--hn-intro) + .9s)"></span></span></h1>
 <p class="hn-a" style="margin: 0; font-size: 21px; line-height: 1.5; max-width: 33ch; animation-delay: calc(var(--hn-intro) + .12s)">Holdnote is a free Claude skill that reads the real fund documents and filings for you, keeps a note of why you bought something, and tells you when that reason stops being true. It never trades and never takes money to recommend anything.</p>
 <div class="hn-a" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; animation-delay: calc(var(--hn-intro) + .2s)">
-<a href="Xray.dc.html" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 15px 24px; border-radius: 8px; font-weight: 600; font-size: 17px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center">X-ray my ETFs</a>
+<a href="Xray.dc.html" class="hn-btn hn-xb" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 15px 24px; border-radius: 8px; font-weight: 600; font-size: 17px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center">X-ray my ETFs</a>
 <a href="#start" style="color: #22150f; font-weight: 500">Add Holdnote to Claude</a>
 </div>
 <p class="hn-a" style="margin: 0; font-size: 15px; color: #624132; animation-delay: calc(var(--hn-intro) + .28s)">The X-ray runs in your browser. Nothing to install, nothing leaves your device.</p>
 </div>
 
 <div class="hn-float" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center">
-<div class="hn-tilt hn-grp" onMouseMove="{{tilt}}" onMouseLeave="{{untilt}}" style="animation-delay: calc(var(--hn-intro) + 0.1s); position: relative; width: min(500px, 100%); padding: 40px 6px 22px 16px; box-sizing: border-box">
+<div class="hn-tilt hn-grp" onMouseMove="{{tilt}}" onMouseLeave="{{untilt}}" onPointerEnter="{{recheck}}" style="animation-delay: calc(var(--hn-intro) + 0.1s); position: relative; width: min(500px, 100%); padding: 40px 6px 22px 16px; box-sizing: border-box">
 <div class="hn-rise" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 30px; bottom: 0; background: #c5a89b; border-radius: 6px 16px 16px 16px; transform: rotate(3deg); animation-delay: calc(var(--hn-intro) + 0.1s)">
 <div style="position: absolute; left: 0; top: -34px; height: 36px; padding: 0 18px; display: flex; align-items: center; background: #c5a89b; border-radius: 12px 12px 0 0; color: #22150f; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500">VOO</div>
 </div>
-<div class="hn-doc hn-docm" style="position: relative; background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; box-shadow: 0 40px 70px -40px rgba(34,21,15,.45); transform: rotate(-1.5deg); padding: clamp(24px, 7%, 40px); display: flex; flex-direction: column; gap: 18px; font-size: 15px; animation-delay: calc(var(--hn-intro) + 0.3s)">
+<div class="hn-doc hn-docm" style="position: relative; background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; box-shadow: 0 40px 70px -40px rgba(34,21,15,.45); transform: rotate(-1.5deg); padding: clamp(24px, 7%, 40px); display: flex; flex-direction: column; gap: 18px; font-size: 15px; animation-delay: calc(var(--hn-intro) + 0.3s), calc(var(--hn-intro) + 2.08s)">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: #624132"><span>THESIS · VOO</span><span>CHECKED TODAY, 08:00</span></div>
 <div style="font-size: 1.65em; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Vanguard S&amp;P 500 ETF</div>
-<div style="display: flex; flex-direction: column; border-top: 1px solid #dccac1">
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.75s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Expense ratio under 0.10%</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">0.03%</span><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.92s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Tracks the S&amp;P 500</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">yes</span><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.09s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0;"><span>Pays dividends out</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">quarterly</span><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+<div class="hn-rows" style="position: relative; display: flex; flex-direction: column; border-top: 1px solid #dccac1"><span class="hn-scan" aria-hidden="true"></span>
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.75s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Expense ratio under 0.10%</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">0.03%</span><span aria-hidden="true" class="hn-tick" style="animation-delay: calc(var(--hn-intro) + 1.05s); width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path pathLength="1" d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 0.92s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #ede3de;"><span>Tracks the S&amp;P 500</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">yes</span><span aria-hidden="true" class="hn-tick" style="animation-delay: calc(var(--hn-intro) + 1.25s); width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path pathLength="1" d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.09s); animation-duration: .5s; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 0;"><span>Pays dividends out</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; white-space: nowrap">quarterly</span><span aria-hidden="true" class="hn-tick" style="animation-delay: calc(var(--hn-intro) + 1.45s); width: 22px; height: 22px; border-radius: 50%; background: #22150f; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 14 14" width="12" height="12"><path pathLength="1" d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#f6f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 16px; border-top: 1px dashed #c5a89b; padding-top: 16px">
-<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.26s); animation-duration: .5s; font-size: 13px; line-height: 1.5; color: #624132">Sources: VOO prospectus, fact sheet<br>Next check: tomorrow, 08:00</div>
-<div class="hn-stamp" style="transform: rotate(-8deg); border: 3px solid #a84a2a; color: #a84a2a; border-radius: 8px; padding: 6px 14px; font-family: 'IBM Plex Mono', monospace; font-size: clamp(15px, 1.8vw, 19px); font-weight: 500; letter-spacing: 0.12em; white-space: nowrap; animation-delay: calc(var(--hn-intro) + 1.45s)">STILL TRUE</div>
+<div class="hn-a" style="animation-delay: calc(var(--hn-intro) + 1.55s); animation-duration: .5s; font-size: 13px; line-height: 1.5; color: #624132">Sources: VOO prospectus, fact sheet<br>Next check: tomorrow, 08:00</div>
+<div class="hn-stamp" style="transform: rotate(-8deg); border: 3px solid #a84a2a; color: #a84a2a; border-radius: 8px; padding: 6px 14px; font-family: 'IBM Plex Mono', monospace; font-size: clamp(15px, 1.8vw, 19px); font-weight: 500; letter-spacing: 0.12em; white-space: nowrap; animation-delay: calc(var(--hn-intro) + 1.8s)">STILL TRUE</div>
 </div>
 </div>
 <svg aria-hidden="true" viewBox="40 15 190 225" class="hn-rise hn-pclip" style="position: absolute; left: 46%; top: 8px; width: 54px; height: auto; transform: rotate(6deg); animation-delay: calc(var(--hn-intro) + 0.7s)"><path d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#22150f" stroke-width="22" stroke-linecap="round"></path></svg>
@@ -162,12 +168,12 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 
 <section id="examples" style="background: #22150f; color: #f6f3ee">
 <div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 100px 40px 112px; display: flex; flex-direction: column; align-items: center; gap: 36px">
-<div class="hn-r" style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; max-width: 640px">
-<h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em">Watch a chat</h2>
-<p style="margin: 0; color: #dccac1; font-size: 18px">One conversation with Holdnote, start to finish. Hover or tap any underlined number to see where it came from.</p>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; max-width: 640px">
+<h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em"><span data-m="mask" style="display: block">Watch a chat</span></h2>
+<p data-m="up" data-d="120" style="margin: 0; color: #dccac1; font-size: 18px">One conversation with Holdnote, start to finish. Hover or tap any underlined number to see where it came from.</p>
 </div>
 <div ref="{{videoRef}}" style="width: min(980px, 100%); display: flex; flex-direction: column; gap: 14px">
-<div style="color: #22150f; background: #f6f3ee; border: 1px solid #3e281d; border-radius: 16px; box-shadow: 0 50px 100px -50px rgba(21,13,9,.85); overflow: hidden">
+<div data-m="stand" style="transform-origin: 50% 0; color: #22150f; background: #f6f3ee; border: 1px solid #3e281d; border-radius: 16px; box-shadow: 0 50px 100px -50px rgba(21,13,9,.85); overflow: hidden">
 <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #dccac1; background: #f6f1ee">
 <span style="display: flex; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #dccac1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #dccac1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #dccac1"></span></span>
 <span style="font-size: 13px; font-weight: 500; color: #624132; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chatTitle}}</span>
@@ -251,51 +257,51 @@ p,li,h1,h2,h3,span,a{overflow-wrap:break-word}
 
 <section aria-label="Held at zero" style="background: #d97757; color: #22150f; position: relative; z-index: 1; margin-top: -5vw; clip-path: polygon(0 5vw, 100% 0, 100% calc(100% - 5vw), 0 100%)">
 <div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: calc(96px + 5vw) 40px; display: flex; flex-direction: column; gap: 48px">
-<h2 class="hn-r" style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em">Held at zero.</h2>
-<div ref="{{zeroRef}}" class="{{zeroClass}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 32px 20px; border-top: 2px solid #22150f; padding-top: 28px">
-<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.00s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">trades placed for you</div></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.15s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">funds or brokers paying to be recommended</div></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em">€<span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.30s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">for the open-source skill</div></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.45s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">of your data sold, ever</div></div>
+<h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em"><span data-m="mask" style="display: block">Held at zero.</span></h2>
+<div ref="{{zeroRef}}" class="{{zeroClass}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 32px 20px; position: relative; padding-top: 30px"><span data-m="line" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #22150f; transform-origin: left"></span>
+<div data-m="up" data-d="150" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.00s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">trades placed for you</div></div>
+<div data-m="up" data-d="220" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.15s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">funds or brokers paying to be recommended</div></div>
+<div data-m="up" data-d="290" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em">€<span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.30s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">for the open-source skill</div></div>
+<div data-m="up" data-d="360" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; font-size: clamp(72px, 10vw, 136px); line-height: 1; font-weight: 600; letter-spacing: -0.05em"><span style="display: inline-block; height: 1em; overflow: hidden"><span class="hn-roll" aria-hidden="true" style="display: block; transform: translateY(-9em); transition: transform 1.6s cubic-bezier(.15,.85,.25,1) 0.45s"><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span><span style="display: block; height: 1em">0</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">0</span></span></div><div style="font-size: 18px; font-weight: 500; max-width: 22ch">of your data sold, ever</div></div>
 </div>
 </div>
 </section>
 <section id="why" class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 120px 40px 104px; display: flex; justify-content: center">
-<div class="hn-r" style="position: relative; width: min(720px, 100%)">
-<svg aria-hidden="true" viewBox="40 15 190 225" class="hn-clipon" style="position: absolute; left: 48px; top: -34px; width: 52px; height: auto; transform: rotate(-4deg); z-index: 1"><path d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#22150f" stroke-width="22" stroke-linecap="round"></path></svg>
-<article style="background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; padding: clamp(32px, 6vw, 64px); box-shadow: 0 40px 70px -50px rgba(34,21,15,.45); transform: rotate(-0.6deg); display: flex; flex-direction: column; gap: 18px; font-size: 18px; line-height: 1.65">
-<h2 style="margin: 0 0 6px; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Why Holdnote exists</h2>
-<p style="margin: 0">Most people who invest in ETFs can't really explain what they own. What's actually inside this fund? Why is this one cheaper than that one? Why did it drop today?</p>
-<p style="margin: 0">The answers exist. They're in factsheets, KIDs and filings that almost nobody reads. Holdnote reads them for you and answers in plain words, with the source attached.</p>
-<p style="margin: 0">It started in Varna as a small research script for one portfolio. It has shipped more than a dozen releases since October, and every one is in the <a href="https://github.com/Artvarna/holdnote/releases">changelog on GitHub</a>.</p>
-<p style="margin: 0">It's free, it's open source, and it will never trade for you. Found something wrong or confusing? Email <a href="mailto:hello@holdnote.app">hello@holdnote.app</a>, tell us on <a href="https://x.com/Artvarna010">X</a> or open an issue on <a href="https://github.com/Artvarna/holdnote">GitHub</a>. Every message gets read.</p>
-<p style="margin: 8px 0 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: #22150f">Read the filing, not the feed.</p>
-<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Artvarna, founder</span><svg aria-hidden="true" viewBox="0 0 160 18" style="width: 150px; height: 17px; display: block"><path class="hn-sig" pathLength="1" d="M3 12 C 18 3, 30 16, 46 9 S 74 3, 92 11 S 126 15, 157 5" fill="none" stroke="#d97757" stroke-width="3" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg><span style="font-size: 15px; color: #624132">Varna, Bulgaria</span></div>
+<div style="position: relative; width: min(720px, 100%)">
+<svg aria-hidden="true" viewBox="40 15 190 225" data-m="clip" data-d="450" style="position: absolute; left: 48px; top: -34px; width: 52px; height: auto; transform: rotate(-4deg); z-index: 1"><path d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#22150f" stroke-width="22" stroke-linecap="round"></path></svg>
+<article data-m="paper" style="background: #fbf9f5; border: 1px solid #dccac1; border-radius: 4px; padding: clamp(32px, 6vw, 64px); box-shadow: 0 40px 70px -50px rgba(34,21,15,.45); transform: rotate(-0.6deg); display: flex; flex-direction: column; gap: 18px; font-size: 18px; line-height: 1.65">
+<h2 data-m="up" data-d="160" style="margin: 0 0 6px; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Why Holdnote exists</h2>
+<p data-m="up" data-d="220" style="margin: 0">Most people who invest in ETFs can't really explain what they own. What's actually inside this fund? Why is this one cheaper than that one? Why did it drop today?</p>
+<p data-m="up" data-d="280" style="margin: 0">The answers exist. They're in factsheets, KIDs and filings that almost nobody reads. Holdnote reads them for you and answers in plain words, with the source attached.</p>
+<p data-m="up" data-d="340" style="margin: 0">It started in Varna as a small research script for one portfolio. It has shipped more than a dozen releases since October, and every one is in the <a href="https://github.com/Artvarna/holdnote/releases">changelog on GitHub</a>.</p>
+<p data-m="up" data-d="400" style="margin: 0">It's free, it's open source, and it will never trade for you. Found something wrong or confusing? Email <a href="mailto:hello@holdnote.app">hello@holdnote.app</a>, tell us on <a href="https://x.com/Artvarna010">X</a> or open an issue on <a href="https://github.com/Artvarna/holdnote">GitHub</a>. Every message gets read.</p>
+<p style="margin: 8px 0 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: #22150f">Read the <span style="position: relative; white-space: nowrap">filing<svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none" style="position: absolute; left: -2%; top: 88%; width: 104%; height: .34em; overflow: visible; pointer-events: none"><path data-m="pen" data-d="350" pathLength="1" d="M1 9 C 22 3, 48 4, 99 7 C 70 9, 40 11, 16 16" fill="none" stroke="#d97757" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg></span>, not the <span style="position: relative; white-space: nowrap">feed<svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none" style="position: absolute; left: 0; top: 38%; width: 104%; height: .4em; overflow: visible; pointer-events: none"><path data-m="pen" data-d="900" pathLength="1" d="M2 12 C 30 4, 62 14, 98 5" fill="none" stroke="#d97757" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg></span>.</p>
+<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Artvarna, founder</span><svg aria-hidden="true" viewBox="0 0 160 18" style="width: 150px; height: 17px; display: block"><path data-m="pen" data-d="250" pathLength="1" d="M3 12 C 18 3, 30 16, 46 9 S 74 3, 92 11 S 126 15, 157 5" fill="none" stroke="#d97757" stroke-width="3" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg><span style="font-size: 15px; color: #624132">Varna, Bulgaria</span></div>
 </article>
 </div>
 </section>
 
 <section id="faq" class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 104px 40px; display: flex; flex-direction: column; gap: 40px">
-<h2 class="hn-r" style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em">Questions people ask</h2>
+<h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em"><span data-m="mask" style="display: block">Questions people ask</span></h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 32px 64px; max-width: 960px">
-<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is it actually free?</h3><p style="margin: 0; color: #624132">The skill is, and it's open source under the MIT licence. You need a paid Claude plan (Pro or higher), because skills run on Claude's code execution. If paid extras come later, the skill stays free and nobody can pay to be recommended.</p></div>
-<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does it work with my broker?</h3><p style="margin: 0; color: #624132">Probably. Upload an export file or a screenshot of your holdings from any app.</p></div>
-<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does anyone see my portfolio?</h3><p style="margin: 0; color: #624132">No. Holdnote runs inside your own Claude account, so your data never reaches us. More in the <a href="Privacy.dc.html">privacy policy</a>.</p></div>
-<div class="hn-r" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is this financial advice?</h3><p style="margin: 0; color: #624132">No. It never tells you what to buy or sell, and it can't trade. Please read the <a href="Disclaimer.dc.html">investment disclaimer</a>.</p></div>
+<div data-m="up" data-d="0" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is it actually free?</h3><p style="margin: 0; color: #624132">The skill is, and it's open source under the MIT licence. You need a paid Claude plan (Pro or higher), because skills run on Claude's code execution. If paid extras come later, the skill stays free and nobody can pay to be recommended.</p></div>
+<div data-m="up" data-d="80" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does it work with my broker?</h3><p style="margin: 0; color: #624132">Probably. Upload an export file or a screenshot of your holdings from any app.</p></div>
+<div data-m="up" data-d="0" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Does anyone see my portfolio?</h3><p style="margin: 0; color: #624132">No. Holdnote runs inside your own Claude account, so your data never reaches us. More in the <a href="Privacy.dc.html">privacy policy</a>.</p></div>
+<div data-m="up" data-d="80" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Is this financial advice?</h3><p style="margin: 0; color: #624132">No. It never tells you what to buy or sell, and it can't trade. Please read the <a href="Disclaimer.dc.html">investment disclaimer</a>.</p></div>
 </div>
 </section>
 
 <section id="start" style="background: #22150f; color: #f6f3ee; position: relative; overflow: clip">
-<svg aria-hidden="true" viewBox="40 15 190 225" style="position: absolute; right: -4%; top: 50%; height: 125%; width: auto; transform: translateY(-50%) rotate(8deg); pointer-events: none"><path class="hn-trace" pathLength="1" d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#3e281d" stroke-width="12" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg>
+<svg aria-hidden="true" viewBox="40 15 190 225" style="position: absolute; right: -4%; top: 50%; height: 125%; width: auto; transform: translateY(-50%) rotate(8deg); pointer-events: none"><path data-m="trace" data-on="#start" pathLength="1" d="M64 212V63A25 25 0 0 1 114 63V134A42 42 0 0 1 198 134V183A29 29 0 0 1 140 183V163.9" fill="none" stroke="#3e281d" stroke-width="12" stroke-linecap="round" style="stroke-dasharray: 1"></path></svg>
 <div class="hn-sec" style="max-width: 1200px; margin: 0 auto; padding: 100px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 48px 80px; align-items: start; position: relative">
-<div class="hn-r" style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start"><h2 style="margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 0.95; font-weight: 600; letter-spacing: -0.04em">Know what you <span style="position: relative; display: inline-block; white-space: nowrap">hold.<span class="hn-uline" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.04em; height: 0.09em; background: #d97757; transform-origin: left"></span></span></h2><p style="margin: 0; font-size: 18px; color: #dccac1">Add it from Claude's plugin directory and ask for a quick brief on any fund. You get fund and stock briefs, comparisons, earnings recaps and the thesis journal.</p><a href="https://claude.ai/plugins/id/4795b48a-58f1-43aa-a590-85000e5ca915%40anthropic-plugin-directory" class="hn-btn2" style="background: #d97757; color: #22150f; text-decoration: none; padding: 16px 26px; border-radius: 8px; font-weight: 600; font-size: 18px; min-height: 56px; box-sizing: border-box; display: inline-flex; align-items: center">Add to Claude</a></div>
-<div class="hn-r" style="display: flex; flex-direction: column; gap: 20px; align-self: end">
-<h3 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em">Want the full edition?</h3>
-<p style="margin: 0; font-size: 18px; color: #dccac1">It adds the X-ray of your broker export, Thesis Watchdog, your trades against the S&amp;P 500, and share cards. Setup takes a couple of minutes.</p>
+<div style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start"><h2 style="margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 0.95; font-weight: 600; letter-spacing: -0.04em"><span data-m="mask" style="display: block">Know what you <span style="position: relative; display: inline-block; white-space: nowrap">hold.<span data-m="line" data-d="650" data-on="#start h2" aria-hidden="true" style="position: absolute; left: 0.02em; right: 0.2em; bottom: -0.04em; height: 0.09em; background: #d97757; transform-origin: left"></span></span></span></h2><p data-m="up" data-d="120" style="margin: 0; font-size: 18px; color: #dccac1">Add it from Claude's plugin directory and ask for a quick brief on any fund. You get fund and stock briefs, comparisons, earnings recaps and the thesis journal.</p><div data-m="up" data-d="200"><a href="https://claude.ai/plugins/id/4795b48a-58f1-43aa-a590-85000e5ca915%40anthropic-plugin-directory" class="hn-btn2" style="background: #d97757; color: #22150f; text-decoration: none; padding: 16px 26px; border-radius: 8px; font-weight: 600; font-size: 18px; min-height: 56px; box-sizing: border-box; display: inline-flex; align-items: center">Add to Claude</a></div></div>
+<div style="display: flex; flex-direction: column; gap: 20px; align-self: end">
+<h3 data-m="up" style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em">Want the full edition?</h3>
+<p data-m="up" data-d="60" style="margin: 0; font-size: 18px; color: #dccac1">It adds the X-ray of your broker export, Thesis Watchdog, your trades against the S&amp;P 500, and share cards. Setup takes a couple of minutes.</p>
 <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 18px; font-size: 18px; color: #f6f3ee">
-<li>Download <a href="https://github.com/Artvarna/holdnote/releases/latest/download/holdnote.zip" style="color: #e39a7e">holdnote.zip</a> from the latest release on <a href="https://github.com/Artvarna/holdnote" style="color: #e39a7e">GitHub</a>.</li>
-<li>In Claude's settings, turn on <em>Code execution and file creation</em> and upload the zip under <em>Skills</em>. In Claude Code, run <code style="font-family: 'IBM Plex Mono', monospace; font-size: .9em; overflow-wrap: anywhere">/plugin install holdnote --marketplace Artvarna/holdnote</code> instead.</li>
-<li>
+<li data-m="up" data-d="120">Download <a href="https://github.com/Artvarna/holdnote/releases/latest/download/holdnote.zip" style="color: #e39a7e">holdnote.zip</a> from the latest release on <a href="https://github.com/Artvarna/holdnote" style="color: #e39a7e">GitHub</a>.</li>
+<li data-m="up" data-d="180">In Claude's settings, turn on <em>Code execution and file creation</em> and upload the zip under <em>Skills</em>. In Claude Code, run <code style="font-family: 'IBM Plex Mono', monospace; font-size: .9em; overflow-wrap: anywhere">/plugin install holdnote --marketplace Artvarna/holdnote</code> instead.</li>
+<li data-m="up" data-d="240">
 <div style="display: flex; flex-direction: column; gap: 10px"><span>Type this to try it on a demo portfolio:</span>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #3e281d; border-radius: 8px; padding: 6px 6px 6px 16px; max-width: 360px"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #f6f3ee">Holdnote demo</code>
 <sc-if value="{{copiedDemo}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{copyDemo}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #d97757; color: #22150f; border: none; border-radius: 6px; padding: 8px 14px; min-height: 44px; cursor: pointer">Copied</button></sc-if>
@@ -405,6 +411,7 @@ class Component extends DCLogic {
       const v = parseFloat(e.target.value);
       if (!isNaN(v)) { this._autoStarted = true; this._stuck = true; this.setState({ t: Math.max(0, Math.min(this.total, v)), away: false }); this.pin(); }
     };
+    this.recheck = () => this.runCheck();
     this.copyDemo = () => {
       try { if (navigator.clipboard) navigator.clipboard.writeText('Holdnote demo'); } catch (e) {}
       this.setState({ copied: true });
@@ -531,10 +538,67 @@ class Component extends DCLogic {
     if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(go); else go();
   }
   stop() { clearInterval(this._iv); this.setState({ playing: false }); }
+  // Scroll motion. Each [data-m] element waits on the first frame of its entrance and
+  // plays it once, when it comes into view. Without this script everything is simply there.
+  motion() {
+    if (this._reduce || typeof IntersectionObserver === 'undefined' || !Element.prototype.animate) return;
+    const out = 'cubic-bezier(.2,.7,.2,1)';
+    const kinds = {
+      up: [{ opacity: 0, transform: 'translateY(26px)' }, 750, out],
+      mask: [{ clipPath: 'inset(0 -5% 100% -5%)', transform: 'translateY(100%)' }, 900, 'cubic-bezier(.2,.8,.2,1)', { clipPath: 'inset(-10% -5% -25% -5%)', transform: 'none' }],
+      line: [{ transform: 'scaleX(0)' }, 900, 'cubic-bezier(.7,0,.2,1)'],
+      stand: [{ opacity: 0.2, transform: 'perspective(1400px) translateY(80px) rotateX(-16deg) scale(.94)' }, 1100, out, { opacity: 1, transform: 'perspective(1400px) translateY(0) rotateX(0deg) scale(1)' }],
+      paper: [{ opacity: 0, transform: 'translate(-30px, 90px) rotate(-5deg)' }, 1000, out],
+      clip: [{ opacity: 0, transform: 'translateY(-46px) rotate(-32deg)' }, 600, 'cubic-bezier(.3,1.4,.5,1)'],
+      pen: [{ strokeDashoffset: 1 }, 550, 'cubic-bezier(.5,0,.3,1)', { strokeDashoffset: 0 }],
+      trace: [{ strokeDashoffset: 1 }, 2200, 'cubic-bezier(.6,0,.2,1)', { strokeDashoffset: 0 }]
+    };
+    const waiting = new Map();
+    this._mio = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const passed = e.boundingClientRect.bottom < 0;
+      if (!e.isIntersecting && !passed) return;
+      (waiting.get(e.target) || []).forEach((a) => { if (passed) a.finish(); else a.play(); });
+      waiting.delete(e.target); this._mio.unobserve(e.target);
+    }), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('[data-m]').forEach((el) => {
+      const k = kinds[el.dataset.m]; if (!k) return;
+      const a = el.animate(k[3] ? [k[0], k[3]] : [k[0], {}], { duration: k[1], delay: +(el.dataset.d || 0), easing: k[2], fill: 'backwards' });
+      a.pause();
+      // Watch something that stays put: the parent of whatever is moved, clipped or drawn.
+      const on = el.dataset.on ? document.querySelector(el.dataset.on) : el.dataset.m === 'up' ? el : (el.ownerSVGElement || el).parentElement;
+      if (!waiting.has(on)) waiting.set(on, []);
+      waiting.get(on).push(a);
+    });
+    waiting.forEach((_, on) => this._mio.observe(on));
+    this._print = () => document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
+    window.addEventListener('beforeprint', this._print);
+  }
+  // The card checks itself again, which is what Holdnote does: twice on its own, then on hover.
+  runCheck(auto) {
+    const rows = document.querySelector('.hn-rows');
+    if (this._reduce || !rows || !rows.animate || (this._busy || 0) > Date.now()) return;
+    if (auto && (document.hidden || rows.getBoundingClientRect().bottom < 0)) return;
+    if (document.querySelector('.in-ov')) return;
+    this._busy = Date.now() + 2600;
+    const h = rows.offsetHeight, ms = 1000;
+    rows.querySelector('.hn-scan').animate([{ opacity: 0, transform: 'translateY(0)' }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0, transform: 'translateY(' + h + 'px)' }], { duration: ms, easing: 'linear' });
+    rows.querySelectorAll('.hn-tick').forEach((t, i) => {
+      const delay = ms * (i + 0.6) / 3;
+      t.animate([{ transform: 'scale(1)' }, { transform: 'scale(.78)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 380, delay, easing: 'cubic-bezier(.23,1,.32,1)' });
+      t.querySelector('path').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 300, delay: delay + 60, easing: 'cubic-bezier(.6,0,.25,1)' });
+    });
+    const doc = rows.closest('.hn-doc');
+    doc.querySelector('.hn-stamp').animate([{ transform: 'rotate(-8deg) scale(1)', opacity: 1 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.45 }, { transform: 'rotate(-13deg) scale(1.5)', opacity: 0, offset: 0.62 }, { transform: 'rotate(-8deg) scale(.95)', opacity: 1, offset: 0.88 }, { transform: 'rotate(-8deg) scale(1)', opacity: 1 }], { duration: 850, delay: ms - 250, easing: 'ease-out' });
+    doc.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 4px', rotate: '-.5deg', offset: 0.35 }, { translate: '0 -1px', rotate: '.15deg', offset: 0.7 }, { translate: '0 0', rotate: '0deg' }], { duration: 360, delay: ms + 470, easing: 'ease-out' });
+  }
   componentDidMount() {
+    this.motion();
+    this._checks = [9000, 18000].map((ms) => setTimeout(() => this.runCheck(true), ms));
     if (!this._reduce && typeof IntersectionObserver !== 'undefined') this.setState({ armed: true });
   }
   componentWillUnmount() {
+    (this._checks || []).forEach(clearTimeout); if (this._mio) this._mio.disconnect();
+    if (this._print) window.removeEventListener('beforeprint', this._print);
     clearTimeout(this._t); clearInterval(this._iv);
     if (this._io) this._io.disconnect(); if (this._vio) this._vio.disconnect();
     if (this._touch) ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => window.removeEventListener(n, this._touch, true));
@@ -627,7 +691,7 @@ class Component extends DCLogic {
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
       tilt: this.tilt, untilt: this.untilt,
-      copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied,
+      recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied,
       zeroRef: this.zeroRef, zeroClass: this.state.armed ? 'hn-armed' : ''
     };
   }

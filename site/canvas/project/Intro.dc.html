@@ -79,12 +79,13 @@ class Component extends DCLogic {
         if (location.hash) done = true;
       }
     } catch (e) {}
+    this._skipped = done;
     this.state = { done: done };
   }
   renderVals() {
     const embedded = this.props.embedded === true;
     return {
-      rootClass: embedded ? (this.state.done ? 'in-emb in-done' : 'in-emb') : 'in-solo',
+      rootClass: embedded ? (this._skipped ? 'in-emb in-done' : 'in-emb') : 'in-solo',
       isSolo: !embedded,
       showOverlay: !this.state.done,
       ended: (e) => { if (e && e.animationName === 'inCurtain') this.setState({ done: true }); },
