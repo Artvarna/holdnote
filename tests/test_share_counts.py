@@ -171,3 +171,12 @@ def test_something_the_app_no_longer_shows_is_zero(tmp_path):
     assert code == 2 and "0 when the app no longer shows it" in text
     code, _, held = run(tmp_path, rows, "--cutoff", "2025-10-12", "--shares", "AMZN=0")
     assert code == 0 and held == {NVDA: Decimal("1")}
+
+
+def test_a_dividend_with_no_exchange_rate_does_not_stop_the_import(tmp_path):
+    # Trading 212 writes "Not available" there for a dividend in another
+    # currency (community.trading212.com/t/exportable-data/704, page 6).
+    rows = [b("3", "2025-01-05"), {**dividend("3", "2025-03-27"), "Exchange rate": "Not available"}]
+    code, text, held = run(tmp_path, rows)
+    assert code == 0, text
+    assert held == {NVDA: Decimal("3")}

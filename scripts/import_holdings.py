@@ -100,18 +100,19 @@ SYNONYMS: dict[str, list[str]] = {
              "trade time", "settlement date", "datum", "fecha", "data", "дата"],
 }
 
+# Matched against norm_header(), which drops accents: й is written и here.
 # A position's current value: "Value", "Market value (EUR)", "Waarde in EUR",
 # "Marktwert", ... A column that names the account's currency wins over one
 # in each instrument's own ("Local value"), which needs exchange rates.
 VALUE_WORDS = (r"(market |current |position |total |portfolio )?(value|valuation|marktwert|"
                r"kurswert|wert|aktueller wert|waarde|valeur|valeur de marche|valorisation|"
                r"valor|valor de mercado|valor actual|valore|controvalore|valore di mercato|"
-               r"wartosc|wartosc rynkowa|стоимость|рыночная стоимость|стойност|пазарна стойност)")
+               r"wartosc|wartosc rynkowa|стоимость|рыночная стоимость|стоиност|пазарна стоиност)")
 VALUE_HEADER = re.compile(r"^" + VALUE_WORDS + r"( in| en| w| в)?( (?P<ccy>[a-z]{3}))?$")
 # Headers that only contain a value phrase: "Mkt Val (Market Value)".
 VALUE_INSIDE = re.compile(r"\b(market value|mkt val|current value|position value|value in|"
                           r"marktwert|kurswert|valeur de marche|valor de mercado|"
-                          r"valore di mercato|wartosc rynkowa|пазарна стойност)\b")
+                          r"valore di mercato|wartosc rynkowa|пазарна стоиност)\b")
 NOT_A_VALUE = re.compile(r"\b(change|chng|gain|loss|cost|price|kurs|cours|precio|prezzo|"
                          r"day|today|daily|unrealized|unrealised|p l|pnl|percent|pct|yield|"
                          r"dividend|interest|fee|tax|basis|average|avg|buy|purchase|book)\b")
@@ -176,6 +177,11 @@ def norm_header(text: str) -> str:
     text = unicodedata.normalize("NFKD", str(text or ""))
     text = "".join(c for c in text if not unicodedata.combining(c)).lower()
     return " ".join(re.sub(r"[^\w]+", " ", text).split())
+
+
+# The names above are spelled as an app writes them; headers are compared
+# without accents, so "брой" has to lose its й too (2026-12-23).
+SYNONYMS = {field: [norm_header(n) for n in names] for field, names in SYNONYMS.items()}
 
 
 def isin_valid(code: str) -> bool:
@@ -358,7 +364,7 @@ def map_columns(header: list[str], overrides: dict[str, str]) -> tuple[dict[str,
 
 
 QTY_WORDS = {"qty", "quantity", "shares", "units", "stuck", "stueck", "aantal", "quantite",
-             "cantidad", "quantita", "liczba", "ilosc", "количество", "брой"}
+             "cantidad", "quantita", "liczba", "ilosc", "количество", norm_header("брой")}
 
 
 def _header_score(row: list[str]) -> int:
@@ -472,6 +478,30 @@ def catalog_isins(path: Path = CATALOG) -> dict[str, str]:
                     first = names.split(",")[0].strip().upper()
                     if isin_valid(code.strip().upper()) and first:
                         out.setdefault(code.strip().upper(), first)
+    return out
+
+
+def catalog_names(path: Path = CATALOG) -> dict[str, str]:
+    """ISIN -> the fund's name for every share class in the catalogue, without
+    its notes: `Vanguard S&P 500 (Dist; VUAA is the Acc class)` is
+    `Vanguard S&P 500`. A typed "VWCE" is read back by name with it."""
+    out: dict[str, str] = {}
+    if not path.is_file():
+        return out
+    cols: dict[str, int] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if "ISIN" in cells and "Fund" in cells:
+            cols = {c: i for i, c in enumerate(cells)}
+            continue
+        if not cols or set("".join(cells)) <= set("-: ") or len(cells) <= cols["Fund"]:
+            continue
+        name = re.sub(r"\s*\([^)]*\)\s*$", "", cells[cols["Fund"]])
+        for isin in ISIN_RE.findall(line):
+            if name and isin_valid(isin):
+                out.setdefault(isin, name)
     return out
 
 
@@ -928,7 +958,7 @@ def build(parsed: list[Parsed], existing: HoldingsFile | None, isins: dict[str, 
     kind_over = {k.upper(): v.strip().lower() for k, v in kinds.items()}
     out: list[Holding] = []
     unknown: list[tuple[str, str]] = []
-    in_catalog, stocks = catalog_isins(), stock_catalog()
+    in_catalog, stocks, fund_names = catalog_isins(), stock_catalog(), catalog_names()
     for p in merged.values():
         prev = old.get(p.isin)
         kind = kind_over.get(p.isin) or kind_over.get(p.ticker.upper())
@@ -943,7 +973,8 @@ def build(parsed: list[Parsed], existing: HoldingsFile | None, isins: dict[str, 
         out.append(Holding(p.isin, p.ticker or (prev.ticker if prev else "")
                            or in_catalog.get(p.isin, ""),
                            p.name or (prev.name if prev else "")
-                           or stocks.get(p.isin, ("", ""))[1], kind, p.quantity,
+                           or stocks.get(p.isin, ("", ""))[1]
+                           or fund_names.get(p.isin, ""), kind, p.quantity,
                            prev.group if prev else DEFAULT_GROUP, prev.target if prev else None,
                            p.value, p.value_ccy if p.value is not None else ""))
     if unknown:
