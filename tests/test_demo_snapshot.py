@@ -1,8 +1,10 @@
-"""The demo snapshot's backup for London closes: when the London Stock
-Exchange refuses the runner, Yahoo Finance's newest finished session is used,
-marked as one source. No network here; the functions are pure."""
+"""The demo snapshot's backup for closes: when the London Stock Exchange or
+Nasdaq does not answer the runner, Yahoo Finance's finished session is used,
+marked as one source. No network here."""
 
+import io
 import sys
+import urllib.error
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -44,3 +46,63 @@ def test_no_common_session_stops_the_run():
              "B": ({"2026-11-23": Decimal("2")}, "USD", "u")}
     with pytest.raises(ds.Failed):
         ds.london_from_yahoo(yahoo, at("2026-11-24T06:17"))
+
+
+KO = ({"2026-12-17": Decimal("70.10"), "2026-12-18": Decimal("70.25")}, "USD", "u")
+
+
+def test_new_york_close_from_yahoo_when_nasdaq_does_not_answer():
+    assert ds.new_york_from_yahoo("KO", KO, "2026-12-17", at("2026-12-21T09:28")) == (
+        Decimal("70.10"), "USD", "u")
+    assert ds.new_york_from_yahoo("KO", KO, "2026-12-18", at("2026-12-18T22:05"))[0] == Decimal("70.25")
+
+
+def test_new_york_live_price_is_never_a_close():
+    # London has shut, New York has not: Yahoo's point for today is live.
+    with pytest.raises(ds.NotYet):
+        ds.new_york_from_yahoo("KO", KO, "2026-12-18", at("2026-12-18T18:00"))
+
+
+def test_new_york_missing_close_stops_the_run():
+    with pytest.raises(ds.Failed):
+        ds.new_york_from_yahoo("KO", KO, "2026-12-16", at("2026-12-21T09:28"))
+
+
+def fake_open(monkeypatch, *answers):
+    calls = []
+
+    def urlopen(req, timeout):
+        calls.append(req.full_url)
+        got = answers[len(calls) - 1]
+        if isinstance(got, Exception):
+            raise got
+        return io.BytesIO(got)
+
+    monkeypatch.setattr(ds.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(ds, "RETRY_WAIT", 0)
+    return calls
+
+
+def http(code):
+    return urllib.error.HTTPError("https://x.test", code, "no", {}, None)
+
+
+def test_a_timeout_is_asked_once_more(monkeypatch):
+    calls = fake_open(monkeypatch, TimeoutError("timed out"), b"ok")
+    assert ds.get("https://x.test") == b"ok"
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("error", [TimeoutError("timed out"), http(503)])
+def test_two_failures_stop(monkeypatch, error):
+    calls = fake_open(monkeypatch, error, error)
+    with pytest.raises(ds.Failed):
+        ds.get("https://x.test")
+    assert len(calls) == 2
+
+
+def test_a_refusal_is_not_asked_again(monkeypatch):
+    calls = fake_open(monkeypatch, http(403))
+    with pytest.raises(ds.Failed):
+        ds.get("https://x.test")
+    assert len(calls) == 1
