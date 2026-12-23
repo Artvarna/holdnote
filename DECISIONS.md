@@ -2219,16 +2219,24 @@ on the homepage as a video. **DECIDED 2026-12-23:** no video there. The one
 moment that explains something, four holdings coming apart into 5,007
 companies, is drawn live on the page instead, with the words as page text.
 
-A ball's area is its share of the money, so the total area is the same before
-and after. Amazon's parts leave both ETFs and join the Amazon ball, which is
-the point: bought at 7.93%, really 10.38%. The 17 largest companies come from
-`demo/data/fund_report.txt`; the repo keeps no full holdings list, so the
-other 4,990 are drawn alike and the page says so. The figures are frozen at 17
-December 2026 and dated under the picture. It runs once when scrolled to and
-has a "Play again". With reduced motion (Windows "Animation effects" off, which
-plenty of people have) it starts finished and nothing moves by itself, but Play
-still plays it: that is the visitor asking. Without JavaScript the text is
-simply there.
+**Later the same evening:** the first version was a flat disc of dots under the
+hero, with the thesis folder above it. It read as a chart. It is now the hero:
+a 3D planet drawn with WebGL (no library, no download, CSP unchanged), and the
+folder has its own section below it, where it plays when scrolled to.
+
+A ball's volume is its share of the money. Amazon's parts leave both ETFs and
+join the Amazon ball, which is the point: bought at 7.93%, really 10.38%. The
+17 largest companies come from `demo/data/fund_report.txt`; the repo keeps no
+full holdings list, so the other 4,990 are not to scale and the page says so.
+The pale ones stand for the companies both ETFs hold. The figures are frozen at
+17 December 2026 and dated under the picture.
+
+It starts after the page's own opening, once, and has a "Play again". Dragging
+spins it, and a slow graphics chip gets fewer pixels. With reduced motion
+(Windows "Animation effects" off, which plenty of people have) it starts
+finished and nothing moves by itself, but Play still plays it: that is the
+visitor asking. Without WebGL or JavaScript, `planet.webp` shows the finished
+planet; when the drawing changes, that picture has to be made again.
 
 The README's top image was drawn from an older snapshot (5,011 companies,
 Amazon 10.13%). It is rebuilt from the current one.

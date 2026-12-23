@@ -34,12 +34,13 @@ class Component extends DCLogic {
 DCLite.define("Intro", Component);
 })();
 (function () {
-// The pile: four holdings come apart into the companies inside them. A ball's
-// area is its share of the money, so the total area is the same before and after.
+// The pile: four holdings open up into the companies inside them, in 3D (WebGL, no library).
+// A ball's volume is its share of the money; the 4,990 smallest are not to scale.
 // Figures: the built-in demo at 17 December 2026 (demo/data/fund_report.txt).
+const POSTER = '/assets/img/planet.webp'; // the finished planet, for browsers that can't draw it
 const PILE = {
   total: 5007,
-  held: [['SPYI', 58.58, -110, -66], ['SPY5', 24.63, 142, -104], ['KO', 8.86, 74, 74], ['AMZN', 7.93, -52, 150]],
+  held: [['SPYI', 58.58], ['SPY5', 24.63], ['KO', 8.86], ['AMZN', 7.93]],
   // name, bought directly, inside SPYI, inside SPY5, total
   top: [['Amazon', 7.93, 1.40, 1.05, 10.38], ['Coca-Cola', 8.86, 0.17, 0.14, 9.17], ['Apple', 0, 2.67, 1.94, 4.61], ['Microsoft', 0, 1.72, 1.33, 3.05],
     ['NVIDIA', 0, 1.68, 1.27, 2.95], ['Alphabet', 0, 1.62, 1.20, 2.82], ['Broadcom', 0, 0.94, 0.73, 1.67], ['Meta', 0, 0.86, 0.63, 1.49], ['Tesla', 0, 0.60, 0.43, 1.03],
@@ -48,156 +49,283 @@ const PILE = {
   shared: 480, // small companies both ETFs hold: 494 shared, less the ones above
 };
 function makePile(stage, count, tip, still) {
-  const SIZE = 560, PAD = 70, TAU = Math.PI * 2, GA = Math.PI * (3 - Math.sqrt(5)), END = 4.6;
-  const ctx2 = document.createElement('canvas'); const ctx = ctx2.getContext('2d'); if (!ctx) return null;
-  ctx2.setAttribute('aria-hidden', 'true'); ctx2.style.cssText = 'position:absolute;pointer-events:none'; stage.insertBefore(ctx2, stage.firstChild);
+  const TAU = Math.PI * 2, GA = Math.PI * (3 - Math.sqrt(5)), SIZE = 560, PAD = 110, FULL = SIZE + PAD * 2, CAM = 1500, UP = 22, END = 5.6;
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;pointer-events:none;z-index:-1'; stage.insertBefore(cv, stage.firstChild);
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const K = 19.2, rad = (w) => K * Math.sqrt(w); // radius of a ball holding w% of the money
-  const rest = 100 - PILE.top.reduce((s, c) => s + c[4], 0), N = PILE.total - PILE.top.length, r0 = rad(rest / N);
-  // Where everything ends up: big balls packed around the middle, the rest filling in around them.
-  const big = PILE.top.map((c) => ({ n: c[0], w: c[4], parts: c.slice(1, 4), r: rad(c[4]), x: 0, y: 0 }));
+  const clamp = (x) => x < 0 ? 0 : x > 1 ? 1 : x, smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+  const K = 28.5, rad = (w) => K * Math.cbrt(w); // a ball's volume is its share of the money
+  const M = PILE.top.length, N = PILE.total - M, B = PILE.shared, G = N + B;
+
+  // Where everything ends up: a planet with the biggest companies facing the reader.
+  const r = new Float32Array(N), h = new Float32Array(N), p = new Float32Array(N * 3); let area = 0;
+  for (let i = 0; i < N; i++) { const u = rnd(); r[i] = i < B ? K * (.26 + .26 * u * u) : K * (.125 + .085 * u * u); area += r[i] * r[i]; }
+  const big = PILE.top.map((c) => { const b = { n: c[0], w: c[4], parts: c.slice(1, 4), r: rad(c[4]) }; area += b.r * b.r * .9; return b; });
+  const R = Math.sqrt(area / (4 * .8));
   big.forEach((b, i) => {
-    if (!i) { b.x = -38; b.y = 14; return; }
-    let best = 1e9;
-    for (let k = 0; k < 720; k++) {
-      const a = k / 720 * TAU;
-      for (let d = 0; d < 260 && d < best; d += 2) {
-        const x = Math.cos(a) * d, y = Math.sin(a) * d;
-        let ok = true;
-        for (let j = 0; j < i; j++) { const o = big[j]; if (Math.hypot(o.x - x, o.y - y) < o.r + b.r + 9 + (i > 5 ? 9 : 0)) { ok = false; break; } }
-        if (ok) { best = d; b.x = x; b.y = y; break; }
-      }
+    const d = R + b.r * .28; b.p = [0, 0, d]; if (!i) { const a = -.3, e = .08; b.p = [Math.sin(a) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d]; return; }
+    for (let th = .1; th < 3; th += .025) for (let k = 0; k < 72; k++) {
+      const a = k * TAU / 72 + i, q = [Math.sin(th) * Math.cos(a) * d * 1, Math.sin(th) * Math.sin(a) * d, Math.cos(th) * d];
+      if (big.slice(0, i).every((o) => Math.hypot(o.p[0] - q[0], o.p[1] - q[1], o.p[2] - q[2]) > o.r + b.r + (i < 6 ? 9 : 20))) { b.p = q; return; }
     }
   });
-  const fx = new Float32Array(N), fy = new Float32Array(N), c0 = r0 * 1.32; let got = 0;
-  for (let i = 1; got < N && i < 60000; i++) {
-    const d = c0 * Math.sqrt(i), x = Math.cos(i * GA) * d, y = Math.sin(i * GA) * d; let ok = true;
-    for (let j = 0; j < big.length; j++) { const o = big[j]; if ((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y) < (o.r + r0 + 2) * (o.r + r0 + 2)) { ok = false; break; } }
-    if (ok) { fx[got] = x; fy[got] = y; got++; }
+  const mix = new Uint16Array(N); for (let i = 0; i < N; i++) mix[i] = i;
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), m = mix[i]; mix[i] = mix[j]; mix[j] = m; }
+  for (let i = 0; i < N; i++) { const k = mix[i], y = 1 - 2 * (k + .5) / N, q = Math.sqrt(1 - y * y); h[i] = R + r[i] * .35; p[i * 3] = Math.cos(k * GA) * q * h[i]; p[i * 3 + 1] = y * h[i]; p[i * 3 + 2] = Math.sin(k * GA) * q * h[i]; }
+  // Pack them: push overlapping balls apart, keep each one on the surface. Done in slices, so nothing waits for it.
+  let round = 0, pairs = null; const ROUNDS = 72;
+  function neighbours() {
+    const C = K * 1.1, W = 64, cells = new Map(), out = [], id = (x, y, z) => ((x + 32) * W + y + 32) * W + z + 32;
+    for (let i = 0; i < N; i++) { const k = id(Math.floor(p[i * 3] / C), Math.floor(p[i * 3 + 1] / C), Math.floor(p[i * 3 + 2] / C)); const c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]); }
+    for (let i = 0; i < N; i++) {
+      const X = Math.floor(p[i * 3] / C), Y = Math.floor(p[i * 3 + 1] / C), Z = Math.floor(p[i * 3 + 2] / C);
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let d = -1; d < 2; d++) { const c = cells.get(id(X + a, Y + b, Z + d)); if (c) for (let q = 0; q < c.length; q++) { const j = c[q]; if (j <= i) continue; const x = p[i * 3] - p[j * 3], y = p[i * 3 + 1] - p[j * 3 + 1], z = p[i * 3 + 2] - p[j * 3 + 2], m = r[i] + r[j] + 5; if (x * x + y * y + z * z < m * m) out.push(i, j); } }
+    }
+    return Uint16Array.from(out);
   }
-  const R = Math.hypot(fx[N - 1], fy[N - 1]);
-  // Every grain starts inside the ETF it comes from. Grains both ETFs hold come twice.
-  const G = N + PILE.shared, sx = new Float32Array(G), sy = new Float32Array(G), to = new Uint16Array(G), t0 = new Float32Array(G), du = new Float32Array(G), arc = new Float32Array(G), ox = new Float32Array(N), oy = new Float32Array(N);
-  const [A, B] = PILE.held, ra = rad(A[1]), rb = rad(B[1]);
-  const mix = new Uint16Array(N); for (let i = 0; i < N; i++) mix[i] = i; for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), m = mix[i]; mix[i] = mix[j]; mix[j] = m; }
-  for (let g = 0; g < G; g++) {
-    const own = g < N, k = own ? g : g - N, n = own ? N : PILE.shared, br = own ? ra : rb, H = own ? A : B, d = (br - r0) * Math.sqrt((k + .5) / n);
-    sx[g] = H[2] + Math.cos(k * GA) * d; sy[g] = H[3] + Math.sin(k * GA) * d;
-    to[g] = own ? mix[g] : mix[Math.floor(rnd() * N)];
-    const out = Math.hypot(fx[to[g]], fy[to[g]]) / R;
-    t0[g] = .75 + out * 1.45 + rnd() * .35; du[g] = .85 + rnd() * .45; arc[g] = 26 + rnd() * 44;
+  function relax() {
+    if (round % 6 === 0) pairs = neighbours();
+    for (let q = 0; q < pairs.length; q += 2) {
+      const i = pairs[q] * 3, j = pairs[q + 1] * 3, ri = r[pairs[q]], rj = r[pairs[q + 1]], x = p[i] - p[j], y = p[i + 1] - p[j + 1], z = p[i + 2] - p[j + 2], d2 = x * x + y * y + z * z, m = ri + rj;
+      if (d2 >= m * m || !d2) continue; const d = Math.sqrt(d2), f = (m - d) / d * .55, a = rj / m, b = ri / m;
+      p[i] += x * f * a; p[i + 1] += y * f * a; p[i + 2] += z * f * a; p[j] -= x * f * b; p[j + 1] -= y * f * b; p[j + 2] -= z * f * b;
+    }
+    for (let i = 0; i < N; i++) {
+      const k = i * 3;
+      for (let j = 0; j < M; j++) { const o = big[j], x = p[k] - o.p[0], y = p[k + 1] - o.p[1], z = p[k + 2] - o.p[2], m = o.r + r[i] + .6, d2 = x * x + y * y + z * z; if (d2 < m * m) { const f = m / Math.sqrt(d2) - 1; p[k] += x * f; p[k + 1] += y * f; p[k + 2] += z * f; } }
+      const l = h[i] / Math.hypot(p[k], p[k + 1], p[k + 2]); p[k] *= l; p[k + 1] *= l; p[k + 2] *= l;
+    }
+    return ++round >= ROUNDS;
   }
-  const land = new Float32Array(N).fill(1e9); for (let g = 0; g < G; g++) land[to[g]] = Math.min(land[to[g]], t0[g] + du[g]);
-  const order = Array.from(land).sort((a, b) => a - b);
-  // Pieces of the big companies leave the ETFs first.
-  const bits = [];
-  big.forEach((b, i) => [[A, ra, b.parts[1]], [B, rb, b.parts[2]]].forEach(([H, br, w], s) => {
-    if (!w) return; const a = i * GA + s, d = br * (.15 + .6 * ((i * .37 + s * .21) % 1));
-    bits.push({ b, i, w, x: H[2] + Math.cos(a) * d, y: H[3] + Math.sin(a) * d, t: .7 + i * .045 + s * .3, d: 1.05 });
-  }));
-  const solid = PILE.held.slice(2).map((h, i) => ({ h, b: big[i ? 0 : 1] }));
 
-  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, clamp = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
-  let S = 1, D = 1, grain = null, skins = {}, shade = null, laid = null, rc = null, was = 0, moved = false;
-  const down = new Uint8Array(N); // grains that have landed are painted once, on their own layer
-  const make = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
-  function skin(warm, r) { // a polished ball, lit by the window in the film
-    const key = (warm ? 'o' : 'k') + Math.round(r); if (skins[key]) return skins[key];
-    const q = Math.max(8, Math.ceil(r * S * D)), c = make(q * 2 + 4, q * 2 + 4), g = c.getContext('2d'); g.translate(q + 2, q + 2);
-    const f = g.createRadialGradient(-q * .38, -q * .45, q * .05, 0, 0, q);
-    (warm ? [[0, '#ee9b7b'], [.45, '#d8704d'], [.85, '#b04c2b'], [1, '#8f3a20']] : [[0, '#6b4c3e'], [.35, '#3a251b'], [.8, '#22150f'], [1, '#170d09']]).forEach((s) => f.addColorStop(s[0], s[1]));
-    g.fillStyle = f; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.fill();
-    g.save(); g.rotate(-.5); g.globalAlpha = warm ? .5 : .34; g.fillStyle = '#fff6ec'; const w = q * .17, h = q * .13; g.translate(-q * .2, -q * .66);
-    g.beginPath(); g.rect(-w, -h, w * .92, h * 1.6); g.rect(w * .08, -h, w * .92, h * 1.6); g.filter = 'blur(' + Math.max(.4, q * .012) + 'px)'; g.fill(); g.restore();
-    return (skins[key] = c);
-  }
-  function size() {
-    const w = stage.clientWidth; if (!w) return false;
-    S = w / SIZE; D = Math.min(2, window.devicePixelRatio || 1); const full = (SIZE + PAD * 2) * S;
-    ctx2.width = Math.round(full * D); ctx2.height = Math.round(full * D); ctx2.style.width = ctx2.style.height = full + 'px'; ctx2.style.left = ctx2.style.top = -PAD * S + 'px'; laid = make(ctx2.width, ctx2.height); rc = laid.getContext('2d'); down.fill(0);
-    skins = {}; const q = r0 * S * D; grain = make(q * 3.4, q * 3.4); const g = grain.getContext('2d'), m = q * 1.3;
-    g.fillStyle = 'rgba(62,40,29,.22)'; g.beginPath(); g.arc(m + q * .55, m + q * .7, q, 0, TAU); g.fill();
-    const f = g.createRadialGradient(m - q * .35, m - q * .4, 0, m, m, q); f.addColorStop(0, '#8b6a5a'); f.addColorStop(.45, '#3e281d'); f.addColorStop(1, '#22150f');
-    g.fillStyle = f; g.beginPath(); g.arc(m, m, q, 0, TAU); g.fill(); grain._m = m;
-    shade = make(128, 128); const s = shade.getContext('2d'), k = s.createRadialGradient(64, 64, 22, 64, 64, 64); k.addColorStop(0, 'rgba(62,40,29,.42)'); k.addColorStop(.55, 'rgba(62,40,29,.16)'); k.addColorStop(1, 'rgba(62,40,29,0)'); s.fillStyle = k; s.fillRect(0, 0, 128, 128);
-    return true;
-  }
-  const X = (x) => (x + SIZE / 2 + PAD) * S * D, Y = X;
-  function shadow(x, y, r, a) { ctx.globalAlpha = a; const q = r * 1.42 * S * D; ctx.drawImage(shade, X(x + r * .26) - q, Y(y + r * .34) - q, q * 2, q * 2); ctx.globalAlpha = 1; }
-  function ball(x, y, r, warm, a, ref) { if (r <= 0 || a <= 0) return; const q = r * S * D; ctx.globalAlpha = a; ctx.drawImage(skin(warm, ref || r), X(x) - q, Y(y) - q, q * 2, q * 2); ctx.globalAlpha = 1; }
-  function words(x, y, r, a, one, two) {
-    const px = Math.min(19, r * .36) * S; if (a <= 0 || px < 8.5) return; ctx.globalAlpha = a; ctx.fillStyle = '#f6f3ee'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '600 ' + px * D + "px 'Instrument Sans', system-ui, sans-serif"; ctx.fillText(one, X(x), Y(y + r * .02) - px * D * .1);
-    ctx.font = '500 ' + px * D * .78 + "px 'IBM Plex Mono', monospace"; ctx.fillText(two, X(x), Y(y + r * .02) + px * D * .95); ctx.globalAlpha = 1;
-  }
-  let T = still ? END : 0, hot = null, said = '';
-  function say(t) {
-    let n = 2; if (t >= END) n = PILE.total; else { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (order[m] <= t) lo = m + 1; else hi = m; } n += lo; for (let i = 2; i < big.length; i++) if (bits.some((p) => p.i === i && t >= p.t + p.d)) n++; }
-    const v = n.toLocaleString('en-US'); if (v !== said && count) { said = v; count.textContent = v; }
-  }
-  function draw(t) {
-    if (!grain) return; ctx.clearRect(0, 0, ctx2.width, ctx2.height);
-    const open = clamp((t - .45) / .4), fade = 1 - ease(open);
-    if (fade > 0) [A, B].forEach((H) => shadow(H[2], H[3], rad(H[1]), fade));
-    // the big balls: what has arrived so far decides their size
-    const now = big.map((b, i) => { let w = b.parts[0]; bits.forEach((p) => { if (p.b === b) w += p.w * clamp((t - p.t - p.d) / .28); }); const m = b.parts[0] ? ease(clamp((t - .55) / 1.15)) : 1, h = b.parts[0] ? solid[i ? 0 : 1].h : null; return { b, i, r: rad(w), x: h ? h[2] + (b.x - h[2]) * m : b.x, y: h ? h[3] + (b.y - h[3]) * m : b.y }; });
-    now.forEach((o) => { if (o.r > 0) shadow(o.x, o.y, o.r, 1); });
-    if (t < was) { rc.clearRect(0, 0, laid.width, laid.height); down.fill(0); } was = t;
-    if (t > .4) {
-      const m = grain._m, w = grain.width;
-      if (!moved) for (let g = 0; g < N; g++) { const k = to[g]; if (!down[k] && t >= t0[g] + du[g]) { down[k] = 1; rc.drawImage(grain, X(fx[k]) - m, Y(fy[k]) - m, w, w); } }
-      if (moved) for (let k = 0; k < N; k++) ctx.drawImage(grain, X(fx[k] + ox[k]) - m, Y(fy[k] + oy[k]) - m, w, w);
-      else {
-        ctx.drawImage(laid, 0, 0);
-        if (t < END) for (let g = 0; g < G; g++) {
-          const u = clamp((t - t0[g]) / du[g]); if (u >= 1) continue;
-          const k = to[g], e = ease(u), dx = fx[k] - sx[g], dy = fy[k] - sy[g], l = Math.hypot(dx, dy) || 1, s = Math.sin(Math.PI * e) * arc[g];
-          ctx.drawImage(grain, X(sx[g] + dx * e - dy / l * s) - m, Y(sy[g] + dy * e + dx / l * s) - m, w, w);
-        }
-      }
+  // The four things that were bought.
+  const four = [{ w: PILE.held[0][1], n: PILE.held[0][0], c: [-112, 70, 0] }, { w: PILE.held[1][1], n: PILE.held[1][0], c: [112, 104, -10] }, { w: PILE.held[2][1], n: PILE.held[2][0], c: [98, -84, 20] }, { w: PILE.held[3][1], n: PILE.held[3][0], c: [-46, -138, 30] }];
+  four.forEach((f) => { f.r = rad(f.w); });
+  const OPEN = 1.55, POUR = 1.75, TILT = .2; // when the ETFs start to open, for how long they pour, how far the planet leans
+  const left = (t) => Math.cbrt(1 - clamp((t - OPEN) / POUR)); // an ETF shrinks as companies leave it
+  const yawAt = (t) => -4.4 * Math.pow(1 - clamp(t / (END + .3)), 2.4);
+  const tl = new Float32Array(G), buf = new Float32Array(G * 12), order = new Float32Array(N);
+  const lin = (c) => [1, 3, 5].map((i) => Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 2.2));
+  const DARK = ['#2a1a13', '#3a251b', '#4a3024', '#5b3d2f', '#6f4c3c'].map(lin), PALE = ['#f3e7dd', '#ead3c5', '#dcb5a2', '#c98f76', '#f6efe6'].map(lin), ORANGE = lin('#d2603a'), CLAY = lin('#ad7059'), INK = lin('#2b1a12'), COLA = lin('#7a2817');
+  function plan() {
+    const ct = Math.cos(-TILT), st = Math.sin(-TILT);
+    for (let g = 0; g < G; g++) {
+      const k = g < N ? g : g - N, f = four[g < N ? 0 : 1], t0 = OPEN + POUR * Math.pow(rnd(), .85) * .985, d = 1.45 + rnd() * .75, y = 1 - 2 * rnd(), q = Math.sqrt(1 - y * y), a = rnd() * TAU, er = f.r * left(t0);
+      const X = f.c[0] + Math.cos(a) * q * er, Y0 = f.c[1] + y * er, Z0 = f.c[2] + Math.sin(a) * q * er, Y = Y0 * ct - Z0 * st, Z = Y0 * st + Z0 * ct; // seen from the leaning planet
+      const th = Math.atan2(X, Z), px = p[k * 3], py = p[k * 3 + 1], pz = p[k * 3 + 2]; tl[g] = t0 + d;
+      let turn = Math.atan2(px, pz) + yawAt(tl[g]) - th; turn = ((turn % TAU) + TAU) % TAU; if (turn < 2.2) turn += TAU;
+      const c = k < B ? PALE[Math.floor(rnd() * 5)] : DARK[Math.floor(rnd() * 5)];
+      buf.set([px, py, pz, g < N ? r[k] : -r[k] * .8, th, Math.hypot(X, Z), Y, turn - yawAt(tl[g]), t0, d, rnd(), c[0]], g * 12); cols.set(c, g * 3);
+      if (g < N) order[k] = tl[g];
     }
-    if (fade > 0) [A, B].forEach((H) => { const r = rad(H[1]); ball(H[2], H[3], r, false, fade); words(H[2], H[3], r * .62, fade, H[0], H[1].toFixed(2) + '%'); });
-    now.forEach((o) => {
-      const b = o.b, warm = !o.i; ball(o.x, o.y, o.r * (hot === b ? 1.05 : 1), warm, 1, b.r);
-      const was = b.parts[0] ? 1 - clamp((t - .5) / .3) : 0, is = clamp((t - 3) / .4);
-      if (was > 0) words(o.x, o.y, o.r, was, warm ? 'AMZN' : 'KO', b.parts[0].toFixed(2) + '%');
-      if (b.w > 2.5) words(o.x, o.y, o.r, is, b.n, b.w.toFixed(2) + '%');
+    order.sort();
+  }
+  const cols = new Float32Array(G * 3);
+  // Pieces of the big companies leave the ETFs as well, and join up where they land.
+  const bits = [];
+  big.forEach((b, i) => [1, 2].forEach((s) => { if (b.parts[s]) { const f = four[s - 1], a = i * GA + s, y = 1 - 2 * ((i * .37 + s * .2) % 1), q = Math.sqrt(1 - y * y); bits.push({ b, i, f, w: b.parts[s], r: rad(b.parts[s]), dir: [Math.cos(a) * q, y, Math.abs(Math.sin(a)) * q], t0: OPEN + .1 + i * .06 + s * .12, d: 1.75 }); } }));
+
+  // ---- drawing
+  const LIT = `
+  uniform vec3 uL; uniform float uR, uForm, uPx;
+  vec3 light(vec3 base, vec3 n, vec3 P, float px, float sh, float gloss) {
+    float len = length(P), near = uForm * (1. - smoothstep(10., 80., len - uR));
+    float self = mix(1., smoothstep(-.5, .8, dot(P / max(len, 1.), uL)), near), ao = mix(1., .12 + .88 * smoothstep(uR - 5., uR + 10., len), uForm);
+    float dif = max(0., (dot(n, uL) + .3) / 1.3) * self * sh, up = n.y * .5 + .5;
+    vec3 amb = mix(vec3(.66, .37, .26), mix(vec3(.68, .41, .31), vec3(1., .95, .9), sh * self), up) * (.5 + .22 * self) * ao * mix(1., sh, .6);
+    base *= mix(vec3(.8, .58, .47), vec3(1.), sh); vec3 col = base * (dif * dif * 1.1 + dif * .75) * vec3(1.12, 1.03, .94) * mix(1., ao, .6) + base * amb;
+    float fr = pow(1. - n.z, 3.5); col += fr * .2 * ao * mix(.45, 1., self) * vec3(1., .86, .77) * gloss;
+    vec3 H = normalize(uL + vec3(0., 0., 1.)); float soft = pow(max(0., dot(n, H)), 42.) * .5 * self * sh * ao;
+    float big = smoothstep(9., 20., px);
+    if (big > 0.) { // a window, reflected the way a real ball would bend it
+      vec3 Rf = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.), F = normalize(vec3(-.6, .92, -.02)), U = normalize(vec3(0., 1., 0.) - F * F.y), S = cross(U, F);
+      float f = dot(Rf, F); vec2 w = vec2(dot(Rf, S), dot(Rf, U)) / max(f, .05) / .95, e = min(vec2(fwidth(w.x), fwidth(w.y)) + .02, .3);
+      vec2 a = 1. - smoothstep(vec2(.5) - e, vec2(.5) + e, abs(w)), bar = smoothstep(vec2(.02), vec2(.02) + e, abs(w)); float win = f > .1 ? a.x * a.y * bar.x * bar.y : 0.;
+      float low = pow(max(0., dot(Rf, normalize(vec3(.7, -.35, .3)))), 9.);
+      soft = mix(soft, (win * (.5 + .3 * (w.y + .5)) + pow(max(0., dot(n, H)), 9.) * .1) * mix(.35, 1., sh), big); col += low * .10 * vec3(1., .62, .45) * ao * big * gloss;
+    }
+    return col + soft * vec3(1., .96, .9) * gloss;
+  }
+  vec4 finish(vec3 c, float a) { return vec4(pow(c / (1. + max(0., max(c.r, max(c.g, c.b)) - .85) * .6), vec3(1. / 2.2)), a); }`;
+  const VIEW = `
+  uniform vec2 uC; uniform float uS, uUp;
+  vec4 place(vec3 c, float r, vec2 q, out float s, out float px) { s = ${CAM}. / (${CAM}. - c.z); px = r * s * uS; float g = 1. + 1.5 / max(px, .5); return vec4((c.xy * s + q * g * r * s + vec2(0., uUp)) / ${FULL / 2}., 0., 1.); }`;
+  const HEAD = '#version 300 es\nprecision highp float; precision highp int;\n';
+  const LIFT = `
+  uniform vec4 uM; uniform vec4 uW; // pointer on the surface and how strongly; a wave and its age
+  vec3 lift(vec3 P, float r) {
+    if (uM.w > .001) { vec3 d = P - uM.xyz; float g = exp(-dot(d, d) / 3600.) * uM.w; vec3 o = normalize(P); P += o * g * 30. + (d - o * dot(d, o)) * g * .42; }
+    if (uW.w > 0.) { float a = acos(clamp(dot(normalize(P), uW.xyz), -1., 1.)) - uW.w * 2.3; P += normalize(P) * 17. * exp(-a * a * 26.) * exp(-uW.w * 1.5); }
+    return P;
+  }`;
+  const beadV = HEAD + `
+  layout(location=0) in vec2 q; layout(location=1) in vec4 aT; layout(location=2) in vec4 aS; layout(location=3) in vec4 aK; layout(location=4) in vec3 aCol;
+  uniform float uT, uYaw, uTilt, uForm; uniform vec4 uBig[${M}]; uniform vec3 uL;` + VIEW + LIFT + `
+  out vec2 v; flat out vec3 fc; flat out vec4 fk; flat out vec3 col;
+  void main() {
+    float t0 = aK.x, d = aK.y, sd = aK.z, r = abs(aT.w), u = clamp((uT - t0) / d, 0., 1.), e = u * u * (3. - 2. * u); e = mix(e, 1. - pow(1. - u, 2.6), .35 * u);
+    float hump = sin(3.14159 * pow(u, .8)), rho = mix(aS.y, length(aT.xz), e) + hump * (62. + 86. * sd), th = aS.x + e * (aS.w + uYaw), y = mix(aS.z, aT.y, e * e) * (1. - .72 * hump) + hump * (sd - .5) * 44.;
+    float grow = clamp((uT - t0 + .3) / .34, 0., 1.); grow = 1. + 2.2 * pow(grow - 1., 3.) + 1.2 * pow(grow - 1., 2.);
+    if (aT.w < 0. && u >= 1.) grow = 0.;
+    float x = uT - t0 - d; if (x > 0.) { float k = 1. + (7. * exp(-6. * x) * sin(15. * x) * -1.) / length(aT.xyz); rho *= k; y *= k; }
+    vec3 P = vec3(sin(th) * rho, y, cos(th) * rho); float ct = cos(uTilt), st = sin(uTilt); P = vec3(P.x, P.y * ct - P.z * st, P.y * st + P.z * ct); float ro = .42 * hump; P.xy = vec2(P.x * cos(ro) - P.y * sin(ro), P.x * sin(ro) + P.y * cos(ro));
+    if (u >= 1.) P = lift(P, r);
+    float sh = mix(1., smoothstep(-150., 40., P.z), uForm * step(1., u));
+    for (int i = 0; i < ${M}; i++) { vec4 b = uBig[i]; if (b.w < 1.) continue; vec3 c = b.xyz - P; float a = dot(c, uL), l2 = dot(c, c); if (a > 0.) sh *= 1. - .8 * (1. - smoothstep(b.w * .72, b.w * 1.18, sqrt(max(0., l2 - a * a)))) * (1. - smoothstep(b.w * 1.5, b.w * 7., a)); sh *= 1. - .55 * clamp(b.w * b.w / l2, 0., 1.) * clamp(b.w * b.w / l2, 0., 1.); }
+    float s, px; r *= max(grow, 0.); gl_Position = place(P, r, q, s, px); if (r <= .01) gl_Position = vec4(9., 9., 0., 1.);
+    v = q * (1. + 1.5 / max(px, .5)); fc = P; fk = vec4(r, px, sh, 0.); col = aCol;
+  }`;
+  const SHAPE = `
+    float d = length(v), a = clamp((1. - d) * fk.y + .5, 0., 1.); if (a < .02) discard; float z = sqrt(max(0., 1. - min(d, 1.) * min(d, 1.))); vec3 n = vec3(v / max(d, 1.) , z), P = fc + n * fk.x; gl_FragDepth = .5 - P.z / 2400.;`;
+  const beadF = HEAD + LIT + `
+  in vec2 v; flat in vec3 fc; flat in vec4 fk; flat in vec3 col; out vec4 o;
+  void main() {` + SHAPE + `o = finish(light(col, n, P, fk.y, fk.z, 1.), a); }`;
+  const ballV = HEAD + `
+  layout(location=0) in vec2 q; layout(location=1) in vec4 aP; layout(location=2) in vec4 aCol; layout(location=3) in vec2 aL;` + VIEW + `
+  out vec2 v; flat out vec3 fc; flat out vec4 fk; flat out vec4 col; flat out vec2 lab;
+  void main() { float s, px; gl_Position = place(aP.xyz, max(aP.w, .001), q, s, px); if (aP.w <= .01) gl_Position = vec4(9., 9., 0., 1.); v = q * (1. + 1.5 / max(px, .5)); fc = aP.xyz; fk = vec4(aP.w, px, 1., 0.); col = aCol; lab = aL; }`;
+  const ballF = HEAD + LIT + `
+  in vec2 v; flat in vec3 fc; flat in vec4 fk; flat in vec4 col; flat in vec2 lab; uniform sampler2D uTex; uniform vec4 uBig[${M}]; out vec4 o;
+  void main() {` + SHAPE + `
+    float sh = 1.; if (col.a > .5) for (int i = 0; i < ${M}; i++) { vec4 b = uBig[i]; vec3 c = b.xyz - P; if (b.w < 1. || dot(b.xyz - fc, b.xyz - fc) < 1.) continue; float t = dot(c, uL); if (t > 0.) sh *= 1. - .75 * (1. - smoothstep(b.w * .75, b.w * 1.15, sqrt(max(0., dot(c, c) - t * t)))) * (1. - smoothstep(b.w, b.w * 6., t)); }
+    vec3 c = light(col.rgb, n, P, fk.y, sh, col.a > .5 ? 1. : .0);
+    if (lab.y > 0.) { vec2 w = vec2(atan(n.x, n.z), asin(clamp(n.y, -1., 1.))) / 1.15; if (max(abs(w.x), abs(w.y)) < 1.) { vec2 cell = vec2(mod(lab.x, 6.), floor(lab.x / 6.)); float m = texture(uTex, (cell + vec2(w.x, -w.y) * .5 + .5) / vec2(6., 4.)).r; c = mix(c, vec3(.93, .87, .82), m * lab.y); } }
+    o = finish(c, col.a < .5 ? a * min(1., col.a * 2.05) : a); }`;
+  const backV = HEAD + 'layout(location=0) in vec2 q; out vec2 v; void main() { v = q; gl_Position = vec4(q, 0., 1.); }';
+  const backF = HEAD + `in vec2 v; uniform vec4 uF[5]; uniform float uUp; out vec4 o; // the page, with soft shadows on it
+  void main() { vec2 p = v * ${FULL / 2}. - vec2(0., uUp); float s = 0.; for (int i = 0; i < 5; i++) { vec4 f = uF[i]; if (f.w <= 0.) continue; vec2 d = (p - f.xy) / vec2(f.z, f.z * .2); float q = dot(d, d); s += f.w * (exp(-q * 1.3) * .75 + exp(-q * 5.) * .35); }
+    float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5; o = vec4(mix(vec3(237., 227., 222.), vec3(112., 74., 56.), min(s, 1.) * .62) / 255. + (s > .002 ? g / 255. : 0.), 1.); }`;
+  function program(vs, fs) {
+    const g = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(g, s); });
+    gl.linkProgram(g); if (!gl.getProgramParameter(g, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(g) || 'shader'); const at = {}; return { g, u: (n) => n in at ? at[n] : (at[n] = gl.getUniformLocation(g, n)) };
+  }
+  let bead, ball, back;
+  try { bead = program(beadV, beadF); ball = program(ballV, ballF); back = program(backV, backF); } catch (e) { if (window.console) console.warn('pile:', e.message); cv.remove(); return null; }
+  const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const corner = () => { gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); };
+  const inst = (loc, n, stride, off) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(loc, 1); };
+  const vBack = gl.createVertexArray(); gl.bindVertexArray(vBack); corner();
+  const vBead = gl.createVertexArray(), bBead = gl.createBuffer(), bCol = gl.createBuffer(); gl.bindVertexArray(vBead); corner(); gl.bindBuffer(gl.ARRAY_BUFFER, bBead); inst(1, 4, 48, 0); inst(2, 4, 48, 16); inst(3, 4, 48, 32); gl.bindBuffer(gl.ARRAY_BUFFER, bCol); inst(4, 3, 12, 0);
+  const MAX = 64, balls = new Float32Array(MAX * 10), vBall = gl.createVertexArray(), bBall = gl.createBuffer(); gl.bindVertexArray(vBall); corner(); gl.bindBuffer(gl.ARRAY_BUFFER, bBall); gl.bufferData(gl.ARRAY_BUFFER, balls.byteLength, gl.DYNAMIC_DRAW); inst(1, 4, 40, 0); inst(2, 4, 40, 16); inst(3, 2, 40, 32);
+  const tex = gl.createTexture();
+  function names() { // the words on the balls: one cell each
+    const c = document.createElement('canvas'), Q = 256; c.width = Q * 6; c.height = Q * 4; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const put = (i, one, two) => { const x = (i % 6 + .5) * Q, y = (Math.floor(i / 6) + .5) * Q; let s = 55; g.font = '600 ' + s + "px 'Instrument Sans', system-ui, sans-serif"; const w = g.measureText(one).width; if (w > Q * .74) { s *= Q * .74 / w; g.font = '600 ' + s + "px 'Instrument Sans', system-ui, sans-serif"; } g.fillText(one, x, y - 8); g.font = "500 38px 'IBM Plex Mono', monospace"; g.fillText(two, x, y + 42); return s / 55; };
+    big.forEach((b, i) => { b.fit = put(i, b.n, b.w.toFixed(2) + '%'); }); four.forEach((f, i) => put(M + i, f.n, f.w.toFixed(2) + '%'));
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  }
+  let S = 1, D = 1, cap = 2, ready = false, T = still ? END + 9 : 0, said = '', idle = 0;
+  function size() { const w = stage.clientWidth; if (!w) return false; S = w / SIZE; D = Math.min(cap, window.devicePixelRatio || 1); cv.width = cv.height = Math.round(FULL * S * D); cv.style.width = cv.style.height = FULL * S + 'px'; cv.style.left = cv.style.top = -PAD * S + 'px'; return true; }
+
+  // ---- the moment T, in full
+  let yaw = 0, pitch = 0, vy = 0, vp = 0, drag = null, hot = null, wave = null, waveAt = -9; const mouse = { x: 0, y: 0, on: 0, k: 0, p: [0, 0, R] };
+  const L = (() => { const v = [-.5, .68, .56], l = Math.hypot(...v); return v.map((x) => x / l); })();
+  const bigs = new Float32Array(M * 4);
+  const turnPoint = (q, a, b) => { const x = q[0] * Math.cos(a) + q[2] * Math.sin(a), z = -q[0] * Math.sin(a) + q[2] * Math.cos(a); return [x, q[1] * Math.cos(b) - z * Math.sin(b), q[1] * Math.sin(b) + z * Math.cos(b)]; };
+  const back0 = (u) => { u = clamp(u); return 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); }, inout = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+  function lifted(P) {
+    let [x, y, z] = P; const l = Math.hypot(x, y, z);
+    if (mouse.k > .001 && !hot) { const dx = x - mouse.p[0], dy = y - mouse.p[1], dz = z - mouse.p[2], g = Math.exp(-(dx * dx + dy * dy + dz * dz) / 3600) * mouse.k * 14 / l; x += x * g; y += y * g; z += z * g; }
+    if (wave) { const a = Math.acos(Math.max(-1, Math.min(1, (P[0] * wave[0] + P[1] * wave[1] + P[2] * wave[2]) / l))) - waveAt * 2.3, g = 17 * Math.exp(-a * a * 26) * Math.exp(-waveAt * 1.5) / l; x += x * g; y += y * g; z += z * g; }
+    return [x, y, z];
+  }
+  function draw() {
+    if (!ready) return; const t = T, a = yawAt(t) + yaw + Math.sin(idle * .42) * .2, b = TILT + pitch + Math.sin(idle * .31) * .05, bob = Math.sin(idle * 1.05) * 5, form = smooth(2.5, 4.1, t); let n = 0;
+    const put = (P, rr, c, body, lab, la) => { balls.set([P[0], P[1], P[2], rr, c[0], c[1], c[2], body, lab, la], n++ * 10); };
+    const floor = []; const FL = -R - 40;
+    four.forEach((f, i) => {
+      const u = back0((t - .1 - i * .13) / .7), y = f.c[1] - 60 * (1 - clamp((t - .1 - i * .13) / .5)) + Math.sin(t * 2 + i * 1.7) * 3 * (1 - smooth(OPEN - .4, OPEN + .3, t)); f.at = [f.c[0], y, f.c[2]];
+      if (i < 2) { const rr = f.r * u * (t < OPEN ? 1 + .035 * Math.sin((t - OPEN + .32) * 20) * smooth(OPEN - .4, OPEN - .05, t) : left(t)); if (rr > 1) put(f.at, rr, i ? CLAY : DARK[1], 1, M + i, (1 - smooth(OPEN - .1, OPEN + .35, t)) * smooth(.3, .7, t)); floor.push([f.c[0], FL, rr * 1.25, clamp(u) * .5 * clamp(rr / f.r)]); }
     });
-    bits.forEach((p) => { const u = clamp((t - p.t) / p.d); if (t < .45 || u >= 1) return; const e = ease(u), dx = p.b.x - p.x, dy = p.b.y - p.y, l = Math.hypot(dx, dy) || 1, s = Math.sin(Math.PI * e) * 34; ball(p.x + dx * e - dy / l * s, p.y + dy * e + dx / l * s, rad(p.w) * open, p.i === 0, 1, p.b.r); });
+    const core = smooth(4.2, 5.1, t); if (core > 0) put([0, 0, 0], R - 2.5, [.02, .01, .007], core * .49, 0, 0);
+    big.forEach((o, i) => {
+      let w = o.parts[0], P = lifted(turnPoint(o.p, a, b)); bits.forEach((q) => { if (q.b === o) w += q.w * smooth(q.t0 + q.d - .12, q.t0 + q.d + .25, t); });
+      const f = o.parts[0] ? four[i ? 2 : 3] : null; let u = 1;
+      if (f) { u = inout((t - OPEN - .1) / 2.2); const pop = back0((t - .1 - (i ? 2 : 3) * .13) / .7), k = Math.sin(Math.PI * u) * 46; P = f.at.map((v, j) => v + (P[j] - v) * u + (j === 2 ? k * 1.6 : 0)); w *= Math.pow(Math.max(0, pop), 3); if (u < 1) floor.push([f.c[0] * (1 - u), FL, f.r * 1.25, .5 * clamp(pop) * (1 - u)]); }
+      const land = f ? 0 : t - bits.find((q) => q.b === o).t0 - 1.75, boing = land > 0 && land < 1.2 ? 1 + .22 * Math.exp(-5 * land) * Math.sin(17 * land) : 1;
+      o.at = P; o.now = rad(w) * boing * (hot === o ? 1.07 : 1); bigs.set([P[0], P[1], P[2], o.now], i * 4);
+      const fits = (o.r * S * .39 * o.fit > 7.4 ? 1 : 0), c = i ? i === 1 ? COLA : INK : ORANGE;
+      if (f) { const x = smooth(.42, .58, u); put(P, o.now, c, 1, x < .5 ? M + (i ? 2 : 3) : i, Math.abs(x - .5) * 2 * smooth(.35, .75, t) * (x < .5 ? 1 : fits)); } else put(P, o.now, c, 1, i, fits * smooth(3.7, 4.3, t));
+    });
+    bits.forEach((q) => { // same galaxy as the small ones
+      const u = clamp((t - q.t0) / q.d); if (t < q.t0 - .25 || u >= 1) return; const s = q.f.r * left(q.t0), A = q.f.c.map((v, j) => v + q.dir[j] * s), Z = turnPoint(q.b.p, a, b), e = u * u * (3 - 2 * u), hump = Math.sin(Math.PI * u);
+      const x0 = Math.atan2(A[0], A[2]), x1 = Math.atan2(q.b.p[0], q.b.p[2]) + yawAt(q.t0 + q.d); let turn = (((x1 - x0) % TAU) + TAU) % TAU; if (turn < 1.5) turn += TAU; const th = x0 + e * (turn + a - yawAt(q.t0 + q.d)) , rho = Math.hypot(A[0], A[2]) * (1 - e) + Math.hypot(q.b.p[0], q.b.p[2]) * e + hump * 80, y = (A[1] * (1 - e) + q.b.p[1] * e) * (1 - .7 * hump);
+      let P = turnPoint([Math.sin(th) * rho, y, Math.cos(th) * rho], 0, b * e); { const c = Math.cos(.42 * hump), s = Math.sin(.42 * hump); P = [P[0] * c - P[1] * s, P[0] * s + P[1] * c, P[2]]; } if (e > .9) P = P.map((v, j) => v + (Z[j] - v) * (e - .9) * 10); put(P, q.r * back0((t - q.t0 + .25) / .3), q.i ? q.i === 1 ? COLA : INK : ORANGE, 1, 0, 0);
+    });
+    if (form > 0) floor.push([0, FL, R * .92, form * (.72 - bob * .012)]);
+    const up = UP + bob * form, F = new Float32Array(20); floor.slice(0, 5).forEach((f, i) => { f[1] -= bob * form; F.set(f, i * 4); });
+    gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.useProgram(back.g); gl.uniform4fv(back.u('uF'), F); gl.uniform1f(back.u('uUp'), up); gl.bindVertexArray(vBack); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    [ball, bead].forEach((g) => { gl.useProgram(g.g); gl.uniform1f(g.u('uS'), S * D); gl.uniform1f(g.u('uUp'), up); gl.uniform3fv(g.u('uL'), L); gl.uniform1f(g.u('uR'), R); gl.uniform1f(g.u('uForm'), form); gl.uniform4fv(g.u('uBig'), bigs); });
+    gl.uniform1f(bead.u('uT'), t); gl.uniform1f(bead.u('uYaw'), a); gl.uniform1f(bead.u('uTilt'), b); gl.uniform4f(bead.u('uM'), mouse.p[0], mouse.p[1], mouse.p[2], mouse.k); gl.uniform4f(bead.u('uW'), wave ? wave[0] : 0, wave ? wave[1] : 0, wave ? wave[2] : 1, wave ? waveAt : 0);
+    gl.useProgram(ball.g); gl.bindVertexArray(vBall); gl.bindBuffer(gl.ARRAY_BUFFER, bBall); gl.bufferSubData(gl.ARRAY_BUFFER, 0, balls.subarray(0, n * 10)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    if (t > OPEN - .4) { gl.useProgram(bead.g); gl.bindVertexArray(vBead); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, G); }
   }
-  let raf = 0, last = 0, mx = 1e9, my = 1e9;
+
+  // ---- the count, the pointer, the clock
+  function say(t) {
+    let n = 4; if (t >= END - .3) n = PILE.total; else if (t < OPEN) n = 4; else { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (order[m] <= t) lo = m + 1; else hi = m; } n = lo; big.forEach((o) => { if (o.parts[0] || bits.some((q) => q.b === o && t >= q.t0 + q.d)) n++; }); n = Math.max(4, n); }
+    if (still && T >= END) n = PILE.total; const v = n.toLocaleString('en-US'); const el = count(); if (v !== said && el) { said = v; el.textContent = v; }
+  }
+  let raf = 0, last = 0, seen = true, slow = 0, frames = 0, dead = false;
+  const busy = () => T < END || !still || drag || Math.abs(vy) + Math.abs(vp) > .002 || mouse.on || mouse.k > .002 || wave;
   function frame(ts) {
-    raf = 0; const dt = Math.min(.1, (ts - (last || ts)) / 1000); last = ts; let more = false;
-    if (T < END) { T = Math.min(END, T + dt); say(T); more = true; }
-    else if (!still) { // grains make way for the pointer and come back
-      moved = false;
-      for (let k = 0; k < N; k++) {
-        const dx = fx[k] - mx, dy = fy[k] - my, d2 = dx * dx + dy * dy; let tx = 0, ty = 0;
-        if (d2 < 2600) { const d = Math.sqrt(d2) || 1, f = (1 - d / 51) * 15; tx = dx / d * f; ty = dy / d * f; }
-        else if (!ox[k] && !oy[k]) continue;
-        const ax = tx - ox[k], ay = ty - oy[k]; ox[k] += ax * .16; oy[k] += ay * .16; moved = true;
-        if (Math.abs(ax) + Math.abs(ay) > .06) more = true; else { ox[k] = tx; oy[k] = ty; }
-      }
-    }
-    draw(T); if (more || (moved && mx > 1e8)) go(); else last = 0;
+    raf = 0; if (dead) return; const raw = (ts - (last || ts)) / 1000, dt = Math.min(.1, raw); last = ts;
+    if (raw > 0 && raw < .25) { slow += raw; if (++frames === 24) { if (slow / 24 > .027 && cap > 1) { cap = Math.max(1, Math.min(D, cap) - .5); size(); } slow = frames = 0; } } // a weak graphics chip gets fewer pixels, not fewer frames
+    if (T < END) { T += dt; if (T >= END && !still) { wave = big[0].at.map((x) => x / Math.hypot(...big[0].at)); waveAt = 0; } say(T); }
+    else { T += dt; if (!still) idle += dt; }
+    if (!drag) { yaw += vy * dt; pitch += vp * dt; const q = Math.exp(-2.6 * dt); vy *= q; vp *= q; if (!mouse.on) { const s = 1 - Math.exp(-.55 * dt); yaw -= Math.atan2(Math.sin(yaw), Math.cos(yaw)) * s; pitch -= pitch * s; if (Math.abs(yaw) > Math.PI) yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); } }
+    pitch = Math.max(-.9, Math.min(.9, pitch));
+    mouse.k += ((mouse.on && !drag ? 1 : 0) - mouse.k) * (1 - Math.exp(-8 * dt)); if (wave) { waveAt += dt; if (waveAt > 2.2) wave = null; }
+    if (mouse.on) aim(1 - Math.exp(-14 * dt));
+    draw(); if (hot) label(); if (busy() && seen) go(); else last = 0;
   }
-  function go() { if (!raf) raf = requestAnimationFrame(frame); }
+  function go() { if (!raf && !dead) raf = requestAnimationFrame(frame); }
+  const at = (e) => { const q = stage.getBoundingClientRect(); return [(e.clientX - q.left) / S - SIZE / 2, SIZE / 2 - (e.clientY - q.top) / S - UP]; };
+  const onto = (x, y) => { const l = Math.hypot(x, y), m = R * .995; if (l > m) { x *= m / l; y *= m / l; } return [x, y, Math.sqrt(Math.max(0, R * R - x * x - y * y))]; };
+  function aim(k) { const q = onto(mouse.x, mouse.y); if (mouse.k < .02) k = 1; mouse.p = mouse.p.map((v, i) => v + (q[i] - v) * k); }
+  const under = (x, y) => { let best = null; big.forEach((o) => { if (!o.at || o.at[2] < 0) return; const s = CAM / (CAM - o.at[2]); if (Math.hypot(o.at[0] * s - x, o.at[1] * s - y) < o.now * s + 2 && (!best || o.at[2] > best.at[2])) best = o; }); return best; };
   const pct = (w) => w.toFixed(2) + '%';
-  function point(e) {
-    if (T < END) return; const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / S - SIZE / 2, y = (e.clientY - r.top) / S - SIZE / 2; mx = x; my = y;
-    hot = big.find((b) => Math.hypot(b.x - x, b.y - y) < b.r + 3) || null; let text = '';
-    if (hot) { const p = hot.parts, w = []; if (p[0]) w.push(pct(p[0]) + ' bought directly'); if (p[1]) w.push(pct(p[1]) + ' inside SPYI'); if (p[2]) w.push(pct(p[2]) + ' inside SPY5'); text = '<b>' + hot.n + ' ' + pct(hot.w) + '</b><br>' + w.join('<br>'); mx = 1e9; }
-    else if (Math.hypot(x, y) < R + 4) text = 'One of the ' + N.toLocaleString('en-US') + '<br>smaller companies';
-    if (text) { if (tip.innerHTML !== text) tip.innerHTML = text; const hx = hot ? hot.x : x, hy = hot ? hot.y - hot.r : y - 14, half = tip.offsetWidth / 2, cx = (hx + SIZE / 2) * S, lim = Math.max(half + 2, Math.min(stage.clientWidth - half - 2, cx)); tip.style.left = lim + 'px'; tip.style.top = Math.max(tip.offsetHeight - 40, (hy + SIZE / 2) * S - 8) + 'px'; }
-    tip.style.opacity = text ? 1 : 0; stage.style.cursor = hot ? 'pointer' : ''; go();
+  function label() {
+    if (hot.at[2] < -20) { hot = null; tip.style.opacity = 0; return; }
+    const s = CAM / (CAM - hot.at[2]), half = tip.offsetWidth / 2, x = (hot.at[0] * s + SIZE / 2) * S, y = (SIZE / 2 - UP - hot.at[1] * s - hot.now * s) * S - 8;
+    tip.style.left = Math.max(half + 2, Math.min(stage.clientWidth - half - 2, x)) + 'px'; tip.style.top = Math.max(tip.offsetHeight - 30, y) + 'px';
   }
-  function leave() { mx = my = 1e9; hot = null; tip.style.opacity = 0; go(); }
-  stage.addEventListener('pointermove', point); stage.addEventListener('pointerdown', point); stage.addEventListener('pointerleave', leave);
-  let started = still; const begin = () => { if (started) return; started = true; go(); };
-  size(); say(T); draw(T); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw(T));
-  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(T); }) : null; if (ro) ro.observe(stage);
-  let io = null; if (!still) { io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) { io.disconnect(); setTimeout(begin, 350); } }, { threshold: .6 }); io.observe(stage); }
-  return { replay() { leave(); ox.fill(0); oy.fill(0); moved = false; if (io) io.disconnect(); T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
+  function pick(o) {
+    if (o === hot) return; hot = o; stage.style.cursor = o ? 'pointer' : 'grab'; if (!o) { tip.style.opacity = 0; return; }
+    const p = o.parts, w = []; if (p[0]) w.push(pct(p[0]) + ' bought directly'); if (p[1]) w.push(pct(p[1]) + ' inside SPYI'); if (p[2]) w.push(pct(p[2]) + ' inside SPY5');
+    tip.innerHTML = '<b>' + o.n + ' ' + pct(o.w) + '</b><br>' + w.join('<br>'); tip.style.opacity = 1; label();
+  }
+  function move(e) {
+    if (T < END) return; const [x, y] = at(e);
+    if (drag) { const dx = x - drag.x, dy = y - drag.y, now = performance.now(), dt = Math.max(8, now - drag.t) / 1000; yaw += dx / R; vy = vy * .6 + dx / R / dt * .4; if (e.pointerType === 'mouse') { pitch += -dy / R; vp = vp * .6 - dy / R / dt * .4; } drag.far += Math.hypot(dx, dy); drag.x = x; drag.y = y; drag.t = now; if (drag.far > 6) pick(null); go(); return; }
+    if (e.pointerType !== 'mouse') return; mouse.x = x; mouse.y = y; mouse.on = Math.hypot(x, y) < R + 26 ? 1 : 0; pick(under(x, y)); if (!hot) stage.style.cursor = mouse.on ? 'grab' : ''; go();
+  }
+  function press(e) { if (T < END || e.button) return; const [x, y] = at(e); if (Math.hypot(x, y) > R + 40) return pick(null); drag = { x, y, t: performance.now(), far: 0 }; vy = vp = 0; try { stage.setPointerCapture(e.pointerId); } catch (x) {} stage.style.cursor = 'grabbing'; }
+  function release(e) {
+    if (!drag) return; const tap = drag.far < 6, [x, y] = at(e); if (performance.now() - drag.t > 90) vy = vp = 0; drag = null; stage.style.cursor = 'grab'; vy = Math.max(-7, Math.min(7, vy)); vp = Math.max(-4, Math.min(4, vp));
+    if (tap && e.type === 'pointerup') { const q = onto(x, y); hot = null; pick(under(x, y)); if (!still) { wave = q.map((v) => v / R); waveAt = 0; } } go();
+  }
+  function leave() { mouse.on = 0; if (!drag) pick(null); go(); }
+  stage.addEventListener('pointermove', move); stage.addEventListener('pointerdown', press); stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release); stage.addEventListener('pointerleave', leave);
+  cv.addEventListener('webglcontextlost', () => { dead = true; if (api.lost) api.lost(); });
+
+  // Start once: when it is on screen, packed, and the page's own opening has played.
+  let started = still, near = false, wait = 0;
+  const opening = () => { const o = document.querySelector('.in-ov'); return !!o && !(o.getAnimations && o.getAnimations().some((a) => a.currentTime > 2000)); };
+  const begin = () => { clearTimeout(wait); if (started || !near) return; if (!ready || opening()) { wait = setTimeout(begin, 60); return; } started = true; T = 0; last = 0; say(0); go(); };
+  const pack = (all) => { const t = performance.now(); let done = false; do done = relax(); while (!done && (all || performance.now() - t < 7)); if (!done) { setTimeout(pack, 0); return; } plan(); [[bBead, buf], [bCol, cols]].forEach(([b, d]) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); }); ready = true; draw(); if (busy() && started) go(); };
+  size(); names(); if (!still) say(0); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) { names(); draw(); } });
+  gl.clearColor(237 / 255, 227 / 255, 222 / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(); }) : null; if (ro) ro.observe(stage);
+  const io = new IntersectionObserver((es) => { const e = es[es.length - 1]; seen = e.isIntersecting; near = e.intersectionRatio >= .5; if (seen && started) go(); begin(); }, { threshold: [0, .5] }); io.observe(stage);
+  setTimeout(pack, 0);
+  const api = { replay() { pick(null); mouse.on = 0; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); vy = vp = 0; wave = null; T = 0; last = 0; idle = 0; started = true; say(0); go(); }, stop() { dead = true; cancelAnimationFrame(raf); clearTimeout(wait); io.disconnect(); if (ro) ro.disconnect(); },
+    seek(t, i) { if (!ready) { while (!relax()); } if (!ready) pack(true); started = true; seen = false; cancelAnimationFrame(raf); raf = 0; T = t; idle = i || 0; say(t); draw(); } };
+  return api;
 }
 class Component extends DCLogic {
   constructor(props) {
@@ -216,8 +344,12 @@ class Component extends DCLogic {
     };
     this.pileCount = (el) => { if (el) this._pileN = el; };
     this.pileRef = (el) => {
-      if (!el || this._pile || typeof IntersectionObserver === 'undefined' || window.__prerender) return;
-      this._pile = makePile(el, this._pileN, el.querySelector('.hn-ptip'), this._reduce);
+      if (!el || this._pile) return;
+      const picture = '<img src="' + POSTER + '" alt="" style="position:absolute;inset:0;width:100%;height:100%">';
+      if (window.__prerender) { el.insertAdjacentHTML('beforeend', '<noscript>' + picture + '</noscript>'); return; }
+      this._pile = typeof IntersectionObserver === 'undefined' ? null : makePile(el, () => this._pileN, el.querySelector('.hn-ptip'), this._reduce);
+      const instead = () => { el.insertAdjacentHTML('beforeend', picture); if (this._pileN) this._pileN.textContent = PILE.total.toLocaleString('en-US'); const b = el.parentElement.querySelector('.hn-again'); if (b) b.style.display = 'none'; };
+      if (this._pile) this._pile.lost = instead; else instead();
     };
     // Reduced motion: nothing moves by itself, but pressing Play is asking for it.
     this.pileAgain = () => { if (this._pile) this._pile.replay(); };
@@ -496,10 +628,15 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     this.motion();
-    this._checks = [9000, 18000].map((ms) => setTimeout(() => this.runCheck(true), ms));
+    // The folder drops in when it is scrolled to, then checks itself twice.
+    const card = document.querySelector('.hn-grp'), later = () => { this._checks = [5000, 14000].map((ms) => setTimeout(() => this.runCheck(true), ms)); };
+    if (!card || this._reduce || typeof IntersectionObserver === 'undefined') return;
+    card.classList.add('hn-wait');
+    this._cio = new IntersectionObserver((es) => { const e = es[es.length - 1]; if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) return; this._cio.disconnect(); card.classList.remove('hn-wait'); later(); }, { threshold: .3 });
+    this._cio.observe(card);
   }
   componentWillUnmount() {
-    (this._checks || []).forEach(clearTimeout); clearTimeout(this._entT); if (this._mio) this._mio.disconnect();
+    (this._checks || []).forEach(clearTimeout); clearTimeout(this._entT); if (this._mio) this._mio.disconnect(); if (this._cio) this._cio.disconnect();
     if (this._print) window.removeEventListener('beforeprint', this._print);
     clearTimeout(this._t); clearInterval(this._iv);
     if (this._vio) this._vio.disconnect();

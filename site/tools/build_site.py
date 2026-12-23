@@ -35,6 +35,7 @@ ASSETS = {  # upload id -> served path
     "5ae68f75aea8fa108a38e739030c5a9c": "/assets/img/holdnote-symbol-paper.svg",
     "b2441cac7a93e987d70226f5bbfa8e0a": "/assets/img/favicon.svg",
     "891ba3869f37d0a1b17b006c72406925": "/assets/img/og.png",
+    "273407e99ecdd6a5e57ea79c70092067": "/assets/img/planet.webp",
     "3ee7c28d673a65d4dca865edf861eb27": "/assets/fonts/instrument-sans-400.woff2",
     "3231bd3b8298b91369c691ceda8117d9": "/assets/fonts/instrument-sans-500.woff2",
     "8a4975bc1a1486a47edd56d2b334bf74": "/assets/fonts/instrument-sans-600.woff2",

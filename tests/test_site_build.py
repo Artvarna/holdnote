@@ -76,7 +76,7 @@ def test_the_pile_adds_up():
     pile = src[src.index("const PILE = {"):src.index("function makePile")]
     top = [(n, *map(float, v)) for n, *v in re.findall(
         r"\['([^']+)', ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\]", pile)]
-    held = [float(w) for w in re.findall(r"\['[A-Z0-9]+', ([\d.]+), -?\d+, -?\d+\]", pile)]
+    held = [float(w) for w in re.findall(r"\['[A-Z0-9]+', ([\d.]+)\]", pile)]
     assert len(top) == 17 and len(held) == 4 and abs(sum(held) - 100) < 0.05
     for name, direct, spyi, spy5, total in top:
         assert abs(direct + spyi + spy5 - total) < 0.011, name
@@ -86,12 +86,15 @@ def test_the_pile_adds_up():
 
 def test_the_saved_homepage_shows_the_finished_count():
     page = (SITE / "public" / "index.html").read_text(encoding="utf-8")
-    root = page[page.index('id="inside"'):page.index('id="examples"')]
+    root = page[page.index('id="top"'):page.index('id="journal"')]
     assert ">5,007</span>" in root and "<canvas" not in root
+    # Without JavaScript the finished planet is a picture.
+    picture = re.search(r'<noscript><img src="(/assets/img/[\w.-]+)"', root)
+    assert picture and (SITE / "public" / picture.group(1).lstrip("/")).is_file()
 
 
 def test_play_works_with_reduced_motion():
     """Motion off stops the pile starting by itself, never the Play button."""
     src = (SITE / "canvas/project/Main.dc.html").read_text(encoding="utf-8")
-    replay = src[src.index("return { replay()"):src.index("stop() { cancelAnimationFrame")]
+    replay = src[src.index("const api = { replay()"):src.index("stop() { dead = true")]
     assert "still" not in replay
