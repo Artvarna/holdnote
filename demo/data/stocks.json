@@ -6,6 +6,11 @@
     "filings": [
       {
         "form": "8-K",
+        "filed": "2026-12-14",
+        "period": "2026-12-09"
+      },
+      {
+        "form": "8-K",
         "filed": "2026-11-23",
         "period": "2026-11-17"
       },
@@ -198,15 +203,10 @@
         "form": "8-K",
         "filed": "2024-07-23",
         "period": "2024-07-23"
-      },
-      {
-        "form": "10-Q/A",
-        "filed": "2024-05-30",
-        "period": "2024-03-29"
       }
     ],
     "earnings": null,
-    "earnings_basis": "2 dated earnings events, none on or after 2026-12-01",
+    "earnings_basis": "2 dated earnings events, none on or after 2026-12-17",
     "ir": "https://investors.coca-colacompany.com/news-events/events"
   },
   "US0231351067": {
@@ -214,6 +214,11 @@
     "company": "AMAZON COM INC",
     "cik": "0001018724",
     "filings": [
+      {
+        "form": "8-K",
+        "filed": "2026-12-04",
+        "period": "2026-12-01"
+      },
       {
         "form": "10-Q",
         "filed": "2026-10-30",
@@ -408,15 +413,10 @@
         "form": "8-K",
         "filed": "2024-04-30",
         "period": "2024-04-30"
-      },
-      {
-        "form": "8-K",
-        "filed": "2024-04-11",
-        "period": "2024-04-11"
       }
     ],
     "earnings": null,
-    "earnings_basis": "0 dated earnings events, none on or after 2026-12-01",
+    "earnings_basis": "0 dated earnings events, none on or after 2026-12-17",
     "ir": "https://ir.aboutamazon.com/events/default.aspx"
   }
 }

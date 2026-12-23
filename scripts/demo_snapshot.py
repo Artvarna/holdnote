@@ -36,10 +36,11 @@ or Nasdaq) and Yahoo Finance -- and the exchange's figure is the one used.
 The London Stock Exchange refuses some networks, GitHub's runners among them
 (403 since November 2026). When it does, the London closes come from Yahoo
 Finance alone, for the newest finished session both funds have, and each is
-marked as one source: the demo prints that on its Confirmation line. The
-exchange's refusal is not worked around. Nothing is estimated: any other
-source that fails stops the run with exit 1 and the committed snapshot stays
-as it was.
+marked as one source: the demo prints that on its Confirmation line. Nasdaq
+gets the same backup (its API has timed out on the runners since December
+2026), once New York has shut. An exchange's refusal is not worked around.
+Nothing is estimated: any other source that fails stops the run with exit 1
+and the committed snapshot stays as it was.
 """
 
 from __future__ import annotations
@@ -51,6 +52,7 @@ import subprocess
 import re
 import shutil
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -68,6 +70,7 @@ OUT = DEMO / "data"
 UA = fh.UA
 # A close two sources state differently by more than this is not used.
 TOLERANCE_PCT = Decimal("0.10")
+RETRY_WAIT = 5  # seconds
 MONTHS = ("January February March April May June July August September "
           "October November December").split()
 
@@ -86,15 +89,22 @@ def now() -> str:
 
 
 def get(url: str, headers: dict | None = None) -> bytes:
+    """One page. A server that does not answer, or fails on its side (5xx), is
+    asked once more; a refusal (4xx) is taken as the answer."""
     h = {"User-Agent": UA, "Accept": "*/*", **(headers or {})}
     req = urllib.request.Request(url, headers=h)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.read()
-    except urllib.error.HTTPError as exc:
-        raise Failed(f"{url} returned {exc.code}")
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise Failed(f"{url} not reached ({getattr(exc, 'reason', exc)})")
+    for last in (False, True):
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if last or exc.code < 500:
+                raise Failed(f"{url} returned {exc.code}")
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            if last:
+                raise Failed(f"{url} not reached ({getattr(exc, 'reason', exc)})")
+        time.sleep(RETRY_WAIT)
+    raise AssertionError("unreachable")
 
 
 def listings() -> list[dict]:
@@ -136,18 +146,43 @@ def finished(day: str, at: datetime) -> bool:
     return day < today or (day == today and at.hour >= 17)
 
 
+def new_york_finished(day: str, at: datetime) -> bool:
+    """New York shuts at 21:00 UTC at the latest; before that Yahoo's point
+    for today is a live price."""
+    today = at.date().isoformat()
+    return day < today or (day == today and at.hour >= 22)
+
+
 def london_from_yahoo(yahoo: dict[str, tuple[dict[str, Decimal], str, str]],
-                      at: datetime) -> tuple[str, dict[str, tuple[Decimal, str, str]]]:
+                      at: datetime,
+                      us: dict[str, tuple[dict[str, Decimal], str, str]] | None = None,
+                      ) -> tuple[str, dict[str, tuple[Decimal, str, str]]]:
     """The newest finished session every London fund has a Yahoo close for,
-    and each fund's close, currency and URL on it."""
+    and each fund's close, currency and URL on it. `us` holds the US stocks
+    whose closes rest on Yahoo too (Nasdaq did not answer): the session must
+    then be one they all have, because Yahoo leaves some days null."""
     common = None
     for closes, _, _ in yahoo.values():
         days = {d for d in closes if finished(d, at)}
         common = days if common is None else common & days
+    for closes, _, _ in (us or {}).values():
+        common = (common or set()) & {d for d in closes if new_york_finished(d, at)}
     if not common:
-        raise Failed("Yahoo Finance has no finished session common to the London funds")
+        raise Failed("Yahoo Finance has no finished session common to the demo's holdings")
     day = max(common)
     return day, {isin: (closes[day], ccy, url) for isin, (closes, ccy, url) in yahoo.items()}
+
+
+def new_york_from_yahoo(symbol: str, yahoo: tuple[dict[str, Decimal], str, str],
+                        day: str, at: datetime) -> tuple[Decimal, str, str]:
+    """Yahoo's close, currency and URL for a US stock on the snapshot's date,
+    for when Nasdaq does not answer."""
+    if not new_york_finished(day, at):
+        raise NotYet(f"Yahoo {symbol}: the US session of {day} has not closed yet")
+    closes, ccy, url = yahoo
+    if day not in closes:
+        raise Failed(f"Nasdaq did not answer and Yahoo Finance has no {symbol} close for {day}")
+    return closes[day], ccy, url
 
 
 def lse_close(tidm: str) -> tuple[str, Decimal, str, str, str]:
@@ -247,6 +282,21 @@ def main() -> int:
         # 1. Closes: the exchange's latest session for the funds fixes as_of.
         yahoo = {r["isin"]: yahoo_closes(r["yahoo"]) for r in rows}
         london = [r for r in rows if r["exchange"].startswith("lse:")]
+        # Nasdaq is asked first: when it does not answer, the session has to
+        # be one Yahoo has for the US stocks too.
+        us = [r for r in rows if r not in london]
+        today = datetime.now(timezone.utc).date()
+        nasdaq: dict[str, tuple[dict[str, Decimal], str]] = {}
+        nasdaq_refused = ""
+        for r in us:
+            try:
+                nasdaq[r["isin"]] = nasdaq_closes(r["exchange"].partition(":")[2],
+                                                  today - timedelta(days=14), today)
+            except Failed as exc:
+                nasdaq_refused = str(exc)
+                log.append(f"Nasdaq did not answer ({nasdaq_refused}); "
+                           "US closes from Yahoo Finance alone")
+                break
         lse, lse_refused = {}, ""
         for r in london:
             code = r["exchange"].partition(":")[2]
@@ -262,7 +312,9 @@ def main() -> int:
         if lse_refused:
             log.append(f"LSE did not answer ({lse_refused}); London closes from Yahoo Finance alone")
             day, closes = london_from_yahoo({r["isin"]: yahoo[r["isin"]] for r in london},
-                                            datetime.now(timezone.utc))
+                                            datetime.now(timezone.utc),
+                                            {r["isin"]: yahoo[r["isin"]] for r in us}
+                                            if nasdaq_refused else None)
             lse = {}
             for r in london:
                 close, ccy, url = closes[r["isin"]]
@@ -299,7 +351,19 @@ def main() -> int:
                 exch = f"London Stock Exchange, {tidm} last close"
                 source(f"London Stock Exchange instrument data, {tidm}", url, day)
             else:
-                closes, url = nasdaq_closes(code, as_of - timedelta(days=10), as_of)
+                if nasdaq_refused:
+                    close, ccy, url = new_york_from_yahoo(
+                        r["yahoo"], yahoo[r["isin"]], as_of.isoformat(), datetime.now(timezone.utc))
+                    exch = f"Yahoo Finance chart, {r['yahoo']} close"
+                    source(f"Yahoo Finance chart, {r['yahoo']}", url, as_of.isoformat())
+                    prices[r["isin"]] = {
+                        "price": str(close), "currency": ccy, "date": as_of.isoformat(),
+                        "source": exch, "confirmed_by": None,
+                        "unconfirmed": "Nasdaq did not answer the snapshot job"}
+                    currencies.add(ccy)
+                    log.append(f"{r['ticker']}: {ccy} {close} ({exch}); one source")
+                    continue
+                closes, url = nasdaq[r["isin"]]
                 if as_of.isoformat() not in closes:
                     # London closes at 15:30 UTC, New York at 20:00 UTC: a run in
                     # between has London's close for a day New York has not

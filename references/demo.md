@@ -113,7 +113,7 @@ one question away ("Quick brief on KO").
 `fund_holdings.py report` on the demo portfolio, computed from each fund's
 full SSGA holdings file on the runner (the files themselves are not kept:
 SSGA does not allow them to be passed on), the closes (London Stock Exchange or Nasdaq, checked against Yahoo
-Finance), the ECB rate, each stock's EDGAR filings and its earnings date
+Finance, or Yahoo Finance alone when the exchange did not answer, and marked so), the ECB rate, each stock's EDGAR filings and its earnings date
 from the company's own events page, and `sources.json`, every document with
 its URL and both dates. `scripts/demo_snapshot.py` fetches it on GitHub's
 runners (`.github/workflows/demo-data.yml`, monthly), because neither
