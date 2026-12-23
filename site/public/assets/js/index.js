@@ -193,7 +193,7 @@ function makePile(stage, count, tip, still) {
   size(); say(T); draw(T); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw(T));
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(T); }) : null; if (ro) ro.observe(stage);
   let io = null; if (!still) { io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) { io.disconnect(); setTimeout(begin, 350); } }, { threshold: .6 }); io.observe(stage); }
-  return { replay() { leave(); ox.fill(0); oy.fill(0); if (still) return; T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
+  return { replay() { leave(); ox.fill(0); oy.fill(0); if (io) io.disconnect(); T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
 }
 class Component extends DCLogic {
   constructor(props) {
@@ -215,6 +215,7 @@ class Component extends DCLogic {
       if (!el || this._pile || typeof IntersectionObserver === 'undefined' || window.__prerender) return;
       this._pile = makePile(el, this._pileN, el.querySelector('.hn-ptip'), this._reduce);
     };
+    // Reduced motion: nothing moves by itself, but pressing Play is asking for it.
     this.pileAgain = () => { if (this._pile) this._pile.replay(); };
     this._stuck = true;
     this.chatRef = (el) => {
@@ -590,7 +591,7 @@ class Component extends DCLogic {
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
       tilt: this.tilt, untilt: this.untilt,
-      pileRef: this.pileRef, pileCount: this.pileCount, pileAgain: this.pileAgain,
+      pileRef: this.pileRef, pileCount: this.pileCount, pileAgain: this.pileAgain, pileLabel: this._reduce ? 'Play' : 'Play again',
       recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
     };
   }

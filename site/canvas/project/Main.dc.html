@@ -82,7 +82,7 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 /* the pile: four holdings come apart into 5,007 companies */
 .hn-pile{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);grid-template-areas:"p h" "p b";column-gap:64px;row-gap:24px}.hn-pile>h2{align-self:end;white-space:nowrap;font-size:clamp(34px,3.05vw,44px)}
 .hn-ptip{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity .15s;pointer-events:none;z-index:2;background:#22150f;color:#f6f3ee;font:400 12px/1.5 'IBM Plex Mono',monospace;padding:8px 12px;border-radius:8px;white-space:nowrap}.hn-ptip b{font-weight:500;color:#f0b29c}
-.hn-again{font:inherit;color:#22150f;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.hn-again{position:absolute;right:0;bottom:0;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;font:500 14px/1 'Instrument Sans',system-ui,sans-serif;color:#22150f;background:#f6f3ee;border:1px solid #dccac1;border-radius:999px;cursor:pointer}@media (hover: hover) and (pointer: fine){.hn-again:hover{background:#fff}}
 @media (max-width: 1000px){.hn-pile{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "p" "b"}.hn-pile>h2{font-size:clamp(24px,7.4vw,52px)}}
 @media (max-width: 900px){.hn-mid{display:none}}
 @media (max-width: 720px){
@@ -178,11 +178,11 @@ header nav a{white-space:nowrap}
 <section id="inside" aria-label="What four holdings contain" style="overflow: clip">
 <div class="hn-sec hn-pile" style="max-width: 1200px; margin: 0 auto; padding: 24px 40px 112px">
 <h2 aria-label="You bought 4 things. You own 5,007 companies." style="grid-area: h; margin: 0; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em"><span aria-hidden="true"><span style="display: block">You bought 4&nbsp;things.</span><span style="display: block">You own <span ref="{{pileCount}}" style="color: #a84a2a; font-variant-numeric: tabular-nums">5,007</span> companies.</span></span></h2>
-<div ref="{{pileRef}}" role="img" aria-label="Two ETFs, SPYI and SPY5, and two stocks, Coca-Cola and Amazon, come apart into 5,007 companies. Amazon is the biggest at 10.38%, then Coca-Cola at 9.17%, Apple at 4.61%, Microsoft at 3.05% and NVIDIA at 2.95%." style="grid-area: p; position: relative; width: min(560px, 100%); aspect-ratio: 1; justify-self: center; touch-action: pan-y"><div class="hn-ptip" aria-hidden="true"></div></div>
+<div style="grid-area: p; position: relative; width: min(560px, 100%); justify-self: center"><div ref="{{pileRef}}" role="img" aria-label="Two ETFs, SPYI and SPY5, and two stocks, Coca-Cola and Amazon, come apart into 5,007 companies. Amazon is the biggest at 10.38%, then Coca-Cola at 9.17%, Apple at 4.61%, Microsoft at 3.05% and NVIDIA at 2.95%." style="position: relative; aspect-ratio: 1; touch-action: pan-y"><div class="hn-ptip" aria-hidden="true"></div></div><button class="hn-again" onClick="{{pileAgain}}"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2 10.5 6 2.5 10.8Z" fill="currentColor"></path></svg>{{pileLabel}}</button></div>
 <div style="grid-area: b; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; font-size: 18px; line-height: 1.6; color: #3e281d">
 <p data-m="up" style="margin: 0">Two ETFs and two stocks. Open the ETFs and this is where the money really is: the bigger the ball, the more of it you own.</p>
 <p data-m="up" data-d="80" style="margin: 0">Amazon was bought once, for 7.93%. Both ETFs hold it too, so it's really <strong style="font-weight: 600; color: #a84a2a">10.38%</strong>. That's the kind of thing Holdnote finds in yours.</p>
-<div data-m="up" data-d="160" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 500"><a href="Xray.dc.html" style="color: #22150f">Try it with your ETFs</a><button class="hn-again" onClick="{{pileAgain}}">Play again</button></div>
+<div data-m="up" data-d="160" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 500"><a href="Xray.dc.html" style="color: #22150f">Try it with your ETFs</a></div>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #624132">Demo portfolio at the prices of 17 December 2026. Hover or tap a ball to see where it comes from. The 4,990 smallest companies are drawn the same size.</p>
 </div>
 </div>
@@ -499,7 +499,7 @@ function makePile(stage, count, tip, still) {
   size(); say(T); draw(T); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw(T));
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size()) draw(T); }) : null; if (ro) ro.observe(stage);
   let io = null; if (!still) { io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) { io.disconnect(); setTimeout(begin, 350); } }, { threshold: .6 }); io.observe(stage); }
-  return { replay() { leave(); ox.fill(0); oy.fill(0); if (still) return; T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
+  return { replay() { leave(); ox.fill(0); oy.fill(0); if (io) io.disconnect(); T = 0; last = 0; started = true; say(0); go(); }, stop() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); }, seek(t) { started = true; cancelAnimationFrame(raf); raf = 0; T = t; say(t); draw(t); } };
 }
 class Component extends DCLogic {
   constructor(props) {
@@ -521,6 +521,7 @@ class Component extends DCLogic {
       if (!el || this._pile || typeof IntersectionObserver === 'undefined' || window.__prerender) return;
       this._pile = makePile(el, this._pileN, el.querySelector('.hn-ptip'), this._reduce);
     };
+    // Reduced motion: nothing moves by itself, but pressing Play is asking for it.
     this.pileAgain = () => { if (this._pile) this._pile.replay(); };
     this._stuck = true;
     this.chatRef = (el) => {
@@ -896,7 +897,7 @@ class Component extends DCLogic {
       clock: fmt(t) + ' / ' + fmt(this.total),
       playLabel: this.state.playing ? 'Pause' : (ended ? 'Replay' : 'Play'),
       tilt: this.tilt, untilt: this.untilt,
-      pileRef: this.pileRef, pileCount: this.pileCount, pileAgain: this.pileAgain,
+      pileRef: this.pileRef, pileCount: this.pileCount, pileAgain: this.pileAgain, pileLabel: this._reduce ? 'Play' : 'Play again',
       recheck: this.recheck, copyDemo: this.copyDemo, copiedDemo: this.state.copied, notCopiedDemo: !this.state.copied
     };
   }

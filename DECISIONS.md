@@ -2224,9 +2224,11 @@ and after. Amazon's parts leave both ETFs and join the Amazon ball, which is
 the point: bought at 7.93%, really 10.38%. The 17 largest companies come from
 `demo/data/fund_report.txt`; the repo keeps no full holdings list, so the
 other 4,990 are drawn alike and the page says so. The figures are frozen at 17
-December 2026 and dated under the picture. It runs once when scrolled to, has
-a "Play again", and with reduced motion or no JavaScript the finished state
-and the text are simply there.
+December 2026 and dated under the picture. It runs once when scrolled to and
+has a "Play again". With reduced motion (Windows "Animation effects" off, which
+plenty of people have) it starts finished and nothing moves by itself, but Play
+still plays it: that is the visitor asking. Without JavaScript the text is
+simply there.
 
 The README's top image was drawn from an older snapshot (5,011 companies,
 Amazon 10.13%). It is rebuilt from the current one.

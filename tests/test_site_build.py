@@ -88,3 +88,10 @@ def test_the_saved_homepage_shows_the_finished_count():
     page = (SITE / "public" / "index.html").read_text(encoding="utf-8")
     root = page[page.index('id="inside"'):page.index('id="examples"')]
     assert ">5,007</span>" in root and "<canvas" not in root
+
+
+def test_play_works_with_reduced_motion():
+    """Motion off stops the pile starting by itself, never the Play button."""
+    src = (SITE / "canvas/project/Main.dc.html").read_text(encoding="utf-8")
+    replay = src[src.index("return { replay()"):src.index("stop() { cancelAnimationFrame")]
+    assert "still" not in replay
