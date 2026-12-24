@@ -2281,3 +2281,22 @@ the claims in the README against the site and Claude's help pages.
 - **Install steps** follow Claude's current menus (Plugins, Add, Upload
   plugin). The README no longer says skills need a paid plan: they don't, the
   Free plan's limits are the problem. It now names the one-click edition too.
+
+## Two files to keep: a Holdnote page and the spreadsheet, 2026-12-24
+
+The handed-over file was a CSV, so it opened as a bare Excel sheet. The owner
+asked for a file of Holdnote's own beside it, so people can choose.
+
+- **The Holdnote file** is `holdnote-portfolio-<date>.html`: the total, each
+  holding with its weight, value and target, in the brand's look. It opens on
+  any phone or computer and carries `holdings.csv` inside, word for word, so
+  attaching it works exactly like attaching the spreadsheet. The website's
+  X-ray reads it too.
+- **Not a `.holdnote` file.** Phones can't open an unknown type, and the
+  Claude app may not take it.
+- **No script, web address or font in it.** It works offline and stays a few
+  KB, because an attached page is read into the conversation.
+- **Both are sent, with no question.** Asking which one, every time, would
+  cost more than an extra file. A user who wants only one says so.
+- **No guessed figures.** Weights and a total show only when every holding has
+  a value in one currency.

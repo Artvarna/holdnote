@@ -24,8 +24,9 @@ Whichever is easiest for them — never insist on one:
    broker's own help pages.
 2. **A screenshot** of the holdings screen.
 3. **A typed list** — `VWCE 12, AAPL 3.5`.
-4. **The holdings file Holdnote gave them last time** —
-   `holdnote-holdings-<date>.csv` (Hand it over, below). The fastest of all:
+4. **Either file Holdnote gave them last time** —
+   `holdnote-portfolio-<date>.html` or `holdnote-holdings-<date>.csv` (Hand
+   it over, below). Import it like an export; both hold the same rows. The fastest of all:
    no columns to find, nothing to confirm.
 
 Several files at once are fine (two brokers, two accounts): the importer sums
@@ -45,8 +46,9 @@ them by ISIN.
    ```
    python3 <skill>/scripts/import_holdings.py <file> [<file> ...] -o <holdings.csv> --handover <out dir>
    ```
-   `--handover` also writes `holdnote-holdings-<as_of>.csv` into that
-   folder: the file Step 7 hands over.
+   `--handover` also writes `holdnote-portfolio-<as_of>.html` and
+   `holdnote-holdings-<as_of>.csv` into that folder: the two files Step 7
+   hands over.
    `-o` is the user's saved `me/holdings.csv` when one exists (copy it into
    the workspace first), so a re-import keeps their kinds, groups and
    targets; otherwise `me/holdings.csv` in the workspace.
@@ -97,19 +99,27 @@ them by ISIN.
    answer; the Allocation table then prints `-` in Target and Diff.
 7. **Hand it over — every time holdings are read.** Whenever this module
    read an export, a screenshot or a typed list, or the user fixed a row or
-   set targets, send `holdnote-holdings-<as_of>.csv` (the `--handover`
-   copy) as a file the user can download: `SendUserFile`, or the outputs
-   folder where that is how files reach the user, or, where no file can be
-   sent, the file's text in one code block. No question first: it is
-   theirs, and it is what saves them digging out an export next time. Do
-   not send one when nothing changed — the user re-attached the file
-   unchanged.
+   set targets, send both files `--handover` wrote, the page first, in one
+   `SendUserFile` call (or through the outputs folder where that is how
+   files reach the user):
+   - **the Holdnote file**, `holdnote-portfolio-<as_of>.html`: a page of
+     their portfolio that opens on any phone or computer;
+   - **the spreadsheet**, `holdnote-holdings-<as_of>.csv`: opens in Excel,
+     and is the one to edit.
+
+   Either one brings everything back next time. Where no file can be sent,
+   give the spreadsheet's text in one code block. No question first: they
+   are theirs. A user who said they want only one gets only that one, with
+   the one-file `Holdings file:` line. Send none when nothing changed — the
+   user re-attached a file unchanged. Never write or edit the page by hand:
+   the script makes it.
    `METHOD` carries one line, which the report prints above `Next:`:
    ```
-   Holdings file: holdnote-holdings-2026-12-21.csv — attach it next time instead of your broker export
+   Holdings file: holdnote-portfolio-2026-12-21.html and holdnote-holdings-2026-12-21.csv — attach either one next time instead of your broker export
    ```
-   The file is the confirmed import, unchanged: the same rows, `as_of` and
-   `source` as `holdings.csv`. It holds quantities and the user's own
+   (One file: its name alone, then `attach it next time …`.) Both are the
+   confirmed import, unchanged: the same rows, `as_of` and `source` as
+   `holdings.csv`. They hold quantities and the user's own
    choices only — no account number, name or cash balance, which the
    importer never reads.
 8. **Save** where the user keeps their files, when they asked for it or at

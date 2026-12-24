@@ -26,6 +26,7 @@ FILES = {
     "SKILL.md": "SKILL.md",
     "scripts/t212_holdings.py": "scripts/t212_holdings.py",
     "scripts/import_holdings.py": "scripts/import_holdings.py",
+    "scripts/portfolio_page.py": "scripts/portfolio_page.py",
     "scripts/market_weights.py": "scripts/market_weights.py",
     "scripts/fund_holdings.py": "scripts/fund_holdings.py",
     "scripts/mirror.py": "scripts/mirror.py",

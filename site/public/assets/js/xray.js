@@ -110,6 +110,9 @@ var HX = {
     return rows.filter(function (c, i) { return i < 5 || (i < 10 && c.v >= unseen); });
   },
   parse: function (text) {
+    // The Holdnote file (scripts/portfolio_page.py) carries its spreadsheet inside.
+    var own = /<pre\b[^>]*\bid="?holdnote-holdings"?[^>]*>([\s\S]*?)<\/pre>/i.exec(text);
+    if (own) text = own[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/^\n/, '');
     var rows = HX.splitLines(text.replace(/^\uFEFF/, ''));
     var hi = -1, vi = -1, ii = -1, ti = -1, ni = -1, ai = -1, tot = -1;
     for (var r = 0; r < Math.min(rows.length, 40); r++) {

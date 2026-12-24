@@ -70,10 +70,11 @@ skill's `scripts/` run there; a Trading 212 sync runs where its exports are.
 
 **No files yet** is never a gate. Briefs run; an attached export gives the
 portfolio view in the same reply, and hands back
-`holdnote-holdings-<date>.csv` so next time they attach that instead
+two files, a Holdnote page (`holdnote-portfolio-<date>.html`) and a
+spreadsheet (`holdnote-holdings-<date>.csv`), so next time they attach either
 (`references/any-broker.md` → Hand it over). Without one, portfolio, thesis and What
 changed tables print `Not available — no Holdnote files (attach your broker
-export or your holdnote-holdings file, or say "set up Holdnote")` and `METHOD` offers setup on `Next:`.
+export or your Holdnote file, or say "set up Holdnote")` and `METHOD` offers setup on `Next:`.
 Setup is `references/setup.md`; the no-setup demo is `references/demo.md`.
 
 **A new user's first answer** carries `Welcome: new user` on `METHOD`, which
@@ -103,7 +104,7 @@ printed so nothing is lost.
 | "Why did I buy this", writing, saving or checking a thesis (also one pasted, attached or from the holdnote.app Thesis builder) | `references/thesis-journal.md` |
 | "Did my trades beat the S&P 500?", "me vs my lazy twin", "how good are my picks?" | `references/decision-mirror.md` — dated trades only, never a snapshot |
 | "Watch AAPL", "tell me if VUSA's fee goes up", "check my tripwires", the weekly brief's last step | `references/thesis-watchdog.md` — never a price alert |
-| Holdings from **any broker** — an export (Trading 212's has its own row, below), a screenshot or a typed list, Trading 212 included — attached or pasted, **whatever the question**; "update my holdings", "update my portfolio" (with a `me/pies.md`: `references/portfolio-sync.md`); or the `holdnote-holdings-<date>.csv` Holdnote gave them before | `references/any-broker.md`, then the route the question needs — reading holdings always hands the file back (Hand it over) |
+| Holdings from **any broker** — an export (Trading 212's has its own row, below), a screenshot or a typed list, Trading 212 included — attached or pasted, **whatever the question**; "update my holdings", "update my portfolio" (with a `me/pies.md`: `references/portfolio-sync.md`); or the `holdnote-portfolio-<date>.html` or `holdnote-holdings-<date>.csv` Holdnote gave them before | `references/any-broker.md`, then the route the question needs — reading holdings always hands the files back (Hand it over) |
 | A **Trading 212 export** attached or path given, **whatever the question** | With a `me/pies.md`: `references/portfolio-sync.md`. Without one: `references/any-broker.md` → Trading 212, first time. Then the route the question needs |
 | Logging a run, or "what did the last run print" | `references/run-journal.md` |
 | "Holdnote", "start", "how do I use this?", "what can you do?" — nothing else asked | `references/welcome.md` |

@@ -44,8 +44,8 @@ def test_an_import_hands_over_a_dated_file(tmp_path):
     out, given = tmp_path / "me" / "holdings.csv", tmp_path / "outputs"
     code, text = run(str(export), "-o", str(out), "--handover", str(given), "--as-of", "2026-12-18")
     assert code == 0, text
-    files = list(given.iterdir())
-    assert [f.name for f in files] == ["holdnote-holdings-2026-12-18.csv"]
+    files = sorted(given.iterdir())
+    assert [f.name for f in files] == ["holdnote-holdings-2026-12-18.csv", "holdnote-portfolio-2026-12-18.html"]
     assert files[0].read_text() == out.read_text()
     assert "Hand over: " in text
 
@@ -127,8 +127,10 @@ def test_a_trading212_sync_hands_over_only_the_users_shares(tmp_path):
     assert got[WORLD].kind == "fund" and got[APPLE].kind == "stock"
     assert f.as_of.isoformat() == "2025-12-01"
     assert "yours from 2025-10-13" in f.source
-    # and it reads back as Holdnote's own file
+    # and it reads back as Holdnote's own file, as does the page beside it
     assert ih.is_holdnote_file(out)
+    page = out.with_name("holdnote-portfolio-2025-12-01.html")
+    assert ih.is_holdnote_file(page) and ih.own_text(page) == out.read_text()
 
 
 def test_a_halted_trading212_sync_hands_over_nothing(tmp_path):
@@ -201,3 +203,72 @@ def test_values_keep_their_currency_when_the_file_comes_back(tmp_path):
     assert "every holding's value is in the export, in EUR" in text
     strip = lambda f: [ln for ln in f.read_text().splitlines() if not ln.startswith("#")]  # noqa: E731
     assert strip(second) == strip(first)
+
+
+# --------------------------------------------------------------------------
+# The Holdnote file: the same holdings as a page (2026-12-24)
+# --------------------------------------------------------------------------
+
+
+def _page(tmp_path, text=EXPORT):
+    export = tmp_path / "Portfolio.csv"
+    export.write_text(text, encoding="utf-8")
+    first, given = tmp_path / "chat1" / "holdings.csv", tmp_path / "outputs"
+    code, out = run(str(export), "-o", str(first), "--handover", str(given), "--as-of", "2026-12-18",
+                    "--value-currency", "EUR")
+    assert code == 0, out
+    return first, given / "holdnote-portfolio-2026-12-18.html"
+
+
+def test_the_page_comes_back_like_the_spreadsheet(tmp_path):
+    first, page = _page(tmp_path)
+    second = tmp_path / "chat2" / "holdings.csv"
+    code, text = run(str(page), "-o", str(second))
+    assert code == 0, text
+    assert "Holdnote holdings file: already checked" in text
+    assert second.read_text() == first.read_text()
+
+
+def test_the_page_shows_weights_and_needs_nothing_from_the_web(tmp_path):
+    page = _page(tmp_path)[1].read_text(encoding="utf-8")
+    assert "€1,191.25" in page and "57.92%" in page and "42.08%" in page  # 690 and 501.25
+    assert "18 Dec 2026" in page
+    assert "<script" not in page and "http" not in page and "url(" not in page
+    assert len(page) < 8000  # attached, it is read into the conversation
+
+
+def test_no_weight_is_guessed_when_values_are_missing_or_mixed(tmp_path):
+    from datetime import date
+    import portfolio_page
+    h = [ih.Holding(WORLD, "SPPW", "World", "fund", Decimal(2), "Portfolio", None, Decimal(50), "EUR"),
+         ih.Holding(APPLE, "AAPL", "Apple", "stock", Decimal(1), "Portfolio", None, Decimal(50), "USD")]
+    body = portfolio_page.page(h, date(2026, 12, 18), "x").split("<header>")[1]
+    assert "%" not in body and "2 holdings" in body and "$50.00" in body
+    h[1].value = None
+    assert "%" not in portfolio_page.page(h, date(2026, 12, 18), "x").split("<header>")[1]
+
+
+def test_a_name_with_markup_stays_text_and_survives(tmp_path):
+    odd = "A&amp;B </pre><b>Fund</b>"
+    first, page = _page(tmp_path, EXPORT.replace("Apple Inc", odd))
+    text = page.read_text(encoding="utf-8")
+    assert "<b>Fund</b>" not in text and text.count("</pre>") == 1
+    assert ih.own_text(page) == first.read_text(encoding="utf-8")
+
+
+def test_some_other_web_page_is_refused_in_words(tmp_path):
+    f = tmp_path / "broker.html"
+    f.write_text("<html><table><tr><td>ISIN</td></tr></table></html>", encoding="utf-8")
+    code, text = run(str(f), "-o", str(tmp_path / "h.csv"))
+    assert code == 1 and "a web page, not an export or a Holdnote file" in text
+
+
+def test_the_card_names_both_files():
+    lines = render._holdings_file(
+        "Holdings file: holdnote-portfolio-2026-12-21.html and holdnote-holdings-2026-12-21.csv — "
+        "attach either one next time instead of your broker export")
+    assert lines == [
+        "> 🗂️ **Your holdings, saved two ways**  ",
+        "> **Holdnote file** · `holdnote-portfolio-2026-12-21.html` · open it to see your portfolio  ",
+        "> **Spreadsheet** · `holdnote-holdings-2026-12-21.csv` · opens in Excel  ",
+        "> Attach either one next time instead of your broker export."]

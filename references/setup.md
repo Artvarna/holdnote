@@ -57,13 +57,14 @@ ask both in one plain message.
      it next time. Works on every device.
    - `Save on my computer` — a folder there, through the Claude desktop app.
 
-A re-attached `holdnote-holdings` file was confirmed when it was made: ask
+A re-attached `holdnote-portfolio` or `holdnote-holdings` file was confirmed when it was made: ask
 only the second question. `Fix something`: fix it through the script, show
 the table again and go on; the second answer stands.
 
 ## 3. Done
 
-- **Give me a file.** Send the `--handover` copy (any-broker → Hand it over).
+- **Give me a file.** Send the two `--handover` files: the Holdnote page and
+  the spreadsheet (any-broker → Hand it over).
 - **Save on my computer.** Ask for a folder in one line (suggest
   `Documents/Holdnote`), request access to it
   (`device_request_folder_access`), and write `me/holdings.csv` and

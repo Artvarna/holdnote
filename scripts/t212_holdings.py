@@ -2691,6 +2691,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Needs input, for {args.holdings_csv} only: {exc}")
             return 2
         print(f"wrote {args.holdings_csv} ({n} holdings)")
+        if args.holdings_csv.name.startswith("holdnote-holdings-"):  # the copy handed over, not me/
+            from import_holdings import write_page
+            print(f"wrote {write_page(args.holdings_csv)} (the Holdnote file, the same holdings)")
     return 0
 
 

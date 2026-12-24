@@ -44,7 +44,8 @@ list above that they have not done yet, after `Next:`).
 
 - no Holdnote files are known, from this conversation or what Claude
   remembers;
-- they attached no `holdnote-holdings` file, which only an earlier run gives;
+- they attached no `holdnote-portfolio` or `holdnote-holdings` file, which
+  only an earlier run gives;
 - nothing in the conversation or in memory says they have used Holdnote
   before;
 - no earlier answer in this conversation carried the card.
