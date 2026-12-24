@@ -66,6 +66,15 @@ It prints `Cost` rows from the shipped ledger, each with the day it was read.
   says it.
 - An `Old:` line names fees to read again.
 
+How much its ten biggest companies make up comes from one command, never from
+the factsheet, whose month-end figure is older than the overlap and the reply:
+
+```
+python3 <skill>/scripts/before.py biggest <ISIN or ticker>
+```
+
+It prints the `Worth knowing` row. `No holdings numbers`: the factsheet then.
+
 **Stock.** The newest annual report, which prints three years of earnings and
 dividends per share on one share basis; the last four quarters' earnings when
 a quarterly report is newer; the newest close, and the last close on or before
@@ -191,6 +200,12 @@ the like run a quick brief on the same instrument (`references/brief-layout.md`
 Graham, Lynch, Greenblatt, Piotroski, Terry Smith, Munger. ETFs: Buffett,
 Bogle. It shows which tests the numbers meet, never what the investor would
 think, and never runs unasked.
+
+**No warning that repeats a source.** Every figure here prints its source and
+date beside it, and an issuer's own document settles its own fund: no
+`Confirmation:` line and no `unverified` count for those. Both stay for a price
+or a rate found on one page only. `SOURCES` counts every document behind a
+figure, the holdings files of `before.py` included, so its dates cover them.
 
 **A stopped run** prints what could be read and names the rest on `Not
 available:`. With neither a fee nor a price, `STATUS` is `Halted` and no table
@@ -318,6 +333,9 @@ python3 <skill>/scripts/checks.py save <asked> --answer <draft> --reply <draft> 
 - `--why`, `--own` and `--amount` are what they said **today**, exactly as
   given to `questions.py reply`. What came from an earlier page is carried by
   `--before` and keeps its own date.
+- **What they own came from a file** (their portfolio file, `me/holdings.csv`):
+  give those holdings too, largest first, with `--own-from <the file's as_of>`.
+  Otherwise the page can't tell the next chat what they own.
 - `--before` whenever they attached a page or have `me/checks.csv`: the new
   page then holds every check, so the newest one is always enough.
 - Put the `Page:` line it prints on the reply's `METHOD`, render the reply,

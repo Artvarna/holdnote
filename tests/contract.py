@@ -1496,6 +1496,25 @@ def _since(result: str, label: str, name: str, tables: dict) -> list[str]:
     return [f"{label} {days} is not one date for the {name} table"] if days and (len(days) > 1 or not _real_day(days[0]) or name not in tables) else []
 
 
+_TOP_TEN = re.compile(r"\b(?:ten|10) (?:biggest|largest)\b|\btop (?:ten|10)\b", re.IGNORECASE)
+
+
+def _short_answer_problems(sections: dict[str, str], dated: list[tuple[str, str]]) -> list[str]:
+    """What the answer and the reply share: no warning that repeats a source
+    printed beside its figure, and a sources line that covers every figure."""
+    problems = []
+    for ln in sections.get("METHOD", "").splitlines():
+        label, _, said = ln.strip().partition(":")
+        if label == "Confirmation" and re.search(r"(?:single|one) source", said) and not re.search(r"\b(?:price|close|rate)\b", said, re.IGNORECASE):
+            problems.append("METHOD's Confirmation line names issuer figures: each one prints its own source, and the issuer's document "
+                            "settles its own fund. Keep the line for a price or a rate found on one page only, and count nothing else as unverified")
+    span = next((m for ln in sections.get("SOURCES", "").splitlines() if (m := re.search(r"published \S+ to (\d{4}-\d{2}-\d{2})", ln))), None)
+    late = max((day for _, day in dated if _real_day(day)), default="")
+    if span and late > span[1]:
+        problems.append(f"SOURCES says published to {span[1]}, but a figure is dated {late}: count every document the figures come from")
+    return problems
+
+
 def before_problems(sections: dict[str, str]) -> list[str]:
     """A Before you buy answer against references/before-you-buy.md."""
     if not is_before(sections):
@@ -1564,6 +1583,11 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             problems.append(f"Worth knowing fact has over {BEFORE_FACT_WORDS} words: {r[0]!r}")
         if not r[1] or not _real_day(r[2]):
             problems.append(f"Worth knowing fact has no source or date: {r[0]!r}")
+    measured = [(r[0], r[3]) for r in held if "%" in r[1]]
+    problems += _short_answer_problems(sections, measured + [(r[0], r[2]) for r in facts])
+    newest = max((day for (_, day), r in zip(measured, [h for h in held if "%" in h[1]]) if " of " in r[1]), default="")
+    problems += [f"Worth knowing has the ten biggest from {r[2]} beside weights of {newest}: print the row `before.py biggest` gives"
+                 for r in facts if _TOP_TEN.search(r[0]) and names[0] == "Cost" and r[2] < newest]
     said = [(what or [""])[0], *(c for rows in tables.values() for r in rows for c in r)]
     for text in said:
         for hit in _BEFORE_LEANS.finditer(_NAME_OPENS.sub("(name) ", _COMPANY_NAMES.sub("(name)", text))):
@@ -1687,6 +1711,7 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
         elif r[1:] != ["-"] * 4 and (r[2] in ("", "-") or not r[3] or r[3] == "-" or not _real_day(r[4])):
             problems.append("Your reason shows a figure with no source or date")
     dated = [(r[0], r[3]) for r in tables.get("Your amount", [])]
+    problems += _short_answer_problems(sections, dated + [(r[0], r[3]) for r in held if "%" in r[1]] + [(r[0], r[4]) for r in reasons])
     problems += [f"Your amount {what}: Date {day!r} is not a date" for what, day in dated if not _real_day(day)]
     mine = [c for r in held for c in r[1:]] + [c for r in tables.get("Your amount", []) for c in r] + [c for r in reasons for c in r[1:]]
     for text in mine:  # never the first cell of a reason: those are the user's words

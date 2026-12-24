@@ -1395,8 +1395,8 @@ def before(text: str) -> str | None:
     if warnings:
         out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
     if owned_on:
-        when = "earlier today" if owned_on == _field(sections.get("CONTEXT", ""), "Data as of")[:10] else f"on {_day(owned_on, weekday=False)}"
-        out += ["", f"*What you own is as you said {when}. Tell me what changed and I'll use that.*"]
+        when = "earlier today" if owned_on == _field(sections.get("CONTEXT", ""), "Data as of")[:10] else _day(owned_on, weekday=False)
+        out += ["", f"*What you own is from {when}. Tell me what changed and I'll use that.*"]
     who = INVESTORS["Cost" if "Cost" in tables else "Price"]
     out += ["", "🤝 **No pick** — your call", "", f"🎩 **Investor check** · say \"check it like {who[0]}\" (or {_or(who[1:])})"]
     nxt = _next(sections.get("METHOD", ""))
