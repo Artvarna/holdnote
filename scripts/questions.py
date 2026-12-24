@@ -45,7 +45,7 @@ import find as finder  # noqa: E402
 WHY = {
     "stock": {"It's growing": "Its yearly sales", "It looks cheap": "Its yearly profit",
               "It pays dividends": "Its dividend per share", "I heard about it": "Its own document"},
-    "ETF": {"It's spread out": "How many companies it holds", "I want this area": "Where its companies are",
+    "ETF": {"It's spread out": "How many companies it holds", "I want this area": "Its biggest areas",
             "The fee is low": "Its yearly fee", "I heard about it": "Its own document"},
 }
 NOTHING, THIS_ONE, SP500 = "Nothing yet", "I already own this one", "An S&P 500 ETF"
