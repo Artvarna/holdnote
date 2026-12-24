@@ -212,7 +212,7 @@ def compare(asked: str, held: str) -> list[str]:
     (ca, fa, a, many_a), (ch, fh, h, many_h) = identify(asked), identify(held)
     today = overlaps()["generated"][:10]
     if many_a or many_h:
-        return [f"Not available \u2014 more than one {ca if many_a else ch}, ask which", "-", today]
+        return [f"Not available \u2014 several match {ca if many_a else ch}, ask which", "-", today]
     if a is None or h is None:
         return [NO_NUMBERS, "-", today]
     if a.isin and a.isin == h.isin:

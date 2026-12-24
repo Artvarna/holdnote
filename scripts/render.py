@@ -1236,7 +1236,8 @@ def _shared(who: str, cell: str, count: str, day: str, asked: str = "") -> str:
     if cell in ("Same company", "Different companies"):
         return f"**{who}:** {cell.lower()}."
     if "ask which" in cell:
-        return f"**{who}:** {cell.split(' — ', 1)[1].split(',')[0]} exists. Which one is it?"
+        name = cell.split("several match ", 1)[-1].removesuffix(", ask which")
+        return f"**{who}:** more than one fund or stock goes by {name}. Which one is it?"
     if cell.startswith("Not available"):
         return f"**{who}:** no overlap numbers for this one yet."
     if " of " in cell:

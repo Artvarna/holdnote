@@ -202,3 +202,12 @@ def test_at_most_five_rows():
 def test_a_foreign_subsidiary_is_not_the_company():
     assert before.compare("INE003A01024", "DE0007236101")[0] == "Different companies"  # Siemens Ltd, Mumbai
     assert before.compare("INE003A01024", "MEUD")[0].startswith("Under ")
+
+
+def test_every_overlap_line_reads_as_a_sentence():
+    import render
+    for asked, held in (("CSPX", "gold"), ("SPYD", "CSPX"), ("CSPX", "S&P 500")):
+        cell, count, day = before.compare(asked, held)
+        line = render._shared(before.identify(held)[0], cell, count, day, asked)
+        assert "goes by " in line and line.endswith("Which one is it?") and "ask which" not in line
+    assert render._shared("CSPX", "Same one", "-", "2026-12-21") == "**CSPX:** it's the same one."
