@@ -35,7 +35,8 @@ Never proceed on memory. If no document is retrievable, the brief is
 
 **Always search by ISIN, not ticker.** The same fund lists on several
 exchanges under different tickers with different currencies; the ISIN is
-unambiguous. If the user gives only a name, resolve the ISIN first and state
+unambiguous. `references/finding.md` gets the ISIN from a ticker or name. If the
+user gives only a name, resolve the ISIN first and state
 which share class you resolved to — issuers commonly run Acc and Dist share
 classes of the same fund under near-identical names.
 

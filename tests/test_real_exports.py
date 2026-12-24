@@ -88,9 +88,13 @@ def test_tickers_only_uk_export_gets_isins_from_the_catalogue(tmp_path):
 
 @pytest.mark.parametrize("name, tickers", [
     ("schwab_us.csv", "VOO"), ("fidelity_us.csv", "QQQ, VTI")])
-def test_us_exports_ask_for_the_isins_they_never_state(tmp_path, name, tickers):
-    code, printed, _held, _out = imported(tmp_path, name)
-    assert code == 2 and f"no ISIN for {tickers}" in printed
+def test_us_exports_get_the_isins_they_never_state(tmp_path, name, tickers):
+    # They stopped and asked until the list of instruments (2026-12-24)
+    code, printed, held, _out = imported(tmp_path, name)
+    assert code == 0, printed
+    for t in tickers.split(", "):
+        h = next(h for h in held.values() if h.ticker == t)
+        assert h.kind == "fund" and f"{t} {h.isin} (Holdnote's list of instruments)" in printed
 
 
 def test_well_known_stocks_need_nothing_looked_up(tmp_path):

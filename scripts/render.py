@@ -23,6 +23,7 @@ restatement, the tables named at the end and printed on "show the tables":
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 import sys
 from decimal import Decimal, InvalidOperation
@@ -42,7 +43,7 @@ DISCLAIMER = "Not financial advice · built from public documents; check the ori
 MODE_LABELS = {
     "Price move": "Why it moved", "Stock brief": "Stock brief", "Stock brief (quick)": "Quick brief",
     "Fund brief (Mode A)": "Fund brief", "Fund brief (Mode A, quick)": "Quick brief",
-    "Buffett checklist": "Buffett checklist", "Market-wide": "Market",
+    "Buffett checklist": "Buffett checklist", "Before you buy": "Before you buy", "Market-wide": "Market",
     "Market-wide (week ahead)": "Week ahead",
     "Index construction (Mode B)": "Index construction", "Portfolio (Mode C)": "Portfolio",
     "Demo + Portfolio (Mode C)": "Synthetic portfolio",
@@ -56,7 +57,7 @@ MODE_LABELS = {
 # or bar ever marks one row over another (RULES.md rule 6).
 MODE_ICONS = {
     "Why it moved": "🧭", "Stock brief": "📈", "Quick brief": "⚡", "Fund brief": "📘",
-    "Buffett checklist": "🎩", "Market": "🌐", "Index construction": "🧱",
+    "Buffett checklist": "🎩", "Before you buy": "🛒", "Market": "🌐", "Index construction": "🧱",
     "Portfolio": "💼", "Week ahead": "🗓️", "Synthetic portfolio": "🧪", "Earnings recap": "📊",
     "Head-to-head": "🆚", "Fund finder": "🔎", "Thesis journal": "📝",
     "Decision Mirror": "🪞", "Thesis Watchdog": "🐕",
@@ -76,7 +77,7 @@ SECTION_ICONS = {
     "Sectors": "🏭", "Currencies": "💱", "Stocks": "📈", "Thesis": "📝", "Tripwires": "🪤",
     "Trades": "🧾", "Twin": "🪞", "Against estimates": "📐", "Company outlook": "🔭",
     "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
-    "Contribution": "🧮", "Indexes": "📈", "Rates & FX": "🏦", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
+    "Contribution": "🧮", "Cost": "💸", "Price": "🏷️", "Worth knowing": "👀", "Indexes": "📈", "Rates & FX": "🏦", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
     "After this week": "🗓️", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
 }
 # The summary (2026-12-10): the report shows the answer box and only the
@@ -95,7 +96,7 @@ SUMMARY_TABLES = {
     "Market": None,  # a market answer is its tables: Indexes, Sectors, Rates & FX
 }
 # Routes that answer "which one?": the report says out loud that Holdnote does not pick
-NO_PICK_MODES = {"Fund finder", "Head-to-head"}
+NO_PICK_MODES = {"Fund finder", "Head-to-head", "Before you buy"}
 
 
 def _icon(mode: str) -> str:
@@ -1216,11 +1217,90 @@ def story(text: str) -> str | None:
     return "\n".join(sections_out).rstrip() + "\n"
 
 
+# The side option on every Before you buy answer: the lenses that apply, in
+# the order of references/lenses.md. Offered, never run unasked.
+INVESTORS = {"Price": ["Buffett", "Graham", "Lynch", "Greenblatt", "Piotroski", "Terry Smith", "Munger"],
+             "Cost": ["Buffett", "Bogle"]}
+
+
+OLD_PRICE_DAYS = 7
+
+
+def before(text: str) -> str | None:
+    """A Before you buy answer as a few lines, or None for any other draft.
+    Every figure is a cell of the draft, as printed."""
+    sections = contract.split_sections(text)
+    result = sections.get("RESULT", "")
+    mode = contract._mode_line(result) or ""
+    if mode != contract.BEFORE_MODE or contract.before_problems(sections):
+        return None
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return None
+    year = re.search(r"\b(\d{4})-\d{2}-\d{2}\b", _field(sections.get("CONTEXT", ""), "Data as of"))
+    _REF_YEAR[0] = int(year.group(1)) if year else 0
+    tables = contract.result_tables(result)
+    what = next(ln.strip().removeprefix("What it is:").strip() for ln in result.splitlines()
+                if ln.strip().startswith("What it is:"))
+    out = [_header(sections, mode, units=False), _title(text, mode), "", what, ""]
+    if "Cost" in tables:
+        (_, _, fee, pays, read), *others = tables["Cost"]
+        line = f"- 💸 **Fee: {fee} a year.**" if fee.endswith("%") else f"- 💸 **Fee:** {fee}."
+        line += {"Kept in the fund": " Dividends stay in the fund.", "Paid out": " Dividends are paid out to you."}.get(pays, "")
+        if others:  # a few, never "all": the ledger does not hold every fund
+            groups = []
+            for kind, words in (("Kept in the fund", "which keep dividends in"), ("Paid out", "which pay dividends out"), ("Not available", "")):
+                names = ", ".join(f"{r[0]} {r[2]}" for r in others if r[3] == kind)
+                if names:
+                    groups.append(names + (f", {words if ', ' in names else words.replace('keep', 'keeps').replace('pay ', 'pays ')}" if words else ""))
+            line += " Some others on this index: " + "; ".join(groups) + "."
+        out.append(f"{line} *Checked {_day(min([read, *(r[4] for r in others)]), weekday=False)}*")
+    else:
+        day = contract._PRICE_DAY.search(sections.get("METHOD", ""))[1]
+        asof = re.search(r"\d{4}-\d{2}-\d{2}", _field(sections.get("CONTEXT", ""), "Data as of"))
+        old = bool(asof) and (dt.date.fromisoformat(asof[0]) - dt.date.fromisoformat(day)).days > OLD_PRICE_DAYS
+        for n, (measure, now, past, _) in enumerate(tables["Price"]):
+            if now.startswith("Not available"):
+                said = "**No profit in the last 12 months**, so price against profit can't be shown." \
+                    if "no profit" in now else f"**{measure}:** not available."
+            elif measure == "Price to earnings":
+                said = f"**The price is {now.removesuffix('x')} times yearly profit** (P/E)."
+            elif now == "0%":
+                said = "**No dividend for the last year.**"
+            else:
+                said = f"**Dividend: {now} a year.**"
+            tail = f" Past year ends: {past}." if not past.startswith("Not available") else " Its past isn't available."
+            dated = f" *Price of {_day(day, weekday=False)}{', the newest found' if old else ''}*" if n == 0 else ""
+            out.append(f"- {'🏷️' if measure == 'Price to earnings' else '💸'} {said}{tail}{dated}")
+    for fact, source, day in tables["Worth knowing"]:
+        out.append(f"- 👀 {fact.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
+    missing = _missing(sections.get("CONTEXT", ""))
+    if missing:
+        out += ["", missing]
+    warnings = _warnings(sections.get("METHOD", ""))
+    if warnings:
+        out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
+    who = INVESTORS["Cost" if "Cost" in tables else "Price"]
+    out += ["", "🤝 **No pick** — your call", "", f"🎩 **Investor check** · say \"check it like {who[0]}\" (or {_or(who[1:])})"]
+    nxt = _next(sections.get("METHOD", ""))
+    if nxt:
+        out += ["", f"➡️ **Next** · {nxt}"]
+    hello = _welcome(sections, mode)
+    if hello:
+        out += ["", *hello]
+    out = _monos(out)
+    out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
+    return "\n".join(out).rstrip() + "\n"
+
+
+def _or(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+
+
 def report(text: str, tables: bool = False) -> str:
     """What the user reads: the story where one applies, else the summary;
     with `tables`, every table in full."""
     if not tables:
-        told = story(text)
+        told = before(text) or story(text)
         if told:
             return told
     return render(text, cards=not tables, summary=not tables)

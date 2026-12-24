@@ -558,6 +558,40 @@ def stock_isin(ticker: str, name: str) -> str:
     return ""
 
 
+# A cash line, a coin or a sum in a broker's file is never an instrument, even
+# where a ticker of that name exists: USD is also a semiconductor ETF.
+NOT_TICKERS = frozenset("""USD EUR GBP GBX BGN CHF JPY CAD AUD SEK NOK DKK PLN CZK HUF RON TRY HKD SGD NZD ZAR ILS CNY
+    INR BRL MXN BTC ETH SOL XRP ADA DOGE DOT BNB LTC USDT USDC AVAX LINK MATIC SHIB TRX XLM CASH TOTAL TOTALS SUM
+    SUBTOTAL BALANCE DEPOSIT MARGIN""".split())
+FUND_LIKE = re.compile(r"\b(?:trust|fund|funds|fcp|sicav|reit|adsits)\b", re.IGNORECASE)
+
+
+def listed(isin: str = "", ticker: str = "", name: str = "") -> tuple[str, str, str]:
+    """(isin, fund or stock, name) from the shipped list of instruments
+    (scripts/find.py), or blanks. A ticker counts only when it means one
+    instrument, and only when the export's own name agrees."""
+    import find
+    if isin:
+        got = find.by_isin().get(isin)
+    else:
+        # By ticker only: a code nothing trades under is asked about, never read as a name
+        known = ticker and ticker.strip().upper() not in NOT_TICKERS
+        how, found = (find.ticker(ticker) if known else None) or ("", [])
+        code = find.split_query(ticker)[0] if ticker else ""
+        shared = any(find.at_home(o, code) for o in found[1:] if o.isin)
+        alone = how == "found" and found and found[0].isin and (name or not shared)
+        got = found[0] if alone else None
+        if got and name:
+            mine = {w for w in find.words(name) if w not in find.NOISE and len(w) > 2}
+            if not mine & {w for w in find.words(f"{got.name} {got.alias}") if w not in find.NOISE}:
+                got = None
+    if got is None:
+        return "", "", ""
+    # A trust listed among the shares may hold other companies: that is asked, not assumed
+    kind = "fund" if got.kind == "ETF" else "" if FUND_LIKE.search(got.name) else "stock"
+    return got.isin, kind, got.name
+
+
 def file_isins(rows: list[list[str]]) -> dict[str, str]:
     """Symbol -> ISIN from rows elsewhere in the same export that carry both,
     such as Interactive Brokers' "Financial Instrument Information" section.
@@ -913,7 +947,9 @@ def known_kind(name: str, isin: str = "", cfi: str = "") -> str:
         return "stock"
     if cfi:
         return kind_from_cfi(cfi, name)
-    return "fund" if FUND_IN_NAME.search(name) and not COMPANY_NAME.search(name) else ""
+    if FUND_IN_NAME.search(name) and not COMPANY_NAME.search(name):
+        return "fund"
+    return listed(isin)[1] if isin else ""
 
 
 def register_urls(isins: list[str]) -> list[str]:
@@ -974,6 +1010,8 @@ def build(parsed: list[Parsed], existing: HoldingsFile | None, isins: dict[str, 
             p.isin, p.isin_from = known[p.ticker.upper()], "Holdnote's fund catalogue"
         elif stock_isin(p.ticker, p.name):
             p.isin, p.isin_from = stock_isin(p.ticker, p.name), "Holdnote's stock list"
+        elif listed(ticker=p.ticker, name=p.name)[0]:
+            p.isin, p.isin_from = listed(ticker=p.ticker, name=p.name)[0], "Holdnote's list of instruments"
         else:
             need.append(p.ticker or p.name)
     if need:

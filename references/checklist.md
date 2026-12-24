@@ -2,8 +2,9 @@
 
 Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
-Runs when someone is thinking about owning something: "should I buy X",
-"I'm thinking of adding X", "checklist for X". It answers with the evidence
+Runs when someone asks for it by name: "checklist for X", "Buffett
+checklist on X". "Should I buy X" gets the short answer first
+(`references/before-you-buy.md`). It answers with the evidence
 Buffett's four filters ask for, the user's own answers beside it, and what
 the position would add to what they already own. It never answers the
 question it was asked. The decision is the user's (rules 6 and 11), and the

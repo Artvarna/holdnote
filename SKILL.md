@@ -109,7 +109,9 @@ printed so nothing is lost.
 | Logging a run, or "what did the last run print" | `references/run-journal.md` |
 | "Holdnote", "start", "how do I use this?", "what can you do?" — nothing else asked | `references/welcome.md` |
 | "Set up Holdnote", "get started", "save my portfolio", "set up full look-through", "change my settings" | `references/setup.md` |
-| "Should I buy X", "checklist for X" | `references/checklist.md` with that brief — one instrument; two named is a Head-to-head |
+| "I'm thinking of buying X", "should I buy X", "is X worth it", "before I buy X" — not owned yet | `references/before-you-buy.md` — one short answer, one instrument; two named is a Head-to-head |
+| "Check it like Buffett", "the Graham test on X" — any investor by name | The stock or fund brief, quick, with that lens (`references/lenses.md`) |
+| "Checklist for X" | `references/checklist.md` with that brief — one instrument |
 | "Quick brief on X", "just the scorecard" — or any brief when `Report length` is `quick` and "full" is not said | The stock or fund brief, quick (`references/brief-layout.md` → Quick brief) |
 | "Show me a demo", "what does Holdnote do?" — nothing of theirs attached | `references/demo.md`; "demo the lazy twin" → `references/decision-mirror.md` → Demo; "demo the Watchdog" → `references/thesis-watchdog.md` → Demo |
 | "Make a card", "something I can post", "share my portfolio" | `references/cards.md` on a checked Mode C draft; after a Mirror, `references/decision-mirror.md` → Card |
@@ -119,6 +121,11 @@ printed so nothing is lost.
 | "Show the tables", "full detail" — after any answer | `python3 scripts/render.py --tables <draft>` on that answer's draft; no new run |
 | "Which build / version is this?" | The text of this skill's `BUILD` file and nothing else; without one (a plugin install), what `python3 <skill>/scripts/build_info.py` prints |
 
+**First, know what is meant.** Run `python3 <skill>/scripts/find.py "<what
+they typed>"` on every stock or ETF named, before any fetch: `FOUND` goes on,
+`ASK` is one question, `LOOK UP` is searched for, never called unknown
+(`references/finding.md`).
+
 **Load only what the request needs**; several routes may combine ("compare
 VWCE to what I own" is a fund brief plus Mode C). Also load:
 
@@ -127,7 +134,7 @@ VWCE to what I own" is a fund brief plus Mode C). Also load:
   `references/lenses.md` only when the request or profile names another
   investor or formula.
 - **Every fund route** (fund brief, Mode C, a fund head-to-head, fund
-  finder): `references/fund-documents.md`.
+  finder, a fund in Before you buy): `references/fund-documents.md`.
   Mode C does not need `references/etf-brief.md` unless a fund brief runs
   beside it.
 - **Any route that fetches** when the built-in browser is missing or cannot

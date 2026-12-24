@@ -2318,3 +2318,48 @@ user's request.
 
 The full edition on GitHub keeps "the rule wins" for now: the directory's
 policy doesn't cover it, and changing it is the owner's call.
+
+## Before you buy: one short answer first
+
+**DECIDED** 2026-12-24 (3.5, step 1). In force in `references/before-you-buy.md`.
+
+People look a stock or ETF up before they own it, and Holdnote answered
+"should I buy X" with a two-question checklist and up to six tables. It now
+answers with what the thing is, what it costs and two or three sourced
+facts, on two phone screens.
+
+- **The Buffett checklist stays**, under its own name ("checklist for X").
+  It was going to be removed; Artur kept it.
+- **Other investors are a side option**, one line under every answer. They
+  are the seven lenses Holdnote already had (`references/lenses.md`), run
+  as a quick brief when asked for and never unasked. Nothing new is claimed
+  in an investor's name.
+- **A stock's price is set beside its own last three year ends** and
+  nothing else. Three, because the newest annual report prints three years
+  of earnings on one share basis: one document, no splits to adjust.
+- **Verdict words are refused by the checker** (cheap, expensive, good,
+  risky and the like), so the answer cannot lean either way.
+- **The directory edition is unchanged** while its appeal is open
+  (CASE-00CDA07D): there, "should I buy X" still opens the checklist.
+
+## Every listed stock and ETF is recognised
+
+**DECIDED** 2026-12-24 (3.5). In force in `references/finding.md`.
+
+Holdnote knew 23 funds and 66 stocks by itself and resolved the rest by
+searching, so a ticker with two meanings depended on what came up first. It
+now ships a list of about 100,000 listed instruments and a finder.
+
+- **The list only identifies.** It comes from FinanceDatabase (MIT), which
+  is not a primary source, so nothing in a report is quoted from it and the
+  ISIN is confirmed on the issuer's document.
+- **A wrong match is worse than a question.** A company's home exchange beats
+  a side listing abroad, two known companies on one ticker are asked about,
+  and a match only on a small exchange is offered, not used.
+- **No list is complete.** New listings and small exchanges are looked up on
+  the web, and "I couldn't find it" is never "it doesn't exist".
+- **Broker files use it too**, for tickers with one meaning whose name agrees.
+  An investment trust among the shares is still asked about: it holds other
+  companies.
+- **bse-sofia.bg blocks automated reading**, so Bulgarian codes come from
+  Expat's published SOFIX basket and infostock.bg, by hand in `extra.csv`.
