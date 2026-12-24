@@ -151,10 +151,11 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { data: null, failed: false, rows: EXAMPLE.map(function (e) { return mkRow(e[0], e[1]); }), isExample: true,
-      ccy: '€', cmpA: 'VWCE', cmpB: 'CSPX', importNote: '', copied: '' };
+      ccy: '€', cmpA: 'VWCE', cmpB: 'CSPX', importNote: '', copied: '', pic: '', picKey: '' };
   }
   componentDidMount() {
     var self = this;
+    this.logo = new Image(); this.logo.src = '/assets/img/holdnote-logo-paper.svg';
     fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { self.setState({ data: d }, function () { self.fromLink(); }); })
       .catch(function () { self.setState({ failed: true }); });
@@ -222,6 +223,66 @@ class Component extends DCLogic {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, old);
     else old();
   }
+  // A 1080 x 1920 picture for a story or a chat, drawn here in the browser.
+  // It carries shares only, never amounts.
+  drawCard(c) {
+    var W = 1080, H = 1920, L = 96, R = W - 96, cv = document.createElement('canvas'), x = cv.getContext('2d');
+    var font = function (w, px) { x.font = w + ' ' + px + "px 'Instrument Sans', system-ui, sans-serif"; };
+    var fit = function (text, w, px, max) { font(w, px); while (px > 24 && x.measureText(text).width > max) { px -= 2; font(w, px); } };
+    cv.width = W; cv.height = H;
+    x.fillStyle = '#22150f'; x.fillRect(0, 0, W, H);
+    x.textBaseline = 'alphabetic';
+    var lg = this.logo;
+    if (lg && lg.complete && lg.naturalWidth) x.drawImage(lg, L, 250, 64 * lg.naturalWidth / lg.naturalHeight, 64);
+    else { x.fillStyle = '#f6f3ee'; font(600, 60); x.fillText('Holdnote', L, 306); }
+    x.fillStyle = '#cdb9ad'; font(400, 36); x.fillText(c.kicker, L, 420);
+    x.fillStyle = '#f6f3ee'; font(600, 100);
+    try { x.letterSpacing = '-3px'; } catch (e) {}
+    var y = 540, line = '';
+    c.title.split(' ').forEach(function (w) {
+      var t = line ? line + ' ' + w : w;
+      if (x.measureText(t).width > R - L && line) { x.fillText(line, L, y); y += 106; line = w; } else line = t;
+    });
+    x.fillText(line, L, y);
+    try { x.letterSpacing = '0px'; } catch (e) {}
+    y += 92; x.fillStyle = '#4a372d'; x.fillRect(L, y, R - L, 2);
+    y += 64; x.fillStyle = '#cdb9ad'; font(400, 34); x.fillText('Biggest companies inside', L, y);
+    c.rows.forEach(function (r) {
+      y += 78; x.fillStyle = '#f6f3ee'; x.textAlign = 'right'; font(600, 46); x.fillText(r.pct, R, y);
+      var room = R - L - x.measureText(r.pct).width - 40;
+      x.textAlign = 'left'; fit(r.name, 500, 46, room); x.fillText(r.name, L, y);
+      y += 20; x.fillStyle = '#d97757'; x.fillRect(L, y, Math.max(8, (R - L) * parseFloat(r.bar) / 100), 8);
+    });
+    y += 96;
+    if (c.foot) { x.fillStyle = '#f6f3ee'; fit(c.foot, 500, 40, R - L); x.fillText(c.foot, L, y); }
+    x.fillStyle = '#e39a7e'; font(600, 46); x.fillText('holdnote.app/xray', L, 1596);
+    x.fillStyle = '#cdb9ad'; fit(c.date, 400, 28, R - L); x.fillText(c.date, L, 1646);
+    return cv;
+  }
+  sharePic(card, key) {
+    var self = this, cv;
+    var say = function (what) {
+      clearTimeout(self.copyTimer); self.setState({ copied: what });
+      self.copyTimer = setTimeout(function () { self.setState({ copied: '' }); }, 2500);
+    };
+    try { cv = this.drawCard(card); } catch (e) { say('pic-no'); return; }
+    // In-app browsers (TikTok, Instagram) can neither share nor download a file,
+    // so there the picture is shown on the page to press and hold.
+    var show = function () { self.setState({ pic: cv.toDataURL('image/png'), picKey: key }); };
+    cv.toBlob(function (blob) {
+      if (!blob) { say('pic-no'); return; }
+      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches, file = null;
+      try { file = new File([blob], 'holdnote-xray.png', { type: 'image/png' }); } catch (e) {}
+      if (touch && file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') show(); });
+      } else if (touch) show();
+      else {
+        var u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = 'holdnote-xray.png'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 10000); say('pic');
+      }
+    }, 'image/png');
+  }
   coName(name) {
     var n = String(name || '').replace(/\/The$/, '').replace(/\bSA\/NV$/, 'SA')
       .replace(/\s+(Co\.?|Company|Corp\.?|Corporation|Inc\.?|Ltd\.?|Limited|plc|PLC|AG|NV|SA|SE|SpA|A\/S|Holding|Holdings)(?=\s|$)/g, '')
@@ -274,6 +335,9 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, s = this.state, d = s.data;
+    // Something the one-click edition can answer: a brief of the biggest fund here.
+    var big = s.rows.slice().sort(function (a, b) { return (HX.num(b.amount) || 0) - (HX.num(a.amount) || 0); })[0];
+    var ask = 'Holdnote, quick brief on ' + ((big && big.ticker) || 'VWCE');
     var base = {
       isExample: s.isExample, showExampleBtn: !s.isExample,
       addRow: function () { self.setState({ rows: s.rows.concat([mkRow('', '')]), isExample: false, importNote: '' }); },
@@ -281,10 +345,11 @@ class Component extends DCLogic {
       pickFile: function (e) { self.readFile(e.target.files && e.target.files[0]); e.target.value = ''; },
       hasImportNote: !!s.importNote, importNote: s.importNote,
       cmpA: s.cmpA, cmpB: s.cmpB,
-      deepPrompt: 'Holdnote, x-ray my portfolio',
-      deepCopy: function () { self.copyPrompt('deep', 'Holdnote, x-ray my portfolio'); },
-      deepBtn: s.copied === 'deep' ? 'Copied' : s.copied === 'deep-no' ? 'Couldn\u2019t copy' : 'Copy the prompt',
-      deepLabel: s.copied === 'deep' ? 'Copied' : 'Copy the prompt: Holdnote, x-ray my portfolio',
+      deepPrompt: ask,
+      deepCopy: function () { self.copyPrompt('deep', ask); },
+      picShare: function () {}, picBtn: s.copied === 'pic' ? 'Saved' : s.copied === 'pic-no' ? 'Couldn\u2019t make the picture' : 'Share as a picture', picShown: false, picSrc: '', picAlt: '',
+      deepBtn: s.copied === 'deep' ? 'Copied. Paste it into Claude.' : s.copied === 'deep-no' ? 'Couldn\u2019t copy' : 'Copy the prompt',
+      deepLabel: s.copied === 'deep' ? 'Copied' : 'Copy the prompt: ' + ask,
       canShare: false, shareLink: function () {}, shareBtn: s.copied === 'link' ? 'Copied' : s.copied === 'link-no' ? 'Not copied' : 'Copy link', coNote: '',
       vsShow: s.cmpA !== s.cmpB,
       vsPrompt: 'Holdnote, ' + s.cmpA + ' vs ' + s.cmpB,
@@ -380,6 +445,17 @@ class Component extends DCLogic {
     base.cardDate = 'Holdings as of ' + fmt(dates[0]) + (dates[dates.length - 1] !== dates[0] ? ' \u2013 ' + fmt(dates[dates.length - 1]) : '') + '.';
     var pt = topC ? topC[1] : 0;
     base.cardTitle = topC ? (pt >= 99.5 && pt < 99.95 ? 'Over 99%' : Math.round(pt) + '%') + ' of your money is in ' + (/^United /.test(topC[0]) ? 'the ' : '') + topC[0] + '.' : '';
+    var card = {
+      kicker: s.isExample ? 'An example portfolio' : 'Inside my ETFs',
+      title: base.cardTitle.replace('of your money', s.isExample ? 'of the money' : 'of my money'),
+      rows: base.companies.slice(0, 5),
+      foot: best && best.v >= 1 ? best.a + ' and ' + best.b + ' overlap by ' + Math.round(best.v) + '%' : '',
+      date: (coList.slice(0, 5).some(function (c) { return c.atLeast; }) ? '+ means at least. ' : '') + base.cardDate + ' Research, not financial advice.'
+    };
+    var key = JSON.stringify(card);
+    base.picShare = function () { self.sharePic(card, key); };
+    base.picShown = !!s.pic && s.picKey === key; base.picSrc = s.pic;
+    base.picAlt = card.title + ' ' + card.rows.map(function (r) { return r.name + ' ' + r.pct; }).join(', ') + '.';
     base.ready = true; base.notReady = false;
     return base;
   }

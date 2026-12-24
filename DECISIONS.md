@@ -2241,3 +2241,25 @@ planet; when the drawing changes, that picture has to be made again.
 
 The README's top image was drawn from an older snapshot (5,011 companies,
 Amazon 10.13%). It is rebuilt from the current one.
+
+## The X-ray leads somewhere, 2026-12-24
+
+One TikTok reached 8,617 views and the account had 2 followers; a Reel reached
+1,038 people with no follows and no saves. Walking the site on a phone from
+there, the X-ray was the only thing a visitor could use, and it ended in "Copy
+the prompt" for "x-ray my portfolio": a prompt that needs Holdnote installed,
+and that the one-click directory edition cannot answer.
+
+**DECIDED 2026-12-24.** The X-ray ends in "Add to Claude", with a prompt the
+directory edition can answer (a quick brief on the visitor's biggest fund), and
+says the broker export needs the full edition. The page's one orange button is
+now that one.
+
+**Share as a picture.** A 1080 x 1920 card with the headline, the five biggest
+companies and the biggest overlap, drawn in the browser. Shares only, never
+amounts, like Copy link; the example says it is an example. Phones get the
+share sheet, computers a download. In-app browsers allow neither, so there the
+picture appears on the page to press and hold. The CSP is unchanged.
+
+**The homepage's first paragraph** says what the X-ray shows before what the
+skill does. "Never trades, never paid" stays in "Held at zero".

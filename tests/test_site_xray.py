@@ -10,6 +10,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 JS = REPO / "site" / "public" / "assets" / "js" / "xray.js"
+PAGE = REPO / "site" / "canvas" / "project" / "Xray.dc.html"
 node = shutil.which("node")
 pytestmark = pytest.mark.skipif(node is None, reason="needs node")
 
@@ -78,3 +79,18 @@ def test_nothing_missing_could_outrank_a_row_past_the_fifth():
     for r in rows[5:]:
         for k in set().union(*(FULL[t] for t in w)) - shown - seen:
             assert sum(s * FULL[t].get(k, 0) for t, s in w.items()) <= r["v"] + 0.02
+
+
+def test_the_share_picture_carries_no_amounts():
+    src = open(PAGE, encoding="utf-8").read()
+    draw = src[src.index("  drawCard(c) {"):src.index("  sharePic(card, key) {")]
+    card = src[src.index("    var card = {"):src.index("    var key = JSON.stringify(card);")]
+    for part in (draw, card):
+        assert ".amt" not in part and "money(" not in part and "total" not in part
+
+
+def test_the_xray_ends_in_a_way_to_add_holdnote():
+    src = open(PAGE, encoding="utf-8").read()
+    end = src[src.index('<div class="hn-ask">'):src.index("</main>")]
+    assert "anthropic-plugin-directory" in end and "Main.dc.html#start" in end
+    assert "x-ray my portfolio" not in src  # the directory edition can't answer it
