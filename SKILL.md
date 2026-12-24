@@ -121,6 +121,11 @@ printed so nothing is lost.
 | "Show the tables", "full detail" — after any answer | `python3 scripts/render.py --tables <draft>` on that answer's draft; no new run |
 | "Which build / version is this?" | The text of this skill's `BUILD` file and nothing else; without one (a plugin install), what `python3 <skill>/scripts/build_info.py` prints |
 
+**First, know what is meant.** Run `python3 <skill>/scripts/find.py "<what
+they typed>"` on every stock or ETF named, before any fetch: `FOUND` goes on,
+`ASK` is one question, `LOOK UP` is searched for, never called unknown
+(`references/finding.md`).
+
 **Load only what the request needs**; several routes may combine ("compare
 VWCE to what I own" is a fund brief plus Mode C). Also load:
 

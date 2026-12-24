@@ -34,7 +34,8 @@ the report.
 **Anywhere else** → the local exchange filing portal, then the company's IR
 page.
 
-Resolve the entity by ISIN or the filer's CIK, not by name. Companies share
+Resolve the entity by ISIN or the filer's CIK, not by name
+(`references/finding.md`). Companies share
 names, list in several places, and run subsidiaries that file separately.
 
 If no filing is retrievable, the brief is `Not available`. Do not fall back
