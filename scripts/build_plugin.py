@@ -65,6 +65,15 @@ SKILL_FILES = {
 # the build instead of shipping a command.
 LEDGER_FREE = ("**Measured from the documents.** This edition has no shared ledger: ")
 EDITS = {
+    # The directory edition has no before-you-buy.md yet: "should I buy X"
+    # still opens the checklist there (plugin/SKILL.md).
+    "references/checklist.md": [
+        ("Runs when someone asks for it by name: \"checklist for X\", \"Buffett\n"
+         "checklist on X\". \"Should I buy X\" gets the short answer first\n"
+         "(`references/before-you-buy.md`). It answers with the evidence",
+         "Runs when someone is thinking about owning something: \"should I buy X\",\n"
+         "\"I'm thinking of adding X\", \"checklist for X\". It answers with the evidence"),
+    ],
     "templates/me/profile.md": [
         ("Lenses every brief runs; Buffett always runs. Add", "Lenses every brief runs; Buffett runs unless you say otherwise. Add"),
     ],
@@ -198,8 +207,8 @@ EDITS = {
     ],
     "references/brief-layout.md": [
         ("The table is never dropped.", "The table prints by default."),
-        ("A checklist (\"should I buy X\") always runs the full\nbrief, because its tables need Key numbers and Red flags.",
-         "A checklist (\"should I buy X\") runs the full\nbrief by default, because its tables need Key numbers and Red flags."),
+        ("A checklist (\"checklist for X\") always runs the full\nbrief, because its tables need Key numbers and Red flags.",
+         "A checklist (\"checklist for X\") runs the full\nbrief by default, because its tables need Key numbers and Red flags."),
         ("`scripts/check_output.py` holds a brief to this order.",
          "Hold every brief to this order."),
     ],

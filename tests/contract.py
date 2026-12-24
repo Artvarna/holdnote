@@ -78,7 +78,7 @@ _ACTION_CELL = (
 )
 _AS_NOUN = r"(?!\s*(?:\(|:\s*\d|price|rows?|side|cost|proceeds|back\b))"
 BANNED = [
-    _ACTION_CELL + r"\bbuy\b" + _AS_NOUN,
+    _ACTION_CELL + r"(?<!mode: before you )\bbuy\b" + _AS_NOUN,
     _ACTION_CELL + r"\bsell\b" + _AS_NOUN,
     r"\bhold\b(?!ing|er)",
     r"\bundervalued\b",
@@ -1419,6 +1419,85 @@ def checklist_problems(sections: dict[str, str]) -> list[str]:
             allowed = FILTER_ANSWERS.get(r[0], set())
             if col < len(r) and r[col] not in allowed:
                 problems.append(f"Four filters {r[0]}: answer {r[col]!r} is not one of {sorted(allowed)}")
+    return problems
+
+
+# references/before-you-buy.md: one short answer for something not owned yet
+BEFORE_MODE = "Before you buy"
+BEFORE_COLUMNS = {
+    "Cost": ["Fund", "ISIN", "Yearly fee", "Read"],
+    "Price": ["Measure", "Now", "Its own past", "Source"],
+    "Worth knowing": ["Fact", "Source", "Date"],
+}
+BEFORE_WHAT_WORDS = 25
+BEFORE_FACT_WORDS = 20
+_VERDICT = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|worse|worst|great|solid|safe(?:r|st)?|risky"
+                      r"|pricey|bargain|worth it|too (?:much|high|low|late|early))\b", re.IGNORECASE)
+_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def is_before(sections: dict[str, str]) -> bool:
+    return BEFORE_MODE in (_mode_line(sections.get("RESULT", "")) or "").split(" + ")
+
+
+def before_problems(sections: dict[str, str]) -> list[str]:
+    """A Before you buy answer against references/before-you-buy.md."""
+    if not is_before(sections):
+        return []
+    result = sections.get("RESULT", "")
+    problems: list[str] = []
+    what = [ln.strip() for ln in result.splitlines() if ln.strip().startswith("What it is:")]
+    if len(what) != 1:
+        problems.append("Before you buy needs exactly one What it is: line")
+    else:
+        words = len(what[0].removeprefix("What it is:").split())
+        if not 3 <= words <= BEFORE_WHAT_WORDS:
+            problems.append(f"What it is: has {words} words, at most {BEFORE_WHAT_WORDS}")
+    tables = result_tables(result)
+    names = list(tables)
+    if names not in (["Cost", "Worth knowing"], ["Price", "Worth knowing"]):
+        problems.append(f"Before you buy tables are {names}, not Cost (a fund) or Price (a stock), then Worth knowing")
+        return problems
+    for name in names:
+        header = _table_header(result, name)
+        if header != BEFORE_COLUMNS[name]:
+            problems.append(f"{name} columns are {header}, not {BEFORE_COLUMNS[name]}")
+            return problems
+    if names[0] == "Cost":
+        rows = tables["Cost"]
+        if not 1 <= len(rows) <= 5:
+            problems.append(f"Cost has {len(rows)} rows, 1 to 5 allowed")
+        others = [r[0] for r in rows[1:]]
+        if others != sorted(others):
+            problems.append(f"Cost lists the other funds as {others}, not A to Z")
+        for r in rows:
+            if not re.fullmatch(r"\d+(?:\.\d+)?%", r[2]) and not r[2].startswith("Not available"):
+                problems.append(f"Cost {r[0]}: yearly fee {r[2]!r} is not a percentage or Not available")
+            if not _ISO_DAY.fullmatch(r[3]):
+                problems.append(f"Cost {r[0]}: Read {r[3]!r} is not a date")
+    else:
+        measures = [r[0] for r in tables["Price"]]
+        if measures not in (["Price to earnings"], ["Price to earnings", "Dividend yield"]):
+            problems.append(f"Price rows are {measures}, not Price to earnings, then Dividend yield when it pays one")
+        for r in tables["Price"]:
+            unit = "x" if r[0] == "Price to earnings" else "%"
+            if not re.fullmatch(rf"\d+(?:\.\d+)?{unit}|Not available.*", r[1]):
+                problems.append(f"Price {r[0]}: Now {r[1]!r} is not a figure or Not available")
+            year_end = rf"(?:\d+(?:\.\d+)?{unit}|no profit) \([A-Z][a-z]{{2}} \d{{4}}\)"
+            if not re.fullmatch(rf"{year_end}(?:, {year_end}){{0,2}}|Not available.*", r[2]):
+                problems.append(f"Price {r[0]}: Its own past {r[2]!r} is not up to three year ends")
+    facts = tables["Worth knowing"]
+    if not 2 <= len(facts) <= 3:
+        problems.append(f"Worth knowing has {len(facts)} rows, 2 or 3 allowed")
+    for r in facts:
+        if len(r[0].split()) > BEFORE_FACT_WORDS:
+            problems.append(f"Worth knowing fact has over {BEFORE_FACT_WORDS} words: {r[0]!r}")
+        if not r[1] or not _ISO_DAY.fullmatch(r[2]):
+            problems.append(f"Worth knowing fact has no source or date: {r[0]!r}")
+    said = [(what or [""])[0], *(c for rows in tables.values() for r in rows for c in r)]
+    for text in said:
+        for hit in _VERDICT.finditer(text):
+            problems.append(f"a verdict word in a Before you buy answer: {hit.group(0)!r} in {text!r}")
     return problems
 
 
@@ -2765,6 +2844,7 @@ def output_problems(text: str) -> list[str]:
                   sectors_problems, currencies_problems,
                   brief_layout_problems, quick_brief_problems, sources_summary_problems,
                   lens_source_problems, buffett_notes_problems, checklist_problems,
+                  before_problems,
                   price_move_problems, reported_reasons_elsewhere, metric_table_problems,
                   earnings_recap_problems, earnings_tables_elsewhere, head_to_head_problems,
                   fund_finder_problems, week_ahead_problems, next_line_problems):

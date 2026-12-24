@@ -77,7 +77,9 @@ Then say **"show me a demo"**. No account, no files, no setup.
 | `How much do my ETFs overlap?` | Shared companies and shared weight for each pair of funds |
 | `What am I really betting on?` | **Hidden bets:** every company you own through two or more holdings, and how much more of it you own than any one of them shows |
 | `Make a card` | A one-page factsheet of what your portfolio looks through to: composition, key figures, top 10 companies with each fund's part, countries, sectors. Percentages only, never amounts |
-| `Should I buy AAPL?` | Buffett's four filters, answered from the scorecard and two questions to you — never a recommendation |
+| `I'm thinking of buying CSPX` · `Should I buy AAPL?` | **Before you buy:** one short answer. What it is, what it costs (an ETF's fee next to others on the same index, a stock's price against its own past), and two or three facts worth knowing, each with its source. Never a verdict |
+| `Check it like Graham` | **Investor check:** the same stock or ETF against one investor's published tests: Buffett, Graham, Lynch, Greenblatt, Piotroski, Terry Smith, Munger or, for ETFs, Bogle |
+| `Checklist for AAPL` | Buffett's four filters, answered from the scorecard and two questions to you — never a recommendation |
 | `Me vs my lazy twin` | **Decision Mirror:** your own trades against a twin who put the same money into the S&P 500 on the same days and never touched it. The gap, split into what you picked and cash you left waiting, holding by holding, with every sale against today's price. Locked benchmark, no annualising, no verdict. `Demo the Mirror` shows it with no setup |
 | `Watch AAPL` · `Tell me if VUSA's fee goes up` | **Thesis Watchdog:** a tripwire in your own words, checked every week against the newest filing or fund document. Silent until a condition you wrote comes true; then once, with the figure, its source and date. ETF tripwires too: fee, index, fund closure. Never a price alarm |
 | `Write a thesis for GOOGL` | A dated thesis in your words, with a pre-mortem, checked against later reports, and watchable by the Watchdog |

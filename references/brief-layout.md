@@ -140,5 +140,5 @@ Next:              say "full brief on NVDA" for the rest
 ```
 
 "Full brief", "full report" or "everything" in the request overrides a
-`quick` profile setting. A checklist ("should I buy X") always runs the full
+`quick` profile setting. A checklist ("checklist for X") always runs the full
 brief, because its tables need Key numbers and Red flags.

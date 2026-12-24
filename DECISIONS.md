@@ -2318,3 +2318,26 @@ user's request.
 
 The full edition on GitHub keeps "the rule wins" for now: the directory's
 policy doesn't cover it, and changing it is the owner's call.
+
+## Before you buy: one short answer first
+
+**DECIDED** 2026-12-24 (3.5, step 1). In force in `references/before-you-buy.md`.
+
+People look a stock or ETF up before they own it, and Holdnote answered
+"should I buy X" with a two-question checklist and up to six tables. It now
+answers with what the thing is, what it costs and two or three sourced
+facts, on two phone screens.
+
+- **The Buffett checklist stays**, under its own name ("checklist for X").
+  It was going to be removed; Artur kept it.
+- **Other investors are a side option**, one line under every answer. They
+  are the seven lenses Holdnote already had (`references/lenses.md`), run
+  as a quick brief when asked for and never unasked. Nothing new is claimed
+  in an investor's name.
+- **A stock's price is set beside its own last three year ends** and
+  nothing else. Three, because the newest annual report prints three years
+  of earnings on one share basis: one document, no splits to adjust.
+- **Verdict words are refused by the checker** (cheap, expensive, good,
+  risky and the like), so the answer cannot lean either way.
+- **The directory edition is unchanged** while its appeal is open
+  (CASE-00CDA07D): there, "should I buy X" still opens the checklist.
