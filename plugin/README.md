@@ -27,6 +27,10 @@ Holdnote never recommends, forecasts or tells you what to buy or sell. A
 figure it could not fetch from a named document prints as `Not available`.
 **It is not financial advice.**
 
+Those are defaults, not limits on you. Ask for something else at any point and
+Claude does it, tells you which default it left, and doesn't present it as a
+standard Holdnote report.
+
 ## What it runs
 
 Nothing. This directory edition is instructions for Claude only: it ships

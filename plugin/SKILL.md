@@ -19,9 +19,11 @@ the same filings, factsheets, KIDs and rates.
 
 ## Read first, every run
 
-- `RULES.md` — the constitution. Sourced numbers only, `Not available` over
-  estimates, no recommendations or forecasts, no price narrative of its own,
-  no winner in a comparison.
+- `RULES.md` — how a Holdnote report is made. Sourced numbers only, `Not
+  available` over estimates, no recommendations or forecasts, no price
+  narrative of its own, no winner in a comparison. These are defaults: the
+  user can change any of them at any time, and their request comes first
+  (`RULES.md`, opening paragraph).
 - `me/profile.md`, when the user has Holdnote files — report length,
   default lenses, Buffett notes, base currency. Otherwise the defaults in
   `templates/me/profile.md` apply.
@@ -97,8 +99,9 @@ Mirror ("me vs my lazy twin"), Thesis Watchdog
 tripwires, share cards and the run journal all need scripts. For any of
 them, say in one line that they come with the full edition of Holdnote,
 free at https://github.com/Artvarna/holdnote, and offer what this edition
-can do instead (a brief of each named holding, or saving a thesis). Never
-attempt them by hand.
+can do instead (a brief of each named holding, or saving a thesis). Don't
+offer to do them by hand: without the scripts nothing checks the figures. If
+the user still wants it, do it and say so in one line.
 The references name some of their files (`portfolio-view.md`,
 `any-broker.md`, `portfolio-sync.md`, `run-journal.md`, `fund-finder.md`,
 `thesis-watchdog.md`): those are full-edition only, so never look for them.
