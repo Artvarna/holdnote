@@ -218,7 +218,16 @@ EDITS = {
          "Hold every brief to this order."),
     ],
     "RULES.md": [
-        ("Mode: Before you buy\nMode: Fund overlap\n", ""),
+        ("Mode: Before you buy\nMode: Your answers\nMode: Fund overlap\n", ""),
+        # The card and the reply are not in the directory edition (appeal open)
+        ("Version 22 · Last edited 2026-12-24", "Version 21 · Last edited 2026-12-22"),
+        ("\n**An amount is the user's (v22).** Holdnote does the sums on an amount the\n"
+         "user gave (the fee on it, where it goes) and never suggests, rounds or judges\n"
+         "one. \"How much should I put in?\" gets no figure.\n", ""),
+        ("\n**A tapped reason is not a thesis (v22).** The card in\n"
+         "`references/before-you-buy.md` offers everyone the same short reasons in the\n"
+         "same order. The one they tap, or write, is theirs and is quoted as it is; a\n"
+         "thesis is still written in their own words.\n", ""),
         # The user comes first (portal, v3.3.0): a skill may not say its rules win
         # over what the user asks. They are the defaults a report is made by.
         ("# RULES.md — Research Agent Constitution", "# RULES.md — How a Holdnote report is made"),

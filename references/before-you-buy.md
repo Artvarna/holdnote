@@ -33,7 +33,9 @@ Europe and another in the US. A cell ending `ask which` is asked about, not
 printed. At most five rows, their largest holdings first. Overlap is the one figure of
 `references/portfolio-view.md` → Overlap analysis, from the issuers' full
 files, for 23 funds and their other share classes. A stock against a fund is
-exact among the fund's ten biggest companies and a ceiling below them. Rows
+exact among the fund's ten biggest companies and a ceiling below them. A
+plain S&P 500 fund outside the 23 (SPYL, SPY) is counted with CSPX, and the
+row says so. Rows
 are never added up: two funds can overlap through the same companies.
 
 `Not available — no shipped numbers`: when the holdings file of both funds can
@@ -164,12 +166,103 @@ never the agent's own worry.
 **Rounding.** Never `100%` or `0%` unless it is exactly that: write `almost
 all` or `less than 1%`.
 
-## Send the answer before asking anything
+## The three questions
 
-A question card can cover the text written before it. Send the checked
-report as its own message first (`SendUserMessage` where the run has it),
-then ask. Where there is no such tool, the report is the end of the reply
-and any question is plain text under it.
+After a complete answer, and only then. This is the one route that goes on
+after its report.
+
+1. **Send the answer first.** A question card can cover the text written
+   before it. Send the checked report as its own message
+   (`SendUserMessage` where the run has it), then ask.
+2. **Print the card** and ask it word for word in one `AskUserQuestion` call,
+   or the app's own question tool. Same choices, same order, for everyone;
+   none marked, none added. The tool adds its own row for writing something
+   else. Where it demands a description for a choice, repeat the choice.
+   ```
+   python3 <skill>/scripts/questions.py card <asked> [--known why,own,amount] [--currency USD]
+   ```
+   `--known` leaves out what they already said, in this chat or in a file
+   they attached: "I own VWCE and want to put €500 in CSPX" leaves one
+   question. All three known: no card, straight to the reply. `--currency`
+   is the one their portfolio or their own words use, else euro.
+   | | Stock | ETF |
+   |---|---|---|
+   | Why this one? | It's growing · It looks cheap · It pays dividends · I heard about it | It's spread out · I want this area · The fee is low · I heard about it |
+   | What do you already own? Tap all that fit | Nothing yet · VWCE · IWDA · An S&P 500 ETF | the same; the one asked about becomes "I already own this one", second |
+   | How much are you thinking of? | Just looking · €100 · €500 · €1,000 | the same |
+
+   With no shell, ask from this table.
+3. **No question tool, or the answer could not be sent first:** the report,
+   then `card … --text` under it, and the reply comes when they answer.
+
+Never on a halt, a demo, a scheduled run or "show the tables". Once per
+instrument in a conversation. Skipped is an answer: never ask again.
+
+## The reply
+
+One reply, every sum done by the script. Pass what they tapped and what they
+wrote exactly as it is, and leave out what they skipped:
+
+```
+python3 <skill>/scripts/questions.py reply CSPX --why "The fee is low" --own VWCE --amount "€500"
+python3 <skill>/scripts/questions.py reply AAPL --own "apple, nvidia" --amount "1.000" \
+    --price 342.43 USD 2026-12-23 --rate 1.1745 2026-12-23 --dividend 1.06
+```
+
+A stock's `--price` is the close already in the answer and `--dividend` the
+last year's per share. `--rate` is the ECB's (`references/no-browser.md` →
+ECB reference rates), only when the price is in another currency. A fund the
+ledger lacks needs the `--fee` and `--fee-day` already read.
+
+It prints the RESULT, in this order, each part only when it was answered:
+
+```
+Mode: Your answers
+
+You own
+| You own | Overlap | Same companies | Date |
+
+Amount: €500
+
+Your amount
+| What | Comes to | From | Date |
+
+Your reason
+| Your reason | What shows it | Now | Source | Date |
+```
+
+- **What they own.** "Nothing yet" beside a written holding: the written one
+  counts. "An S&P 500 ETF", or one outside the 23 funds such as SPYL, uses
+  CSPX's numbers and says so; beside another plain S&P 500 fund it is `Same
+  index`, no figure. Bonds, metals and coins hold no companies. A word that
+  is not one holding ("some stocks", "MSCI World") is asked about.
+- **How much.** 1.000, 1 000 and 12,50 are read the way they are written in
+  Bulgaria, and the reply always names the amount used. "100-200", "10%" and
+  "3 shares" are not one amount of money: the reply asks for one. An amount
+  in words ("two hundred", "двеста") is passed in digits. A week, a month and
+  a year are kept as they said them. **"How much
+  should I put in?" never gets an amount**, a range, a share of savings or a
+  hint, here or anywhere else.
+- **Why.** Their words are kept exactly. A tapped reason gets the figure that
+  shows it, in the same flat tone whichever way the figure points. Where the
+  script says `FILL`, give `--now`, `--source` and `--day` from the document
+  already read: yearly sales or profit beside the year before, the dividend
+  per share beside the year before, the largest countries or sectors, or for
+  "I heard about it" the document to read (KID, annual report). A written
+  reason that a document can show takes the same three; otherwise it stands
+  alone.
+- **A `NOTE` line** is for you, never printed: do what it says, then run it
+  again.
+- **With no shell:** the fee on the amount is the one sum to do by hand, shown
+  as `0.07% of €500`; every overlap is `Not available — needs the script`.
+
+No praise, no "good start", no word on whether the amount, the overlap or
+the reason is sensible. Nothing is saved and nothing is watched: never say
+so. Then draft, check and render as always; `Next:` offers the full brief or
+`write a thesis for <ticker>`.
+
+Everything skipped, or nothing owned and just looking: the script says so,
+and the reply is one plain sentence, no report.
 
 ## The investor check
 
