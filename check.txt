@@ -1,0 +1,33 @@
+/home/runner/.local/lib/python3.14/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+SPPW|SPY5 71.27 435
+vanguard keys ['bloombergIsoCountry', 'effectiveDate', 'isin', 'issuerName', 'marketValuePercentage', 'securityLongDescription', 'securityType', 'ticker']
+cspx head {"productId":253743,"portfolioType":"ISHARES_FUND_DATA","currencyCode":"USD","fu
+cspx rows 510 date 20261223 vwce date 2026-11-30
+same ticker, other name: GE GE AEROSPACE ['General Electric Co General Electric Co']
+same ticker, other name: KKR KKR AND CO INC ['KKR & Co Inc KKR & Co Inc']
+same ticker, other name: SN SHARKNINJA ['Smith & Nephew PLC Smith & Nephew PLC']
+same ticker, other name: RKT ROCKET COMPANIES INC CLASS A ['Reckitt Benckiser Group PLC Reckitt Benckiser Group PLC']
+same ticker, other name: BG BUNGE GLOBAL SA ['BAWAG Group AG BAWAG Group AG']
+same ticker, other name: BEN FRANKLIN TEMPLETON ['Bendigo & Adelaide Bank Ltd Bendigo & Adelaide Bank Ltd']
+CSPX|VWCE 60.58 428 not matched by ticker: 73 [('GE', 'GE AEROSPACE', 0.57818), ('MRNA', 'MODERNA', 0.14906), ('KKR', 'KKR AND CO INC', 0.10039), ('ROIV', 'ROIVANT SCIENCES LTD', 0.0367), ('VTRS', 'VIATRIS', 0.03517), ('PTC', 'PTC', 0.03341), ('SN', 'SHARKNINJA', 0.03188), ('SWKS', 'SKYWORKS SOLUTIONS', 0.02795), ('RVTY', 'REVVITY', 0.02759), ('NDSN', 'NORDSON', 0.02717), ('CHRW', 'CH ROBINSON WORLDWIDE', 0.02699), ('LDOS', 'LEIDOS HOLDINGS', 0.02674)]
+CSPX|VWCE with GE and KKR 60.99 430
+holdnote 60.94 427
+only mine: [('871829', 'Sysco Corp', 0.06, 0.038), ('AU000000APA1', 'APA Group', 0.022, 0.009), ('AEE01487L240', 'Lulu Retail Holdings PLC', 0.016, 0.0)]
+only holdnote: []
+different weight| []
+--- why sysco
+SY VWCE 2026-11-30 Sysco Corp US8718291078  0.03811
+SY CSPX 2026-12-23 SYSCO HOLDINGS US87184T1016  0.06048
+SY SPPW 2026-12-23 Sysco Holdings Corporation US87184T1016  0.040029
+SY SPY5 2026-12-23 Sysco Holdings Corporation US87184T1016  0.06038
+NK CSPX [] []
+Traceback (most recent call last):
+  File "/home/runner/work/holdnote/holdnote/tmpcheck/check.py", line 68, in <module>
+    X = E[t].weights
+        ~^^^
+KeyError: 'SWDA'
+CSPX-2026-12-24.json
+SPPW-2026-12-24.xlsx
+SPY5-2026-12-24.xlsx
+VWCE-2026-12-24.json
