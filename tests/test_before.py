@@ -40,9 +40,10 @@ def test_the_mode_name_is_the_only_buy_allowed():
 
 
 @pytest.mark.parametrize("old,new,why", [
-    ("Dividends stay inside the fund and are reinvested, not paid out to you", "It is a cheap fund", "verdict word"),
-    ("| IUSA | IE0031442068 | 0.07% | 2026-12-19 |\n| SPY5 | IE00B6YX5C33 | 0.03% | 2026-12-19 |",
-     "| SPY5 | IE00B6YX5C33 | 0.03% | 2026-12-19 |\n| IUSA | IE0031442068 | 0.07% | 2026-12-19 |", "A to Z"),
+    ("Technology companies make up 35.08% of it", "It is a cheap fund", "verdict word"),
+    ("| IUSA | IE0031442068 | 0.07% | Paid out | 2026-12-19 |\n| SPY5 | IE00B6YX5C33 | 0.03% | Paid out | 2026-12-19 |",
+     "| SPY5 | IE00B6YX5C33 | 0.03% | Paid out | 2026-12-19 |\n| IUSA | IE0031442068 | 0.07% | Paid out | 2026-12-19 |", "A to Z"),
+    ("| 0.07% | Kept in the fund |", "| 0.07% | yes |", "Dividends 'yes'"),
     ("0.03%", "low", "not a percentage"),
     ("about 500 of the biggest in the US", "about 500 of the biggest in the US " + "and more " * 10, "at most 25"),
     ("| iShares holdings file | 2026-12-21 |", "| iShares holdings file | recent |", "no source or date"),
@@ -94,7 +95,7 @@ def test_peers_puts_the_asked_fund_first_then_a_to_z():
     assert index == "S&P 500"
     assert [r[0] for r in rows] == ["CSPX", "IUSA", "SPY5", "VUSA"]
     for r in rows:
-        assert f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |" in CSPX
+        assert "| " + " | ".join(r) + " |" in CSPX
 
 
 def test_peers_answers_to_the_name_the_person_used():
@@ -152,3 +153,73 @@ def test_the_directory_edition_keeps_its_own_route():
     assert ("Mode: Before you buy\n", "") in edits["RULES.md"]
     assert "references/before-you-buy.md" not in build_plugin.SKILL_FILES
     assert "before-you-buy" not in edits["references/checklist.md"][0][1]
+
+
+# --- flaws found on 2026-12-24, each kept fixed ------------------------------
+
+def _year(day, close, eps, paid):
+    return dt.date.fromisoformat(day), Decimal(close), Decimal(eps), Decimal(paid)
+
+
+def test_a_dividend_that_stopped_is_shown_not_dropped():
+    rows = before.past(Decimal(10), [_year("2025-12-31", "8", "1", "0.4"), _year("2026-12-31", "9", "1", "0")])
+    assert rows[1] == ["Dividend yield", "0%", "5.00% (Dec 2025), 0% (Dec 2026)"]
+    was = next(ln for ln in AAPL.splitlines() if ln.startswith("| Dividend yield"))
+    text = AAPL.replace(was, "| " + " | ".join(rows[1]) + " | closes |")
+    assert found(text) == []
+    assert "No dividend for the last year" in render.report(text)
+
+
+def test_a_london_price_in_pence_is_refused(capsys):
+    args = ["past", "--price", "2500", "--year", "2025-12-31", "2400", "1.5", "0.6", "--year", "2026-12-31", "2450", "1.6", "0.7"]
+    assert before.main(args) == 2
+    assert "pence" in capsys.readouterr().out
+
+
+def test_only_the_last_three_year_ends_are_kept():
+    rows = before.past(Decimal(10), [_year(f"{y}-12-31", "8", "1", "0") for y in (2022, 2023, 2024, 2025, 2026)])
+    assert rows[0][2] == "8.0x (Dec 2024), 8.0x (Dec 2025), 8.0x (Dec 2026)"
+
+
+@pytest.mark.parametrize("name", ["VUAA", "IE00BFMXXD54"])
+def test_a_class_the_ledger_lacks_still_gets_its_neighbours(name, capsys):
+    assert before.main(["peers", name]) == 0
+    out = capsys.readouterr().out
+    assert "read its own fee" in out and "| CSPX |" in out and "Same index: S&P 500" in out
+
+
+def test_an_unknown_fund_takes_the_index_by_name(capsys):
+    assert before.main(["peers", "SPYL", "--index", "s&p 500"]) == 0
+    assert "| SPY5 |" in capsys.readouterr().out
+    assert before.main(["peers", "SPYL"]) == 1
+
+
+def test_every_compared_fund_says_what_it_does_with_dividends():
+    for group in before.SAME_INDEX.values():
+        assert all(before.dividends(i) in ("Kept in the fund", "Paid out") for i in group)
+    assert before.dividends("IE00B3XXRP09") == "Paid out"  # its catalogue row also names the Acc class
+
+
+def test_the_report_does_not_pass_a_few_funds_off_as_all_and_says_who_pays_out():
+    fee = next(ln for ln in render.report(CSPX).splitlines() if "Fee:" in ln)
+    assert "Some others" in fee and "Dividends stay in the fund" in fee and "which pay dividends out" in fee
+
+
+def test_old_fees_are_named(monkeypatch, capsys):
+    monkeypatch.setattr(before, "OLD_DAYS", -9999)
+    before.main(["peers", "CSPX"])
+    assert "Old: CSPX, IUSA, SPY5, VUSA" in capsys.readouterr().out
+
+
+def test_a_stopped_run_owes_no_tables():
+    head, _, rest = AAPL.replace("Complete.", "Halted - no price could be read").partition("Price\n|")
+    text = head + "METHOD" + rest.partition("METHOD")[2]
+    assert found(text) == []
+    assert "Stopped" in render.report(text)
+
+
+@pytest.mark.parametrize("line", ["Great-West Lifeco sells insurance in Canada.", "Good Energy sells power to homes."])
+def test_company_names_that_open_with_a_leaning_word(line):
+    was = next(ln for ln in AAPL.splitlines() if ln.startswith("What it is:"))
+    assert found(AAPL.replace(was, "What it is: " + line)) == []
+    assert found(AAPL.replace(was, "What it is: A good company that sells power.")) != []

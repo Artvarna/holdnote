@@ -27,8 +27,11 @@ Only what the answer prints. Nothing is opened to fill a table nobody sees.
   ```
   It prints `Cost` rows from the shipped ledger, each with the day it was
   read. `none` means the ledger has no other fund on that index: print the
-  one row, and offer `which ETFs track <index>?` on `Next:`. Never run the
-  fund finder for this.
+  one row, and offer `which ETFs track <index>?` on `Next:`. A fund the
+  ledger does not hold (VUAA, SPYL) gets its own row from its own document,
+  and the rest from the same command, with `--index "S&P 500"` when it asks
+  for one. An `Old:` line names
+  fees to read again. Never run the fund finder for this.
 - **Stock:** the newest annual report, which prints three years of earnings
   and dividends per share on one share basis; the last four quarters'
   earnings when a quarterly report is newer; the newest close, and the last
@@ -45,7 +48,7 @@ Mode: Before you buy
 What it is: CSPX is an ETF that holds the 500 companies of the S&P 500.
 
 Cost
-| Fund | ISIN | Yearly fee | Read |
+| Fund | ISIN | Yearly fee | Dividends | Read |
 
 Worth knowing
 | Fact | Source | Date |
@@ -64,7 +67,8 @@ holds.
 
 **Cost.** The fund asked about first, then up to four others on the same
 index, by ticker A to Z, never by fee. `Yearly fee` is a percentage or `Not
-available`; `Read` is the date of the document or the day the page was read.
+available`. `Dividends` is `Kept in the fund`, `Paid out` or `Not
+available`; the report says it, so `Worth knowing` does not repeat it. `Read` is the date of the document or the day the page was read.
 
 **Price.** `Price to earnings` always, on trailing earnings; `Dividend
 yield` when it pays one. `Its own past` is the same measure at the
@@ -72,6 +76,12 @@ company's last three year ends, `37.5x (Sep 2024), 34.2x (Sep 2025), 38.0x
 (Sep 2026)`, as `before.py past` prints it, or `Not available`. No other
 company, no market average, and no word on what the comparison means. A
 company with no profit: `Not available — no profit in the last 12 months`.
+
+Price and per-share figures are in one unit and on one share basis: a London
+price is in pence, a depositary receipt can stand for several shares, and a
+split after the annual report changes the price but not the report. Convert
+first, and say so in `METHOD`; where that can't be settled, the cell is `Not
+available`. A dividend that stopped prints as `0%`, never left out.
 
 **Worth knowing.** Two or three facts, 20 words at most each, from the
 instrument's own documents: what would surprise a person who only knows its
@@ -109,6 +119,11 @@ run a quick brief on the same instrument (`references/brief-layout.md` →
 Quick brief) with that lens (`references/lenses.md`). It shows which tests
 the numbers meet. It never says what the investor would think of it, and
 Holdnote never runs it unasked.
+
+## A stopped run
+
+What could be read prints; the rest is named on `Not available:`. With
+neither a fee nor a price, `STATUS` is `Halted` and no table is owed.
 
 ## METHOD
 

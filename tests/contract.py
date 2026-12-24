@@ -1430,14 +1430,17 @@ def checklist_problems(sections: dict[str, str]) -> list[str]:
 # references/before-you-buy.md: one short answer for something not owned yet
 BEFORE_MODE = "Before you buy"
 BEFORE_COLUMNS = {
-    "Cost": ["Fund", "ISIN", "Yearly fee", "Read"],
+    "Cost": ["Fund", "ISIN", "Yearly fee", "Dividends", "Read"],
     "Price": ["Measure", "Now", "Its own past", "Source"],
     "Worth knowing": ["Fact", "Source", "Date"],
 }
 BEFORE_WHAT_WORDS = 25
+BEFORE_DIVIDENDS = {"Kept in the fund", "Paid out", "Not available"}
 BEFORE_FACT_WORDS = 20
 _BEFORE_LEANS = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|worse|worst|great|solid(?! waste)|safe(?:r|st)?|risky"
                       r"|pricey|bargain|worth it|too (?:much|high|low|late|early))\b", re.IGNORECASE)
+# Great-West Lifeco, Good Energy: a leaning word that opens a longer name
+_NAME_OPENS = re.compile(r"\b(?:Great|Good|Best|Better|Solid|Safe|Cheap)[- ](?=[A-Z])|\b[Bb]etter known\b")
 _BEFORE_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -1449,6 +1452,8 @@ def before_problems(sections: dict[str, str]) -> list[str]:
     """A Before you buy answer against references/before-you-buy.md."""
     if not is_before(sections):
         return []
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return []  # a stopped run prints what it has (rule 9); it owes no tables
     result = sections.get("RESULT", "")
     problems: list[str] = []
     what = [ln.strip() for ln in result.splitlines() if ln.strip().startswith("What it is:")]
@@ -1478,8 +1483,10 @@ def before_problems(sections: dict[str, str]) -> list[str]:
         for r in rows:
             if not re.fullmatch(r"\d+(?:\.\d+)?%", r[2]) and not r[2].startswith("Not available"):
                 problems.append(f"Cost {r[0]}: yearly fee {r[2]!r} is not a percentage or Not available")
-            if not _BEFORE_DAY.fullmatch(r[3]):
-                problems.append(f"Cost {r[0]}: Read {r[3]!r} is not a date")
+            if r[3] not in BEFORE_DIVIDENDS:
+                problems.append(f"Cost {r[0]}: Dividends {r[3]!r} is not one of {sorted(BEFORE_DIVIDENDS)}")
+            if not _BEFORE_DAY.fullmatch(r[4]):
+                problems.append(f"Cost {r[0]}: Read {r[4]!r} is not a date")
     else:
         measures = [r[0] for r in tables["Price"]]
         if measures not in (["Price to earnings"], ["Price to earnings", "Dividend yield"]):
@@ -1501,7 +1508,7 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             problems.append(f"Worth knowing fact has no source or date: {r[0]!r}")
     said = [(what or [""])[0], *(c for rows in tables.values() for r in rows for c in r)]
     for text in said:
-        for hit in _BEFORE_LEANS.finditer(_COMPANY_NAMES.sub("(name)", text)):
+        for hit in _BEFORE_LEANS.finditer(_NAME_OPENS.sub("(name) ", _COMPANY_NAMES.sub("(name)", text))):
             problems.append(f"a verdict word in a Before you buy answer: {hit.group(0)!r} in {text!r}")
     return problems
 

@@ -1239,11 +1239,17 @@ def before(text: str) -> str | None:
                 if ln.strip().startswith("What it is:"))
     out = [_header(sections, mode, units=False), _title(text, mode), "", what, ""]
     if "Cost" in tables:
-        (_, _, fee, read), *others = tables["Cost"]
+        (_, _, fee, pays, read), *others = tables["Cost"]
         line = f"- 💸 **Fee: {fee} a year.**" if fee.endswith("%") else f"- 💸 **Fee:** {fee}."
-        if others:
-            line += " Same index: " + ", ".join(f"{r[0]} {r[2]}" for r in others) + "."
-        out.append(f"{line} *Read {_day(min([read, *(r[3] for r in others)]), weekday=False)}*")
+        line += {"Kept in the fund": " Dividends stay in the fund.", "Paid out": " Dividends are paid out to you."}.get(pays, "")
+        if others:  # a few, never "all": the ledger does not hold every fund
+            groups = []
+            for kind, words in (("Kept in the fund", "which keep dividends in"), ("Paid out", "which pay dividends out"), ("Not available", "")):
+                names = ", ".join(f"{r[0]} {r[2]}" for r in others if r[3] == kind)
+                if names:
+                    groups.append(names + (f", {words if ', ' in names else words.replace('keep', 'keeps').replace('pay ', 'pays ')}" if words else ""))
+            line += " Some others on this index: " + "; ".join(groups) + "."
+        out.append(f"{line} *Checked {_day(min([read, *(r[4] for r in others)]), weekday=False)}*")
     else:
         for measure, now, past, _ in tables["Price"]:
             if now.startswith("Not available"):
@@ -1251,6 +1257,8 @@ def before(text: str) -> str | None:
                     if "no profit" in now else f"**{measure}:** not available."
             elif measure == "Price to earnings":
                 said = f"**The price is {now.removesuffix('x')} times yearly profit** (P/E)."
+            elif now == "0%":
+                said = "**No dividend for the last year.**"
             else:
                 said = f"**Dividend: {now} a year.**"
             tail = f" Past year ends: {past}." if not past.startswith("Not available") else " Its past isn't available."
@@ -1264,7 +1272,7 @@ def before(text: str) -> str | None:
     if warnings:
         out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
     who = INVESTORS["Cost" if "Cost" in tables else "Price"]
-    out += ["", "🤝 **No pick** — your call", "", f"🎩 **Investor check** · say \"check it like {who[0]}\", or " + _or(who[1:])]
+    out += ["", "🤝 **No pick** — your call", "", f"🎩 **Investor check** · say \"check it like {who[0]}\" (or {_or(who[1:])})"]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]

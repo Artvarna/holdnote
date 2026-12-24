@@ -13,12 +13,18 @@ on the same index by ticker, A to Z. Fees come from ledger/ter.csv, copied
 from each issuer's own page, with the document's date or the day it was
 read. Prints `none` when the ledger holds no other fund on the index, and
 exits 1 when it does not hold the fund at all: read its fee from its own
-documents then.
+documents then, and take the other rows from
+
+    python3 scripts/before.py peers VUAA --index "S&P 500"
+
+`Dividends` is `Kept in the fund` or `Paid out`, as the fund's own name says.
+A fee read over six months ago is named on an `Old:` line: read it again.
 
 `past` prints the Price rows for a stock. Each --year is one fiscal year end
 from the newest annual report: the last close on or before it, that year's
 diluted earnings per share, and that year's dividends declared per share (0
-for none). --eps is the last four quarters' diluted earnings per share; left
+for none). Prices and per-share figures are in one unit: a London price is
+quoted in pence, so divide it by 100 first. --eps is the last four quarters' diluted earnings per share; left
 out, the newest year's is used.
 """
 
@@ -43,6 +49,8 @@ SAME_INDEX = {
     "MSCI World": ["IE00B4L5Y983", "IE00BFY0GT14", "IE000BI8OT95"],
 }
 MAX_OTHERS = 4
+OLD_DAYS = 183
+PENCE = 300  # every ratio above this: the price is almost surely in pence, the earnings in pounds
 
 
 def fees(path: Path = TER) -> dict[str, dict[str, str]]:
@@ -70,8 +78,35 @@ def find(name: str) -> str | None:
     return None
 
 
+def dividends(isin: str) -> str:
+    """What the share class does with dividends, from its catalogue or document name."""
+    line = next((ln for ln in CATALOG.read_text(encoding="utf-8").splitlines() if f"| {isin} |" in ln), "")
+    said = f"{line} {fees().get(isin, {}).get('source_title', '')}"
+    if re.search(r"\bDist(?:ributing)?\b", said):
+        return "Paid out"
+    return "Kept in the fund" if re.search(r"\bAcc(?:umulating)?\b", said) else "Not available"
+
+
+def on_index(index: str) -> list[list[str]] | None:
+    """The ledger's rows for one index, A to Z, for a fund it does not hold."""
+    group = next((g for i, g in SAME_INDEX.items() if i.lower() == index.strip().lower()), None)
+    if group is None:
+        return None
+    return sorted(peers(i)[1][0] for i in group)[:MAX_OTHERS]
+
+
+def class_index(name: str) -> str | None:
+    """The index of a fund the ledger lacks but the catalogue names as another
+    share class of one it holds: VUAA is VUSA's accumulating class."""
+    for line in CATALOG.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) > 5 and re.search(rf"\b{re.escape(name.strip().upper())}\b", cells[4] + " " + cells[5]):
+            return next((i for i, g in SAME_INDEX.items() if cells[1] in g), None)
+    return None
+
+
 def peers(name: str) -> tuple[str, list[list[str]]] | None:
-    """(index or "", rows of Fund, ISIN, Yearly fee, Read), the fund itself first."""
+    """(index or "", rows of Fund, ISIN, Yearly fee, Dividends, Read), the fund itself first."""
     isin, fee, names = find(name), fees(), tickers()
     if isin is None or isin not in fee:
         return None
@@ -84,7 +119,7 @@ def peers(name: str) -> tuple[str, list[list[str]]] | None:
         published = fee[i]["published"]
         read = published if re.fullmatch(r"\d{4}-\d{2}-\d{2}", published) else fee[i]["retrieved"]
         ticker = asked if i == isin and asked in names[i][1] else names[i][0]
-        return [ticker, i, f"{fee[i]['ter']}%", read]
+        return [ticker, i, f"{fee[i]['ter']}%", dividends(i), read]
 
     return index, [row(isin), *map(row, others)]
 
@@ -100,15 +135,20 @@ def _yield(paid: Decimal, price: Decimal) -> str:
 def past(price: Decimal, years: list[tuple[dt.date, Decimal, Decimal, Decimal]],
          eps: Decimal | None = None) -> list[list[str]]:
     """Rows of Measure, Now, Its own past; oldest year end first."""
-    years = sorted(years)
+    years = sorted(years)[-3:]
     if price <= 0 or any(y[1] <= 0 for y in years):
         raise ValueError("a price has to be above zero")
     now = _ratio(price, years[-1][2] if eps is None else eps)
     then = [f"{_ratio(close, e) or 'no profit'} ({day:%b %Y})" for day, close, e, _ in years]
+    ratios = [p / e for p, e in [(price, years[-1][2] if eps is None else eps), *((y[1], y[2]) for y in years)] if e > 0]
+    if ratios and min(ratios) > PENCE:
+        raise ValueError(f"every price is over {PENCE} times earnings; is the price in pence and the earnings in pounds?")
+    if any(y[3] < 0 for y in years):
+        raise ValueError("a dividend can't be below zero")
     rows = [["Price to earnings", now or "Not available \u2014 no profit in the last 12 months", ", ".join(then)]]
-    if years[-1][3] > 0:
-        rows.append(["Dividend yield", _yield(years[-1][3], price),
-                     ", ".join(f"{_yield(d, close)} ({day:%b %Y})" for day, close, _, d in years)])
+    if any(y[3] > 0 for y in years):  # a dividend that stopped is news, never left out
+        rows.append(["Dividend yield", _yield(years[-1][3], price) if years[-1][3] > 0 else "0%",
+                     ", ".join(f"{_yield(d, close) if d > 0 else '0%'} ({day:%b %Y})" for day, close, _, d in years)])
     return rows
 
 
@@ -117,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("peers", help="yearly fees of a fund and the others on its index")
     p.add_argument("fund", help="ticker or ISIN")
+    p.add_argument("--index", help="the index, for a fund the ledger does not hold")
     q = sub.add_parser("past", help="a stock's price against its earnings, now and at its last year ends")
     q.add_argument("--price", required=True)
     q.add_argument("--eps")
@@ -135,14 +176,23 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     found = peers(args.fund)
     if found is None:
-        print(f"Not in the ledger: {args.fund} - read its fee from its own KID or factsheet")
-        return 1
-    index, rows = found
-    print("Cost\n| Fund | ISIN | Yearly fee | Read |\n|---|---|---|---|")
+        args.index = args.index or class_index(args.fund)
+        rows = on_index(args.index) if args.index else None
+        print(f"Not in the ledger: {args.fund} - read its own fee and dividends from its KID or factsheet, first row")
+        if rows is None:
+            print(f"Indexes the ledger can compare: {', '.join(SAME_INDEX)} (--index)")
+            return 1
+        index = args.index
+    else:
+        index, rows = found
+    print("Cost\n| Fund | ISIN | Yearly fee | Dividends | Read |\n|---|---|---|---|---|")
     for r in rows:
         print("| " + " | ".join(r) + " |")
     print(f"\nSame index: {index}" if len(rows) > 1 else "\nSame index: none in the ledger")
     fee = fees()
+    old = [r[0] for r in rows if (dt.date.today() - dt.date.fromisoformat(fee[r[1]]["retrieved"])).days > OLD_DAYS]
+    if old:
+        print(f"Old: {', '.join(old)} - read over six months ago, read them again from the pages below")
     for r in rows:
         print(f"Source {r[0]}: {fee[r[1]]['source_title']} - {fee[r[1]]['source_url']}")
     return 0

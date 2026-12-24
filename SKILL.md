@@ -129,7 +129,7 @@ VWCE to what I own" is a fund brief plus Mode C). Also load:
   `references/lenses.md` only when the request or profile names another
   investor or formula.
 - **Every fund route** (fund brief, Mode C, a fund head-to-head, fund
-  finder): `references/fund-documents.md`.
+  finder, a fund in Before you buy): `references/fund-documents.md`.
   Mode C does not need `references/etf-brief.md` unless a fund brief runs
   beside it.
 - **Any route that fetches** when the built-in browser is missing or cannot
