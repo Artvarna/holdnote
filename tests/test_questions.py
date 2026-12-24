@@ -195,7 +195,7 @@ def test_all_skipped_is_one_sentence(capsys):
 
 @pytest.mark.parametrize("old,new,said", [
     ("| €0.35 |", "| €3.50 |", "is not 0.07% of €500"), ("| €39 |", "| €93 |", "is not 7.84% of €500"),
-    ("0.07% of €500", "0.07% of €5,000", "not a share of €500"), ("Amount: €500", "Amount: €500, a sensible start", "is not one that"),
+    ("0.07% of €500", "0.07% of €5,000", "not a share of €500"), ("Amount: €500", "Amount: €500, a sensible start", "is not an amount of money"),
     ("| 0.07% |", "| FILL |", "FILL"), ("| 0.07% |", "| 0.07%, cheap |", "verdict word"), ("| Fee a year |", "| You should put in |", "is not a row")])
 def test_a_changed_reply_is_caught(old, new, said):
     assert old in CSPX
@@ -213,6 +213,5 @@ def test_their_own_words_are_never_judged():
 
 def test_the_script_ships_and_the_directory_edition_leaves_it_out():
     import build_plugin
-    import build_zip
-    assert "scripts/questions.py" in build_zip.FILES if hasattr(build_zip, "FILES") else True
+    assert '"scripts/questions.py": "scripts/questions.py"' in (ROOT / "scripts" / "build_zip.py").read_text(encoding="utf-8")
     assert "scripts/questions.py" not in build_plugin.SKILL_FILES
