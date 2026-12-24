@@ -1395,7 +1395,8 @@ def before(text: str) -> str | None:
     if warnings:
         out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
     if owned_on:
-        out += ["", f"*What you own is as you said on {_day(owned_on, weekday=False)}. Tell me what changed and I'll use that.*"]
+        when = "earlier today" if owned_on == _field(sections.get("CONTEXT", ""), "Data as of")[:10] else f"on {_day(owned_on, weekday=False)}"
+        out += ["", f"*What you own is as you said {when}. Tell me what changed and I'll use that.*"]
     who = INVESTORS["Cost" if "Cost" in tables else "Price"]
     out += ["", "🤝 **No pick** — your call", "", f"🎩 **Investor check** · say \"check it like {who[0]}\" (or {_or(who[1:])})"]
     nxt = _next(sections.get("METHOD", ""))
@@ -1465,8 +1466,10 @@ def answers(text: str) -> str | None:
         out.append("- 💶 **How much:** that's yours to decide, Holdnote never suggests an amount. Give one and it does the sums.")
     elif wrote:
         out.append(f"- 💶 **How much:** I couldn't read one amount of money from \"{wrote[1]}\". Write it like \"500\" and I'll do the sums.")
-    you = f"On {_day(said_on, weekday=False)} you said" if said_on else "You said"
+    today = _field(sections.get("CONTEXT", ""), "Data as of")[:10]
+    you = "You said" if not said_on else "Earlier today you said" if said_on == today else f"On {_day(said_on, weekday=False)} you said"
     for why, shows, now, source, day in tables.get("Your reason", []):
+        why = why.replace("*", "\\*")  # their words, never a mark
         if shows == "-":
             out.append(f"- 📝 **{you}** \u201c{why}\u201d")
         else:

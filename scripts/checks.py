@@ -49,6 +49,7 @@ FIELDS = ["date", "ticker", "isin", "name", "kind", "why", "own", "amount"]
 MAX_ROWS = 60  # a page is text Claude reads, and that counts toward their limits
 FRESH_DAYS = 92
 MAX_TEXT = 400
+MAX_HELD = 40
 
 MORE_CSS = """
 h1{overflow-wrap:anywhere}.w{margin:24px 4px 0;font-size:19px}
@@ -65,7 +66,8 @@ class Unreadable(ValueError):
 
 def _real(row: dict[str, str]) -> bool:
     try:
-        dt.date.fromisoformat(row["date"])
+        if dt.date.fromisoformat(row["date"]) > dt.date.today() + dt.timedelta(days=1):  # a day of time zones, no more
+            return False
     except (TypeError, ValueError):
         return False
     return bool(re.fullmatch(r"[A-Z0-9][A-Z0-9.\-]{0,14}", row["ticker"] or "")) and row["kind"] in ("stock", "ETF") \
@@ -82,7 +84,7 @@ def parse(text: str) -> list[dict[str, str]]:
     if not text.startswith(",".join(FIELDS)):
         raise Unreadable("no saved checks in this file. It takes a holdnote-before page or checks.csv; "
                          "a holdnote-portfolio page is read by import_holdings.py")
-    rows = [{k: (r.get(k) or "").strip()[:MAX_TEXT] for k in FIELDS} for r in csv.DictReader(io.StringIO(text))]
+    rows = [{k: (r.get(k) or "").strip()[:MAX_TEXT if k != "own" else None] for k in FIELDS} for r in csv.DictReader(io.StringIO(text))]
     return sorted(filter(_real, rows), key=lambda r: r["date"])
 
 
@@ -96,8 +98,10 @@ def as_csv(rows: list[dict[str, str]]) -> str:
 
 def holding(name: str) -> str:
     """One thing they own as it is kept: VWCE=IE00BK5BQT80, or their words."""
-    if name in (questions.SP500, questions.THIS_ONE):
-        return name
+    if questions.SP500_WORDS.fullmatch(name.strip()):
+        return questions.SP500
+    if questions.no_companies(name):
+        return name.strip()
     called, _, one, _ = before.identify(name)
     return f"{called}={one.isin}" if one and one.isin else name
 
@@ -106,10 +110,11 @@ def held(asked: str, answers: list[str]) -> str:
     kept: list[str] = []
     for answer in answers:
         for name in [answer] if answer in (questions.NOTHING, questions.THIS_ONE, questions.SP500) else questions.split_held(answer):
-            if name.strip().lower() in questions.NONE:
-                continue
+            if name.strip().lower() in questions.NONE or questions.GENERIC.fullmatch(name.strip()):
+                continue  # "some stocks" names nothing to remember
             kept.append(holding(asked if name == questions.THIS_ONE else name).replace(";", ","))
-    return "; ".join(dict.fromkeys(kept)) or ("nothing" if answers else "")
+    said_none = any(a.strip().lower() in questions.NONE for a in answers)
+    return "; ".join([*dict.fromkeys(kept)][:MAX_HELD]) or ("nothing" if said_none else "")
 
 
 def owned(cell: str) -> list[str]:
@@ -118,7 +123,7 @@ def owned(cell: str) -> list[str]:
     out = []
     for item in filter(None, (p.strip() for p in cell.split(";"))):
         name, _, isin = item.rpartition("=")
-        if not name:
+        if not name or not finder.isin_ok(isin):
             out.append(item)
             continue
         one = before.identify(name)[2]
@@ -127,9 +132,17 @@ def owned(cell: str) -> list[str]:
 
 
 def join(old: list[dict[str, str]], new: dict[str, str]) -> list[dict[str, str]]:
-    """The same thing checked twice in one day is one row, the later one."""
-    rest = [r for r in old if (r["date"], r["isin"] or r["ticker"]) != (new["date"], new["isin"] or new["ticker"])]
-    return [*rest, new][-MAX_ROWS:]
+    """The rows by day, the new one last. The same thing checked twice in one
+    day is one row: what was said later counts, and what was only said the
+    first time stays."""
+    def key(r: dict[str, str]) -> tuple[str, str]:
+        return r["date"], r["isin"] or r["ticker"]
+    rows: dict[tuple[str, str], dict[str, str]] = {}
+    for r in [*old, new]:
+        first = rows.pop(key(r), {})
+        rows[key(r)] = {k: r[k] or first.get(k, "") for k in FIELDS}
+    last = rows.pop(key(new))
+    return [*sorted(rows.values(), key=lambda r: r["date"]), last][-MAX_ROWS:]
 
 
 # --- the page -----------------------------------------------------------------
@@ -141,12 +154,13 @@ def day_text(iso: str) -> str:
 
 def _html(line: str) -> str:
     """One bullet of a report as HTML: no icon, bold kept, the source under it."""
+    line = line.replace("\\*", "\0")  # a star they typed, not a mark
     text = html.escape(re.sub(r"^- (?:[^\w\s*“\"€$£]+\s+)?", "", line), quote=False)
     source = re.search(r"\s\*(?!\*)((?:[^*]|\*\*)+)\*$", text)
     if source:
         text = text[:source.start()]
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
-    return f"<li>{text}" + (f"<small>{source[1].replace('**', '')}</small>" if source else "") + "</li>"
+    return (f"<li>{text}" + (f"<small>{source[1].replace('**', '')}</small>" if source else "") + "</li>").replace("\0", "*")
 
 
 def bullets(report: str) -> list[str]:
@@ -207,12 +221,7 @@ def save(args: argparse.Namespace) -> list[str]:
     old = parse(args.before.read_text(encoding="utf-8")) if args.before else []
     mine = args.folder / "checks.csv" if args.folder else None
     if mine and mine.is_file():
-        for r in parse(mine.read_text(encoding="utf-8")):
-            if r not in old:
-                old.append(r)
-        old.sort(key=lambda r: r["date"])
-    if old and old[-1]["date"] > row["date"]:
-        raise Unreadable(f"the saved checks go up to {old[-1]['date']}, after this answer's {row['date']}")
+        old = [*parse(mine.read_text(encoding="utf-8")), *old]
     rows = join(old, row)
     what = next(ln for ln in draft.splitlines() if ln.startswith("What it is:")).removeprefix("What it is:").strip()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -233,7 +242,7 @@ def known(asked: str, rows: list[dict[str, str]], today: dt.date) -> tuple[tuple
     one = questions.lookup(asked)[1]
     isin, code = one.isin if one else "", asked.strip().upper()
     same = [r for r in rows if (r["isin"] == isin if isin and r["isin"] else r["ticker"] == code) and r["why"]]
-    told = [r for r in rows if r["own"]]
+    told = sorted((r for r in rows if r["own"]), key=lambda r: r["date"])
     fresh = told and (today - dt.date.fromisoformat(told[-1]["date"])).days <= FRESH_DAYS
     names = owned(told[-1]["own"]) if fresh else []
     return (same[-1]["why"], same[-1]["date"]) if same else ("", ""), (names, told[-1]["date"] if names else "")
@@ -269,7 +278,8 @@ def main(argv: list[str] | None = None) -> int:
     if not rows:
         print("No checks in it yet: ask all three questions")
         return 0
-    print(f"{len(rows)} saved check{'' if len(rows) == 1 else 's'}, the newest {rows[-1]['ticker']} on {rows[-1]['date']}")
+    last = max(rows, key=lambda r: r["date"])
+    print(f"{len(rows)} saved check{'' if len(rows) == 1 else 's'}, the newest {last['ticker']} on {last['date']}")
     if names:
         print(f"answer: before.py own {shlex.join([args.asked, *names])}, with the line 'Owned as of: {own_day}' above its table")
     keys = [k for k, v in (("why", why), ("own", names)) if v]

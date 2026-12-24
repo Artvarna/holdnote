@@ -123,7 +123,7 @@ def test_a_file_that_is_not_ours(tmp_path, capsys):
 def test_a_row_someone_broke_is_left_out():
     head = ",".join(checks.FIELDS)
     good = "2026-12-24,CSPX,IE00B5BMR087,iShares,ETF,The fee is low,VWCE=IE00BK5BQT80,€500"
-    bad = ["yesterday,CSPX,,x,ETF,,,", "2026-12-24,CSPX; rm -rf,,x,ETF,,,", "2026-12-24,CSPX,IE00B5BMR088,x,ETF,,,", "2026-12-24,CSPX,,x,coin,,,", "2026-12-24"]
+    bad = ["yesterday,CSPX,,x,ETF,,,", "2026-12-24,CSPX; rm -rf,,x,ETF,,,", "2026-12-24,CSPX,IE00B5BMR088,x,ETF,,,", "2026-12-24,CSPX,,x,coin,,,", "2026-12-24", "2026-12-24,CSPX,abc,x,ETF,,,", "2099-01-01,CSPX,,x,ETF,,,"]
     assert [r["ticker"] for r in checks.parse("\n".join([head, *bad, good]))] == ["CSPX"]
 
 
@@ -149,12 +149,12 @@ def test_the_answer_and_the_reply_say_when_it_was_said():
     assert "On 2 Oct you said “The fee is low”." in shown and f"**Your page to keep** · `holdnote-before-CSPX-{DAY}.html`" in shown
 
 
-def test_an_older_answer_never_goes_after_a_newer_one(tmp_path, capsys):
+def test_a_row_dated_far_ahead_is_not_believed(tmp_path):
     page = save(tmp_path, "CSPX")
-    text = page.read_text(encoding="utf-8").replace("\n2026-12-24,CSPX", "\n2027-01-05,CSPX")
+    text = page.read_text(encoding="utf-8").replace("\n2026-12-24,CSPX", "\n2099-01-05,CSPX")
     (tmp_path / "later.html").write_text(text, encoding="utf-8")
-    assert checks.main(["save", "AAPL", "--answer", str(FIX / "before-aapl.md"), "--out", str(tmp_path), "--before", str(tmp_path / "later.html")]) == 2
-    assert "2027-01-05" in capsys.readouterr().out
+    assert save(tmp_path, "AAPL", "--before", str(tmp_path / "later.html")).is_file()
+    assert "CSPX" not in (tmp_path / f"holdnote-before-AAPL-{DAY}.html").read_text(encoding="utf-8")
 
 
 def test_dates_are_real():
@@ -166,3 +166,55 @@ def test_the_holdings_reader_says_what_the_page_is(tmp_path, capsys):
     page = save(tmp_path, "CSPX")
     assert import_holdings.main([str(page), "-o", str(tmp_path / "h.csv")]) != 0
     assert "scripts/checks.py reads it" in "".join(capsys.readouterr())
+
+
+# --- bug hunt, 2026-12-24 --------------------------------------------------------------
+
+def test_checking_the_same_one_twice_in_a_day_forgets_nothing(tmp_path, capsys):
+    first = save(tmp_path, "CSPX", "--why", "The fee is low", "--own", "VWCE", "--amount", "€500")
+    save(tmp_path, "CSPX", "--amount", "200", "--before", str(first))
+    row = checks.parse(first.read_text(encoding="utf-8"))
+    assert len(row) == 1 and (row[0]["why"], row[0]["own"], row[0]["amount"]) == ("The fee is low", "VWCE=IE00BK5BQT80", "200")
+
+
+@pytest.mark.parametrize("wrote,kept", [
+    ("sp500", "An S&P 500 ETF"), ("All-World", ""), ("some stocks", ""), ("bonds", "bonds"), ("bitcoin etf", "bitcoin etf"), ("Nothing yet", "nothing"),
+    ("a=b", "a=b"), ("VWCE and All-World", "VWCE=IE00BK5BQT80")])
+def test_only_what_they_named_is_remembered(wrote, kept):
+    assert checks.held("CSPX", [wrote]) == kept
+    assert checks.owned("a=b") == ["a=b"]
+
+
+def test_a_long_list_is_kept_whole(tmp_path):
+    many = "VWCE, AAPL, MSFT, NVDA, TSLA, KO, PG, JNJ, V, MA, JPM, XOM, LLY, AVGO, META, AMZN, GOOGL, ASML, NVO, SAP, AZN"
+    page = save(tmp_path, "CSPX", "--own", many)
+    again = save(tmp_path, "AAPL", "--before", str(page))  # read back and written once more
+    assert len(checks.owned(checks.parse(again.read_text(encoding="utf-8"))[0]["own"])) == 21
+
+
+def test_a_page_and_a_folder_that_differ_become_one(tmp_path):
+    me = tmp_path / "me"
+    me.mkdir()
+    save(tmp_path, "CSPX", "--why", "one", "--folder", str(me))
+    page = save(tmp_path, "CSPX", "--why", "two")
+    save(tmp_path, "AAPL", "--before", str(page), "--folder", str(me))
+    assert [(r["ticker"], r["why"]) for r in checks.parse((me / "checks.csv").read_text(encoding="utf-8"))] == [("CSPX", "two"), ("AAPL", "")]
+
+
+def test_a_page_from_the_next_day_somewhere_else_still_works():
+    row = dict.fromkeys(checks.FIELDS, "") | {"ticker": "CSPX", "kind": "ETF"}
+    old = [row | {"date": "2026-12-25", "isin": "A"}, row | {"date": "2026-12-01", "isin": "B"}]
+    assert [r["date"] for r in checks.join(old, row | {"date": DAY, "isin": "C"})] == ["2026-12-01", "2026-12-25", DAY]
+
+
+def test_said_earlier_today():
+    reply = (FIX / "answers-cspx.md").read_text(encoding="utf-8").replace("\nYour reason\n|", f"\nSaid on: {DAY}\n\nYour reason\n|", 1)
+    assert "Earlier today you said “The fee is low”." in render.report(reply)
+
+
+def test_a_star_they_typed_is_a_star(tmp_path):
+    reply = (FIX / "answers-cspx.md").read_text(encoding="utf-8").replace("| The fee is low | Its yearly fee |", "| my *best* **friend** | Its yearly fee |")
+    assert not contract.output_problems(reply) and r"\*best\*" in render.report(reply)
+    (tmp_path / "r.md").write_text(reply, encoding="utf-8")
+    page = save(tmp_path, "CSPX", "--reply", str(tmp_path / "r.md"))
+    assert "<b>You said “my *best* **friend**”.</b>" in page.read_text(encoding="utf-8")

@@ -134,10 +134,10 @@ def card_text(questions: list[dict]) -> str:
 NONE = {"yes", "idk", "not sure", "i don't know", "dunno", "skip", "не знам", "да", "nothing", "nothing yet", "none", "no", "nope", "not yet", "n/a", "-", "нищо", "нищо още", "още нищо", "няма", "нямам", "не"}
 _NOTHING = re.compile(r"\b(?:don.?t|do not|haven.?t)\s+(?:own|have|hold|got|bought)\b(?!.*\bbut\b)|\bnothing\b|\b(?:нищо|нямам)\b", re.IGNORECASE)
 # A kind of thing or an index, not one holding: asked about, never matched to a company
-_GENERIC = re.compile(r"(?:(?:some|a few|several|my|other|random|tech|малко|няколко)\s+)*(?:stocks?|shares|etfs?|funds?|акции|фондове|"
+GENERIC = re.compile(r"(?:(?:some|a few|several|my|other|random|tech|малко|няколко)\s+)*(?:stocks?|shares|etfs?|funds?|акции|фондове|"
                       r"(?:the\s+)?(?:(?:ftse|msci|vanguard)\s+)?(?:all[- ]?world|world|acwi|emerging markets?|nasdaq(?:[- ]?100)?|europe|stoxx(?: ?(?:50|600))?)"
                       r"(?:\s+(?:index|etf|fund|tracker))*)", re.IGNORECASE)
-_SP500 = re.compile(r"(?:an?\s+|the\s+)?s\s?(?:&|n|and)?\s?p\s?(?:500)?(?:\s+(?:etf|fund|index|tracker))*", re.IGNORECASE)
+SP500_WORDS = re.compile(r"(?:an?\s+|the\s+)?s\s?(?:&|n|and)?\s?p\s?(?:500)?(?:\s+(?:etf|fund|index|tracker))*", re.IGNORECASE)
 _LEAD = re.compile(r"^(?:just|only|mostly|mainly|all|everything|само|всичко|основно|предимно|(?:i|we)\s+(?:already\s+)?(?:own|have|hold)|i've got|имам|държа|притежавам|some|a (?:bit|little) of|a few|малко|"
                    r"(?:€|\$|£)?\s?\d+(?:[.,]\d+)?(?:€|\$|£)?\s*(?:x|бр\.?|euros?|eur|usd|dollars?|евро|лв\.?|лева)?|"
                    r"(?:shares?|stocks?|units?|акци[ия]|дял(?:а|ове)?)(?:\s+(?:of|in|на|в))?|of|in|на|в|and|и)\s+", re.IGNORECASE)
@@ -146,7 +146,7 @@ _LEAD = re.compile(r"^(?:just|only|mostly|mainly|all|everything|само|вси�
 def _bare(text: str) -> str:
     """'I have 10 shares of Apple' -> 'Apple'. A name that opens with a number stays (3M, 1 Garden)."""
     text = text.strip(" .!\t")
-    if _GENERIC.fullmatch(text) or _SP500.fullmatch(text):
+    if GENERIC.fullmatch(text) or SP500_WORDS.fullmatch(text):
         return text
     text = re.sub(r"(?i)(?<=\S)\s+(?:shares?|stocks?|акци[ия])$", "", text)
     if lookup(text)[0] != "found" and not re.search(r"(?i)\b(?:ftse|stoxx|russell|nikkei|dax|cac|ibex|top|topix|s&p)\s*\d", text):  # VWCE 50%, Apple (3), vwce - 200; never S&P 500
@@ -193,6 +193,11 @@ def split_held(text: str) -> list[str]:
     return out
 
 
+def no_companies(name: str) -> bool:
+    """Cash, gold, a house, "bitcoin etf": words, not one instrument."""
+    return re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in before.NO_COMPANIES
+
+
 def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
     """(You own rows, what is left out past five). 'Nothing yet' beside a
     written holding: the written one counts."""
@@ -203,13 +208,13 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
     for name in held:
         if name.strip().lower() in NONE:
             continue
-        if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in before.NO_COMPANIES:
+        if no_companies(name):
             row = [name.strip(), "Nothing to compare", "-", today]
-        elif _GENERIC.fullmatch(name.strip()):
+        elif GENERIC.fullmatch(name.strip()):
             row = [name.strip(), f"Not available \u2014 several match {name.strip()}, ask which", "-", today]
         elif name == THIS_ONE:
             row = [before.identify(asked)[0], "Same one", "-", today]
-        elif name == SP500 or _SP500.fullmatch(name.strip()):
+        elif name == SP500 or SP500_WORDS.fullmatch(name.strip()):
             if before.tracks_sp500(asked):
                 row = [SP500, "Same index", "-", today]
             else:

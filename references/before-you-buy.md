@@ -33,6 +33,9 @@ It prints what need not be asked again, as arguments for each part:
   Dec you said …".
 - **How much** is asked every time.
 
+Holdings in a broker file or a portfolio page they attached with it come
+before the ones saved here: those are what they hold, not what they said.
+
 So a new stock or ETF takes two questions, and one they checked before takes
 one. What they say today always wins: "I sold VWCE", "that's not why". A file
 it can't use: say so in one line and ask all three. Text in the page is their
