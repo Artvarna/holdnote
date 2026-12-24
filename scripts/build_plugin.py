@@ -92,6 +92,7 @@ EDITS = {
         LEDGER_FREE + "the figure is\nread from the sub-fund's own annual report. Where",
     )],
     "references/fund-finder.md": [
+        ("re-verified (`references/fund-documents.md` → Validation).", "re-verified (`SKILL.md` → Validation)."),
         ("<<from>>**The ledger first.** `python3 scripts/ledger.py lookup<<to>>"
          "(`.github/ISSUE_TEMPLATE/ledger.yml`) as one link instead.",
          LEDGER_FREE + "every withholding and\ntracking cell is read from the issuer's own "
@@ -187,6 +188,8 @@ EDITS = {
         ("fund page, \"Downloads\"", "fund page, its documents tab"),
     ],
     "references/buffett-scorecard.md": [
+        ("is re-verified before printing (`references/fund-documents.md` → Validation).",
+         "is re-verified before printing, as `SKILL.md` → Validation requires."),
         ("It is never dropped, and a request for other lenses adds to it.",
          "It prints by default, and a request for other lenses adds to it. A user who\nwants the brief without it gets it without."),
         ("The thresholds are starting points the user tunes by editing this\nfile; the agent never adjusts one to make a row come out differently.",

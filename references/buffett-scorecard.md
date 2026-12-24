@@ -207,7 +207,7 @@ provider's factsheet.
 
 **Low cost.** The TER as the KID or factsheet states it, share class
 matched (rule: the ISIN on the document is the ISIN briefed). A 0.00% TER
-is re-verified before printing, as `SKILL.md` → Validation requires.
+is re-verified before printing (`references/fund-documents.md` → Validation).
 
 **Broad.** Holdings count from the factsheet or the full holdings file, the
 same figure as `Key numbers`.

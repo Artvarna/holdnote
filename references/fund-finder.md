@@ -161,7 +161,7 @@ One footing for every row, as in a head-to-head:
   PDF, not the product page). A one-decimal difference is named on
   `Tracking basis:`.
 - **TER** from the KID or factsheet, share class matched; a 0.00% is
-  re-verified (`SKILL.md` → Validation).
+  re-verified (`references/fund-documents.md` → Validation).
 - **Dividend withholding** is the fund-level figure of etf-brief → Mode A →
   Dividend withholding: withholding tax ÷ gross dividend income, from the
   sub-fund's last audited annual report, its fiscal year in the cell
