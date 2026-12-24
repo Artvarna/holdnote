@@ -362,8 +362,7 @@ def reason(asked: str, kind: str, why: str, now: str = "", source: str = "", day
     if not now and shows == "How many companies it holds":
         name, facts, _, _ = before.identify(asked)
         if facts:
-            top = sum(Decimal(str(w)) for _, w, _ in facts["top10"])
-            now, source, day = f"{facts['companies']:,}; the ten biggest make up {top:.2f}%", f"{name} holdings file", facts["as_of"]
+            now, source, day = f"{facts['companies']:,}; the ten biggest make up {before.ten_biggest(facts)}", f"{name} holdings file", facts["as_of"]
     if not now and shows == "Its yearly fee":
         one = before.identify(asked)[2]
         known = before.fee_on(one.isin) if one else None

@@ -168,17 +168,21 @@ def peers(name: str) -> tuple[str, list[list[str]]] | None:
 ISSUERS = {"ishares": "iShares", "vanguard": "Vanguard", "ssga": "SSGA", "amundi": "Amundi"}
 
 
+def ten_biggest(facts: dict) -> str:
+    """One decimal: ten weights rounded to two can add up to 0.01 off."""
+    return f"{sum(Decimal(str(w)) for _, w, _ in facts['top10']).quantize(Decimal('0.1'), ROUND_HALF_UP)}%"
+
+
 def biggest(name: str) -> list[str] | None:
     """The Worth knowing row on how concentrated a fund is, from the numbers the
     overlap and the reply use: one answer never gives one company two weights."""
     _, facts, one, _ = identify(name)
     if not facts:
         return None
-    top = sum(Decimal(str(w)) for _, w, _ in facts["top10"])
     line = next((ln for ln in CATALOG.read_text(encoding="utf-8").splitlines() if any(f"| {i} |" in ln for i in facts["isins"])), "")
     issuer = next((v for k, v in ISSUERS.items() if f"| {k} |" in line), "Issuer's")
     first, weight, _ = facts["top10"][0]
-    return [f"The ten biggest companies make up {top:.2f}% of it; {short(first)} alone is {weight:.2f}%", f"{issuer} holdings file", facts["as_of"]]
+    return [f"The ten biggest companies make up {ten_biggest(facts)} of it; {short(first)} alone is {weight:.2f}%", f"{issuer} holdings file", facts["as_of"]]
 
 
 OVERLAP = SKILL / "instruments" / "overlap.json"
