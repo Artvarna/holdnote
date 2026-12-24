@@ -2363,3 +2363,19 @@ now ships a list of about 100,000 listed instruments and a finder.
   companies.
 - **bse-sofia.bg blocks automated reading**, so Bulgarian codes come from
   Expat's published SOFIX basket and infostock.bg, by hand in `extra.csv`.
+
+## Overlap numbers ship with the skill
+
+**DECIDED** 2026-12-24 (3.5, step 2). In force in `references/before-you-buy.md`.
+
+- **The same numbers as the website**, cut from the file the weekly Site data
+  run builds from each issuer's full holdings file. The issuers' files
+  themselves are still never published (2026-10-15).
+- **The newest are read from the `site-data` branch when GitHub can be
+  reached**, one fixed address, nothing about the user in it. Anything
+  malformed, incomplete or older is ignored and the shipped file stands.
+- **A stock below a fund's ten biggest gets a ceiling, not a figure**: the
+  tenth company's weight. The full lists can't be shipped.
+- **Files of different dates can miss a company that changed its ISIN between
+  them** (Sysco, December 2026: 0.04 points of CSPX and VWCE). It heals with
+  the next file; companies are still never matched by name between funds.

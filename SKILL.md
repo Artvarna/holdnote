@@ -94,6 +94,7 @@ printed so nothing is lost.
 | How an index is built (MSCI World, STOXX 600, S&P 500) | `references/etf-brief.md` → Mode B |
 | An individual company or stock | `references/stock-brief.md` |
 | Overlap, concentration, look-through, "what do I own", "x-ray my portfolio", actual vs target weights, hidden bets, holdings changes week on week, a portfolio's Stocks table | `references/portfolio-view.md` (Mode C) |
+| "How much do CSPX and VWCE overlap?" — two to four named funds, only that | `references/before-you-buy.md` → What they already own (`Mode: Fund overlap`) |
 | Why a named stock or ETF moved — "why did NVDA drop today", "why did my Apple shares fall" | `references/price-move.md` — one instrument; never opens holdings |
 | How a company's latest quarter went — "how did TSLA's earnings go", "did Intel beat estimates" | `references/earnings-recap.md` — one company; never opens holdings |
 | Two named funds or two named stocks — "VWCE vs IWDA", "SPYL or CSPX?", "which is better, X or Y" | `references/head-to-head.md` — exactly two of one kind, in the order named, no winner. Three or more funds are Mode C; a stock against a fund gets one line of prose and two quick briefs offered |

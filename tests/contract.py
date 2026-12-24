@@ -1429,11 +1429,17 @@ def checklist_problems(sections: dict[str, str]) -> list[str]:
 
 # references/before-you-buy.md: one short answer for something not owned yet
 BEFORE_MODE = "Before you buy"
+OVERLAP_MODE = "Fund overlap"
 BEFORE_COLUMNS = {
     "Cost": ["Fund", "ISIN", "Yearly fee", "Dividends", "Read"],
     "Price": ["Measure", "Now", "Its own past", "Source"],
+    "You own": ["You own", "Overlap", "Same companies", "Date"],
     "Worth knowing": ["Fact", "Source", "Date"],
 }
+OVERLAP_COLUMNS = ["Pair", "Overlap", "Same companies", "Date"]
+# What scripts/before.py own prints, and nothing looser
+_OVERLAP_CELL = re.compile(r"\d{1,3}\.\d{2}%|0%|(?:Under )?\d{1,3}\.\d{2}% of \S.*|Same fund|Same company"
+                           r"|Different companies|Not available.*")
 BEFORE_WHAT_WORDS = 25
 BEFORE_DIVIDENDS = {"Kept in the fund", "Paid out", "Not available"}
 BEFORE_FACT_WORDS = 20
@@ -1459,6 +1465,31 @@ def is_before(sections: dict[str, str]) -> bool:
     return BEFORE_MODE in (_mode_line(sections.get("RESULT", "")) or "").split(" + ")
 
 
+def _overlap_rows(rows: list[list[str]]) -> list[str]:
+    problems = []
+    for r in rows:
+        if not _OVERLAP_CELL.fullmatch(r[1]):
+            problems.append(f"Overlap {r[0]}: {r[1]!r} is not a cell before.py prints")
+        if not re.fullmatch(r"\d{1,3}(?:,\d{3})*|-", r[2]):
+            problems.append(f"Overlap {r[0]}: Same companies {r[2]!r} is not a count or -")
+        if not _real_day(r[3]):
+            problems.append(f"Overlap {r[0]}: Date {r[3]!r} is not a date")
+    return problems
+
+
+def overlap_problems(sections: dict[str, str]) -> list[str]:
+    """A Fund overlap answer: one Pairs table (references/before-you-buy.md)."""
+    if OVERLAP_MODE not in (_mode_line(sections.get("RESULT", "")) or "").split(" + "):
+        return []
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return []
+    result = sections.get("RESULT", "")
+    tables = result_tables(result)
+    if list(tables) != ["Pairs"] or _table_header(result, "Pairs") != OVERLAP_COLUMNS or not tables["Pairs"]:
+        return [f"Fund overlap prints one Pairs table with columns {OVERLAP_COLUMNS}, not {list(tables)}"]
+    return _overlap_rows(tables["Pairs"])
+
+
 def before_problems(sections: dict[str, str]) -> list[str]:
     """A Before you buy answer against references/before-you-buy.md."""
     if not is_before(sections):
@@ -1476,8 +1507,10 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             problems.append(f"What it is: has {words} words, at most {BEFORE_WHAT_WORDS}")
     tables = result_tables(result)
     names = list(tables)
-    if names not in (["Cost", "Worth knowing"], ["Price", "Worth knowing"]):
-        problems.append(f"Before you buy tables are {names}, not Cost (a fund) or Price (a stock), then Worth knowing")
+    if [n for n in names if n != "You own"] not in (["Cost", "Worth knowing"], ["Price", "Worth knowing"]) \
+            or "You own" in names and names.index("You own") != 1:
+        problems.append(f"Before you buy tables are {names}, not Cost (a fund) or Price (a stock), "
+                        "You own when they said what they hold, then Worth knowing")
         return problems
     for name in names:
         header = _table_header(result, name)
@@ -1512,6 +1545,7 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             year_end = rf"(?:\d+(?:\.\d+)?{unit}|no profit) \([A-Z][a-z]{{2}} \d{{4}}\)"
             if not re.fullmatch(rf"{year_end}(?:, {year_end}){{0,2}}|Not available.*", r[2]):
                 problems.append(f"Price {r[0]}: Its own past {r[2]!r} is not up to three year ends")
+    problems += _overlap_rows(tables.get("You own", []))
     facts = tables["Worth knowing"]
     if not 2 <= len(facts) <= 3:
         problems.append(f"Worth knowing has {len(facts)} rows, 2 or 3 allowed")
@@ -2870,7 +2904,7 @@ def output_problems(text: str) -> list[str]:
                   sectors_problems, currencies_problems,
                   brief_layout_problems, quick_brief_problems, sources_summary_problems,
                   lens_source_problems, buffett_notes_problems, checklist_problems,
-                  before_problems,
+                  before_problems, overlap_problems,
                   price_move_problems, reported_reasons_elsewhere, metric_table_problems,
                   earnings_recap_problems, earnings_tables_elsewhere, head_to_head_problems,
                   fund_finder_problems, week_ahead_problems, next_line_problems):

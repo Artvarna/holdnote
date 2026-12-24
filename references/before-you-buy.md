@@ -15,6 +15,42 @@ word for good, bad, cheap or expensive (rules 6 and 11).
 - **"Checklist for X"** is `references/checklist.md`, the longer way in.
 - **"Full brief on X"** is the stock or fund brief.
 
+## What they already own
+
+When they said it ("I own VWCE"), attached a broker file or a Holdnote page,
+or have saved holdings: run it, and print its rows as `You own`, the second
+table. Never ask for it here, and never print the table without it.
+
+```
+python3 <skill>/scripts/before.py own <asked> <held> [<held> …]
+
+You own
+| You own | Overlap | Same companies | Date |
+```
+
+At most five rows, their largest holdings first. Overlap is the one figure of
+`references/portfolio-view.md` → Overlap analysis, from the issuers' full
+files, for 23 funds and their other share classes. A stock against a fund is
+exact among the fund's ten biggest companies and a ceiling below them. Rows
+are never added up: two funds can overlap through the same companies.
+
+`Not available — no shipped numbers`: when the holdings file of both funds can
+be read (`scripts/fund_holdings.py`), use that; otherwise the row stays.
+
+**"How much do CSPX and VWCE overlap?"** — two to four funds, nothing else
+asked — is `Mode: Fund overlap`, one table, printed by
+`before.py overlap <fund> <fund> [<fund> <fund>]`:
+
+```
+Mode: Fund overlap
+
+Pairs
+| Pair | Overlap | Same companies | Date |
+```
+
+No word on whether an overlap is much, little or a problem. `METHOD` →
+`Next:` offers `say "CSPX vs VWCE"` for everything else side by side.
+
 ## What to fetch
 
 Only what the answer prints. Nothing is opened to fill a table nobody sees.

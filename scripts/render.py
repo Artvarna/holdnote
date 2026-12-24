@@ -43,7 +43,7 @@ DISCLAIMER = "Not financial advice · built from public documents; check the ori
 MODE_LABELS = {
     "Price move": "Why it moved", "Stock brief": "Stock brief", "Stock brief (quick)": "Quick brief",
     "Fund brief (Mode A)": "Fund brief", "Fund brief (Mode A, quick)": "Quick brief",
-    "Buffett checklist": "Buffett checklist", "Before you buy": "Before you buy", "Market-wide": "Market",
+    "Buffett checklist": "Buffett checklist", "Before you buy": "Before you buy", "Fund overlap": "Fund overlap", "Market-wide": "Market",
     "Market-wide (week ahead)": "Week ahead",
     "Index construction (Mode B)": "Index construction", "Portfolio (Mode C)": "Portfolio",
     "Demo + Portfolio (Mode C)": "Synthetic portfolio",
@@ -57,7 +57,7 @@ MODE_LABELS = {
 # or bar ever marks one row over another (RULES.md rule 6).
 MODE_ICONS = {
     "Why it moved": "🧭", "Stock brief": "📈", "Quick brief": "⚡", "Fund brief": "📘",
-    "Buffett checklist": "🎩", "Before you buy": "🛒", "Market": "🌐", "Index construction": "🧱",
+    "Buffett checklist": "🎩", "Before you buy": "🛒", "Fund overlap": "🔗", "Market": "🌐", "Index construction": "🧱",
     "Portfolio": "💼", "Week ahead": "🗓️", "Synthetic portfolio": "🧪", "Earnings recap": "📊",
     "Head-to-head": "🆚", "Fund finder": "🔎", "Thesis journal": "📝",
     "Decision Mirror": "🪞", "Thesis Watchdog": "🐕",
@@ -77,7 +77,7 @@ SECTION_ICONS = {
     "Sectors": "🏭", "Currencies": "💱", "Stocks": "📈", "Thesis": "📝", "Tripwires": "🪤",
     "Trades": "🧾", "Twin": "🪞", "Against estimates": "📐", "Company outlook": "🔭",
     "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
-    "Contribution": "🧮", "Cost": "💸", "Price": "🏷️", "Worth knowing": "👀", "Indexes": "📈", "Rates & FX": "🏦", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
+    "Contribution": "🧮", "Cost": "💸", "Price": "🏷️", "You own": "🔗", "Pairs": "🔗", "Worth knowing": "👀", "Indexes": "📈", "Rates & FX": "🏦", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
     "After this week": "🗓️", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
 }
 # The summary (2026-12-10): the report shows the answer box and only the
@@ -1226,6 +1226,59 @@ INVESTORS = {"Price": ["Buffett", "Graham", "Lynch", "Greenblatt", "Piotroski", 
 OLD_PRICE_DAYS = 7
 
 
+def _shared(who: str, cell: str, count: str, day: str, asked: str = "") -> str:
+    """One overlap row as a sentence. Nothing is rounded into 100% or 0%."""
+    date = f" *{_day(day, weekday=False)}*"
+    if cell == "Same fund":
+        return f"**{who}:** the same fund, in another form or on another exchange."
+    if cell in ("Same company", "Different companies"):
+        return f"**{who}:** {cell.lower()}."
+    if cell.startswith("Not available"):
+        return f"**{who}:** no overlap numbers for this one yet."
+    if " of " in cell:
+        share, fund = cell.split(" of ", 1)
+        if fund == who and asked:  # a stock asked about, inside a fund they hold
+            if cell.startswith("Under "):
+                return (f"**{who}:** {asked} isn't among its ten biggest companies, so it's under "
+                        f"{share.removeprefix('Under ')} of it, if it's there.{date}")
+            return f"**{who}:** {asked} is already {share} of it.{date}"
+        if cell.startswith("Under "):
+            return f"**{who}:** not among the ten biggest companies in {fund}, so under {share.removeprefix('Under ')} of it, if it's there.{date}"
+        return f"**{who}:** it is {share} of {fund}.{date}"
+    pct = float(cell.rstrip("%"))
+    if cell == "0%":
+        return f"**{who}:** no company in common.{date}"
+    many = f"{count} {'company' if count == '1' else 'companies'}"
+    if pct >= 95:
+        return f"**{who}:** nearly the same fund, {cell} alike through {many}.{date}"
+    if pct < 1:
+        return f"**{who}:** less than 1% alike, through {many}.{date}"
+    return f"**{who}:** {cell} of the two is the same, through {many} both hold.{date}"
+
+
+def overlap(text: str) -> str | None:
+    """A Fund overlap answer as sentences, or None for any other draft."""
+    sections = contract.split_sections(text)
+    result = sections.get("RESULT", "")
+    mode = contract._mode_line(result) or ""
+    if mode != contract.OVERLAP_MODE or contract.overlap_problems(sections):
+        return None
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return None
+    year = re.search(r"\b(\d{4})-\d{2}-\d{2}\b", _field(sections.get("CONTEXT", ""), "Data as of"))
+    _REF_YEAR[0] = int(year.group(1)) if year else 0
+    rows = contract.result_tables(result)["Pairs"]
+    out = [_header(sections, mode, units=False), "## How much they overlap", ""]
+    out += [f"- 🔗 {_shared(*r)}" for r in rows]
+    out += ["", "*Alike: the part of each fund that is the same companies, at the smaller of the two sizes.*"]
+    nxt = _next(sections.get("METHOD", ""))
+    if nxt:
+        out += ["", f"➡️ **Next** · {nxt}"]
+    out = _monos(out)
+    out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
+    return "\n".join(out).rstrip() + "\n"
+
+
 def before(text: str) -> str | None:
     """A Before you buy answer as a few lines, or None for any other draft.
     Every figure is a cell of the draft, as printed."""
@@ -1271,6 +1324,8 @@ def before(text: str) -> str | None:
             tail = f" Past year ends: {past}." if not past.startswith("Not available") else " Its past isn't available."
             dated = f" *Price of {_day(day, weekday=False)}{', the newest found' if old else ''}*" if n == 0 else ""
             out.append(f"- {'🏷️' if measure == 'Price to earnings' else '💸'} {said}{tail}{dated}")
+    for r in tables.get("You own", []):
+        out.append(f"- 🔗 You own {_shared(*r, asked=_title(text, mode)[3:].split(' · ')[0])}")
     for fact, source, day in tables["Worth knowing"]:
         out.append(f"- 👀 {fact.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
     missing = _missing(sections.get("CONTEXT", ""))
@@ -1300,7 +1355,7 @@ def report(text: str, tables: bool = False) -> str:
     """What the user reads: the story where one applies, else the summary;
     with `tables`, every table in full."""
     if not tables:
-        told = before(text) or story(text)
+        told = before(text) or overlap(text) or story(text)
         if told:
             return told
     return render(text, cards=not tables, summary=not tables)

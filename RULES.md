@@ -320,6 +320,7 @@ Mode: Stock brief
 Mode: Fund brief (Mode A, quick)
 Mode: Stock brief (quick)
 Mode: Before you buy
+Mode: Fund overlap
 Mode: Market-wide (week ahead)
 Mode: Market context (holdings)
 Mode: Portfolio sync

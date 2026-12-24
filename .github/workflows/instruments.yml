@@ -31,6 +31,14 @@ jobs:
       - name: Rebuild the list
         run: python3 scripts/build_instruments.py
 
+      # Overlap between funds: the site-data branch, built weekly from the
+      # issuers' files (.github/workflows/site-data.yml)
+      - name: Take the newest overlap numbers
+        run: |
+          git fetch -q --depth 1 origin site-data
+          git show FETCH_HEAD:funds.json > "$RUNNER_TEMP/funds.json"
+          python3 scripts/build_overlap.py "$RUNNER_TEMP/funds.json"
+
       # The whole suite: this job commits straight to the branch, and a ticker
       # that changed its meaning must fail here, not at release time.
       - name: Check it still recognises everything it did
@@ -42,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add instruments/instruments.tsv.gz
+          git add instruments/instruments.tsv.gz instruments/overlap.json
           if git diff --cached --quiet; then
             echo "The list is unchanged."
             exit 0
