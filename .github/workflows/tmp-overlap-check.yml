@@ -1,0 +1,19 @@
+name: Temporary overlap check
+on:
+  push:
+    branches: [tmp-overlap-check]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          pip install -q openpyxl
+          mkdir -p "$RUNNER_TEMP/files" out
+          python3 scripts/fund_holdings.py fetch --funds templates/fund-catalog.md --holdings-dir "$RUNNER_TEMP/files" --only CSPX,VWCE,SPY5,SPPW > out/fetch.txt 2>&1 || true
+          python3 tmpcheck/check.py "$RUNNER_TEMP/files" > out/check.txt 2>&1 || true
+          ls "$RUNNER_TEMP/files" >> out/check.txt
+          cd out && git init -q -b tmp-overlap-result && git config user.name bot && git config user.email bot@users.noreply.github.com && git add check.txt && git commit -qm r && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" tmp-overlap-result
