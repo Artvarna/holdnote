@@ -42,6 +42,10 @@ the first that names one instrument with its ISIN:
    document map) or the company's investor page.
 3. The exchange's instrument page.
 
+An ISIN found this way is checked in the EU register, which WebFetch reads and
+which holds everything traded in the EU: `https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:<ISIN>&fl=isin,gnr_full_name,gnr_cfi_code&rows=5&wt=json`.
+Its class starts with `C` or `EY` for a fund and `ES` for a share.
+
 Two sources that agree on the ISIN, one of them the issuer or the exchange.
 Then the route runs as for any other, and `METHOD` says `Identified: by web
 search, <page>`.

@@ -104,7 +104,8 @@ def test_every_fund_and_stock_we_already_knew():
 
 def test_our_checked_isins_beat_the_big_list():
     assert one("VEVE") == "IE00BKX55T58"  # pays out; the big list had the accumulating class
-    assert one("XOM") == "US30231G1022"
+    assert one("XOM") == "US30233Q1085"  # new shares since 2026-07-01
+    assert find.by_isin()["US30231G1022"].name.startswith("Exxon")  # an old broker file still reads
 
 
 def test_the_list_is_whole_and_sound():

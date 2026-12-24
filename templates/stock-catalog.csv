@@ -1,6 +1,8 @@
 # Widely held stocks, each with the class ESMA's FIRDS register gives its ISIN
 # (read 2026-12-22 from registers.esma.europa.eu). A holding listed here needs
 # no lookup. A blank ticker names more than one listing, so it settles no ISIN.
+# ExxonMobil: new shares since 2026-07-01 (moved to Texas), register read
+# 2026-12-24; the old ISIN US30231G1022 is no longer in it.
 # Being listed is no opinion of the company.
 isin,ticker,name,cfi
 US00287Y1091,ABBV,AbbVie Inc.,ESVXFR
@@ -26,7 +28,7 @@ US19260Q1076,COIN,Coinbase Global Inc.,ESVUFR
 US22160K1051,COST,Costco Wholesale Corp.,ESVUFR
 US22788C1053,CRWD,CrowdStrike Holdings Inc.,ESVUFR
 US5324571083,LLY,Eli Lilly and Company,ESVUFR
-US30231G1022,XOM,Exxon Mobil Corp.,ESVUFR
+US30233Q1085,XOM,ExxonMobil Holdings Corp.,ESVUFR
 US3453708600,F,Ford Motor Company,ESVUFR
 US36467W1099,GME,GameStop Corp.,ESVUFR
 US4581401001,INTC,Intel Corp.,ESVUFR

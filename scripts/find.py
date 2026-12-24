@@ -122,7 +122,7 @@ def everything() -> tuple[One, ...]:
             if r["isin"] in at:
                 o = at[r["isin"]]
                 o.symbols += [s for s in symbols if s not in o.symbols]
-                o.alias = r["alias"]
+                o.alias, o.name = r["alias"], r["name"]
             else:
                 out.append(One(r["isin"], r["kind"], 3, True, r["name"], symbols, r["alias"]))
     at = {o.isin: o for o in out if o.isin and o.live}
@@ -295,6 +295,8 @@ def ticker(q: str) -> tuple[str, list[One]] | None:
     head = company(top.name).split(" ")[0]
 
     def rival(o: One) -> bool:
+        if o.kind == top.kind == "ETF" and checked().get(code) == top.isin and words(o.name)[:1] == words(top.name)[:1]:
+            return False  # the same issuer's other class, and Holdnote checked which one this is
         if o.kind == top.kind == "stock" and company(o.name) == company(top.name):
             return False  # one company's other line, named under Also: BP's ADR, BMW's preferred, a Toronto receipt
         if not at_home(o, code):  # Apple is APC on Xetra; the small US company APC is not what most mean
