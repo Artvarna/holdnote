@@ -114,7 +114,8 @@ def test_the_stock_list_is_sound():
     tickers = [x for x, _ in stocks.values() if x]
     assert len(tickers) == len(set(tickers)) and not set(tickers) & set(ih.catalog_tickers())
     rows = (ROOT / "templates" / "stock-catalog.csv").read_text(encoding="utf-8").splitlines()
-    assert {ih.kind_from_cfi(r.rsplit(",", 1)[1]) for r in rows[5:]} == {"stock"}
+    body = [r for r in rows if not r.startswith("#")][1:]
+    assert {ih.kind_from_cfi(r.rsplit(",", 1)[1]) for r in body} == {"stock"}
 
 
 def test_a_typed_ticker_gets_its_name_to_confirm(tmp_path):
