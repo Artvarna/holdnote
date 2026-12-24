@@ -34,6 +34,7 @@ FILES = {
     "scripts/cases.py": "scripts/cases.py",
     "scripts/ledger.py": "scripts/ledger.py",
     "scripts/before.py": "scripts/before.py",
+    "scripts/questions.py": "scripts/questions.py",
     "scripts/find.py": "scripts/find.py",
     "references/finding.md": "references/finding.md",
     "instruments/instruments.tsv.gz": "instruments/instruments.tsv.gz",

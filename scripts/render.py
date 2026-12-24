@@ -43,7 +43,7 @@ DISCLAIMER = "Not financial advice · built from public documents; check the ori
 MODE_LABELS = {
     "Price move": "Why it moved", "Stock brief": "Stock brief", "Stock brief (quick)": "Quick brief",
     "Fund brief (Mode A)": "Fund brief", "Fund brief (Mode A, quick)": "Quick brief",
-    "Buffett checklist": "Buffett checklist", "Before you buy": "Before you buy", "Fund overlap": "Fund overlap", "Market-wide": "Market",
+    "Buffett checklist": "Buffett checklist", "Before you buy": "Before you buy", "Fund overlap": "Fund overlap", "Your answers": "Before you buy", "Market-wide": "Market",
     "Market-wide (week ahead)": "Week ahead",
     "Index construction (Mode B)": "Index construction", "Portfolio (Mode C)": "Portfolio",
     "Demo + Portfolio (Mode C)": "Synthetic portfolio",
@@ -77,7 +77,7 @@ SECTION_ICONS = {
     "Sectors": "🏭", "Currencies": "💱", "Stocks": "📈", "Thesis": "📝", "Tripwires": "🪤",
     "Trades": "🧾", "Twin": "🪞", "Against estimates": "📐", "Company outlook": "🔭",
     "Share price around the release": "💹", "Four filters": "🧰", "Your position": "📍",
-    "Contribution": "🧮", "Cost": "💸", "Price": "🏷️", "You own": "🔗", "Pairs": "🔗", "Worth knowing": "👀", "Indexes": "📈", "Rates & FX": "🏦", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
+    "Contribution": "🧮", "Cost": "💸", "Price": "🏷️", "You own": "🔗", "Pairs": "🔗", "Your amount": "💶", "Your reason": "📝", "Worth knowing": "👀", "Indexes": "📈", "Rates & FX": "🏦", "Where it stands": "📍", "Backdrop": "🏦", "This week": "📅",
     "After this week": "🗓️", "Bogle lens": "⚓", "Lynch lens": "🔦", "Pre-cutoff ISINs": "🔖",
 }
 # The summary (2026-12-10): the report shows the answer box and only the
@@ -96,7 +96,7 @@ SUMMARY_TABLES = {
     "Market": None,  # a market answer is its tables: Indexes, Sectors, Rates & FX
 }
 # Routes that answer "which one?": the report says out loud that Holdnote does not pick
-NO_PICK_MODES = {"Fund finder", "Head-to-head", "Before you buy"}
+NO_PICK_MODES = {"Fund finder", "Head-to-head", "Before you buy", "Your answers"}
 
 
 def _icon(mode: str) -> str:
@@ -1230,9 +1230,13 @@ def _shared(who: str, cell: str, count: str, day: str, asked: str = "") -> str:
     """One overlap row as a sentence. Nothing is rounded into 100% or 0%."""
     date = f" *{_day(day, weekday=False)}*"
     if cell == "Same one":
-        return f"**{who}:** it's the same one."
+        return f"**{who}:** it's the {'one you asked about' if asked else 'same one'}."
     if cell == "Same fund":
         return f"**{who}:** the same fund in another version, for example one that pays dividends out."
+    if cell == "Same index":
+        return f"**{who}:** it follows the same index, so the two are nearly the same."
+    if cell == "Nothing to compare":
+        return f"**{who}:** no companies in it, so nothing to compare."
     if cell in ("Same company", "Different companies"):
         return f"**{who}:** {cell.lower()}."
     if "ask which" in cell:
@@ -1242,7 +1246,7 @@ def _shared(who: str, cell: str, count: str, day: str, asked: str = "") -> str:
         return f"**{who}:** no overlap numbers for this one yet."
     if " of " in cell:
         share, fund = cell.split(" of ", 1)
-        if fund == who and asked:  # a stock asked about, inside a fund they hold
+        if (fund == who or who.endswith(f"({fund}'s numbers)")) and asked:  # a stock asked about, inside a fund they hold
             if cell.startswith("Under "):
                 return (f"**{who}:** {asked} isn't among its ten biggest companies, so it's under "
                         f"{share.removeprefix('Under ')} of it, if it's there.{date}")
@@ -1352,6 +1356,83 @@ def before(text: str) -> str | None:
     return "\n".join(out).rstrip() + "\n"
 
 
+def _amount(said: str, rows: list[list[str]]) -> str:
+    """'€500: the fee is €0.35 a year. €39 goes into Apple, €27 into Microsoft.'"""
+    each, monthly = said.removesuffix(" a month"), said.endswith(" a month")
+    by = {r[0]: r for r in rows}
+    out, dates = [], []
+    if "Put in over a year" in by:
+        out.append(f"{by['Put in over a year'][1]} over a year.")
+    if "Fee a year" in by:
+        r = by["Fee a year"]
+        out.append(f"{'The' if out else 'the'} fund's fee is {r[1]} a year{f' on each {each}' if monthly else ''}.")
+        dates.append(f"fee {_day(r[3], weekday=False)}")
+    into = [r for r in rows if r[0].startswith("Into ")]
+    if into:
+        parts = [f"{r[1]} {'goes ' if n == 0 else ''}into {r[0].removeprefix('Into ')}" for n, r in enumerate(into)]
+        out.append((f"Of each {each}, " if monthly else "") + (parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]) + ".")
+        dates.append(f"companies {_day(into[0][3], weekday=False)}")
+    if "Shares" in by:
+        _, count, came, day = by["Shares"]
+        close, _, rate = came.split(" at ", 1)[1].partition(", ")
+        n = float(count.replace(",", ""))
+        many = "exactly 1 share" if n == 1 else f"about {count} shares" if n > 1 else f"less than one share, about {count} of it"
+        out.append(f"{'Each ' + each + ' is ' if monthly else ''}{many} at {close}.")
+        dates.append(f"price {_day(day, weekday=False)}" + (f", {rate}" if rate else ""))
+    if "Last year's dividends" in by:
+        paid = by["Last year's dividends"][1]
+        out.append(f"Last year's dividends on that many: {paid}.")
+    return f"**{said}:** {' '.join(out)} *{dates[0][0].upper()}{'; '.join(dates)[1:]}*"
+
+
+def answers(text: str) -> str | None:
+    """The reply to the three questions as one line per answer, or None."""
+    sections = contract.split_sections(text)
+    result = sections.get("RESULT", "")
+    mode = contract._mode_line(result) or ""
+    if mode != contract.ANSWERS_MODE or contract.answers_problems(sections):
+        return None
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return None
+    year = re.search(r"\b(\d{4})-\d{2}-\d{2}\b", _field(sections.get("CONTEXT", ""), "Data as of"))
+    _REF_YEAR[0] = int(year.group(1)) if year else 0
+    tables = contract.result_tables(result)
+    title = _title(text, mode)
+    out = [_header(sections, mode, units=False), title, ""]
+    for r in tables.get("You own", []):
+        out.append(f"- 🔗 You own {_shared(*r, asked=title[3:].split(' · ')[0])}")
+    line = next((ln.strip() for ln in result.splitlines() if ln.strip().startswith("Amount:")), "")
+    wrote = re.search(r'"(.+)"\)$', line)
+    if "Your amount" in tables:
+        said = contract._AMOUNT_LINE.fullmatch(line)
+        out.append(f"- 💶 {_amount(said['sum'] + (said['month'] or ''), tables['Your amount'])}")
+    elif "not suggested" in line:
+        out.append("- 💶 **How much:** that's yours to decide, Holdnote never suggests an amount. Give one and it does the sums.")
+    elif wrote:
+        out.append(f"- 💶 **How much:** I couldn't read one amount of money from \"{wrote[1]}\". Write it like \"500\" and I'll do the sums.")
+    for why, shows, now, source, day in tables.get("Your reason", []):
+        if shows == "-":
+            out.append(f"- 📝 **You said** \"{why}\"")
+        else:
+            what = "" if shows == "What a document shows" else f"{shows}: "
+            out.append(f"- 📝 **You said \"{why}\".** {what}{now.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
+    missing = _missing(sections.get("CONTEXT", ""))
+    if missing:
+        out += ["", missing]
+    warnings = _warnings(sections.get("METHOD", ""))
+    if warnings:
+        out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
+    if "Your amount" in tables:
+        out += ["", "*Before your broker's own costs and any tax.*"]
+    out += ["", "🤝 **No pick** — your call"]
+    nxt = _next(sections.get("METHOD", ""))
+    if nxt:
+        out += ["", f"➡️ **Next** · {nxt}"]
+    out = _monos(out)
+    out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
+    return "\n".join(out).rstrip() + "\n"
+
+
 def _or(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
 
@@ -1360,7 +1441,7 @@ def report(text: str, tables: bool = False) -> str:
     """What the user reads: the story where one applies, else the summary;
     with `tables`, every table in full."""
     if not tables:
-        told = before(text) or overlap(text) or story(text)
+        told = before(text) or answers(text) or overlap(text) or story(text)
         if told:
             return told
     return render(text, cards=not tables, summary=not tables)

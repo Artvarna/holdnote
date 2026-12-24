@@ -110,7 +110,7 @@ printed so nothing is lost.
 | Logging a run, or "what did the last run print" | `references/run-journal.md` |
 | "Holdnote", "start", "how do I use this?", "what can you do?" — nothing else asked | `references/welcome.md` |
 | "Set up Holdnote", "get started", "save my portfolio", "set up full look-through", "change my settings" | `references/setup.md` |
-| "I'm thinking of buying X", "should I buy X", "is X worth it", "before I buy X" — not owned yet | `references/before-you-buy.md` — one short answer, one instrument; two named is a Head-to-head |
+| "I'm thinking of buying X", "should I buy X", "is X worth it", "before I buy X" — not owned yet | `references/before-you-buy.md` — one short answer, one instrument, then three questions to tap; two named is a Head-to-head. "How much should I put in?" is there too, and never gets an amount |
 | "Check it like Buffett", "the Graham test on X" — any investor by name | The stock or fund brief, quick, with that lens (`references/lenses.md`) |
 | "Checklist for X" | `references/checklist.md` with that brief — one instrument |
 | "Quick brief on X", "just the scorecard" — or any brief when `Report length` is `quick` and "full" is not said | The stock or fund brief, quick (`references/brief-layout.md` → Quick brief) |
@@ -211,7 +211,8 @@ the one briefed.
    run, exactly one plain sentence ("Checking where the S&P 500 stands
    and what's on next week's calendar.") and no second one — no "Starting
    the briefing", no route or mode name ("Routing the market-wide
-   forecast request" is internal). Nothing after the footer.
+   forecast request" is internal). Nothing after the footer, except the
+   question card of `references/before-you-buy.md`.
 5. **Keep the draft.** A later "show proof" quotes its `METHOD`, `PROOF`
    and full `SOURCES`, and the run journal stores it. "Show the tables" is
    `render.py --tables` on it, never a new run.

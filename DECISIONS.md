@@ -2342,6 +2342,23 @@ facts, on two phone screens.
 - **The directory edition is unchanged** while its appeal is open
   (CASE-00CDA07D): there, "should I buy X" still opens the checklist.
 
+## Before you buy: three questions, one reply
+
+**DECIDED** 2026-12-24 (3.5, step 3). In force in `references/before-you-buy.md`
+and `RULES.md` rules 11 and 12.
+
+- **Three questions, never more:** why, what they own, how much. Each one
+  changes what the reply says; a question that doesn't is not asked.
+- **Reasons are offered to tap.** The thesis files say Holdnote never drafts
+  an answer. A tapped reason is quoted as theirs and is not a thesis; the
+  thesis is still eight questions in their own words.
+- **An amount is the user's.** Holdnote does sums on one they gave. It never
+  suggests one, and "how much should I put in?" gets no figure. The checker
+  does every sum again from the draft and refuses words that size a position.
+- **Bulgarian amounts:** 1.000 is a thousand, 12,50 is twelve and a half. One
+  separator with three digits after it is always thousands.
+- **The reply never claims to save or watch** anything until those steps ship.
+
 ## Every listed stock and ETF is recognised
 
 **DECIDED** 2026-12-24 (3.5). In force in `references/finding.md`.

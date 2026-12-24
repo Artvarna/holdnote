@@ -164,12 +164,88 @@ never the agent's own worry.
 **Rounding.** Never `100%` or `0%` unless it is exactly that: write `almost
 all` or `less than 1%`.
 
-## Send the answer before asking anything
+## The three questions
 
-A question card can cover the text written before it. Send the checked
-report as its own message first (`SendUserMessage` where the run has it),
-then ask. Where there is no such tool, the report is the end of the reply
-and any question is plain text under it.
+After a complete answer, and only then. This is the one route that goes on
+after its report.
+
+1. **Send the answer first.** A question card can cover the text written
+   before it. Send the checked report as its own message
+   (`SendUserMessage` where the run has it), then ask.
+2. **Print the card** and ask it word for word in one `AskUserQuestion` call,
+   or the app's own question tool. Same choices, same order, for everyone;
+   none marked, none added. The tool adds its own row for writing something
+   else. Where it demands a description for a choice, repeat the choice.
+   ```
+   python3 <skill>/scripts/questions.py card <asked> [--known why,own,amount] [--currency USD]
+   ```
+   `--known` leaves out what they already said, in this chat or in a file
+   they attached: "I own VWCE and want to put €500 in CSPX" leaves one
+   question. All three known: no card, straight to the reply. `--currency`
+   is the one their portfolio or their own words use, else euro.
+3. **No question tool, or the answer could not be sent first:** the report,
+   then `card … --text` under it, and the reply comes when they answer.
+
+Never on a halt, a demo, a scheduled run or "show the tables". Once per
+instrument in a conversation. Skipped is an answer: never ask again.
+
+## The reply
+
+One reply, every sum done by the script. Pass what they tapped and what they
+wrote exactly as it is, and leave out what they skipped:
+
+```
+python3 <skill>/scripts/questions.py reply CSPX --why "The fee is low" --own VWCE --amount "€500"
+python3 <skill>/scripts/questions.py reply AAPL --own "apple, nvidia" --amount "1.000" \
+    --price 342.43 USD 2026-12-23 --rate 1.1745 2026-12-23 --dividend 1.06
+```
+
+A stock's `--price` is the close already in the answer and `--dividend` the
+last year's per share. `--rate` is the ECB's (`references/no-browser.md` →
+ECB reference rates), only when the price is in another currency. A fund the
+ledger lacks needs the `--fee` and `--fee-day` already read.
+
+It prints the RESULT, in this order, each part only when it was answered:
+
+```
+Mode: Your answers
+
+You own
+| You own | Overlap | Same companies | Date |
+
+Amount: €500
+
+Your amount
+| What | Comes to | From | Date |
+
+Your reason
+| Your reason | What shows it | Now | Source | Date |
+```
+
+- **What they own.** "Nothing yet" beside a written holding: the written one
+  counts. "An S&P 500 ETF" uses CSPX's numbers and says so.
+- **How much.** 1.000, 1 000 and 12,50 are read the way they are written in
+  Bulgaria, and the reply always names the amount used. "100-200", "10%" and
+  "3 shares" are not one amount of money: the reply asks for one. **"How much
+  should I put in?" never gets an amount**, a range, a share of savings or a
+  hint, here or anywhere else.
+- **Why.** Their words are kept exactly. A tapped reason gets the figure that
+  shows it, in the same flat tone whichever way the figure points. Where the
+  script says `FILL`, give `--now`, `--source` and `--day` from the document
+  already read: yearly sales or profit beside the year before, the dividend
+  per share beside the year before, the largest countries or sectors, or for
+  "I heard about it" the document to read (KID, annual report). A written
+  reason that a document can show takes the same three; otherwise it stands
+  alone.
+- **A `NOTE` line** is for you, never printed.
+
+No praise, no "good start", no word on whether the amount, the overlap or
+the reason is sensible. Nothing is saved and nothing is watched: never say
+so. Then draft, check and render as always; `Next:` offers the full brief or
+`write a thesis for <ticker>`.
+
+Everything skipped, or nothing owned and just looking: the script says so,
+and the reply is one plain sentence, no report.
 
 ## The investor check
 

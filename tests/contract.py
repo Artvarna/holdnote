@@ -1439,7 +1439,7 @@ BEFORE_COLUMNS = {
 OVERLAP_COLUMNS = ["Pair", "Overlap", "Same companies", "Date"]
 # What scripts/before.py own prints, and nothing looser
 _OVERLAP_CELL = re.compile(r"\d{1,3}\.\d{2}%|0%|(?:Under )?\d{1,3}\.\d{2}% of \S.*|Same one|Same fund|Same company"
-                           r"|Different companies|Not available.*")
+                           r"|Different companies|Same index|Nothing to compare|Not available.*")
 BEFORE_WHAT_WORDS = 25
 BEFORE_DIVIDENDS = {"Kept in the fund", "Paid out", "Not available"}
 BEFORE_FACT_WORDS = 20
@@ -1561,6 +1561,126 @@ def before_problems(sections: dict[str, str]) -> list[str]:
     for text in said:
         for hit in _BEFORE_LEANS.finditer(_NAME_OPENS.sub("(name) ", _COMPANY_NAMES.sub("(name)", text))):
             problems.append(f"a verdict word in a Before you buy answer: {hit.group(0)!r} in {text!r}")
+    return problems
+
+
+# --------------------------------------------------------------------------
+# Your answers: the one reply after the three questions
+# (references/before-you-buy.md -> The reply, scripts/questions.py). The sums
+# are done again here, from the draft's own cells.
+# --------------------------------------------------------------------------
+
+ANSWERS_MODE = "Your answers"
+ANSWERS_COLUMNS = {
+    "You own": BEFORE_COLUMNS["You own"],
+    "Your amount": ["What", "Comes to", "From", "Date"],
+    "Your reason": ["Your reason", "What shows it", "Now", "Source", "Date"],
+}
+_AMOUNT_LINE = re.compile(r'Amount: (?:(?P<sum>(?!not )\S.*?)(?P<month> a month)?(?: \(you wrote ".+"\))?'
+                          r'|not (?:suggested \(you asked|read \(you wrote) ".+"\))')
+_AT_RATE = r"(?:, 1 [A-Z]{3} = (?P<rate>\d+(?:\.\d+)?) [A-Z]{3})?"
+# A size that Holdnote picked, in any wording
+_SIZE_ADVICE = re.compile(r"\b(?:should (?:put|invest|buy|start)|(?:i|we)'?d? (?:suggest|recommend)|recommended|ideal(?:ly)?|"
+                          r"start with|sensible|reasonable|enough|препоръч\w*|започни)\b", re.IGNORECASE)
+
+
+def _cash(text: str) -> tuple[Decimal, str] | None:
+    """'€1,000' or '500 BGN' -> (value, sign). None when it is neither."""
+    m = re.fullmatch(r"([€$£])(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?) ([A-Z]{3})", text)
+    return (Decimal((m[2] or m[3]).replace(",", "")), m[1] or m[4]) if m else None
+
+
+def _sum_problem(row: list[str], each: str) -> str | None:
+    """Do one Your amount row again from its From cell."""
+    what, cell, came, _ = row
+    base = _cash(each)
+    want: Decimal
+    if what == "Put in over a year":
+        if came != f"12 x {each}":
+            return f"{what}: From is {came!r}, not '12 x {each}'"
+        want = base[0] * 12
+    elif what == "Fee a year" or what.startswith("Into "):
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)% of (.+)", came)
+        if not m or m[2] != each:
+            return f"{what}: From is {came!r}, not a share of {each}"
+        want = base[0] * Decimal(m[1]) / 100
+    elif what == "Shares":
+        m = re.fullmatch(r"(?P<of>\S+(?: [A-Z]{3})?) at (?P<close>\S+(?: [A-Z]{3})?)" + _AT_RATE, came)
+        close = _cash(m["close"]) if m else None
+        if not m or m["of"] != each or not close or not re.fullmatch(r"\d[\d,]*\.\d{2,4}", cell):
+            return f"{what}: {cell!r} from {came!r} is not an amount at a close"
+        if close[1] != base[1] and not m["rate"]:
+            return f"{what}: {each} at {m['close']} needs a rate"
+        want = base[0] * Decimal(m["rate"] or 1) / close[0]
+        got = Decimal(cell.replace(",", ""))
+        return None if abs(got - want) <= Decimal(1).scaleb(got.as_tuple().exponent) / 2 else f"{what}: {cell} is not {came}"
+    elif what == "Last year's dividends":
+        m = re.fullmatch(r"(?P<per>\S+(?: [A-Z]{3})?) a share on (?P<n>[\d,.]+) shares" + _AT_RATE, came)
+        per = _cash(m["per"]) if m else None
+        if not m or not per:
+            return f"{what}: From is {came!r}, not a dividend on a number of shares"
+        want = per[0] * Decimal(m["n"].replace(",", "")) / Decimal(m["rate"] or 1)
+    else:
+        return f"{what!r} is not a row questions.py prints"
+    if cell.startswith("less than "):
+        return None if want < Decimal("0.01") else f"{what}: {cell} is not {came}"
+    got = _cash(cell)
+    if not got or got[1] != base[1]:
+        return f"{what}: {cell!r} is not an amount in the currency of {each}"
+    step = Decimal("0.01") if want < 10 else Decimal(1)
+    return None if abs(got[0] - want) <= step / 2 else f"{what}: {cell} is not {came}"
+
+
+def answers_problems(sections: dict[str, str]) -> list[str]:
+    """The reply to the three questions, against scripts/questions.py."""
+    if ANSWERS_MODE not in (_mode_line(sections.get("RESULT", "")) or "").split(" + "):
+        return []
+    if not sections.get("STATUS", "").strip().lower().startswith("complete"):
+        return []
+    result = sections.get("RESULT", "")
+    tables, order = result_tables(result), list(ANSWERS_COLUMNS)
+    names = list(tables)
+    if names != [n for n in order if n in names]:
+        return [f"Your answers tables are {names}, not from {order} in that order"]
+    problems = [f"{n} columns are {_table_header(result, n)}, not {ANSWERS_COLUMNS[n]}"
+                for n in names if _table_header(result, n) != ANSWERS_COLUMNS[n]]
+    lines = [ln.strip() for ln in result.splitlines() if ln.strip().startswith("Amount:")]
+    if not names and not lines:
+        problems.append("Your answers has nothing in it: an unanswered card gets one plain sentence, no report")
+    if problems:
+        return problems
+    held = tables.get("You own", [])
+    if len(held) > 5:
+        problems.append(f"You own has {len(held)} rows, at most 5")
+    problems += _overlap_rows(held)
+    said = _AMOUNT_LINE.fullmatch(lines[0]) if len(lines) == 1 else None
+    if lines and not said:
+        problems.append(f"Amount line {lines} is not one that questions.py prints")
+    each = said["sum"] if said else None
+    if bool(each) != ("Your amount" in tables):
+        problems.append("Your amount prints with an amount they gave, and only then")
+    elif each:
+        if not _cash(each):
+            problems.append(f"Amount {each!r} is not an amount of money")
+        else:
+            problems += [p for r in tables["Your amount"] if (p := _sum_problem(r, each))]
+        if not tables["Your amount"]:
+            problems.append("Your amount has no rows")
+    reasons = tables.get("Your reason", [])
+    if "Your reason" in tables and len(reasons) != 1:
+        problems.append(f"Your reason has {len(reasons)} rows, not one")
+    for r in reasons:
+        if "FILL" in r:
+            problems.append("Your reason still says FILL: read the document, or run questions.py with --now, --source and --day")
+        elif r[1:] != ["-"] * 4 and (not r[2] or not r[3] or r[3] == "-" or not _real_day(r[4])):
+            problems.append("Your reason shows a figure with no source or date")
+    dated = [(r[0], r[3]) for r in tables.get("Your amount", [])]
+    problems += [f"Your amount {what}: Date {day!r} is not a date" for what, day in dated if not _real_day(day)]
+    mine = [c for r in held for c in r[1:]] + [c for r in tables.get("Your amount", []) for c in r] + [c for r in reasons for c in r[1:]]
+    for text in mine:  # never the first cell of a reason: those are the user's words
+        plain = _NAME_OPENS.sub("(name) ", _COMPANY_NAMES.sub("(name)", text))
+        for hit in [*_BEFORE_LEANS.finditer(plain), *_SIZE_ADVICE.finditer(plain)]:
+            problems.append(f"a verdict word in Your answers: {hit.group(0)!r} in {text!r}")
     return problems
 
 
@@ -2907,7 +3027,7 @@ def output_problems(text: str) -> list[str]:
                   sectors_problems, currencies_problems,
                   brief_layout_problems, quick_brief_problems, sources_summary_problems,
                   lens_source_problems, buffett_notes_problems, checklist_problems,
-                  before_problems, overlap_problems,
+                  before_problems, overlap_problems, answers_problems,
                   price_move_problems, reported_reasons_elsewhere, metric_table_problems,
                   earnings_recap_problems, earnings_tables_elsewhere, head_to_head_problems,
                   fund_finder_problems, week_ahead_problems, next_line_problems):
