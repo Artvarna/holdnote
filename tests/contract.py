@@ -1431,9 +1431,9 @@ BEFORE_COLUMNS = {
 }
 BEFORE_WHAT_WORDS = 25
 BEFORE_FACT_WORDS = 20
-_VERDICT = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|worse|worst|great|solid|safe(?:r|st)?|risky"
+_BEFORE_LEANS = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|worse|worst|great|solid|safe(?:r|st)?|risky"
                       r"|pricey|bargain|worth it|too (?:much|high|low|late|early))\b", re.IGNORECASE)
-_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+_BEFORE_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def is_before(sections: dict[str, str]) -> bool:
@@ -1473,7 +1473,7 @@ def before_problems(sections: dict[str, str]) -> list[str]:
         for r in rows:
             if not re.fullmatch(r"\d+(?:\.\d+)?%", r[2]) and not r[2].startswith("Not available"):
                 problems.append(f"Cost {r[0]}: yearly fee {r[2]!r} is not a percentage or Not available")
-            if not _ISO_DAY.fullmatch(r[3]):
+            if not _BEFORE_DAY.fullmatch(r[3]):
                 problems.append(f"Cost {r[0]}: Read {r[3]!r} is not a date")
     else:
         measures = [r[0] for r in tables["Price"]]
@@ -1492,11 +1492,11 @@ def before_problems(sections: dict[str, str]) -> list[str]:
     for r in facts:
         if len(r[0].split()) > BEFORE_FACT_WORDS:
             problems.append(f"Worth knowing fact has over {BEFORE_FACT_WORDS} words: {r[0]!r}")
-        if not r[1] or not _ISO_DAY.fullmatch(r[2]):
+        if not r[1] or not _BEFORE_DAY.fullmatch(r[2]):
             problems.append(f"Worth knowing fact has no source or date: {r[0]!r}")
     said = [(what or [""])[0], *(c for rows in tables.values() for r in rows for c in r)]
     for text in said:
-        for hit in _VERDICT.finditer(text):
+        for hit in _BEFORE_LEANS.finditer(text):
             problems.append(f"a verdict word in a Before you buy answer: {hit.group(0)!r} in {text!r}")
     return problems
 
