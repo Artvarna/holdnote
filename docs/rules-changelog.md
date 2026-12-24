@@ -2,6 +2,12 @@
 
 The history of RULES.md, kept out of the rules themselves so it is not read on every run.
 
+- **v22 (2026-12-24)** — Before you buy: three modes (`Before you buy`,
+  `Your answers`, `Fund overlap`; `references/before-you-buy.md`). Rule 11: an
+  amount is the user's, Holdnote does sums on it and never suggests one. Rule
+  12: a reason tapped on the card is quoted as theirs and is not a thesis.
+  Rule numbers are untouched.
+
 - **v21 (2026-12-22)** — Rule 4: a search result is a lead, never a source,
   in every mode (it was a Price move rule only). A site is named in a
   conflict only when its page was opened this session. Rule numbers are

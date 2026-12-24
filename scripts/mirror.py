@@ -72,8 +72,6 @@ MAX_LAG_DAYS = 5
 SHORT_MONTHS = 36
 FEW_TRADES = 20
 
-DEFAULT_BENCHMARK = ("SPYL", "IE000XZSV718", "SPDR S&P 500 UCITS ETF (Acc)")
-
 
 class Refused(Exception):
     """The run cannot produce a correct figure; the message says why."""

@@ -1566,7 +1566,7 @@ def before_problems(sections: dict[str, str]) -> list[str]:
 
 # --------------------------------------------------------------------------
 # Your answers: the one reply after the three questions
-# (references/before-you-buy.md -> The reply, scripts/questions.py). The sums
+# (references/before-you-buy.md -> Part 3, scripts/questions.py). The sums
 # are done again here, from the draft's own cells.
 # --------------------------------------------------------------------------
 
@@ -2001,7 +2001,7 @@ def metric_table_problems(sections: dict[str, str]) -> list[str]:
                 value = _float(cell.rstrip("%")) if cell[:1].isdigit() or cell[:1] in "+-" else None
                 if value is None:
                     continue
-                if table == "Growth" and not cell[:1] in "+-" and value != 0:
+                if table == "Growth" and cell[:1] not in "+-" and value != 0:
                     problems.append(f"Growth {metric} {cell} is unsigned; print +{cell}")
                 if metric in _AT_MOST_100 and value > 100:
                     problems.append(f"{table} {metric} {cell} is over 100%: a parse error")
@@ -2968,7 +2968,7 @@ def week_ahead_problems(sections: dict[str, str]) -> list[str]:
                                 "range); the time goes in Event")
             if d is None:
                 continue
-            elif name == "This week" and not (start <= d <= end):
+            if name == "This week" and not (start <= d <= end):
                 problems.append(f"week ahead: {r[0]} is outside the window "
                                 f"{window['start']} to {window['end']}; it belongs under "
                                 "After this week")

@@ -77,7 +77,7 @@ COLUMN_ALIASES = {
 
 def row(**kwargs) -> dict[str, str]:
     """Build one CSV row. Keyword names are the short aliases above."""
-    out = {column: "" for column in HEADER}
+    out = dict.fromkeys(HEADER, "")
     for key, value in kwargs.items():
         out[COLUMN_ALIASES[key]] = str(value)
     return out
@@ -720,8 +720,8 @@ def test_handled_keys_are_read_not_merely_tolerated(workspace):
     assert ownership.cutoff == date(2025, 10, 13)
     assert ownership.updated == "2026-09-17"
     assert ownership.fixed_rate.rate == Decimal("1.95583")
-    assert t.OWNERSHIP_KEYS == {"CUTOFF", "FIXED RATE", "LAST UPDATED"}
-    assert t.PIES_KEYS == {"LAST UPDATED"}
+    assert {"CUTOFF", "FIXED RATE", "LAST UPDATED"} == t.OWNERSHIP_KEYS
+    assert {"LAST UPDATED"} == t.PIES_KEYS
 
 
 def test_prose_with_a_colon_is_not_read_as_a_declaration(workspace):

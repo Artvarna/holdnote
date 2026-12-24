@@ -74,6 +74,16 @@ def fees(path: Path = TER) -> dict[str, dict[str, str]]:
     return {r["isin"]: r for r in csv.DictReader(lines)}
 
 
+def fee_on(isin: str) -> tuple[str, str, str] | None:
+    """(yearly fee without its sign, the day it is from, its page's title). The
+    document's own date, or the day the page was read where it prints none."""
+    row = fees().get(isin)
+    if not row:
+        return None
+    dated = re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["published"])
+    return row["ter"], row["published"] if dated else row["retrieved"], re.sub(r"\s*\([^()]*\)$", "", row["source_title"])
+
+
 def tickers(path: Path = CATALOG) -> dict[str, tuple[str, set[str]]]:
     """ISIN -> (the catalogue's ticker, every ticker it lists for that ISIN)."""
     out: dict[str, tuple[str, set[str]]] = {}
@@ -94,13 +104,28 @@ def find(name: str) -> str | None:
     return None
 
 
+# Names that don't say it: "Use of Income" on the issuer's page, read 2026-12-24
+USE_OF_INCOME = {"IE00B53SZB19": "Kept in the fund",  # CNDX, ishares.com 253741
+                 "IE00B1XNHC34": "Paid out"}  # INRG, ishares.com 251911
+
+
 def dividends(isin: str) -> str:
-    """What the share class does with dividends, from its catalogue or document name."""
+    """What the share class does with dividends. Its own document's title says
+    first, then the list's name for that ISIN, then the catalogue's. The
+    catalogue and one title also name the sister class ("Acc; VWRL is the Dist
+    class"), so only what comes before a semicolon counts."""
+    import find as finder
+    if isin in USE_OF_INCOME:
+        return USE_OF_INCOME[isin]
     line = next((ln for ln in CATALOG.read_text(encoding="utf-8").splitlines() if f"| {isin} |" in ln), "")
-    said = f"{line} {fees().get(isin, {}).get('source_title', '')}"
-    if re.search(r"\bDist(?:ributing)?\b", said):
-        return "Paid out"
-    return "Kept in the fund" if re.search(r"\bAcc(?:umulating)?\b", said) else "Not available"
+    ours = line.strip().strip("|").rsplit("|", 1)[-1].split(";")[0]
+    one = finder.find(isin)[1]
+    for said in (fees().get(isin, {}).get("source_title", "").split(";")[0], one[0].name if one else "", ours):
+        if re.search(r"\bDis(?:t|tr|tributing|tribution)?\b", said):
+            return "Paid out"
+        if re.search(r"\bAcc(?:umulating|umulation)?\b", said):
+            return "Kept in the fund"
+    return "Not available"
 
 
 def on_index(index: str) -> list[list[str]] | None:
@@ -132,10 +157,9 @@ def peers(name: str) -> tuple[str, list[list[str]]] | None:
     asked = name.strip().upper()
 
     def row(i: str) -> list[str]:
-        published = fee[i]["published"]
-        read = published if re.fullmatch(r"\d{4}-\d{2}-\d{2}", published) else fee[i]["retrieved"]
+        ter, read, _ = fee_on(i)
         ticker = asked if i == isin and asked in names[i][1] else names[i][0]
-        return [ticker, i, f"{fee[i]['ter']}%", dividends(i), read]
+        return [ticker, i, f"{ter}%", dividends(i), read]
 
     return index, [row(isin), *map(row, others)]
 
@@ -255,6 +279,10 @@ def tracks_sp500(name: str) -> bool:
     return not [w for w in re.findall(r"[a-z0-9®]+", rest.lower()) if w not in _ISSUERS]
 
 
+# Holds no companies, so there is nothing to compare. CASH and BTC are tickers too.
+NO_COMPANIES = {"cash", "money", "savings", "deposit", "bitcoin", "btc", "ethereum", "eth", "crypto", "gold", "silver", "house",
+                 "flat", "apartment", "bonds", "bond", "government bonds", "облигации", "property", "real estate", "land", "пари", "кеш", "спестявания", "депозит", "биткойн",
+                 "биткоин", "крипто", "злато", "сребро", "къща", "апартамент", "имот", "имоти", "земя"}
 # Funds that hold no companies: bonds, metals, coins. A gold miners' fund holds plenty.
 _BARE = re.compile(r"\b(?:bonds?|treasur(?:y|ies)|gilts?|govt|government|aggregate|bitcoin|ether(?:eum)?|crypto\w*|gold|silver|platinum)\b", re.IGNORECASE)
 _FIRMS = re.compile(r"\b(?:miners?|mining|producers?|compan(?:y|ies)|equit(?:y|ies)|blockchain|shares)\b", re.IGNORECASE)
@@ -263,15 +291,27 @@ _FIRMS = re.compile(r"\b(?:miners?|mining|producers?|compan(?:y|ies)|equit(?:y|i
 def no_companies(name: str) -> bool:
     """A bond, metal or coin fund, whichever of its listings is meant."""
     import find as finder
+    if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in NO_COMPANIES:
+        return True
     how, got = finder.find(name)
     return how != "look up" and bool(got) and all(
         o.kind != "stock" and _BARE.search(o.name) and not _FIRMS.search(o.name.replace("iShares", "")) for o in got[:1 if how == "found" else None])
 
 
+_FORMS = re.compile(r"(?:/The|,|\.|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|SA|SE|AG|NV|N\.V|S\.A|ASA|AB|SpA|Holdings?|Group|& Co))+$")
+
+
+def short(name: str) -> str:
+    """Apple Inc -> Apple. For a sentence; the table's source names it in full."""
+    return _FORMS.sub("", name.strip()) or name
+
+
 def row(asked: str, held: str) -> list[str]:
     """One You own row. Two plain S&P 500 funds follow one index whether or not
     their files are read; one outside the 23 is counted with CSPX, and says so."""
-    called, facts, one, many = identify(held)
+    called, _, one, many = identify(held)
+    if one and called == one.name:
+        called = short(called).removeprefix("The ")
     today = overlaps()["generated"][:10]
     if no_companies(held):
         return [called if one else held.strip(), "Nothing to compare", "-", today]
@@ -377,7 +417,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     found = peers(args.fund)
     if found is None:
-        args.index = args.index or class_index(args.fund)
+        args.index = args.index or class_index(args.fund) or ("S&P 500" if tracks_sp500(args.fund) else None)
         rows = on_index(args.index) if args.index else None
         print(f"Not in the ledger: {args.fund} - read its own fee and dividends from its KID or factsheet, first row")
         if rows is None:

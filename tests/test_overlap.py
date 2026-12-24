@@ -132,9 +132,9 @@ def test_the_fixtures_are_what_the_script_prints(capsys, monkeypatch):
 
 def test_the_sentences():
     fund, stock, both = render.report(OWN_FUND), render.report(OWN_STOCK), render.report(PAIRS)
-    assert "You own **VWCE:** **60.94%** of the two is the same, through 427 companies both hold" in fund
-    assert "nearly the same fund" in fund and "AAPL is already **5.04%** of it" in stock
-    assert "isn't among its ten biggest companies" in stock and "no company in common" in both
+    assert "You own **VWCE:** **60.94%** overlap with CSPX, 427 companies in both." in fund
+    assert "nearly the same fund" in fund and "AAPL already makes up **5.04%** of it" in stock
+    assert "isn't one of its ten biggest companies" in stock and "not one company in both" in both
     for out in (fund, stock, both):
         assert "100%" not in out and " 0%" not in out and "| ---" not in out
 
@@ -208,6 +208,16 @@ def test_every_overlap_line_reads_as_a_sentence():
     import render
     for asked, held in (("CSPX", "gold"), ("SPYD", "CSPX"), ("CSPX", "S&P 500")):
         cell, count, day = before.compare(asked, held)
-        line = render._shared(before.identify(held)[0], cell, count, day, asked)
+        line = render._shared(cell, count, day, asked, before.identify(held)[0])
         assert "more than one fund or stock" in line and line.endswith("Which one is it?") and "ask which" not in line
-    assert render._shared("CSPX", "Same one", "-", "2026-12-21") == "**CSPX:** it's the same one."
+    assert render._shared("Same one", "-", "2026-12-21") == "the same one."
+
+
+def test_rows_that_say_the_same_are_one_line():
+    import render
+    rows = [["VWCE", "60.94%", "427", "2026-11-30"], ["Coca-Cola", "Different companies", "-", "2026-12-23"], ["gold", "Nothing to compare", "-", "2026-12-23"],
+            ["MSFT", "Different companies", "-", "2026-12-23"], ["An S&P 500 ETF", "Same index", "-", "2026-12-23"]]
+    out = render._owned(rows, "CSPX")
+    assert len(out) == 4
+    assert out[1] == "- 🔗 You own **Coca-Cola** and **MSFT:** different companies."
+    assert out[3] == "- 🔗 You own **an S&P 500 ETF:** follows the same index as CSPX, so the two are nearly the same."

@@ -42,7 +42,7 @@ Build:          3.5 branch (unreleased)
 Sums:           scripts/questions.py, from the answers as given
 Conflict:       none
 Fallbacks:      none
-Next:           say "full brief on CSPX" for everything else
+Next:           say "write a thesis for CSPX" to put your reason in writing
 
 SOURCES
 

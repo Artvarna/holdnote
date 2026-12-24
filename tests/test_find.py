@@ -189,3 +189,8 @@ def test_garbage_never_crashes():
 
 def test_names_in_the_list_are_plain_text():
     assert not [o.name for o in find.everything() if len(o.name) > 110 or any(c in o.name for c in "<>{}`|")]
+
+
+@pytest.mark.parametrize("q", ["Roche", "ROG.SW", "ROP.SW", "RHHBY", "CH0012032048", "CH1499059983"])
+def test_a_retired_isin_leads_to_the_one_that_replaced_it(q):
+    assert one(q) == "CH1499059983"

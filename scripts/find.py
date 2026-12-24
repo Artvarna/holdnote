@@ -26,11 +26,15 @@ import gzip
 import re
 import sys
 import unicodedata
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parent.parent / "instruments"
+# Retired ISIN -> the one it was exchanged for, one to one, by the company's own notice
+REPLACED = {"CH0012032048": "CH1499059983"}  # Roche, 17 March 2026 (roche.com)
+
 LIST, EXTRA = HOME / "instruments.tsv.gz", HOME / "extra.csv"
 
 EXCHANGES = {
@@ -111,11 +115,16 @@ def base(symbol: str) -> tuple[str, str]:
 
 @lru_cache(maxsize=1)
 def everything() -> tuple[One, ...]:
-    out = []
+    out: list[One] = []
     if LIST.is_file():
         for ln in gzip.decompress(LIST.read_bytes()).decode("utf-8").splitlines():
             isin, kind, size, live, name, symbols = ln.split("\t")
-            out.append(One(isin, "ETF" if kind == "E" else "stock", int(size), live == "1", name, symbols.split()))
+            out.append(One(REPLACED.get(isin, isin), "ETF" if kind == "E" else "stock", int(size), live == "1", name, symbols.split()))
+        for isin in set(REPLACED.values()):  # its listings under both numbers are one instrument
+            first, *rest = [o for o in out if o.isin == isin and o.live] or [None]
+            for o in rest:
+                first.symbols += [s for s in o.symbols if s not in first.symbols]
+                out.remove(o)
     if EXTRA.is_file():
         at = {o.isin: o for o in out if o.isin and o.live}
         text = [ln for ln in EXTRA.read_text(encoding="utf-8").splitlines() if ln and not ln.startswith("#")]
@@ -368,26 +377,49 @@ def local_only(found: list[One], code: str) -> bool:
     return not any(at_home(o, code) for o in found if not re.search(r"\bCDR\b", o.name))
 
 
+@lru_cache(maxsize=1)
+def _index() -> tuple[list[One], dict[str, set[int]], list[str]]:
+    """(live instruments, word -> which of them carry it, the words sorted)."""
+    live = [o for o in everything() if o.live]
+    at: dict[str, set[int]] = {}
+    for n, o in enumerate(live):
+        for w in words(f"{o.name} {o.alias}"):
+            at.setdefault(w, set()).add(n)
+    return live, at, sorted(at)
+
+
+def carrying(want: list[str]) -> list[One]:
+    """Every live instrument whose name holds all these words; one of over
+    three letters may be the start of a longer one."""
+    live, at, known = _index()
+    hits = None
+    for w in want:
+        found = set(at.get(w, ()))
+        if len(w) > 3:
+            for k in known[bisect_left(known, w):]:
+                if not k.startswith(w):
+                    break
+                found |= at[k]
+        hits = found if hits is None else hits & found
+    return [live[n] for n in sorted(hits or ())]
+
+
 def named(q: str) -> tuple[str, list[One]] | None:
     want = [w for w in words(q) if w not in NOISE] or words(q)
     if not want or max(map(len, want)) < 3 and not any(w.isalnum() and not w.isalpha() and not w.isdigit() for w in want):
         return None
     hits = []
-    for o in everything():
-        if not o.live:
-            continue
-        have = words(f"{o.name} {o.alias}")
-        if all(any(h == w or len(w) > 3 and h.startswith(w) for h in have) for w in want):
-            core = [h for h in words(o.name) if h not in NOISE]
-            called = [words(a) for a in o.alias.split("/") if a]
-            whole = core == want and o.size >= 3 or want in called or any(a[:len(want)] == want and len(want) > 1 for a in called)
-            close = len(want) == 1 and len(want[0]) >= 4 and bool(core) and (  # pepsi, disney
-                core[0].startswith(want[0]) or o.size == 6 and want[0] in core[:2])
-            exact = (whole or core[:len(want)] == want or close) and not re.search(r"\bCDR\b", o.name)
-            major = any(base(s)[1] in MAJOR for s in o.symbols)
-            stock = o.kind == "stock"
-            hits.append((not (exact and stock), stock and not o.isin, not whole if stock else o.isin not in our_funds(),
-                         not major, -weight(o), len(core) if stock else 0, -len(o.symbols), o))
+    for o in carrying(want):
+        core = [h for h in words(o.name) if h not in NOISE]
+        called = [words(a) for a in o.alias.split("/") if a]
+        whole = core == want and o.size >= 3 or want in called or any(a[:len(want)] == want and len(want) > 1 for a in called)
+        close = len(want) == 1 and len(want[0]) >= 4 and bool(core) and (  # pepsi, disney
+            core[0].startswith(want[0]) or o.size == 6 and want[0] in core[:2])
+        exact = (whole or core[:len(want)] == want or close) and not re.search(r"\bCDR\b", o.name)
+        major = any(base(s)[1] in MAJOR for s in o.symbols)
+        stock = o.kind == "stock"
+        hits.append((not (exact and stock), stock and not o.isin, not whole if stock else o.isin not in our_funds(),
+                     not major, -weight(o), len(core) if stock else 0, -len(o.symbols), o))
     if not hits:
         return None
     hits.sort(key=lambda h: h[:7])
@@ -413,10 +445,16 @@ def named(q: str) -> tuple[str, list[One]] | None:
 
 def find(q: str) -> tuple[str, list[One]]:
     """("found" | "ask" | "look up", instruments)."""
+    how, got = _find(q)
+    return how, list(got)
+
+
+@lru_cache(maxsize=None)
+def _find(q: str) -> tuple[str, list[One]]:
     q = tidy(q)
     code = re.sub(r"[ \-]", "", q.upper())
     if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", code):
-        o = by_isin().get(code)
+        o = by_isin().get(REPLACED.get(code, code))
         return ("found", [o]) if o else ("look up", [])
     looks_like_ticker = bool(re.fullmatch(r"\$?[A-Za-z0-9.\-/:_]{1,14}(?: [A-Za-z]{2})?", q))
     got = ticker(q) if looks_like_ticker else None

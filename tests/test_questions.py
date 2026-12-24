@@ -172,7 +172,7 @@ def test_the_reply_as_it_is_read():
     assert not problems(CSPX) and not problems(AAPL)
     shown = render.report(CSPX)
     assert "**€500:** the fund's fee is **€0.35** a year. **€39** goes into Apple, **€27** into NVIDIA and **€27** into Microsoft." in shown
-    assert "You said “The fee is low”." in shown and "through 427 companies both hold" in shown
+    assert "You said “The fee is low”." in shown and "overlap with CSPX, 427 companies in both" in shown
     shown = render.report(AAPL)
     assert "about **3.43** shares at **$342.43**" in shown and "**gold:** no companies in it" in shown
     for text in (render.report(CSPX), shown):
@@ -252,7 +252,7 @@ def test_an_sp500_fund_outside_the_23_is_counted_with_cspx():
 @pytest.mark.parametrize("why", ["the fee is low", "The fee is low.", "The fee is low!"])
 def test_a_reason_typed_like_the_choice_is_the_choice(why):
     assert q.reason("CSPX", "ETF", why)[1:3] == ["Its yearly fee", "0.07%"]
-    assert q.reason("CSPX", "ETF", "It’s spread out")[1] == "Its ten biggest companies"
+    assert q.reason("CSPX", "ETF", "It’s spread out")[1] == "How many companies it holds"
 
 
 def test_a_dash_is_not_a_figure():
@@ -264,3 +264,49 @@ def test_the_reference_prints_the_same_card():
     for asked, kind in (("AAPL", "stock"), ("CSPX", "ETF")):
         for c in q.card(asked, kind):
             assert c["question"] in text and " · ".join(o["label"] for o in c["options"]) in text
+
+
+def test_the_commands_in_the_reference_run(capsys):
+    """Every example with real arguments, as an agent would copy it."""
+    import shlex
+    text = (ROOT / "references/before-you-buy.md").read_text(encoding="utf-8").replace("\\\n", " ")
+    lines = [ln for ln in text.splitlines() if ln.startswith("python3 <skill>/scripts/questions.py reply")]
+    assert len(lines) == 2
+    for ln in lines:
+        assert q.main(shlex.split(ln)[2:]) == 0
+        assert "Mode: Your answers" in capsys.readouterr().out
+
+
+def test_the_short_footer():
+    foot = next(ln for ln in render.report(CSPX).splitlines() if '"show proof"' in ln)
+    assert foot.startswith("*3 documents, 30 Nov to 23 Dec") and "stale" not in foot
+    old = render.report(CSPX.replace("0 stale", "1 stale"))
+    assert "1 stale" in old
+    assert render._span("2026-12-19", "2026-12-22") == "19 to 22 Dec" and render._span("2026-12-22", "2026-12-22") == "22 Dec"
+
+
+def test_the_finder_index_reads_like_the_slow_way():
+    import find
+    for want in (["apple"], ["coca", "cola"], ["world"], ["vangu"], ["zzzz"]):
+        slow = [o for o in find.everything() if o.live and all(
+            any(h == w or len(w) > 3 and h.startswith(w) for h in find.words(f"{o.name} {o.alias}")) for w in want)]
+        assert find.carrying(want) == slow
+
+
+def test_the_card_carries_what_it_covers(capsys):
+    """24 Dec, live: the card covered the answer above it on a phone."""
+    for name, asked, title, fact in (
+            ("before-cspx", "CSPX", "CSPX: 0.07% a year, dividends stay in the fund", "The ten biggest companies make up 38.26% of it"),
+            ("before-aapl", "AAPL", "AAPL: 38.1 times yearly profit, dividend 0.31% a year", "Apple says memory and storage parts are short")):
+        assert q.main(["card", asked, "--from", str(FIX / f"{name}.md")]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert out["title"] == title and out["questions"][0]["description"].startswith(fact)
+        assert len(out["title"]) <= 80 and len(out["questions"]) == 3
+    assert q.main(["card", "CSPX", "--from", str(FIX / "answers-cspx.md")]) == 2  # not an answer
+    assert "No card" in capsys.readouterr().out
+
+
+def test_the_card_of_a_company_with_no_profit():
+    draft = (FIX / "before-aapl.md").read_text(encoding="utf-8").replace("| 38.1x |", "| Not available — no profit in the last 12 months |")
+    draft = draft.replace("| Dividend yield | 0.31% |", "| Dividend yield | 0% |")
+    assert q.gist(draft)[0] == "AAPL: no profit in the last 12 months, no dividend for the last year"

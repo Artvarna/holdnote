@@ -1,13 +1,13 @@
-as_of 2026-12-17 · run 2026-12-23 12:28 UTC
-Nasdaq did not answer (https://api.nasdaq.com/api/quote/KO/historical?assetclass=stocks&fromdate=2026-12-09&limit=30&todate=2026-12-23 not reached (The read operation timed out)); US closes from Yahoo Finance alone
+as_of 2026-12-23 · run 2026-12-24 17:14 UTC
+Nasdaq did not answer (https://api.nasdaq.com/api/quote/KO/historical?assetclass=stocks&fromdate=2026-12-10&limit=30&todate=2026-12-24 not reached (The read operation timed out)); US closes from Yahoo Finance alone
 LSE did not answer (https://api.londonstockexchange.com/api/gw/lse/instruments/alldata/IMID not reached ([Errno -5] No address associated with hostname)); London closes from Yahoo Finance alone
-Yahoo IMID.L: USD 12.2650 on 2026-12-17
-Yahoo SPY5.L: USD 716.1000 on 2026-12-17
-SPYI: USD 12.2650 (Yahoo Finance chart, IMID.L close); one source
-SPY5: USD 716.1000 (Yahoo Finance chart, SPY5.L close); one source
-KO: USD 92.7900 (Yahoo Finance chart, KO close); one source
-AMZN: USD 259.4300 (Yahoo Finance chart, AMZN close); one source
-SPYI: 5074 rows, 5022 equity, as of 2026-12-22
-SPY5: 509 rows, 503 equity, as of 2026-12-22
-KO: EDGAR COCA COLA CO, 40 filings; earnings None (2 dated earnings events, none on or after 2026-12-17)
-AMZN: EDGAR AMAZON COM INC, 40 filings; earnings None (0 dated earnings events, none on or after 2026-12-17)
+Yahoo IMID.L: USD 12.5000 on 2026-12-23
+Yahoo SPY5.L: USD 731.9900 on 2026-12-23
+SPYI: USD 12.5000 (Yahoo Finance chart, IMID.L close); one source
+SPY5: USD 731.9900 (Yahoo Finance chart, SPY5.L close); one source
+KO: USD 93.5900 (Yahoo Finance chart, KO close); one source
+AMZN: USD 273.2400 (Yahoo Finance chart, AMZN close); one source
+SPYI: 5074 rows, 5022 equity, as of 2026-12-23
+SPY5: 509 rows, 503 equity, as of 2026-12-23
+KO: EDGAR COCA COLA CO, 40 filings; earnings None (2 dated earnings events, none on or after 2026-12-23)
+AMZN: EDGAR AMAZON COM INC, 40 filings; earnings None (0 dated earnings events, none on or after 2026-12-23)

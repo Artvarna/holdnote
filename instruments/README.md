@@ -9,6 +9,11 @@ it was read.
 It answers one question: which instrument does this ticker, ISIN or name
 mean? Nothing in a report is quoted from it.
 
+`overlap.json`: how much 23 popular ETFs share with each other, and the ten
+biggest companies of each, from the issuers' own holdings files. Built by
+`scripts/build_overlap.py`, refreshed monthly with the list. A report does
+print these, with the date of the older file.
+
 FinanceDatabase is used under the MIT License:
 
 > Copyright (c) 2023 Jeroen Bouma

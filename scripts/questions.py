@@ -2,9 +2,9 @@
 """The three questions after a Before you buy answer, and the reply to them.
 
 Follow RULES.md. The wording and the order are fixed, the same for everyone:
-references/before-you-buy.md -> The three questions.
+references/before-you-buy.md -> Part 2 and Part 3.
 
-    python3 scripts/questions.py card CSPX                      the card, as JSON
+    python3 scripts/questions.py card CSPX --from draft.md      the card, as JSON, with the answer's main facts on it
     python3 scripts/questions.py card CSPX --known own,amount   leave out what they already said
     python3 scripts/questions.py card CSPX --text               plain text, where there is no card
 
@@ -45,7 +45,7 @@ import find as finder  # noqa: E402
 WHY = {
     "stock": {"It's growing": "Its yearly sales", "It looks cheap": "Its yearly profit",
               "It pays dividends": "Its dividend per share", "I heard about it": "Its own document"},
-    "ETF": {"It's spread out": "Its ten biggest companies", "I want this area": "Where its companies are",
+    "ETF": {"It's spread out": "How many companies it holds", "I want this area": "Its biggest areas",
             "The fee is low": "Its yearly fee", "I heard about it": "Its own document"},
 }
 NOTHING, THIS_ONE, SP500 = "Nothing yet", "I already own this one", "An S&P 500 ETF"
@@ -99,6 +99,28 @@ def card(asked: str, kind: str, known: tuple[str, ...] = (), currency: str = "EU
             for key, (q, h, many, options) in every.items() if key not in known]
 
 
+def gist(draft: str) -> tuple[str, str]:
+    """(title, fact) of a checked Before you buy draft: its price or fee in a
+    line, and its first Worth knowing fact. A card can cover the answer it
+    follows, so it carries what the answer said. Cells as printed, nothing new."""
+    from render import contract
+    sections = contract.split_sections(draft)
+    tables = contract.result_tables(sections.get("RESULT", ""))
+    if not contract.is_before(sections) or contract.before_problems(sections) or "Worth knowing" not in tables:
+        raise ValueError("--from takes a checked Before you buy draft (scripts/check_output.py)")
+    name = re.match(r"=== ([^—]+?)\s+—", draft.strip())
+    if "Cost" in tables:
+        _, _, fee, pays, _ = tables["Cost"][0]
+        said = [f"{fee} a year" if fee.endswith("%") else "", {"Kept in the fund": "dividends stay in the fund", "Paid out": "dividends are paid out"}.get(pays, "")]
+    else:
+        now = {r[0]: r[1] for r in tables["Price"]}
+        earns, pays = now["Price to earnings"], now.get("Dividend yield", "")
+        said = [f"{earns[:-1]} times yearly profit" if earns.endswith("x") else "no profit in the last 12 months" if "no profit" in earns else "",
+                "no dividend for the last year" if pays == "0%" else f"dividend {pays} a year" if pays.endswith("%") else ""]
+    line = ", ".join(filter(None, said))
+    return (f"{name[1]}: {line}" if name and line else line), tables["Worth knowing"][0][0]
+
+
 def card_text(questions: list[dict]) -> str:
     count = {1: "One quick question", 2: "Two quick questions", 3: "Three quick questions"}[len(questions)]
     lines = [f"{count}. Skip any, or answer in your own words:", ""]
@@ -109,10 +131,6 @@ def card_text(questions: list[dict]) -> str:
 # --- what they own --------------------------------------------------------------
 
 _NONE = {"yes", "idk", "not sure", "i don't know", "dunno", "skip", "не знам", "да", "nothing", "nothing yet", "none", "no", "nope", "not yet", "n/a", "-", "нищо", "нищо още", "още нищо", "няма", "нямам", "не"}
-# Holds no companies, so there is nothing to compare. CASH and BTC are tickers too.
-_NO_COMPANIES = {"cash", "money", "savings", "deposit", "bitcoin", "btc", "ethereum", "eth", "crypto", "gold", "silver", "house",
-                 "flat", "apartment", "bonds", "bond", "government bonds", "облигации", "property", "real estate", "land", "пари", "кеш", "спестявания", "депозит", "биткойн",
-                 "биткоин", "крипто", "злато", "сребро", "къща", "апартамент", "имот", "имоти", "земя"}
 _NOTHING = re.compile(r"\b(?:don.?t|do not|haven.?t)\s+(?:own|have|hold|got|bought)\b(?!.*\bbut\b)|\bnothing\b|\b(?:нищо|нямам)\b", re.IGNORECASE)
 # A kind of thing or an index, not one holding: asked about, never matched to a company
 _GENERIC = re.compile(r"(?:(?:some|a few|several|my|other|random|tech|малко|няколко)\s+)*(?:stocks?|shares|etfs?|funds?|акции|фондове|"
@@ -143,13 +161,13 @@ def _bare(text: str) -> str:
 
 
 def _known(text: str) -> bool:
-    return text.lower() in _NONE | _NO_COMPANIES or lookup(text)[0] != "look up"
+    return text.lower() in _NONE | before.NO_COMPANIES or lookup(text)[0] != "look up"
 
 
 def _pieces(part: str) -> list[str]:
     """Two names joined by a word or a sign, unless the whole is one name."""
     how, got = finder.find(part)
-    if how == "found" or how == "ask" and any(finder.same_company(part, o.name) for o in got) or part.lower() in _NONE | _NO_COMPANIES:
+    if how == "found" or how == "ask" and any(finder.same_company(part, o.name) for o in got) or part.lower() in _NONE | before.NO_COMPANIES:
         return [part]
     for joint in (r"\s+(?:and|и|plus|with)\s+", r"\s*[/+]\s*", r"\s+&\s+"):
         halves = [h for h in map(_bare, re.split(joint, part)) if h]
@@ -184,7 +202,7 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
     for name in held:
         if name.strip().lower() in _NONE:
             continue
-        if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in _NO_COMPANIES:
+        if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in before.NO_COMPANIES:
             row = [name.strip(), "Nothing to compare", "-", today]
         elif _GENERIC.fullmatch(name.strip()):
             row = [name.strip(), f"Not available \u2014 several match {name.strip()}, ask which", "-", today]
@@ -197,11 +215,8 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
                 cell = before.compare(asked, "CSPX")
                 row = [f"{SP500} (CSPX's numbers)" if not cell[0].startswith("Not available") else SP500, *cell]
         else:
-            called, _, one, _ = before.identify(name)
-            if one and called == one.name:
-                called = short(called).removeprefix("The ")
             row = before.row(asked, name)
-            row[0] = (row[0].replace(one.name, called) if one else name.strip()).replace("|", "/")
+            row[0] = (row[0] if before.identify(name)[2] else name.strip()).replace("|", "/")
         if row[0].lower() not in seen:
             seen.add(row[0].lower())
             rows.append(row)
@@ -282,20 +297,11 @@ def amount(text: str, currency: str = "EUR") -> tuple[str, Decimal | None, str, 
     return ("money", value, currency, "".join(often)) if len(often) < 2 else ("unclear", None, currency, "")
 
 
-_FORMS = re.compile(r"(?:/The|,|\.|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|SA|SE|AG|NV|N\.V|S\.A|ASA|AB|SpA|Holdings?|Group|& Co))+$")
-
-
-def short(name: str) -> str:
-    """Apple Inc -> Apple. For a sentence; the table's source names it in full."""
-    return _FORMS.sub("", name.strip()) or name
-
-
 def sums_fund(asked: str, value: Decimal, currency: str, fee: str = "", fee_day: str = "") -> list[list[str]]:
     _, facts, one, _ = before.identify(asked)
-    row = before.fees().get(one.isin) if one else None
-    if not fee and row:
-        fee = row["ter"]
-        fee_day = row["published"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["published"]) else row["retrieved"]
+    known = before.fee_on(one.isin) if one else None
+    if not fee and known:
+        fee, fee_day, _ = known
     if not fee or not fee_day:
         raise ValueError(f"no fee on file for {asked}: read it from its document and give --fee 0.07 --fee-day 2026-12-19")
     each = exact(value, currency)
@@ -303,7 +309,7 @@ def sums_fund(asked: str, value: Decimal, currency: str, fee: str = "", fee_day:
     rows = [["Fee a year", money(value * pct / 100, currency), f"{pct}% of {each}", fee_day]]
     for name, weight, _ in (facts["top10"][:3] if facts else []):
         share = Decimal(str(weight)).quantize(Decimal("0.01"))
-        rows.append([f"Into {short(name)}", money(value * share / 100, currency), f"{share}% of {each}", facts["as_of"]])
+        rows.append([f"Into {before.short(name)}", money(value * share / 100, currency), f"{share}% of {each}", facts["as_of"]])
     return rows
 
 
@@ -347,19 +353,18 @@ def reason(asked: str, kind: str, why: str, now: str = "", source: str = "", day
     shows = WHY[kind][choice] if choice else "-"
     if not choice and not now:
         return [why.replace("|", "/").replace("\n", " "), "-", "-", "-", "-"]
-    if not now and shows == "Its ten biggest companies":
+    if not now and shows == "How many companies it holds":
         name, facts, _, _ = before.identify(asked)
         if facts:
             top = sum(Decimal(str(w)) for _, w, _ in facts["top10"])
-            now, source, day = f"{top:.2f}% of it, among {facts['companies']:,} companies", f"{name} holdings file", facts["as_of"]
+            now, source, day = f"{facts['companies']:,}; the ten biggest make up {top:.2f}%", f"{name} holdings file", facts["as_of"]
     if not now and shows == "Its yearly fee":
         one = before.identify(asked)[2]
-        row = before.fees().get(one.isin) if one else None
+        known = before.fee_on(one.isin) if one else None
         if fee and fee_day:
             now, source, day = f"{fee.rstrip('%')}%", source or "FILL", fee_day
-        elif row:
-            dated = re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["published"])
-            now, source, day = f"{row['ter']}%", re.sub(r"\s*\(.*?\)$", "", row["source_title"]), row["published"] if dated else row["retrieved"]
+        elif known:
+            now, source, day = f"{known[0]}%", known[2], known[1]
     return [(choice or why).replace("|", "/").replace("\n", " "), shows if choice else "What a document shows",
             *(c.replace("|", "/") or "FILL" for c in (now, source, day))]
 
@@ -413,6 +418,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("asked")
     c.add_argument("--known", default="", help="what they already said: why, own, amount")
     c.add_argument("--text", action="store_true")
+    c.add_argument("--from", dest="draft", type=Path, help="the checked draft of the answer the card follows")
     r = sub.add_parser("reply", help="the reply's tables")
     r.add_argument("asked")
     r.add_argument("--why", default="")
@@ -444,7 +450,16 @@ def main(argv: list[str] | None = None) -> int:
         if not asks:
             print("Nothing left to ask: go straight to reply")
         else:
-            print(card_text(asks) if args.text else json.dumps({"questions": asks}, ensure_ascii=False, indent=1))
+            out: dict = {"questions": asks}
+            if args.draft and not args.text:
+                try:
+                    title, fact = gist(args.draft.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as exc:
+                    print(f"No card: {exc}")
+                    return 2
+                asks[0]["description"] = fact
+                out = {"title": title, **out}
+            print(card_text(asks) if args.text else json.dumps(out, ensure_ascii=False, indent=1))
         return 0
     try:
         for day in (args.day, args.fee_day, *(args.price or [])[2:], *(args.rate or [])[1:]):
