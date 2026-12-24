@@ -865,8 +865,11 @@ def write_holdings(path: Path, holdings: list[Holding], as_of: date, source: str
     buf.write(f"# as_of: {as_of.isoformat()}\n# source: {source}\n")
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(FIELDS)
+    def flat(text: str) -> str:  # a line break inside a name would split its row on the way back
+        return " ".join(text.split())
+
     for h in holdings:
-        w.writerow([h.isin, h.ticker, h.name, h.kind, _fmt(h.quantity), h.group,
+        w.writerow([h.isin, flat(h.ticker), flat(h.name), h.kind, _fmt(h.quantity), flat(h.group),
                     "" if h.target is None else _fmt(h.target),
                     "" if h.value is None else _fmt(h.value), h.value_ccy if h.value is not None else ""])
     path.write_text(buf.getvalue(), encoding="utf-8")

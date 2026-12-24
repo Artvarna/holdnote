@@ -272,3 +272,11 @@ def test_the_card_names_both_files():
         "> **Holdnote file** · `holdnote-portfolio-2026-12-21.html` · open it to see your portfolio  ",
         "> **Spreadsheet** · `holdnote-holdings-2026-12-21.csv` · opens in Excel  ",
         "> Attach either one next time instead of your broker export."]
+
+
+def test_a_line_break_inside_a_name_does_not_split_its_row(tmp_path):
+    """Some exports wrap long names inside the cell (fuzzing, 2026-12-24)."""
+    for brk in ("\n", "\r\n", "\u2028", "\x0b"):
+        first, page = _page(tmp_path, EXPORT.replace("Apple Inc", f'"Apple{brk}Inc"'))
+        for f in (first, page):
+            assert {h.isin: h.name for h in ih.load_holdings(f).holdings}[APPLE] == "Apple Inc", repr(brk)
