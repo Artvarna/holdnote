@@ -2241,3 +2241,62 @@ planet; when the drawing changes, that picture has to be made again.
 
 The README's top image was drawn from an older snapshot (5,011 companies,
 Amazon 10.13%). It is rebuilt from the current one.
+
+## The X-ray leads somewhere, 2026-12-24
+
+One TikTok reached 8,617 views and the account had 2 followers; a Reel reached
+1,038 people with no follows and no saves. Walking the site on a phone from
+there, the X-ray was the only thing a visitor could use, and it ended in "Copy
+the prompt" for "x-ray my portfolio": a prompt that needs Holdnote installed,
+and that the one-click directory edition cannot answer.
+
+**DECIDED 2026-12-24.** The X-ray ends in "Add to Claude", with a prompt the
+directory edition can answer (a quick brief on the visitor's biggest fund), and
+says the broker export needs the full edition. The page's one orange button is
+now that one.
+
+**Share as a picture.** A 1080 x 1920 card with the headline, the five biggest
+companies and the biggest overlap, drawn in the browser. Shares only, never
+amounts, like Copy link; the example says it is an example. Phones get the
+share sheet, computers a download. In-app browsers allow neither, so there the
+picture appears on the page to press and hold. The CSP is unchanged.
+
+**The homepage's first paragraph** says what the X-ray shows before what the
+skill does. "Never trades, never paid" stays in "Held at zero".
+
+## An audit, 2026-12-24
+
+Every page at four widths, the X-ray and the importer on awkward files, and
+the claims in the README against the site and Claude's help pages.
+
+- **Windows Cyrillic.** Excel in Bulgarian saves CSV as windows-1251. Both the
+  importer and the X-ray read it as gibberish and found no columns. Three
+  letters above 0xBF in a row now mean Cyrillic; Western text has them one or
+  two at a time.
+- **A missing, empty or damaged file** is refused in words, not a traceback.
+- **"6k"** in the X-ray was six euros. It is six thousand.
+- **A split opened from someone's link** is not "my money" on the share card.
+- **The Thesis builder** kept three conditions and dropped the rest without a
+  word. It now asks for the three that matter.
+- **Install steps** follow Claude's current menus (Plugins, Add, Upload
+  plugin). The README no longer says skills need a paid plan: they don't, the
+  Free plan's limits are the problem. It now names the one-click edition too.
+
+## Two files to keep: a Holdnote page and the spreadsheet, 2026-12-24
+
+The handed-over file was a CSV, so it opened as a bare Excel sheet. The owner
+asked for a file of Holdnote's own beside it, so people can choose.
+
+- **The Holdnote file** is `holdnote-portfolio-<date>.html`: the total, each
+  holding with its weight, value and target, in the brand's look. It opens on
+  any phone or computer and carries `holdings.csv` inside, word for word, so
+  attaching it works exactly like attaching the spreadsheet. The website's
+  X-ray reads it too.
+- **Not a `.holdnote` file.** Phones can't open an unknown type, and the
+  Claude app may not take it.
+- **No script, web address or font in it.** It works offline and stays a few
+  KB, because an attached page is read into the conversation.
+- **Both are sent, with no question.** Asking which one, every time, would
+  cost more than an extra file. A user who wants only one says so.
+- **No guessed figures.** Weights and a total show only when every holding has
+  a value in one currency.

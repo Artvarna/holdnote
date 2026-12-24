@@ -77,17 +77,18 @@ python3 <skill>/scripts/t212_holdings.py --data-dir <folder of exports> \
   without an ownership file.
 - Weights are on cost basis; market weights only in Mode M (Step 4b).
 - **Hand it over.** A completed run also wrote the user's holdings as
-  Holdnote's broker-neutral file (`--holdings-csv`): only what is theirs —
-  quantities from `OWN_FROM` on, FIFO where a position spans it — each pie
+  Holdnote's broker-neutral file (`--holdings-csv`), and beside it the
+  same holdings as a page, `holdnote-portfolio-<date>.html`: only what is
+  theirs — quantities from `OWN_FROM` on, FIFO where a position spans it — each pie
   as its group, and each target as the pie's share × its target in the
-  pie. Send it as `references/any-broker.md` → Hand it over says, with the
-  same `Holdings file:` line on `METHOD`. Next time they can attach that
-  file instead of the export. It answers the portfolio view (Allocation,
+  pie. Send both as `references/any-broker.md` → Hand it over says, with the
+  same `Holdings file:` line on `METHOD`. Next time they can attach either
+  one instead of the export. It answers the portfolio view (Allocation,
   Look-through, Stocks); the Decision Mirror still needs the dated trades
   of the export itself, so say so in the `METHOD` line:
-  `Holdings file: holdnote-holdings-2026-12-18.csv — attach it next time
-  instead of your Trading 212 export (the lazy twin still needs the
-  export)`. A halted run writes none. `Needs input` after the report means
+  `Holdings file: holdnote-portfolio-2026-12-18.html and
+  holdnote-holdings-2026-12-18.csv — attach either one next time instead of
+  your Trading 212 export (the lazy twin still needs the export)`. A halted run writes none. `Needs input` after the report means
   only that file is waiting to learn fund or stock: do as
   `references/any-broker.md` step 3 says and run it again with `--cfi`.
 

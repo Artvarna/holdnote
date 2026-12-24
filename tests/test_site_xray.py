@@ -10,6 +10,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 JS = REPO / "site" / "public" / "assets" / "js" / "xray.js"
+PAGE = REPO / "site" / "canvas" / "project" / "Xray.dc.html"
 node = shutil.which("node")
 pytestmark = pytest.mark.skipif(node is None, reason="needs node")
 
@@ -78,3 +79,38 @@ def test_nothing_missing_could_outrank_a_row_past_the_fifth():
     for r in rows[5:]:
         for k in set().union(*(FULL[t] for t in w)) - shown - seen:
             assert sum(s * FULL[t].get(k, 0) for t, s in w.items()) <= r["v"] + 0.02
+
+
+def test_the_share_picture_carries_no_amounts():
+    src = open(PAGE, encoding="utf-8").read()
+    draw = src[src.index("  drawCard(c) {"):src.index("  sharePic(card, key) {")]
+    card = src[src.index("    var card = {"):src.index("    var key = JSON.stringify(card);")]
+    for part in (draw, card):
+        assert ".amt" not in part and "money(" not in part and "total" not in part
+
+
+def test_the_xray_ends_in_a_way_to_add_holdnote():
+    src = open(PAGE, encoding="utf-8").read()
+    end = src[src.index('<div class="hn-ask">'):src.index("</main>")]
+    assert "anthropic-plugin-directory" in end and "Main.dc.html#start" in end
+    assert "x-ray my portfolio" not in src  # the directory edition can't answer it
+
+
+def hx(expr):
+    src = re.search(r"var HX = \{.*?\n\};\n", JS.read_text(encoding="utf-8"), re.S).group(0)
+    out = subprocess.run([node, "-e", src + "console.log(JSON.stringify(%s))" % expr],
+                         capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+@pytest.mark.parametrize("enc", ["utf-8", "utf-16", "cp1251"])
+def test_a_bulgarian_csv_reads_in_every_encoding_excel_saves(enc):
+    text = "Наименование;ISIN;Пазарна стойност\nVanguard;IE00BK5BQT80;2356,78\n"
+    data = list(text.encode(enc))
+    rows = hx("HX.parse(HX.decode(new Uint8Array(%s).buffer).replace(/^\\uFEFF/, '')).rows" % data)
+    assert [(r["isin"], r["value"]) for r in rows] == [("IE00BK5BQT80", 2356.78)]
+
+
+@pytest.mark.parametrize("raw,want", [("6k", 6000), ("1.5k", 1500), ("€2 k", 2000), ("100 DKK", 100), ("1.500", 1500), ("-3", -3)])
+def test_amounts_as_people_type_them(raw, want):
+    assert hx("HX.num(%s)" % json.dumps(raw)) == want

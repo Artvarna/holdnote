@@ -36,10 +36,17 @@ withholding each fund pays, measured from its own annual report.
 On an older Claude Code: `/plugin marketplace add Artvarna/holdnote`, then
 `/plugin install holdnote@holdnote`.
 
-**Claude app (web, desktop, phone)**: download
-[`holdnote.zip`](../../releases/latest/download/holdnote.zip), then in
-Claude turn on *Code execution and file creation* and upload the zip under
-*Skills*. Needs a paid plan (see [Needs](#get-started), below).
+**Claude app, one click**:
+[Add to Claude](https://claude.ai/plugins/id/4795b48a-58f1-43aa-a590-85000e5ca915%40anthropic-plugin-directory).
+The directory edition: fund and stock briefs, comparisons, earnings recaps
+and the thesis journal. It does not read portfolios.
+
+**Claude app, full edition**: download
+[`holdnote.zip`](../../releases/latest/download/holdnote.zip). In Claude,
+open *Settings → Capabilities* and turn on *Code execution and file
+creation*. Then open *Plugins*, click *Add → Upload plugin* and pick the zip.
+If you see *Customize* instead of *Plugins*, upload it under *Skills* there.
+Works best on a paid plan (see [Needs](#get-started), below).
 
 **Agensi**: [agensi.io/skills/holdnote](https://agensi.io/skills/holdnote)
 
@@ -60,7 +67,7 @@ Then say **"show me a demo"**. No account, no files, no setup.
 | `Brief me on NVDA` | A Buffett scorecard (moat, returns on capital, debt, owner earnings, margin of safety), key numbers, what changed since your last run, and red flags from the filings |
 | `What are NVDA's margins?` | Five years of gross, operating, EBITDA, pretax, net and FCF margins, plus R&D, SG&A, stock-based pay, capex and tax as a share of revenue. Ask about `returns` or `growth` for ROE, ROIC, ROA and cash conversion, or YoY growth and CAGR. Every figure from the filings, every formula stated |
 | `Brief me on VWCE with the Graham and Lynch lenses` | The same for a fund or stock, plus any of 7 investor lenses: Graham, Lynch, Greenblatt, Piotroski, Terry Smith, Munger, Bogle |
-| `What do I own?` + your broker export or a screenshot | Weights for every holding, from any app or website. On the web or your phone they come from the values in your export, with nothing to set up. You get back `holdnote-holdings-<date>.csv`: attach that next time instead of the export |
+| `What do I own?` + your broker export or a screenshot | Weights for every holding, from any app or website. On the web or your phone they come from the values in your export, with nothing to set up. You get back two files, a Holdnote page that opens on any phone or computer and a spreadsheet: attach either one next time instead of the export |
 | `What do I actually own by sector and currency?` | Look-through of every company inside your funds, not just their top 10 (full holdings files with the free GitHub option: 23 popular ETFs such as VWCE, IWDA and CSPX are set up for you, and any other SSGA, iShares, Vanguard UK or Amundi fund in one step; the factsheet top 10 otherwise) |
 | `Why did NVDA drop today?` | **Price move:** how far it moved against its benchmark, what happened to it in that window (results, filings, dividends, rate decisions), and the reasons named outlets reported, each with its source and date and a check of the fact it cites. Holdnote never adds a reason of its own |
 | `What can I expect from the S&P 500 next week?` | **Week ahead:** no forecast, said plainly. Then where the index stands (last week, month to date, year to date), the policy rate, and the week's calendar: Fed decisions, GDP, PCE, CPI, jobs, market closures and early closes, in your time zone |
@@ -184,11 +191,10 @@ through **Use this template** → a private repo; full look-through starts
 after its Action's first run, and week-on-week changes a week after that.
 
 **Needs:**
-- **A paid Claude plan (Pro or higher).** Skills need code execution, and
-  one report makes dozens of searches and fetches, which the Free plan's
-  limits won't cover.
-- **Skills enabled:** turn on *Code execution and file creation*, then
-  upload the zip under Skills.
+- **A paid Claude plan (Pro or higher) for full reports.** Skills work on
+  every plan, but one report makes dozens of searches and fetches, and the
+  Free plan's limits usually stop it early.
+- **Code execution and file creation** turned on in Claude's settings.
 - **Works on your phone.** Stock and fund briefs, earnings recaps,
   head-to-heads and price moves run in full on the web and the phone:
   filings, factsheets, KIDs and ECB rates are read without a browser, and
@@ -205,7 +211,7 @@ after its Action's first run, and week-on-week changes a week after that.
 | Problem | Fix |
 |---|---|
 | Claude answers without Holdnote | Check *Code execution and file creation* is on and the skill is enabled, then mention Holdnote by name in your message |
-| Runs stop early or hit limits | Ask for a **quick brief** ("quick brief on KO"), which fetches only what the scorecard needs. Holdnote needs a paid Claude plan |
+| Runs stop early or hit limits | Ask for a **quick brief** ("quick brief on KO"), which fetches only what the scorecard needs. The Free plan's limits usually stop a full report early |
 | Fund prices show `Not available` | Today's closes need the Claude desktop app's built-in browser. Without it, the portfolio view uses the values in your export |
 | Look-through only covers each fund's top 10 | Full holdings need the free GitHub option ("set up full look-through"); without it, funds are looked through from their factsheet top 10 |
 | My broker's export isn't recognised | Attach it anyway: Holdnote asks rather than guesses. If it still fails, open an issue with the column headers (no amounts) |

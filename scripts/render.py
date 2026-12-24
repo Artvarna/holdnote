@@ -662,13 +662,24 @@ def _holdings_file(method: str) -> list[str]:
 
         > 🗂️ **Your holdings, saved** · `holdnote-holdings-2026-12-21.csv`
         > Attach it next time instead of your broker export.
+
+    Two files, `<page>.html and <sheet>.csv`, get a line each, so the user
+    sees what the choice is.
     """
     m = re.search(r"^\s*Holdings file:\s*(.+)$", method, re.MULTILINE)
     if not m:
         return []
     name, _, rest = m.group(1).strip().partition(" — ")
-    head = f"> 🗂️ **Your holdings, saved** · `{name.strip()}`"
     rest = rest.strip().rstrip(".")
+    both = re.fullmatch(r"(\S+\.html) and (\S+\.csv)", name.strip())
+    if both:
+        lines = ["> 🗂️ **Your holdings, saved two ways**",
+                 f"> **Holdnote file** · `{both[1]}` · open it to see your portfolio",
+                 f"> **Spreadsheet** · `{both[2]}` · opens in Excel"]
+        if rest:
+            lines.append(f"> {rest[0].upper()}{rest[1:]}.")
+        return [ln + "  " for ln in lines[:-1]] + lines[-1:]
+    head = f"> 🗂️ **Your holdings, saved** · `{name.strip()}`"
     if not rest:
         return [head]
     return [head + "  ", f"> {rest[0].upper()}{rest[1:]}."]

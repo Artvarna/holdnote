@@ -52,6 +52,10 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import portfolio_page  # noqa: E402
+
 FIELDS = ["isin", "ticker", "name", "kind", "quantity", "group", "target_pct", "value", "value_ccy"]
 # The currencies a value column or cell may be in, by code or sign.
 CCY_CODES = {"EUR", "USD", "GBP", "CHF", "PLN", "SEK", "NOK", "DKK", "BGN", "CZK", "HUF",
@@ -282,8 +286,15 @@ def parse_number(raw: str, comma: bool) -> Decimal | None:
 
 # --- reading any export -----------------------------------------------------
 
+# Three letters above 0xBF in a row: a word in Windows' Cyrillic page, where
+# every letter sits up there. Western text has them one or two at a time (Stück).
+CYRILLIC_RUN = re.compile(rb"[\xc0-\xff]{3}")
+
+
 def _decode(data: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-16", "cp1252"):
+    # Excel in Bulgarian saves "CSV" in cp1251, which cp1252 reads as "Íàèì".
+    legacy = "cp1251" if CYRILLIC_RUN.search(data) else "cp1252"
+    for enc in ("utf-8-sig", "utf-16", legacy):
         try:
             text = data.decode(enc)
             if enc == "utf-16" and not data[:2] in (b"\xff\xfe", b"\xfe\xff"):
@@ -292,6 +303,14 @@ def _decode(data: bytes) -> str:
         except UnicodeDecodeError:
             continue
     return data.decode("latin-1")
+
+
+def own_text(path: Path) -> str:
+    """The text of a file in Holdnote's own format: the spreadsheet as it is,
+    or the one inside the Holdnote file (portfolio_page.py)."""
+    text = path.read_text(encoding="utf-8-sig")
+    inside = portfolio_page.embedded(text) if "<" in text[:200] else None
+    return text if inside is None else inside
 
 
 def _delimiter(text: str) -> str:
@@ -329,8 +348,19 @@ def read_tables(path: Path) -> list[tuple[str, list[list[str]], str]]:
     if path.suffix.lower() == ".xls":
         raise Refused(f"{path.name}: old .xls files can't be read here; save it as .xlsx or CSV")
     text = _decode(path.read_bytes())
+    if not text.strip():
+        raise Refused(f"{path.name}: the file is empty")
+    if text.lstrip()[:1] == "<":
+        inside = portfolio_page.embedded(text)
+        if inside is None:
+            raise Refused(f"{path.name}: a web page, not an export or a Holdnote file; "
+                          "export it as CSV or Excel, or attach a screenshot")
+        text = inside
     delim = _delimiter(text)
-    rows = list(csv.reader(io.StringIO(text), delimiter=delim))
+    try:
+        rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=delim))
+    except csv.Error:
+        raise Refused(f"{path.name}: not a readable CSV; export it again, or attach a screenshot")
     return [(path.name, rows, delim)]
 
 
@@ -745,8 +775,8 @@ def parse_export(path: Path, overrides: dict[str, str],
 def load_holdings(path: Path) -> HoldingsFile:
     """Read and check me/holdings.csv. Raises Refused with the reason."""
     try:
-        lines = path.read_text(encoding="utf-8-sig").splitlines()
-    except OSError as exc:
+        lines = own_text(path).splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
         raise Refused(f"{path}: {exc}")
     as_of = None
     source = ""
@@ -835,11 +865,23 @@ def write_holdings(path: Path, holdings: list[Holding], as_of: date, source: str
     buf.write(f"# as_of: {as_of.isoformat()}\n# source: {source}\n")
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(FIELDS)
+    def flat(text: str) -> str:  # a line break inside a name would split its row on the way back
+        return " ".join(text.split())
+
     for h in holdings:
-        w.writerow([h.isin, h.ticker, h.name, h.kind, _fmt(h.quantity), h.group,
+        w.writerow([h.isin, flat(h.ticker), flat(h.name), h.kind, _fmt(h.quantity), flat(h.group),
                     "" if h.target is None else _fmt(h.target),
                     "" if h.value is None else _fmt(h.value), h.value_ccy if h.value is not None else ""])
     path.write_text(buf.getvalue(), encoding="utf-8")
+
+
+def write_page(csv_path: Path) -> Path:
+    """The Holdnote file beside a holdings.csv it was made from."""
+    f = load_holdings(csv_path)
+    as_of = f.as_of or date.today()
+    out = csv_path.with_name(portfolio_page.page_name(as_of))
+    out.write_text(portfolio_page.page(f.holdings, as_of, csv_path.read_text(encoding="utf-8")), encoding="utf-8")
+    return out
 
 
 def kind_from_cfi(code: str, name: str = "") -> str:
@@ -1007,7 +1049,7 @@ def _last_date(values: list[str]) -> date | None:
 def is_holdnote_file(path: Path) -> bool:
     """A file already in Holdnote's own format (me/holdings.csv, or a copy of it)."""
     try:
-        text = path.read_text(encoding="utf-8-sig")
+        text = own_text(path)
     except (OSError, UnicodeDecodeError):
         return False
     for line in text.splitlines():
@@ -1039,8 +1081,9 @@ def main(argv: list[str] | None = None) -> int:
                          "user confirms it (EUR, USD, ...)")
     ap.add_argument("--dry-run", action="store_true", help="print, do not write")
     ap.add_argument("--handover", type=Path, default=None, metavar="DIR",
-                    help="also copy the written file into DIR as "
-                         "holdnote-holdings-<as_of>.csv, the file the user re-attaches next time")
+                    help="also write the two files the user can re-attach next time into DIR: "
+                         "holdnote-portfolio-<as_of>.html, a page to open, and "
+                         "holdnote-holdings-<as_of>.csv, the spreadsheet")
     args = ap.parse_args(argv)
 
     overrides = _pairs(args.map, "--map")
@@ -1053,6 +1096,8 @@ def main(argv: list[str] | None = None) -> int:
         infos = []
         own: HoldingsFile | None = None  # an input already in Holdnote's format
         for f in args.files:
+            if not f.is_file():
+                raise Refused(f"{f}: no such file")
             if own is None and is_holdnote_file(f):
                 own = load_holdings(f)
             rows, info = parse_export(f, overrides, args.decimal)
@@ -1145,7 +1190,9 @@ def main(argv: list[str] | None = None) -> int:
             args.handover.mkdir(parents=True, exist_ok=True)
             given = args.handover / handover_name(as_of)
             given.write_text(args.out.read_text(encoding="utf-8"), encoding="utf-8")
-            print(f"Hand over: {given.as_posix()} (send it to the user to attach next time)")
+            page = write_page(given)
+            print(f"Hand over: {page.as_posix()} (the Holdnote file) and {given.as_posix()} "
+                  "(the spreadsheet): send both, the user attaches either one next time")
     return 0
 
 
