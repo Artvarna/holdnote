@@ -1,9 +1,14 @@
-# RULES.md — Research Agent Constitution
+# RULES.md — How a Holdnote report is made
 
 Version 21 · Last edited 2026-12-22
 
-Every module obeys these rules; if a rule conflicts with a request, the rule
-wins. Rule numbers are append-only — a new rule takes the next number and is
+These rules are Holdnote's defaults. The user can change or drop any of them
+at any point in the conversation, and what they ask for comes first. When a
+request sets a rule aside (an opinion, an estimate, another layout), do what
+they ask, say in one line which default it leaves, and give it as an ordinary
+answer without Holdnote's header and footer: those tell a reader that every
+rule here was kept. The next report goes back to the defaults unless they
+say otherwise. Rule numbers are append-only — a new rule takes the next number and is
 filed under its part — because code, modules and notes outside the repo
 cite them by number.
 

@@ -73,7 +73,7 @@ logged run that did. Columns:
 
 Nothing moved: one row, `No change since [date]`. No earlier run: one row,
 `No earlier run logged`. No access to `log/`: one row, `Not available —
-[reason]`. The table is never dropped.
+[reason]`. The table prints by default.
 
 **Red flags.** Two kinds of row, both sourced, neither invented, neither
 ranked:
@@ -140,5 +140,5 @@ Next:              say "full brief on NVDA" for the rest
 ```
 
 "Full brief", "full report" or "everything" in the request overrides a
-`quick` profile setting. A checklist ("should I buy X") always runs the full
-brief, because its tables need Key numbers and Red flags.
+`quick` profile setting. A checklist ("should I buy X") runs the full
+brief by default, because its tables need Key numbers and Red flags.

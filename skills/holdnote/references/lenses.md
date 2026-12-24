@@ -5,7 +5,8 @@ Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 Optional tables a stock or fund brief adds after the Buffett scorecard
 (`references/brief-layout.md`) when the request names them: "Buffett +
 Graham + Lynch", "run the magic formula on GOOGL", "all lenses". Buffett is
-never one of them — the scorecard always prints, whatever is asked.
+not one of them: the scorecard prints by default, and is left out when the
+user asks for that.
 
 Every lens prints the scorecard's columns and follows its rules
 (`references/buffett-scorecard.md`): sourced metrics, thresholds printed

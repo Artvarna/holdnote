@@ -3,14 +3,16 @@
 Reference for Holdnote (`holdnote`). Follow `RULES.md`.
 
 The first table of every stock and fund brief (`references/brief-layout.md`).
-It is never dropped, and a request for other lenses adds to it.
+It prints by default, and a request for other lenses adds to it. A user who
+wants the brief without it gets it without.
 
 The scorecard measures; it does not judge. Each row is a metric taken from
 a fetched document, a threshold the user has chosen, and the arithmetic
 between them. `Met` means the number cleared the bar printed beside it and
 nothing more — not that the instrument is good, cheap or worth owning
-(rule 6). The thresholds are starting points the user tunes by editing this
-file; the agent never adjusts one to make a row come out differently.
+(rule 6). The thresholds are starting points: the user can change one in the
+conversation, and the table then prints theirs. Claude doesn't move one on
+its own to make a row come out differently.
 
 ```
 | Check | Metric | Value | Threshold | Result |
