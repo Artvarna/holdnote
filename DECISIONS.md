@@ -2300,3 +2300,21 @@ asked for a file of Holdnote's own beside it, so people can choose.
   cost more than an extra file. A user who wants only one says so.
 - **No guessed figures.** Weights and a total show only when every holding has
   a value in one currency.
+
+## The directory edition's rules are defaults, 2026-12-24
+
+The directory refused v3.3.0 with one blocking finding, "Skill rules outrank
+later user requests": `RULES.md` opened with "if a rule conflicts with a
+request, the rule wins", and the scorecard printed "whatever is asked". The
+earlier finding (any text change is refused) was not on that version's list.
+Pushing v3.3.0 also closed appeal CASE-E914B146.
+
+**The directory edition changes, not only its wording.** Its rules are now
+defaults. When a user asks for something a rule leaves out, Claude does it,
+names the default it left, and gives it as an ordinary answer without
+Holdnote's header and footer. A Holdnote report still means every rule was
+kept. `build_plugin.py` makes the edits and fails on a rule placed above the
+user's request.
+
+The full edition on GitHub keeps "the rule wins" for now: the directory's
+policy doesn't cover it, and changing it is the owner's call.

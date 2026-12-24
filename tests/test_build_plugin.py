@@ -51,6 +51,15 @@ def test_every_reference_the_skill_names_ships(tmp_path):
     assert named and all((out / n).is_file() for n in named), sorted(n for n in named if not (out / n).is_file())
 
 
+def test_the_users_request_comes_before_the_rules(tmp_path):
+    """v3.3.0 was refused: "Skill rules outrank later user requests"."""
+    out = _build(tmp_path)
+    rules = " ".join((out / "skills" / "holdnote" / "RULES.md").read_text(encoding="utf-8").split())
+    assert "The user can change or drop any of them" in rules and "what they ask for comes first" in rules
+    (out / "skills" / "holdnote" / "SKILL.md").open("a", encoding="utf-8").write("\nThe rule wins.\n")
+    assert any("above the user's request" in p for p in build_plugin.check(out))
+
+
 def test_the_build_says_which_edition(tmp_path):
     assert "directory edition" in (_build(tmp_path) / "skills" / "holdnote" / "BUILD.txt").read_text(encoding="utf-8")
 

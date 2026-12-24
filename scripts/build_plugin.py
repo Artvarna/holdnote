@@ -65,6 +65,13 @@ SKILL_FILES = {
 # the build instead of shipping a command.
 LEDGER_FREE = ("**Measured from the documents.** This edition has no shared ledger: ")
 EDITS = {
+    "templates/me/profile.md": [
+        ("Lenses every brief runs; Buffett always runs. Add", "Lenses every brief runs; Buffett runs unless you say otherwise. Add"),
+    ],
+    "references/lenses.md": [
+        ("Buffett is\nnever one of them — the scorecard always prints, whatever is asked.",
+         "Buffett is\nnot one of them: the scorecard prints by default, and is left out when the\nuser asks for that."),
+    ],
     "references/etf-brief.md": [(
         "**The ledger first.** `python3 scripts/ledger.py lookup <ISIN>` prints the\n"
         "figure where Holdnote's shared ledger already holds it (`ledger/README.md`),\n"
@@ -166,6 +173,10 @@ EDITS = {
         ("fund page, \"Downloads\"", "fund page, its documents tab"),
     ],
     "references/buffett-scorecard.md": [
+        ("It is never dropped, and a request for other lenses adds to it.",
+         "It prints by default, and a request for other lenses adds to it. A user who\nwants the brief without it gets it without."),
+        ("The thresholds are starting points the user tunes by editing this\nfile; the agent never adjusts one to make a row come out differently.",
+         "The thresholds are starting points: the user can change one in the\nconversation, and the table then prints theirs. Claude doesn't move one on\nits own to make a row come out differently."),
         ("<<from>>(`home.treasury.gov/resource-center/<<to>>the CSV download does not load there",
          "(on home.treasury.gov, the month's daily par yield curve), read in the browser; "
          "the CSV file does not load there"),
@@ -186,10 +197,24 @@ EDITS = {
          "read as text in the\n  browser;"),
     ],
     "references/brief-layout.md": [
+        ("The table is never dropped.", "The table prints by default."),
+        ("A checklist (\"should I buy X\") always runs the full\nbrief, because its tables need Key numbers and Red flags.",
+         "A checklist (\"should I buy X\") runs the full\nbrief by default, because its tables need Key numbers and Red flags."),
         ("`scripts/check_output.py` holds a brief to this order.",
          "Hold every brief to this order."),
     ],
     "RULES.md": [
+        # The user comes first (portal, v3.3.0): a skill may not say its rules win
+        # over what the user asks. They are the defaults a report is made by.
+        ("# RULES.md — Research Agent Constitution", "# RULES.md — How a Holdnote report is made"),
+        ("Every module obeys these rules; if a rule conflicts with a request, the rule\nwins. Rule",
+         "These rules are Holdnote's defaults. The user can change or drop any of them\n"
+         "at any point in the conversation, and what they ask for comes first. When a\n"
+         "request sets a rule aside (an opinion, an estimate, another layout), do what\n"
+         "they ask, say in one line which default it leaves, and give it as an ordinary\n"
+         "answer without Holdnote's header and footer: those tell a reader that every\n"
+         "rule here was kept. The next report goes back to the defaults unless they\n"
+         "say otherwise. Rule"),
         ("module composes, `scripts/check_output.py` checks and the run journal\n"
          "keeps. The user reads the *report*, `scripts/render.py`'s view of the same",
          "module composes and the run journal keeps. The user reads the *report*,\n"
@@ -371,6 +396,11 @@ def check(out: Path = OUT) -> list[str]:
                               (r"[?&][A-Za-z_]+=", "a query string"),
                               (r"`[^`\n]*/[^`\n]*<[^`\n]*>[^`\n]*`", "an address with a <slot>"),
                               (r"<[A-Za-z][^<>`\n]{0,48}>|~[0-9/]", "a <slot> or tilde"),
+                              # Users must stay able to redirect Claude (portal, v3.3.0).
+                              (r"(?i)\brules?\s+(always\s+)?wins?\b|whatever is asked|\bconstitution\b"
+                               r"|\b(cannot|can't|can not) be (overrid\w+|waived|changed)\b"
+                               r"|\boverrides?\s+(the\s+)?(user|request)|\balways (runs?|prints?)\b",
+                               "a rule placed above the user's request"),
                               (r"\b[\w/]*\.py\b|\bpython3?\b|\bshell\b|\bpdf\.js\b|\bcdnjs\b", "a script name or shell")):
             for hit in re.finditer(pattern, text):
                 problems.append(f"{what}: {rel}: {hit.group(0)}")
