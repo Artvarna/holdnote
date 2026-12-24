@@ -38,6 +38,9 @@ privacy policy: https://www.anthropic.com/legal/privacy
 - **holdnote.app links.** Holdnote can give you a link that opens the
   Portfolio X-ray or Thesis builder with your funds filled in. They sit
   after the `#` in the link, which browsers never send to the site.
+- **Fund overlap.** To compare funds, Holdnote may read one public file from
+  its own GitHub repository: the same file for everyone. The request says
+  nothing about you or what you own; the comparison happens in your session.
 - **"Report a problem".** Holdnote builds a pre-filled GitHub issue link,
   with amounts, quantities and account numbers removed. Nothing is sent
   until you open it and press Submit yourself, and the issue is public.
