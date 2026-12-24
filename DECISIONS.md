@@ -2359,6 +2359,21 @@ and `RULES.md` rules 11 and 12.
   separator with three digits after it is always thousands.
 - **The reply never claims to save or watch** anything until those steps ship.
 
+## Before you buy: the page that remembers
+
+**DECIDED** 2026-12-24 (3.5, step 4). In force in `references/before-you-buy.md`
+→ Part 4.
+
+- **One page, and it carries every earlier check**, so the newest is always
+  enough. HTML with no script, font or address in it, like the portfolio page.
+- **It asks less, never nothing.** What they own is known for three months;
+  the reason for one they checked before is shown with its date; how much is
+  asked every time.
+- **"Nothing yet" is asked again next time**: people check something because
+  they may buy it.
+- **Their words are rows that are never edited.** A new check is a new row.
+- **A folder is asked about once.** `me/checks.csv` being there is the yes.
+
 ## Every listed stock and ETF is recognised
 
 **DECIDED** 2026-12-24 (3.5). In force in `references/finding.md`.

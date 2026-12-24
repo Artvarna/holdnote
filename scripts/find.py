@@ -242,6 +242,8 @@ def tidy(q: str) -> str:
 
 def isin_ok(code: str) -> bool:
     """The check digit, so a mistyped ISIN is called a typo."""
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", code):
+        return False
     digits = "".join(str(int(c, 36)) for c in code[:-1])
     total = sum(sum(divmod(int(d) * (2 if i % 2 == 0 else 1), 10)) for i, d in enumerate(reversed(digits)))
     return (10 - total % 10) % 10 == int(code[-1])

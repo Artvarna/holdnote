@@ -352,6 +352,9 @@ def read_tables(path: Path) -> list[tuple[str, list[list[str]], str]]:
         raise Refused(f"{path.name}: the file is empty")
     if text.lstrip()[:1] == "<":
         inside = portfolio_page.embedded(text)
+        if inside is None and 'id="holdnote-checks"' in text:
+            raise Refused(f"{path.name}: the page of something they looked at before buying, not their holdings; "
+                          "scripts/checks.py reads it")
         if inside is None:
             raise Refused(f"{path.name}: a web page, not an export or a Holdnote file; "
                           "export it as CSV or Excel, or attach a screenshot")

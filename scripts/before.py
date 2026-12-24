@@ -207,7 +207,11 @@ def identify(name: str) -> tuple[str, dict | None, object | None, bool]:
     code = finder.split_query(finder.tidy(name))[0]
     fund = _fund(one.isin)
     listed = len(code) < 12 and any(finder.base(s)[0] == code for s in one.symbols)
-    return code if listed else fund["ticker"] if fund else one.name, fund, one, False
+    if listed or not fund:
+        return code if listed else one.name, fund, one, False
+    mine = [finder.base(s)[0] for s in one.symbols]  # VWRL's ISIN is VWRL, though its numbers are VWCE's
+    names = [fund["ticker"], *(c for c, i in finder.checked().items() if i == one.isin), *fund["tickers"]]
+    return next((t for t in names if t in mine), fund["ticker"]), fund, one, False
 
 
 def _one_company(a_name: str, a_isin: str, b_name: str, b_isin: str) -> bool:
@@ -390,7 +394,10 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd in ("own", "overlap"):
         if args.cmd == "own":
-            pairs = [row(args.asked, h) for h in dict.fromkeys(args.held)]
+            import questions  # one way to read holdings, typed or from a saved check
+            pairs, left = questions.owned(args.asked, args.held)
+            if left:
+                print(f"NOTE only the first {questions.MAX_HELD} are shown; not shown: {', '.join(left)}")
             head = "You own"
         else:
             if not 2 <= len(args.funds) <= MAX_PAIR_FUNDS:
