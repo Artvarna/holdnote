@@ -191,7 +191,7 @@ def test_a_class_the_ledger_lacks_still_gets_its_neighbours(name, capsys):
 def test_an_unknown_fund_takes_the_index_by_name(capsys):
     assert before.main(["peers", "SPYL", "--index", "s&p 500"]) == 0
     assert "| SPY5 |" in capsys.readouterr().out
-    assert before.main(["peers", "SPYL"]) == 1
+    assert before.main(["peers", "IE00BLNMYC90"]) == 1
 
 
 def test_every_compared_fund_says_what_it_does_with_dividends():
@@ -260,3 +260,20 @@ def test_a_date_that_does_not_exist_is_a_problem_not_a_crash():
 @pytest.mark.parametrize("fact", ["Това е много евтин фонд", "Това е добър фонд", "Цената е прекалено висока"])
 def test_a_verdict_in_bulgarian_is_caught_too(fact):
     assert any("verdict word" in p for p in found(CSPX.replace("Technology companies make up 35.08% of it", fact)))
+
+
+def test_dividends_of_every_fund_in_the_ledger():
+    """Written out by hand on 2026-12-24. VWCE and VHVG once read as paying
+    out, because their catalogue rows also name the sister class."""
+    paid = {"VUSA", "VHYL", "IUSA", "ISF", "INRG", "SPY5", "SPYD", "USDV", "SPYW"}
+    kept = {"VWCE", "VHVG", "SWDA", "CSPX", "SSAC", "CNDX", "EIMI", "SMEA", "WSML", "IUIT", "SPPW", "SPYI", "MEUD", "MWRD", "PRAW"}
+    seen = {before.tickers()[i][0]: before.dividends(i) for i in before.fees()}
+    assert len(seen) == 23 and set(seen) <= paid | kept
+    assert {t for t, d in seen.items() if d == "Paid out"} == paid & set(seen)
+    assert {t for t, d in seen.items() if d == "Kept in the fund"} == kept
+    assert before.main(["peers", "VWCE"]) == 0
+
+
+def test_an_sp500_fund_the_ledger_lacks_needs_no_index(capsys):
+    assert before.main(["peers", "SPYL"]) == 0
+    assert "| CSPX |" in capsys.readouterr().out

@@ -109,10 +109,6 @@ def card_text(questions: list[dict]) -> str:
 # --- what they own --------------------------------------------------------------
 
 _NONE = {"yes", "idk", "not sure", "i don't know", "dunno", "skip", "не знам", "да", "nothing", "nothing yet", "none", "no", "nope", "not yet", "n/a", "-", "нищо", "нищо още", "още нищо", "няма", "нямам", "не"}
-# Holds no companies, so there is nothing to compare. CASH and BTC are tickers too.
-_NO_COMPANIES = {"cash", "money", "savings", "deposit", "bitcoin", "btc", "ethereum", "eth", "crypto", "gold", "silver", "house",
-                 "flat", "apartment", "bonds", "bond", "government bonds", "облигации", "property", "real estate", "land", "пари", "кеш", "спестявания", "депозит", "биткойн",
-                 "биткоин", "крипто", "злато", "сребро", "къща", "апартамент", "имот", "имоти", "земя"}
 _NOTHING = re.compile(r"\b(?:don.?t|do not|haven.?t)\s+(?:own|have|hold|got|bought)\b(?!.*\bbut\b)|\bnothing\b|\b(?:нищо|нямам)\b", re.IGNORECASE)
 # A kind of thing or an index, not one holding: asked about, never matched to a company
 _GENERIC = re.compile(r"(?:(?:some|a few|several|my|other|random|tech|малко|няколко)\s+)*(?:stocks?|shares|etfs?|funds?|акции|фондове|"
@@ -143,13 +139,13 @@ def _bare(text: str) -> str:
 
 
 def _known(text: str) -> bool:
-    return text.lower() in _NONE | _NO_COMPANIES or lookup(text)[0] != "look up"
+    return text.lower() in _NONE | before.NO_COMPANIES or lookup(text)[0] != "look up"
 
 
 def _pieces(part: str) -> list[str]:
     """Two names joined by a word or a sign, unless the whole is one name."""
     how, got = finder.find(part)
-    if how == "found" or how == "ask" and any(finder.same_company(part, o.name) for o in got) or part.lower() in _NONE | _NO_COMPANIES:
+    if how == "found" or how == "ask" and any(finder.same_company(part, o.name) for o in got) or part.lower() in _NONE | before.NO_COMPANIES:
         return [part]
     for joint in (r"\s+(?:and|и|plus|with)\s+", r"\s*[/+]\s*", r"\s+&\s+"):
         halves = [h for h in map(_bare, re.split(joint, part)) if h]
@@ -184,7 +180,7 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
     for name in held:
         if name.strip().lower() in _NONE:
             continue
-        if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in _NO_COMPANIES:
+        if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in before.NO_COMPANIES:
             row = [name.strip(), "Nothing to compare", "-", today]
         elif _GENERIC.fullmatch(name.strip()):
             row = [name.strip(), f"Not available \u2014 several match {name.strip()}, ask which", "-", today]
@@ -197,11 +193,8 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
                 cell = before.compare(asked, "CSPX")
                 row = [f"{SP500} (CSPX's numbers)" if not cell[0].startswith("Not available") else SP500, *cell]
         else:
-            called, _, one, _ = before.identify(name)
-            if one and called == one.name:
-                called = short(called).removeprefix("The ")
             row = before.row(asked, name)
-            row[0] = (row[0].replace(one.name, called) if one else name.strip()).replace("|", "/")
+            row[0] = (row[0] if before.identify(name)[2] else name.strip()).replace("|", "/")
         if row[0].lower() not in seen:
             seen.add(row[0].lower())
             rows.append(row)
@@ -282,14 +275,6 @@ def amount(text: str, currency: str = "EUR") -> tuple[str, Decimal | None, str, 
     return ("money", value, currency, "".join(often)) if len(often) < 2 else ("unclear", None, currency, "")
 
 
-_FORMS = re.compile(r"(?:/The|,|\.|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|SA|SE|AG|NV|N\.V|S\.A|ASA|AB|SpA|Holdings?|Group|& Co))+$")
-
-
-def short(name: str) -> str:
-    """Apple Inc -> Apple. For a sentence; the table's source names it in full."""
-    return _FORMS.sub("", name.strip()) or name
-
-
 def sums_fund(asked: str, value: Decimal, currency: str, fee: str = "", fee_day: str = "") -> list[list[str]]:
     _, facts, one, _ = before.identify(asked)
     known = before.fee_on(one.isin) if one else None
@@ -302,7 +287,7 @@ def sums_fund(asked: str, value: Decimal, currency: str, fee: str = "", fee_day:
     rows = [["Fee a year", money(value * pct / 100, currency), f"{pct}% of {each}", fee_day]]
     for name, weight, _ in (facts["top10"][:3] if facts else []):
         share = Decimal(str(weight)).quantize(Decimal("0.01"))
-        rows.append([f"Into {short(name)}", money(value * share / 100, currency), f"{share}% of {each}", facts["as_of"]])
+        rows.append([f"Into {before.short(name)}", money(value * share / 100, currency), f"{share}% of {each}", facts["as_of"]])
     return rows
 
 

@@ -36,6 +36,8 @@ It prints `Cost` rows from the shipped ledger, each with the day it was read.
 - A fund the ledger does not hold (VUAA, SPYL) gets its own row from its own
   document and the rest from the same command, with `--index "S&P 500"` when
   it asks for one.
+- `Dividends` reading `Not available` is filled from the KID, which always
+  says it.
 - An `Old:` line names fees to read again.
 
 **Stock.** The newest annual report, which prints three years of earnings and

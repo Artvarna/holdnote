@@ -32,6 +32,9 @@ from functools import lru_cache
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parent.parent / "instruments"
+# Retired ISIN -> the one it was exchanged for, one to one, by the company's own notice
+REPLACED = {"CH0012032048": "CH1499059983"}  # Roche, 17 March 2026 (roche.com)
+
 LIST, EXTRA = HOME / "instruments.tsv.gz", HOME / "extra.csv"
 
 EXCHANGES = {
@@ -112,11 +115,16 @@ def base(symbol: str) -> tuple[str, str]:
 
 @lru_cache(maxsize=1)
 def everything() -> tuple[One, ...]:
-    out = []
+    out: list[One] = []
     if LIST.is_file():
         for ln in gzip.decompress(LIST.read_bytes()).decode("utf-8").splitlines():
             isin, kind, size, live, name, symbols = ln.split("\t")
-            out.append(One(isin, "ETF" if kind == "E" else "stock", int(size), live == "1", name, symbols.split()))
+            out.append(One(REPLACED.get(isin, isin), "ETF" if kind == "E" else "stock", int(size), live == "1", name, symbols.split()))
+        for isin in set(REPLACED.values()):  # its listings under both numbers are one instrument
+            first, *rest = [o for o in out if o.isin == isin and o.live] or [None]
+            for o in rest:
+                first.symbols += [s for s in o.symbols if s not in first.symbols]
+                out.remove(o)
     if EXTRA.is_file():
         at = {o.isin: o for o in out if o.isin and o.live}
         text = [ln for ln in EXTRA.read_text(encoding="utf-8").splitlines() if ln and not ln.startswith("#")]
@@ -446,7 +454,7 @@ def _find(q: str) -> tuple[str, list[One]]:
     q = tidy(q)
     code = re.sub(r"[ \-]", "", q.upper())
     if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", code):
-        o = by_isin().get(code)
+        o = by_isin().get(REPLACED.get(code, code))
         return ("found", [o]) if o else ("look up", [])
     looks_like_ticker = bool(re.fullmatch(r"\$?[A-Za-z0-9.\-/:_]{1,14}(?: [A-Za-z]{2})?", q))
     got = ticker(q) if looks_like_ticker else None
