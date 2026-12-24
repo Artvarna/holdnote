@@ -1438,11 +1438,21 @@ BEFORE_WHAT_WORDS = 25
 BEFORE_DIVIDENDS = {"Kept in the fund", "Paid out", "Not available"}
 BEFORE_FACT_WORDS = 20
 _BEFORE_LEANS = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|worse|worst|great|solid(?! waste)|safe(?:r|st)?|risky"
-                      r"|pricey|bargain|worth it|too (?:much|high|low|late|early))\b", re.IGNORECASE)
+                      r"|pricey|bargain|worth it|too (?:much|high|low|late|early)"
+                      # the same in Bulgarian: евтин, скъп, добър, лош, изгоден, рисков, безопасен, прекалено
+                      r"|евтин\w*|скъп\w*|доб(?:ър|ра|ро|ри)\w*|по-добр\w*|най-добр\w*|лош\w*|изгод\w*|рисков\w*"
+                      r"|безопас\w*|прекалено|твърде|страхот\w*|чудес\w*)\b", re.IGNORECASE)
 # Great-West Lifeco, Good Energy: a leaning word that opens a longer name
 _NAME_OPENS = re.compile(r"\b(?:Great|Good|Best|Better|Solid|Safe|Cheap)[- ](?=[A-Z])|\b[Bb]etter known\b")
 _PRICE_DAY = re.compile(r"^\s*Price:\s*close of (\d{4}-\d{2}-\d{2})\b", re.MULTILINE)
 _BEFORE_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _real_day(text: str) -> bool:
+    try:
+        return bool(_BEFORE_DAY.fullmatch(text)) and bool(_dt.date.fromisoformat(text))
+    except ValueError:
+        return False
 
 
 def is_before(sections: dict[str, str]) -> bool:
@@ -1486,10 +1496,11 @@ def before_problems(sections: dict[str, str]) -> list[str]:
                 problems.append(f"Cost {r[0]}: yearly fee {r[2]!r} is not a percentage or Not available")
             if r[3] not in BEFORE_DIVIDENDS:
                 problems.append(f"Cost {r[0]}: Dividends {r[3]!r} is not one of {sorted(BEFORE_DIVIDENDS)}")
-            if not _BEFORE_DAY.fullmatch(r[4]):
+            if not _real_day(r[4]):
                 problems.append(f"Cost {r[0]}: Read {r[4]!r} is not a date")
     else:
-        if not _PRICE_DAY.search(sections.get("METHOD", "")):
+        day = _PRICE_DAY.search(sections.get("METHOD", ""))
+        if not day or not _real_day(day[1]):
             problems.append("METHOD has no 'Price: close of YYYY-MM-DD' line; the report prints the price's date")
         measures = [r[0] for r in tables["Price"]]
         if measures not in (["Price to earnings"], ["Price to earnings", "Dividend yield"]):
@@ -1507,7 +1518,7 @@ def before_problems(sections: dict[str, str]) -> list[str]:
     for r in facts:
         if len(r[0].split()) > BEFORE_FACT_WORDS:
             problems.append(f"Worth knowing fact has over {BEFORE_FACT_WORDS} words: {r[0]!r}")
-        if not r[1] or not _BEFORE_DAY.fullmatch(r[2]):
+        if not r[1] or not _real_day(r[2]):
             problems.append(f"Worth knowing fact has no source or date: {r[0]!r}")
     said = [(what or [""])[0], *(c for rows in tables.values() for r in rows for c in r)]
     for text in said:

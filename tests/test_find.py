@@ -138,3 +138,54 @@ def test_a_ticker_with_two_meanings_settles_nothing_without_a_name():
 
 def test_a_trust_is_still_asked_about():
     assert ih.listed("GB00BLDYK618")[1] == ""  # Scottish Mortgage holds other companies
+
+
+# --- bug hunt, 2026-12-24 ------------------------------------------------------
+
+@pytest.mark.parametrize("code", ["USD", "EUR", "XRP", "TOTAL", "CASH", "usd"])
+def test_a_cash_coin_or_total_row_is_never_a_holding(code):
+    assert ih.listed(ticker=code) == ("", "", "")
+
+
+@pytest.mark.parametrize("code", ["APPLE", "TESLA", "BLOCK"])
+def test_a_tickers_only_file_is_not_read_as_names(code):
+    assert ih.listed(ticker=code) == ("", "", "")
+
+
+@pytest.mark.parametrize("q,isin", [
+    ("VWCE ETF", "IE00BK5BQT80"), ("(VWCE)", "IE00BK5BQT80"), ('"CSPX"?', "IE00B5BMR087"), ("AAPL stock", "US0378331005"),
+    ("buy CSPX", "IE00B5BMR087"), ("акции на Софарма", "BG11SOSOBT18"), ("Best Buy", "US0865161014"),
+    ("T. Rowe Price", "US74144T1088"), ("IE00-B5BMR087", "IE00B5BMR087"),
+    ("\u0410APL", "US0378331005"), ("\u0421S\u0420\u0425", "IE00B5BMR087"),  # Cyrillic А, С, Р, Х
+    ("Тесла", "US88160R1014"),
+])
+def test_what_people_really_type(q, isin):
+    assert one(q) == isin
+
+
+@pytest.mark.parametrize("q,start", [
+    ("toyota", "Toyota Motor"), ("disney", "Walt Disney"), ("pepsi", "PepsiCo"), ("mcdonalds", "McDonald"), ("ford", "Ford Motor"),
+    ("tsmc", "Taiwan Semi"), ("3m", "3M"), ("nestle", "Nestl"), ("loreal", "L"), ("tencent", "Tencent"), ("orange", "Orange"),
+])
+def test_everyday_names(q, start):
+    how, got = find.find(q)
+    assert how == "found" and got[0].name.startswith(start), [o.name for o in got[:3]]
+
+
+def test_a_mistyped_isin_is_called_a_typo(capsys):
+    find.main(["find.py", "US0378331006"])
+    assert capsys.readouterr().out.startswith("TYPO")
+
+
+def test_garbage_never_crashes():
+    import random
+    rng = random.Random(7)
+    pool = "AZaz09 .-/:_$&'\"\\|<>()[]*+?^%#@!~`,;=\n\t–€ЯжВ漢\u200b\u00a0"
+    for _ in range(400):
+        q = "".join(rng.choice(pool) for _ in range(rng.randint(0, 14)))
+        for o in find.find(q)[1][:4]:
+            o.line(q)
+
+
+def test_names_in_the_list_are_plain_text():
+    assert not [o.name for o in find.everything() if len(o.name) > 110 or any(c in o.name for c in "<>{}`|")]

@@ -249,3 +249,14 @@ def test_the_prices_date_is_always_printed():
 
 def test_an_old_price_is_called_the_newest_found():
     assert "*Price of 23 Oct, the newest found*" in render.report(AAPL.replace("close of 2026-12-23", "close of 2026-10-23"))
+
+
+def test_a_date_that_does_not_exist_is_a_problem_not_a_crash():
+    text = AAPL.replace("close of 2026-12-23", "close of 2026-13-45")
+    assert any("close of" in p for p in found(text))
+    render.report(text)
+
+
+@pytest.mark.parametrize("fact", ["Това е много евтин фонд", "Това е добър фонд", "Цената е прекалено висока"])
+def test_a_verdict_in_bulgarian_is_caught_too(fact):
+    assert any("verdict word" in p for p in found(CSPX.replace("Technology companies make up 35.08% of it", fact)))

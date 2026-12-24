@@ -11,6 +11,7 @@ One block per name asked, opening with one word:
     FOUND   one instrument: go on with it. `Also:` names others that share the
             ticker; say which one was used.
     ASK     several well-known ones share it: ask the user which, once.
+    TYPO    an ISIN whose check digit is wrong: ask for it again.
     LOOK UP not in the list: search the web for it (references/finding.md).
             Never tell the user it does not exist.
 
@@ -171,6 +172,7 @@ def latin(text: str) -> str:
 
 @lru_cache(maxsize=None)
 def words(text: str) -> list[str]:
+    text = re.sub(r"['’`´]", "", text)  # McDonald's, L'Oreal
     text = unicodedata.normalize("NFKD", text.lower())
     text = "".join(c for c in text if not unicodedata.combining(c)).replace("s & p", "s&p").replace("s&p500", "s&p 500")
     text = re.sub(r"\ball[ -]world\b", "allworld", text)
@@ -187,6 +189,33 @@ def our_funds() -> frozenset[str]:
     path = HOME.parent / "templates" / "fund-catalog.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     return frozenset(re.findall(r"\b[A-Z]{2}[A-Z0-9]{9}\d\b", text))
+
+
+LOOKALIKE = str.maketrans("АВЕКМНОРСТУХ", "ABEKMHOPCTYX")
+ASIDE = {"stock", "stocks", "share", "shares", "etf", "etfs", "ticker", "isin", "акция", "акции", "акциите", "на", "фонд"}
+BEFORE = {"buy", "buying", "купя", "купувам", "about", "the"}  # only in front: Best Buy is a shop
+
+
+def tidy(q: str) -> str:
+    """What was meant: no quotes, brackets or side words ("VWCE ETF", "the CSPX
+    ETF?"), and a ticker typed on a Bulgarian keyboard (АAPL) in Latin letters."""
+    q = re.sub(r"[\"“”„«»()\[\]{}<>*?!;,\u200b\u00a0]", " ", q[:120])
+    parts = q.split()
+    while len(parts) > 1 and parts[0].lower() in BEFORE:
+        parts = parts[1:]
+    kept = [p for p in parts if p.lower() not in ASIDE]
+    q = " ".join(kept or parts)
+    latin_q = q.translate(LOOKALIKE)
+    if latin_q != q and re.fullmatch(r"[A-Z0-9.\-]{1,8}", latin_q):
+        q = latin_q
+    return q
+
+
+def isin_ok(code: str) -> bool:
+    """The check digit, so a mistyped ISIN is called a typo."""
+    digits = "".join(str(int(c, 36)) for c in code[:-1])
+    total = sum(sum(divmod(int(d) * (2 if i % 2 == 0 else 1), 10)) for i, d in enumerate(reversed(digits)))
+    return (10 - total % 10) % 10 == int(code[-1])
 
 
 def split_query(q: str) -> tuple[str, str | None]:
@@ -319,7 +348,7 @@ def local_only(found: list[One], code: str) -> bool:
 
 def named(q: str) -> tuple[str, list[One]] | None:
     want = [w for w in words(q) if w not in NOISE] or words(q)
-    if not want or max(map(len, want)) < 3:
+    if not want or max(map(len, want)) < 3 and not any(w.isalnum() and not w.isalpha() and not w.isdigit() for w in want):
         return None
     hits = []
     for o in everything():
@@ -330,22 +359,30 @@ def named(q: str) -> tuple[str, list[One]] | None:
             core = [h for h in words(o.name) if h not in NOISE]
             called = [words(a) for a in o.alias.split("/") if a]
             whole = core == want and o.size >= 3 or want in called or any(a[:len(want)] == want and len(want) > 1 for a in called)
-            exact = whole or core[:len(want)] == want
+            close = len(want) == 1 and len(want[0]) >= 4 and bool(core) and (  # pepsi, disney
+                core[0].startswith(want[0]) or o.size == 6 and want[0] in core[:2])
+            exact = (whole or core[:len(want)] == want or close) and not re.search(r"\bCDR\b", o.name)
             major = any(base(s)[1] in MAJOR for s in o.symbols)
             stock = o.kind == "stock"
-            hits.append((not (exact and stock), not whole if stock else o.isin not in our_funds(), not major,
-                         -weight(o), -len(o.symbols) if not stock else len(core), o))
+            hits.append((not (exact and stock), stock and not o.isin, not whole if stock else o.isin not in our_funds(),
+                         not major, -weight(o), len(core) if stock else 0, -len(o.symbols), o))
     if not hits:
         return None
-    hits.sort(key=lambda h: h[:5])
-    order = {h[5].name: i for i, h in reversed(list(enumerate(hits)))}
-    found = merge([h[5] for h in hits[:12]])
-    found.sort(key=lambda o: order[o.name])
+    hits.sort(key=lambda h: h[:7])
+    order = {(h[7].name, h[7].isin): i for i, h in reversed(list(enumerate(hits)))}
+    found = merge([h[7] for h in hits[:12]])
+    found.sort(key=lambda o: order[(o.name, o.isin)])
     top = found[0]
-    whole = [h for h in hits if not h[0] and not h[1]]
+    whole = [h for h in hits if not h[0] and not h[2]]
+
+    def lines(o: One) -> int:
+        return sum(len(k.symbols) for k in found if k.kind == "stock" and company(k.name) == company(o.name))
+
+    def lesser(o: One) -> bool:  # Toyota Industries, when "toyota" was typed
+        return top.size >= o.size and lines(top) >= 1.5 * lines(o)
     sure = len(found) == 1 or top.kind == "stock" and not hits[0][0] and (
-        len(merge([h[5] for h in whole])) == 1
-        or all(top.size - o.size >= 2 or company(o.name) == company(top.name)
+        len(merge([h[7] for h in whole])) == 1
+        or all(top.size - o.size >= 2 or company(o.name) == company(top.name) or lesser(o)
                for o in found[1:] if o.kind == "stock" and not re.search(r"\bCDR\b", o.name)))
     if all(w in GENERIC for w in want):
         sure = False
@@ -354,8 +391,8 @@ def named(q: str) -> tuple[str, list[One]] | None:
 
 def find(q: str) -> tuple[str, list[One]]:
     """("found" | "ask" | "look up", instruments)."""
-    q = " ".join(q.split())
-    code = q.upper().replace(" ", "")
+    q = tidy(q)
+    code = re.sub(r"[ \-]", "", q.upper())
     if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", code):
         o = by_isin().get(code)
         return ("found", [o]) if o else ("look up", [])
@@ -370,7 +407,8 @@ def find(q: str) -> tuple[str, list[One]]:
     if got and (q.isupper() or not q.isalpha() or len(q) <= 5):
         other = named(q) if got[1][0].size < 5 and got[1][0].kind == "stock" and not q.isupper() else None
         return other if other and other[1][0].size >= 5 else got
-    return named(q) or got or ("look up", [])
+    typed = latin(q)
+    return named(q) or got or (named(typed) if typed != q.lower() else None) or ("look up", [])
 
 
 def main(argv: list[str]) -> int:
@@ -382,6 +420,10 @@ def main(argv: list[str]) -> int:
         how, got = find(q)
         near = split_query(q)[0]
         if how == "look up":
+            code = re.sub(r"[ \-]", "", tidy(q).upper())
+            if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", code) and not isin_ok(code):
+                print(f"TYPO {q}: not a valid ISIN, its last digit doesn't fit the rest. Ask them to check it.")
+                continue
             print(f"LOOK UP {q}: not in the list. Search the web for it: references/finding.md")
         elif how == "found":
             print(f"FOUND {q}: {got[0].line(near)}")

@@ -21,6 +21,8 @@ stocks and ETFs by ticker, ISIN or name, any broker's spelling (`VUAAl_EQ`,
   exchange. Never pick one silently, and never ask when what they wrote
   already settles it: "BAE", "the London one", their broker's currency, a
   holding in their file.
+- **`TYPO`** — an ISIN with a wrong check digit. Ask them to check it; never
+  search for a near match.
 - **`LOOK UP`** — not in the list. That is a gap in the list, never proof
   that the thing does not exist. Next section.
 

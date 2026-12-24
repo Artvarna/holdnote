@@ -37,7 +37,9 @@ def read(name: str, folder: Path | None) -> list[dict[str, str]]:
 
 
 def clean(text: str) -> str:
-    return re.sub(r"\s+", " ", text or "").strip()
+    """Plain and short: these names reach the model, so no markup and no links."""
+    text = re.sub(r"https?:\S+|www\.\S+|[<>{}`|\\\x00-\x1f\u200b-\u200f\u202a-\u202e]", " ", text or "")
+    return re.sub(r"\s+", " ", text).strip()[:110].strip()
 
 
 def rows(folder: Path | None) -> list[str]:

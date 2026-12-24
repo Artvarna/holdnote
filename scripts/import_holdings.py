@@ -558,6 +558,11 @@ def stock_isin(ticker: str, name: str) -> str:
     return ""
 
 
+# A cash line, a coin or a sum in a broker's file is never an instrument, even
+# where a ticker of that name exists: USD is also a semiconductor ETF.
+NOT_TICKERS = frozenset("""USD EUR GBP GBX BGN CHF JPY CAD AUD SEK NOK DKK PLN CZK HUF RON TRY HKD SGD NZD ZAR ILS CNY
+    INR BRL MXN BTC ETH SOL XRP ADA DOGE DOT BNB LTC USDT USDC AVAX LINK MATIC SHIB TRX XLM CASH TOTAL TOTALS SUM
+    SUBTOTAL BALANCE DEPOSIT MARGIN""".split())
 FUND_LIKE = re.compile(r"\b(?:trust|fund|funds|fcp|sicav|reit|adsits)\b", re.IGNORECASE)
 
 
@@ -569,7 +574,9 @@ def listed(isin: str = "", ticker: str = "", name: str = "") -> tuple[str, str, 
     if isin:
         got = find.by_isin().get(isin)
     else:
-        how, found = find.find(ticker) if ticker else ("", [])
+        # By ticker only: a code nothing trades under is asked about, never read as a name
+        known = ticker and ticker.strip().upper() not in NOT_TICKERS
+        how, found = (find.ticker(ticker) if known else None) or ("", [])
         code = find.split_query(ticker)[0] if ticker else ""
         shared = any(find.at_home(o, code) for o in found[1:] if o.isin)
         alone = how == "found" and found and found[0].isin and (name or not shared)
