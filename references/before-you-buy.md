@@ -83,15 +83,42 @@ split after the annual report changes the price but not the report. Convert
 first, and say so in `METHOD`; where that can't be settled, the cell is `Not
 available`. A dividend that stopped prints as `0%`, never left out.
 
+**Which figure, when several are printed** (all met on 2026-12-24):
+
+- **Fee:** the issuer's newest dated document. Search results still carry
+  old ones: Xtrackers MSCI World at 0.19%, cut to 0.12% since. Screeners and
+  brokers disagree with each other and settle nothing.
+- **Earnings:** the reported (statutory) diluted figure, basic where the
+  report prints no diluted one. Never "underlying" or "adjusted":
+  Rolls-Royce's 2025 was 69.41p reported and 29.55p underlying. When the two
+  differ by more than a quarter, that is a `Worth knowing` row, both named.
+  Never a screener's figure, never a forecast.
+- **Two currencies:** a report in leva and a price in euro (Bulgarian
+  companies' 2025 reports), dollars and pence, a receipt in dollars. Give
+  `before.py past` the rate: `--rate 1.95583`. Each past year end keeps its
+  own close and figures in one currency.
+- **A new company** has no year end on the market: leave `--year` out and give
+  `--eps` and `--listed "Nov 2026"`.
+
+**The price's date.** `METHOD` states it, `Price: close of 2026-12-23,
+342.43`, and the report prints it. Outside the US a close comes from the
+exchange's own quote page or two finance pages that agree on the same day
+(London Stock Exchange, Yahoo Finance, Investing.com and Morningstar all
+answered a search on 2026-12-24). One page alone is printed as `single
+source` in `METHOD`. Small exchanges can be weeks behind: the newest close
+found is used and its date shown, never called today's.
+
 **Worth knowing.** Two or three facts, 20 words at most each, from the
 instrument's own documents: what would surprise a person who only knows its
 name. In this order of preference:
 
-1. a risk or a change the newest document states (a red flag:
+1. accounts withdrawn, restated or filed late, always, when there are any
+   (Richtech Robotics, June 2026);
+2. a risk or a change the newest document states (a red flag:
    `references/brief-layout.md` → Red flags);
-2. concentration: how much the ten biggest companies, one country, one
+3. concentration: how much the ten biggest companies, one country, one
    product or one customer make up;
-3. how sales or profit moved in the last full year.
+4. how sales or profit moved in the last full year.
 
 Each row names its document and that document's date. Never a prediction,
 never the agent's own worry.

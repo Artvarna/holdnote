@@ -49,7 +49,7 @@ def test_every_way_brokers_write_one(q, isin):
     ("Apple", "US0378331005"), ("rolls royce", "GB00B63H8491"), ("LVMH", "FR0000121014"), ("tesla", "US88160R1014"),
     ("vanguard s&p 500 acc", "IE00BFMXXD54"), ("SpaceX", "US84615Q1031"), ("facebook", "US30303M1027"),
     ("coca-cola", "US1912161007"), ("Софарма", "BG11SOSOBT18"), ("Химимпорт", "BG1100046066"), ("ПИБ", "BG1100106050"),
-    ("himimport", "BG1100046066"),
+    ("himimport", "BG1100046066"), ("Монбат", "BG1100075065"),
 ])
 def test_names_in_both_alphabets(q, isin):
     assert one(q) == isin

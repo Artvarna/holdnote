@@ -223,3 +223,29 @@ def test_company_names_that_open_with_a_leaning_word(line):
     was = next(ln for ln in AAPL.splitlines() if ln.startswith("What it is:"))
     assert found(AAPL.replace(was, "What it is: " + line)) == []
     assert found(AAPL.replace(was, "What it is: A good company that sells power.")) != []
+
+
+# --- values from other countries, 2026-12-24 ---------------------------------
+
+def test_a_report_in_leva_against_a_price_in_euro():
+    rows = before.past(Decimal("2.00"), [_year("2025-12-31", "3.80", "0.3911660", "0.1955830")], rate=Decimal("1.95583"))
+    assert rows[0][1] == "10.0x" and rows[1][1] == "5.00%"
+
+
+def test_a_company_with_no_year_end_on_the_market():
+    rows = before.past(Decimal("152.91"), [], eps=Decimal("-9.15"), listed="Nov 2026")
+    assert rows == [["Price to earnings", "Not available — no profit in the last 12 months",
+                     "Not available — listed since Nov 2026"]]
+    lines = AAPL.splitlines()
+    drop = [ln for ln in lines if ln.startswith(("| Price to earnings", "| Dividend yield"))]
+    text = AAPL.replace(drop[0] + "\n" + drop[1], "| " + " | ".join(rows[0]) + " | S-1; close |")
+    assert found(text) == [] and "No profit in the last 12 months" in render.report(text)
+
+
+def test_the_prices_date_is_always_printed():
+    assert "*Price of 23 Dec*" in render.report(AAPL)
+    assert any("close of" in p for p in found(AAPL.replace("close of 2026-12-23", "342.43 on the 23rd")))
+
+
+def test_an_old_price_is_called_the_newest_found():
+    assert "*Price of 23 Oct, the newest found*" in render.report(AAPL.replace("close of 2026-12-23", "close of 2026-10-23"))

@@ -23,6 +23,7 @@ restatement, the tables named at the end and printed on "show the tables":
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 import sys
 from decimal import Decimal, InvalidOperation
@@ -1222,6 +1223,9 @@ INVESTORS = {"Price": ["Buffett", "Graham", "Lynch", "Greenblatt", "Piotroski", 
              "Cost": ["Buffett", "Bogle"]}
 
 
+OLD_PRICE_DAYS = 7
+
+
 def before(text: str) -> str | None:
     """A Before you buy answer as a few lines, or None for any other draft.
     Every figure is a cell of the draft, as printed."""
@@ -1251,7 +1255,10 @@ def before(text: str) -> str | None:
             line += " Some others on this index: " + "; ".join(groups) + "."
         out.append(f"{line} *Checked {_day(min([read, *(r[4] for r in others)]), weekday=False)}*")
     else:
-        for measure, now, past, _ in tables["Price"]:
+        day = contract._PRICE_DAY.search(sections.get("METHOD", ""))[1]
+        asof = re.search(r"\d{4}-\d{2}-\d{2}", _field(sections.get("CONTEXT", ""), "Data as of"))
+        old = bool(asof) and (dt.date.fromisoformat(asof[0]) - dt.date.fromisoformat(day)).days > OLD_PRICE_DAYS
+        for n, (measure, now, past, _) in enumerate(tables["Price"]):
             if now.startswith("Not available"):
                 said = "**No profit in the last 12 months**, so price against profit can't be shown." \
                     if "no profit" in now else f"**{measure}:** not available."
@@ -1262,7 +1269,8 @@ def before(text: str) -> str | None:
             else:
                 said = f"**Dividend: {now} a year.**"
             tail = f" Past year ends: {past}." if not past.startswith("Not available") else " Its past isn't available."
-            out.append(f"- {'🏷️' if measure == 'Price to earnings' else '💸'} {said}{tail}")
+            dated = f" *Price of {_day(day, weekday=False)}{', the newest found' if old else ''}*" if n == 0 else ""
+            out.append(f"- {'🏷️' if measure == 'Price to earnings' else '💸'} {said}{tail}{dated}")
     for fact, source, day in tables["Worth knowing"]:
         out.append(f"- 👀 {fact.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
     missing = _missing(sections.get("CONTEXT", ""))

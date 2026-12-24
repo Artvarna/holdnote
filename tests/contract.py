@@ -1441,6 +1441,7 @@ _BEFORE_LEANS = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|
                       r"|pricey|bargain|worth it|too (?:much|high|low|late|early))\b", re.IGNORECASE)
 # Great-West Lifeco, Good Energy: a leaning word that opens a longer name
 _NAME_OPENS = re.compile(r"\b(?:Great|Good|Best|Better|Solid|Safe|Cheap)[- ](?=[A-Z])|\b[Bb]etter known\b")
+_PRICE_DAY = re.compile(r"^\s*Price:\s*close of (\d{4}-\d{2}-\d{2})\b", re.MULTILINE)
 _BEFORE_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -1488,6 +1489,8 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             if not _BEFORE_DAY.fullmatch(r[4]):
                 problems.append(f"Cost {r[0]}: Read {r[4]!r} is not a date")
     else:
+        if not _PRICE_DAY.search(sections.get("METHOD", "")):
+            problems.append("METHOD has no 'Price: close of YYYY-MM-DD' line; the report prints the price's date")
         measures = [r[0] for r in tables["Price"]]
         if measures not in (["Price to earnings"], ["Price to earnings", "Dividend yield"]):
             problems.append(f"Price rows are {measures}, not Price to earnings, then Dividend yield when it pays one")

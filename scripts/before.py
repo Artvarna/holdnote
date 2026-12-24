@@ -133,21 +133,35 @@ def _yield(paid: Decimal, price: Decimal) -> str:
 
 
 def past(price: Decimal, years: list[tuple[dt.date, Decimal, Decimal, Decimal]],
-         eps: Decimal | None = None) -> list[list[str]]:
-    """Rows of Measure, Now, Its own past; oldest year end first."""
+         eps: Decimal | None = None, rate: Decimal = Decimal(1), listed: str = "") -> list[list[str]]:
+    """Rows of Measure, Now, Its own past; oldest year end first.
+
+    `rate`: how much of the report's currency one unit of the price's currency
+    is, for a price in euro and a report in leva. Each year's own close and
+    figures are in one currency already."""
     years = sorted(years)[-3:]
+    if rate <= 0:
+        raise ValueError("a rate has to be above zero")
+    if not years:
+        if eps is None:
+            raise ValueError("without a year end, give the last twelve months' earnings with --eps")
+        if price <= 0:
+            raise ValueError("a price has to be above zero")
+        return [["Price to earnings", _ratio(price, eps / rate) or "Not available \u2014 no profit in the last 12 months",
+                 "Not available" + (f" \u2014 listed since {listed}" if listed else "")]]
     if price <= 0 or any(y[1] <= 0 for y in years):
         raise ValueError("a price has to be above zero")
-    now = _ratio(price, years[-1][2] if eps is None else eps)
+    latest = (years[-1][2] if eps is None else eps) / rate
+    now = _ratio(price, latest)
     then = [f"{_ratio(close, e) or 'no profit'} ({day:%b %Y})" for day, close, e, _ in years]
-    ratios = [p / e for p, e in [(price, years[-1][2] if eps is None else eps), *((y[1], y[2]) for y in years)] if e > 0]
+    ratios = [p / e for p, e in [(price, latest), *((y[1], y[2]) for y in years)] if e > 0]
     if ratios and min(ratios) > PENCE:
         raise ValueError(f"every price is over {PENCE} times earnings; is the price in pence and the earnings in pounds?")
     if any(y[3] < 0 for y in years):
         raise ValueError("a dividend can't be below zero")
     rows = [["Price to earnings", now or "Not available \u2014 no profit in the last 12 months", ", ".join(then)]]
     if any(y[3] > 0 for y in years):  # a dividend that stopped is news, never left out
-        rows.append(["Dividend yield", _yield(years[-1][3], price) if years[-1][3] > 0 else "0%",
+        rows.append(["Dividend yield", _yield(years[-1][3] / rate, price) if years[-1][3] > 0 else "0%",
                      ", ".join(f"{_yield(d, close) if d > 0 else '0%'} ({day:%b %Y})" for day, close, _, d in years)])
     return rows
 
@@ -161,12 +175,14 @@ def main(argv: list[str] | None = None) -> int:
     q = sub.add_parser("past", help="a stock's price against its earnings, now and at its last year ends")
     q.add_argument("--price", required=True)
     q.add_argument("--eps")
-    q.add_argument("--year", nargs=4, action="append", required=True, metavar=("DAY", "CLOSE", "EPS", "DIVIDEND"))
+    q.add_argument("--rate", default="1", help="report currency per one unit of the price's currency, e.g. 1.95583 leva per euro")
+    q.add_argument("--listed", default="", help="for a new company with no year end on the market: when it listed, e.g. 'Nov 2026'")
+    q.add_argument("--year", nargs=4, action="append", default=[], metavar=("DAY", "CLOSE", "EPS", "DIVIDEND"))
     args = ap.parse_args(argv)
     if args.cmd == "past":
         try:
             years = [(dt.date.fromisoformat(d), Decimal(c), Decimal(e), Decimal(p)) for d, c, e, p in args.year]
-            rows = past(Decimal(args.price), years, Decimal(args.eps) if args.eps else None)
+            rows = past(Decimal(args.price), years, Decimal(args.eps) if args.eps else None, Decimal(args.rate), args.listed)
         except (ValueError, InvalidOperation) as exc:
             print(f"Can't read those figures ({exc}): dates as 2026-09-25, numbers without commas or currency signs")
             return 2
