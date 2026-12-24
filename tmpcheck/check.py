@@ -41,3 +41,22 @@ for t, n, cls, w in rows:
     if k is None: miss.append((t, n, w)); continue
     cs[k] += float(str(w).replace(",", ""))
 print("CSPX|VWCE", round(sum(min(cs[k], van[k]) for k in cs), 2), len(cs), "not matched by ticker:", len(miss), miss[:12])
+# add the two spelled differently, then list every company the two methods disagree on
+for t in ("GE", "KKR"):
+    w = next(float(w) for tt, n, c, w in rows if tt == t and c == "Equity"); k = tick[t][0][0]; cs[k] += w
+print("CSPX|VWCE with GE and KKR", round(sum(min(cs[k], van[k]) for k in cs), 2), len(cs))
+sys.path.insert(0, "scripts")
+import fund_holdings as fh
+from pathlib import Path
+fh.use_funds(Path("templates/fund-catalog.md"))
+F = {}
+for s in fh.SOURCES.values():
+    p = fh.latest_file(Path(d), s.ticker)
+    if p: F[s.ticker] = fh.load_fund(s, p)
+E = fh.exposures(list(F.values())); A, B = E["CSPX"].weights, E["VWCE"].weights
+theirs = {k.split(":")[1]: k for k in A.keys() & B.keys()}
+label = {i["isin"][2:8] if i["isin"][:2] in ("US", "CA") else i["isin"]: i["securityLongDescription"] for i in items if len(i.get("isin") or "") == 12}
+print("holdnote", round(float(sum(min(A[k], B[k]) for k in A.keys() & B.keys())), 2), len(theirs))
+print("only mine:", [(k, label.get(k), round(cs[k], 3), round(van[k], 3)) for k in cs if k not in theirs])
+print("only holdnote:", [(k, label.get(k)) for k in theirs if k not in cs])
+print("different weight|", [(label.get(k), round(cs[k], 3), round(float(A[theirs[k]]), 3)) for k in cs if k in theirs and abs(cs[k] - float(A[theirs[k]])) > 0.002])
