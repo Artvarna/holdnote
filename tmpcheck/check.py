@@ -60,3 +60,13 @@ print("holdnote", round(float(sum(min(A[k], B[k]) for k in A.keys() & B.keys()))
 print("only mine:", [(k, label.get(k), round(cs[k], 3), round(van[k], 3)) for k in cs if k not in theirs])
 print("only holdnote:", [(k, label.get(k)) for k in theirs if k not in cs])
 print("different weight|", [(label.get(k), round(cs[k], 3), round(float(A[theirs[k]]), 3)) for k in cs if k in theirs and abs(cs[k] - float(A[theirs[k]])) > 0.002])
+print("--- why sysco")
+for t, fu in F.items():
+    for r in fu.rows:
+        if "SYSCO" in r.name.upper(): print("SY", t, fu.as_of, r.name, r.isin, r.bbg, r.weight)
+for t in ("CSPX", "SWDA", "SPY5"):
+    X = E[t].weights
+    print("NK", t, [k for k in X if not k.startswith(("cusip:", "isin:"))][:10], [k for k in X if "SYSCO" in str(k).upper() or "871829" in k])
+only = sorted(((float(A[k]), k) for k in A if k not in B), reverse=True)[:25]
+order = fh.name_order()
+print("NK in CSPX, not in VWCE:", [(round(w, 3), fh.name_for(k, E, order), k) for w, k in only])
