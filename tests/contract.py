@@ -286,8 +286,13 @@ def without_user_words(text: str) -> str:
     return "\n".join(out)
 
 
+# Names that hold a banned or leaning word. Case matters: "the best buy" is
+# advice, Best Buy is a shop.
+_COMPANY_NAMES = re.compile(r"\bBest Buy\b|\bGreat (?:Britain|Lakes|Wall)\b")
+
+
 def banned_hits(text: str) -> list[str]:
-    text = without_user_words(text)
+    text = _COMPANY_NAMES.sub("(name)", without_user_words(text))
     hits = []
     for pat in BANNED:
         for m in re.finditer(pat, text, re.IGNORECASE):
@@ -1431,7 +1436,7 @@ BEFORE_COLUMNS = {
 }
 BEFORE_WHAT_WORDS = 25
 BEFORE_FACT_WORDS = 20
-_BEFORE_LEANS = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|worse|worst|great|solid|safe(?:r|st)?|risky"
+_BEFORE_LEANS = re.compile(r"\b(cheap(?:er|est)?|expensive|good|bad|better|best|worse|worst|great|solid(?! waste)|safe(?:r|st)?|risky"
                       r"|pricey|bargain|worth it|too (?:much|high|low|late|early))\b", re.IGNORECASE)
 _BEFORE_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -1496,7 +1501,7 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             problems.append(f"Worth knowing fact has no source or date: {r[0]!r}")
     said = [(what or [""])[0], *(c for rows in tables.values() for r in rows for c in r)]
     for text in said:
-        for hit in _BEFORE_LEANS.finditer(text):
+        for hit in _BEFORE_LEANS.finditer(_COMPANY_NAMES.sub("(name)", text)):
             problems.append(f"a verdict word in a Before you buy answer: {hit.group(0)!r} in {text!r}")
     return problems
 

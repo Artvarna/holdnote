@@ -128,3 +128,27 @@ def test_past_with_a_loss_and_no_dividend():
 def test_past_refuses_figures_it_cannot_read(capsys):
     assert before.main(["past", "--price", "1,342", "--year", "2026-09-25", "341.07", "8.98", "1.06"]) == 2
     assert "without commas" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("line", [
+    "Best Buy sells electronics and appliances in shops and online.",
+    "It holds the biggest companies of Great Britain.",
+    "Waste Management collects solid waste and recycling from homes.",
+    "It makes consumer goods for homes.",
+])
+def test_names_that_hold_a_leaning_word_are_fine(line):
+    was = next(ln for ln in AAPL.splitlines() if ln.startswith("What it is:"))
+    assert contract.output_problems(AAPL.replace(was, "What it is: " + line)) == []
+
+
+def test_best_buy_the_shop_is_allowed_and_a_best_buy_is_not():
+    assert contract.banned_hits("Best Buy Co., Inc.") == []
+    assert contract.banned_hits("this one is the best buy") != []
+
+
+def test_the_directory_edition_keeps_its_own_route():
+    import build_plugin
+    edits = {k: v for k, v in build_plugin.EDITS.items()}
+    assert ("Mode: Before you buy\n", "") in edits["RULES.md"]
+    assert "references/before-you-buy.md" not in build_plugin.SKILL_FILES
+    assert "before-you-buy" not in edits["references/checklist.md"][0][1]

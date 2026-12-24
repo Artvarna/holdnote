@@ -65,6 +65,7 @@ SKILL_FILES = {
 # the build instead of shipping a command.
 LEDGER_FREE = ("**Measured from the documents.** This edition has no shared ledger: ")
 EDITS = {
+    "RULES.md": [("Mode: Before you buy\n", "")],
     # The directory edition has no before-you-buy.md yet: "should I buy X"
     # still opens the checklist there (plugin/SKILL.md).
     "references/checklist.md": [
@@ -208,7 +209,7 @@ EDITS = {
     "references/brief-layout.md": [
         ("The table is never dropped.", "The table prints by default."),
         ("A checklist (\"checklist for X\") always runs the full\nbrief, because its tables need Key numbers and Red flags.",
-         "A checklist (\"checklist for X\") runs the full\nbrief by default, because its tables need Key numbers and Red flags."),
+         "A checklist (\"should I buy X\") runs the full\nbrief by default, because its tables need Key numbers and Red flags."),
         ("`scripts/check_output.py` holds a brief to this order.",
          "Hold every brief to this order."),
     ],
