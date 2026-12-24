@@ -211,7 +211,11 @@ def compare(asked: str, held: str) -> list[str]:
     """[Overlap, Same companies, Date] of two instruments."""
     (ca, fa, a, many_a), (ch, fh, h, many_h) = identify(asked), identify(held)
     today = overlaps()["generated"][:10]
-    if many_a or many_h:
+    if many_a or many_h:  # asking is only worth it when an answer would bring a number
+        import find as finder
+        named = [o for n, m in ((asked, many_a), (held, many_h)) if m for o in finder.find(n)[1]]
+        if named and not any(o.kind == "stock" or _fund(o.isin) for o in named):
+            return [NO_NUMBERS, "-", today]
         return [f"Not available \u2014 several match {ca if many_a else ch}, ask which", "-", today]
     if a is None or h is None:
         return [NO_NUMBERS, "-", today]
@@ -228,6 +232,60 @@ def compare(asked: str, held: str) -> list[str]:
     if a.kind == h.kind == "stock":
         return ["Same company" if _one_company(a.name, a.isin, h.name, h.isin) else "Different companies", "-", today]
     return [NO_NUMBERS, "-", today]
+
+
+_ISSUERS = {"ishares", "vanguard", "spdr", "amundi", "xtrackers", "invesco", "hsbc", "ubs", "bnp", "paribas", "easy", "lyxor", "state", "street",
+            "core", "ii", "iii", "vii", "plc", "etf", "etfs", "ucits", "trust", "fund", "swap", "acc", "dist", "dis", "inc", "accumulating",
+            "accumulation", "distributing", "distribution", "usd", "eur", "gbp", "chf", "c", "d", "a", "1c", "1d", "2c", "dr", "the", "class",
+            "deka", "solutions", "index", "public", "limited", "company", "physical", "synthetic", "portfolio", "spdr®", "tr"}
+
+
+def tracks_sp500(name: str) -> bool:
+    """The plain S&P 500, never a dividend, equal-weight, screened or hedged version of it."""
+    import find as finder
+    how, got = finder.find(name)
+    one = got[0] if how == "found" else None
+    if one is None or one.kind != "ETF":
+        return False
+    if one.isin in SAME_INDEX["S&P 500"]:
+        return True
+    if not re.search(r"S&P 500\b", one.name, re.IGNORECASE):
+        return False
+    rest = re.sub(r"S&P 500(?:\s*\(R\)|®)?", " ", one.name, flags=re.IGNORECASE)
+    return not [w for w in re.findall(r"[a-z0-9®]+", rest.lower()) if w not in _ISSUERS]
+
+
+# Funds that hold no companies: bonds, metals, coins. A gold miners' fund holds plenty.
+_BARE = re.compile(r"\b(?:bonds?|treasur(?:y|ies)|gilts?|govt|government|aggregate|bitcoin|ether(?:eum)?|crypto\w*|gold|silver|platinum)\b", re.IGNORECASE)
+_FIRMS = re.compile(r"\b(?:miners?|mining|producers?|compan(?:y|ies)|equit(?:y|ies)|blockchain|shares)\b", re.IGNORECASE)
+
+
+def no_companies(name: str) -> bool:
+    """A bond, metal or coin fund, whichever of its listings is meant."""
+    import find as finder
+    how, got = finder.find(name)
+    return how != "look up" and bool(got) and all(
+        o.kind != "stock" and _BARE.search(o.name) and not _FIRMS.search(o.name.replace("iShares", "")) for o in got[:1 if how == "found" else None])
+
+
+def row(asked: str, held: str) -> list[str]:
+    """One You own row. Two plain S&P 500 funds follow one index whether or not
+    their files are read; one outside the 23 is counted with CSPX, and says so."""
+    called, facts, one, many = identify(held)
+    today = overlaps()["generated"][:10]
+    if no_companies(held):
+        return [called if one else held.strip(), "Nothing to compare", "-", today]
+    cell = compare(asked, held)
+    if one is None or many or not cell[0].startswith("Not available"):
+        return [called, *cell]
+    mine, theirs = tracks_sp500(asked), tracks_sp500(held)
+    if mine and theirs:
+        return [called, "Same index", "-", today]
+    if mine or theirs:
+        near = compare("CSPX" if mine else asked, "CSPX" if theirs else held)
+        if not near[0].startswith("Not available"):
+            return [f"{called} (CSPX's numbers)", *near]
+    return [called, *cell]
 
 
 def _ratio(price: Decimal, eps: Decimal) -> str | None:
@@ -292,18 +350,18 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd in ("own", "overlap"):
         if args.cmd == "own":
-            pairs = [(args.asked, h, identify(h)[0]) for h in dict.fromkeys(args.held)]
+            pairs = [row(args.asked, h) for h in dict.fromkeys(args.held)]
             head = "You own"
         else:
             if not 2 <= len(args.funds) <= MAX_PAIR_FUNDS:
                 print(f"Give 2 to {MAX_PAIR_FUNDS} funds; more is a portfolio (references/portfolio-view.md)")
                 return 2
-            pairs = [(a, b, f"{identify(a)[0]} and {identify(b)[0]}") for a, b in combinations(args.funds, 2)]
+            pairs = [[f"{identify(a)[0]} and {identify(b)[0]}", *compare(a, b)] for a, b in combinations(args.funds, 2)]
             head = "Pair"
         title = "You own" if args.cmd == "own" else "Pairs"
         print(f"{title}\n| {head} | Overlap | Same companies | Date |\n|---|---|---|---|")
-        for a, b, label in pairs:
-            print("| " + " | ".join([label, *compare(a, b)]) + " |")
+        for cells in pairs:
+            print("| " + " | ".join(cells) + " |")
         print(f"\nNumbers built {overlaps()['generated'][:10]} from each issuer's own holdings file")
         return 0
     if args.cmd == "past":

@@ -93,17 +93,17 @@ def test_the_card_as_json_and_as_text(capsys):
     ("10 000 лв", "10,000 BGN"), ("1,5 хил", "€1,500"), ("5 хиляди евро", "€5,000"), ("2k", "€2,000"), ("$250", "$250"),
     ("about 300 euros", "€300"), ("is 500 too much?", "€500"), ("500 mkd", "500 MKD"), ("1 000 000", "€1,000,000")])
 def test_amounts_as_people_write_them(wrote, read):
-    how, value, currency, monthly = q.amount(wrote)
-    assert how == "money" and q.exact(value, currency) == read and not monthly
+    how, value, currency, every = q.amount(wrote)
+    assert how == "money" and q.exact(value, currency) == read and not every
 
 
 @pytest.mark.parametrize("wrote", ["100 a month", "€100/month", "100 евро на месец", "100 месечно"])
 def test_a_monthly_amount(wrote):
-    assert q.amount(wrote) == ("money", Decimal(100), "EUR", True)
+    assert q.amount(wrote) == ("money", Decimal(100), "EUR", "month")
 
 
 @pytest.mark.parametrize("wrote", ["100-200", "100 or 200", "10%", "3 shares", "2 акции", "0", "-50", "five hundred", "1.2345", "500 now and 100 later",
-                                   "€100 or $100"])
+                                   "€100 or $100", "5OO", "₿1", "100 every 2 weeks", "€5 a day", "50 a quarter"])
 def test_what_is_not_one_amount_is_never_guessed(wrote):
     assert q.amount(wrote)[:2] == ("unclear", None)
 
@@ -117,7 +117,7 @@ def test_how_much_should_i_put_in_gets_no_amount(wrote, capsys):
 
 def test_the_sums_by_hand():
     # 500 x 0.07% = 0.35; 500 x 7.84% = 39.20; 1000 x 1.1745 / 342.43 = 3.4299; 3.43 x 1.06 / 1.1745 = 3.0956
-    assert q.sums_fund("CSPX", Decimal(500), "EUR", False)[:2] == [
+    assert q.sums_fund("CSPX", Decimal(500), "EUR")[:2] == [
         ["Fee a year", "€0.35", "0.07% of €500", "2026-12-19"], ["Into Apple", "€39", "7.84% of €500", "2026-12-21"]]
     rows = q.sums_stock(Decimal(1000), "EUR", ("342.43", "USD", "2026-12-23"), ("1.1745", "2026-12-22"), "1.06")
     assert [r[1] for r in rows] == ["3.43", "€3.10"] and rows[0][3] == "2026-12-22"  # the older of the two days
@@ -150,8 +150,8 @@ def test_nothing_yet_beside_a_written_holding():
 def test_an_sp500_etf():
     assert q.owned("SPYL", ["An S&P 500 ETF"])[0][0][:2] == ["An S&P 500 ETF", "Same index"]
     assert q.owned("AAPL", ["An S&P 500 ETF"])[0][0][:2] == ["An S&P 500 ETF (CSPX's numbers)", "7.84% of CSPX"]
-    assert [q.tracks_sp500(t) for t in ("CSPX", "VUSA", "VUAA", "SPYL", "VOO")] == [True] * 5
-    assert not any(q.tracks_sp500(t) for t in ("XDEW", "IUIT", "XZSP", "IE00B6YX5D40", "3USL", "VWCE", "AAPL"))
+    assert [before.tracks_sp500(t) for t in ("CSPX", "VUSA", "VUAA", "SPYL", "VOO")] == [True] * 5
+    assert not any(before.tracks_sp500(t) for t in ("XDEW", "IUIT", "XZSP", "IE00B6YX5D40", "3USL", "VWCE", "AAPL"))
 
 
 def test_the_same_holding_twice_and_more_than_five():
@@ -171,8 +171,8 @@ def test_the_fixtures_are_what_the_script_prints(capsys):
 def test_the_reply_as_it_is_read():
     assert not problems(CSPX) and not problems(AAPL)
     shown = render.report(CSPX)
-    assert "**€500:** the fund's fee is **€0.35** a year. €39 goes into Apple, €27 into NVIDIA and €27 into Microsoft." in shown
-    assert 'You said "The fee is low".' in shown and "through 427 companies both hold" in shown
+    assert "**€500:** the fund's fee is **€0.35** a year. **€39** goes into Apple, **€27** into NVIDIA and **€27** into Microsoft." in shown
+    assert "You said “The fee is low”." in shown and "through 427 companies both hold" in shown
     shown = render.report(AAPL)
     assert "about **3.43** shares at **$342.43**" in shown and "**gold:** no companies in it" in shown
     for text in (render.report(CSPX), shown):
@@ -215,3 +215,52 @@ def test_the_script_ships_and_the_directory_edition_leaves_it_out():
     import build_plugin
     assert '"scripts/questions.py": "scripts/questions.py"' in (ROOT / "scripts" / "build_zip.py").read_text(encoding="utf-8")
     assert "scripts/questions.py" not in build_plugin.SKILL_FILES
+
+
+# --- bug hunt, 2026-12-24 --------------------------------------------------------------
+
+@pytest.mark.parametrize("wrote,row", [("50 a week", ["Put in over a year", "€2,600", "52 x €50"]), ("100 a month", ["Put in over a year", "€1,200", "12 x €100"]),
+                                       ("1200 годишно", ["Put in over a year", "€1,200", "1 x €1,200"])])
+def test_a_rhythm_is_never_read_as_one_payment(wrote, row, capsys):
+    body = run(capsys, "CSPX", "--amount", wrote)
+    assert "| " + " | ".join(row) + " |" in body
+    draft = CSPX[:CSPX.index("Mode:")] + body + CSPX[CSPX.index("\nMETHOD"):]
+    assert not problems(draft) and problems(draft.replace(row[2], "9" + row[2]))
+
+
+@pytest.mark.parametrize("wrote,held", [
+    ("VWCE 50%, AAPL 50%", ["VWCE", "AAPL"]), ("VWCE (500€), Apple (3)", ["VWCE", "Apple"]), ("vwce - 200", ["vwce"]), ("10 VWCE 5 AAPL", ["VWCE", "AAPL"]),
+    ("just VWCE", ["VWCE"]), ("всичко в VWCE", ["VWCE"]), ("I dont own anything", []), ("🙂", []), ("FTSE 100", ["FTSE 100"])])
+def test_holdings_with_weights_and_extra_words(wrote, held):
+    assert q.split_held(wrote) == held
+
+
+@pytest.mark.parametrize("wrote,cell", [
+    ("SPYL", "Same index"), ("SPY", "Same index"), ("sp500", "Same index"), ("IBIT", "Nothing to compare"), ("gold etf", "Nothing to compare"),
+    ("bonds", "Nothing to compare"), ("All-World", "Not available — several match All-World, ask which"), ("some stocks", "Not available — several match some stocks, ask which"),
+    ("EQQQ", before.NO_NUMBERS)])
+def test_what_is_not_one_holding(wrote, cell):
+    assert q.owned("CSPX", [wrote])[0][0][1] == cell
+
+
+def test_an_sp500_fund_outside_the_23_is_counted_with_cspx():
+    assert before.row("SPYL", "VWCE")[:3] == ["VWCE (CSPX's numbers)", "60.94%", "427"] == before.row("CSPX", "VWCE")[:0] + ["VWCE (CSPX's numbers)", *before.row("CSPX", "VWCE")[1:3]]
+    assert before.row("AAPL", "SPYL")[:2] == ["SPYL (CSPX's numbers)", "7.84% of CSPX"]
+    assert before.row("CSPX", "GDX")[1] != "Nothing to compare"  # gold miners are companies
+
+
+@pytest.mark.parametrize("why", ["the fee is low", "The fee is low.", "The fee is low!"])
+def test_a_reason_typed_like_the_choice_is_the_choice(why):
+    assert q.reason("CSPX", "ETF", why)[1:3] == ["Its yearly fee", "0.07%"]
+    assert q.reason("CSPX", "ETF", "It’s spread out")[1] == "Its ten biggest companies"
+
+
+def test_a_dash_is_not_a_figure():
+    assert any("no source or date" in p for p in problems(CSPX.replace("| 0.07% | iShares", "| - | iShares")))
+
+
+def test_the_reference_prints_the_same_card():
+    text = (ROOT / "references/before-you-buy.md").read_text(encoding="utf-8")
+    for asked, kind in (("AAPL", "stock"), ("CSPX", "ETF")):
+        for c in q.card(asked, kind):
+            assert c["question"] in text and " · ".join(o["label"] for o in c["options"]) in text

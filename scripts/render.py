@@ -1241,6 +1241,8 @@ def _shared(who: str, cell: str, count: str, day: str, asked: str = "") -> str:
         return f"**{who}:** {cell.lower()}."
     if "ask which" in cell:
         name = cell.split("several match ", 1)[-1].removesuffix(", ask which")
+        if name.lower() == who.lower():
+            return f"**{who}:** that could be more than one fund or stock. Which one is it?"
         return f"**{who}:** more than one fund or stock goes by {name}. Which one is it?"
     if cell.startswith("Not available"):
         return f"**{who}:** no overlap numbers for this one yet."
@@ -1358,19 +1360,21 @@ def before(text: str) -> str | None:
 
 def _amount(said: str, rows: list[list[str]]) -> str:
     """'€500: the fee is €0.35 a year. €39 goes into Apple, €27 into Microsoft.'"""
-    each, monthly = said.removesuffix(" a month"), said.endswith(" a month")
+    each = re.sub(r" a (?:week|month|year)$", "", said)
+    monthly = each != said
     by = {r[0]: r for r in rows}
     out, dates = [], []
     if "Put in over a year" in by:
-        out.append(f"{by['Put in over a year'][1]} over a year.")
+        out.append(f"**{by['Put in over a year'][1]}** over a year.")
     if "Fee a year" in by:
         r = by["Fee a year"]
         out.append(f"{'The' if out else 'the'} fund's fee is {r[1]} a year{f' on each {each}' if monthly else ''}.")
         dates.append(f"fee {_day(r[3], weekday=False)}")
     into = [r for r in rows if r[0].startswith("Into ")]
     if into:
-        parts = [f"{r[1]} {'goes ' if n == 0 else ''}into {r[0].removeprefix('Into ')}" for n, r in enumerate(into)]
-        out.append((f"Of each {each}, " if monthly else "") + (parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]) + ".")
+        parts = [f"**{r[1]}** {'goes ' if n == 0 else ''}into {r[0].removeprefix('Into ')}" for n, r in enumerate(into)]
+        said_so = (f"Of each {each}, " if monthly else "") + (parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]) + "."
+        out.append(re.sub(r"^\W*[a-z]", lambda m: m[0].upper(), said_so))
         dates.append(f"companies {_day(into[0][3], weekday=False)}")
     if "Shares" in by:
         _, count, came, day = by["Shares"]
@@ -1405,17 +1409,17 @@ def answers(text: str) -> str | None:
     wrote = re.search(r'"(.+)"\)$', line)
     if "Your amount" in tables:
         said = contract._AMOUNT_LINE.fullmatch(line)
-        out.append(f"- 💶 {_amount(said['sum'] + (said['month'] or ''), tables['Your amount'])}")
+        out.append(f"- 💶 {_amount(said['sum'] + (said['every'] or ''), tables['Your amount'])}")
     elif "not suggested" in line:
         out.append("- 💶 **How much:** that's yours to decide, Holdnote never suggests an amount. Give one and it does the sums.")
     elif wrote:
         out.append(f"- 💶 **How much:** I couldn't read one amount of money from \"{wrote[1]}\". Write it like \"500\" and I'll do the sums.")
     for why, shows, now, source, day in tables.get("Your reason", []):
         if shows == "-":
-            out.append(f"- 📝 **You said** \"{why}\"")
+            out.append(f"- 📝 **You said** \u201c{why}\u201d")
         else:
             what = "" if shows == "What a document shows" else f"{shows}: "
-            out.append(f"- 📝 **You said \"{why}\".** {what}{now.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
+            out.append(f"- 📝 **You said \u201c{why}\u201d.** {what}{now.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
     missing = _missing(sections.get("CONTEXT", ""))
     if missing:
         out += ["", missing]

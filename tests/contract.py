@@ -1576,7 +1576,7 @@ ANSWERS_COLUMNS = {
     "Your amount": ["What", "Comes to", "From", "Date"],
     "Your reason": ["Your reason", "What shows it", "Now", "Source", "Date"],
 }
-_AMOUNT_LINE = re.compile(r'Amount: (?:(?P<sum>(?!not )\S.*?)(?P<month> a month)?(?: \(you wrote ".+"\))?'
+_AMOUNT_LINE = re.compile(r'Amount: (?:(?P<sum>(?!not )\S.*?)(?P<every> a (?:week|month|year))?(?: \(you wrote ".+"\))?'
                           r'|not (?:suggested \(you asked|read \(you wrote) ".+"\))')
 _AT_RATE = r"(?:, 1 [A-Z]{3} = (?P<rate>\d+(?:\.\d+)?) [A-Z]{3})?"
 # A size that Holdnote picked, in any wording
@@ -1590,15 +1590,19 @@ def _cash(text: str) -> tuple[Decimal, str] | None:
     return (Decimal((m[2] or m[3]).replace(",", "")), m[1] or m[4]) if m else None
 
 
-def _sum_problem(row: list[str], each: str) -> str | None:
+_TIMES_A_YEAR = {" a week": 52, " a month": 12, " a year": 1}
+
+
+def _sum_problem(row: list[str], each: str, every: str | None) -> str | None:
     """Do one Your amount row again from its From cell."""
     what, cell, came, _ = row
     base = _cash(each)
     want: Decimal
     if what == "Put in over a year":
-        if came != f"12 x {each}":
-            return f"{what}: From is {came!r}, not '12 x {each}'"
-        want = base[0] * 12
+        times = _TIMES_A_YEAR.get(every or "", 0)
+        if came != f"{times} x {each}":
+            return f"{what}: From is {came!r}, not '{times} x {each}'"
+        want = base[0] * times
     elif what == "Fee a year" or what.startswith("Into "):
         m = re.fullmatch(r"(\d+(?:\.\d+)?)% of (.+)", came)
         if not m or m[2] != each:
@@ -1663,7 +1667,7 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
         if not _cash(each):
             problems.append(f"Amount {each!r} is not an amount of money")
         else:
-            problems += [p for r in tables["Your amount"] if (p := _sum_problem(r, each))]
+            problems += [p for r in tables["Your amount"] if (p := _sum_problem(r, each, said["every"]))]
         if not tables["Your amount"]:
             problems.append("Your amount has no rows")
     reasons = tables.get("Your reason", [])
@@ -1672,7 +1676,7 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
     for r in reasons:
         if "FILL" in r:
             problems.append("Your reason still says FILL: read the document, or run questions.py with --now, --source and --day")
-        elif r[1:] != ["-"] * 4 and (not r[2] or not r[3] or r[3] == "-" or not _real_day(r[4])):
+        elif r[1:] != ["-"] * 4 and (r[2] in ("", "-") or not r[3] or r[3] == "-" or not _real_day(r[4])):
             problems.append("Your reason shows a figure with no source or date")
     dated = [(r[0], r[3]) for r in tables.get("Your amount", [])]
     problems += [f"Your amount {what}: Date {day!r} is not a date" for what, day in dated if not _real_day(day)]

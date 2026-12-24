@@ -209,5 +209,5 @@ def test_every_overlap_line_reads_as_a_sentence():
     for asked, held in (("CSPX", "gold"), ("SPYD", "CSPX"), ("CSPX", "S&P 500")):
         cell, count, day = before.compare(asked, held)
         line = render._shared(before.identify(held)[0], cell, count, day, asked)
-        assert "goes by " in line and line.endswith("Which one is it?") and "ask which" not in line
+        assert "more than one fund or stock" in line and line.endswith("Which one is it?") and "ask which" not in line
     assert render._shared("CSPX", "Same one", "-", "2026-12-21") == "**CSPX:** it's the same one."

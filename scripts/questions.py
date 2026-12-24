@@ -32,6 +32,7 @@ import datetime as dt
 import json
 import re
 import sys
+import unicodedata
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
@@ -107,12 +108,18 @@ def card_text(questions: list[dict]) -> str:
 
 # --- what they own --------------------------------------------------------------
 
-_NONE = {"nothing", "nothing yet", "none", "no", "nope", "not yet", "n/a", "-", "нищо", "нищо още", "още нищо", "няма", "нямам", "не"}
+_NONE = {"yes", "idk", "not sure", "i don't know", "dunno", "skip", "не знам", "да", "nothing", "nothing yet", "none", "no", "nope", "not yet", "n/a", "-", "нищо", "нищо още", "още нищо", "няма", "нямам", "не"}
 # Holds no companies, so there is nothing to compare. CASH and BTC are tickers too.
 _NO_COMPANIES = {"cash", "money", "savings", "deposit", "bitcoin", "btc", "ethereum", "eth", "crypto", "gold", "silver", "house",
-                 "flat", "apartment", "property", "real estate", "land", "пари", "кеш", "спестявания", "депозит", "биткойн",
+                 "flat", "apartment", "bonds", "bond", "government bonds", "облигации", "property", "real estate", "land", "пари", "кеш", "спестявания", "депозит", "биткойн",
                  "биткоин", "крипто", "злато", "сребро", "къща", "апартамент", "имот", "имоти", "земя"}
-_LEAD = re.compile(r"^(?:(?:i|we)\s+(?:already\s+)?(?:own|have|hold)|i've got|имам|държа|притежавам|some|a (?:bit|little) of|a few|малко|"
+_NOTHING = re.compile(r"\b(?:don.?t|do not|haven.?t)\s+(?:own|have|hold|got|bought)\b(?!.*\bbut\b)|\bnothing\b|\b(?:нищо|нямам)\b", re.IGNORECASE)
+# A kind of thing or an index, not one holding: asked about, never matched to a company
+_GENERIC = re.compile(r"(?:(?:some|a few|several|my|other|random|tech|малко|няколко)\s+)*(?:stocks?|shares|etfs?|funds?|акции|фондове|"
+                      r"(?:the\s+)?(?:(?:ftse|msci|vanguard)\s+)?(?:all[- ]?world|world|acwi|emerging markets?|nasdaq(?:[- ]?100)?|europe|stoxx(?: ?(?:50|600))?)"
+                      r"(?:\s+(?:index|etf|fund|tracker))*)", re.IGNORECASE)
+_SP500 = re.compile(r"(?:an?\s+|the\s+)?s\s?(?:&|n|and)?\s?p\s?(?:500)?(?:\s+(?:etf|fund|index|tracker))*", re.IGNORECASE)
+_LEAD = re.compile(r"^(?:just|only|mostly|mainly|all|everything|само|всичко|основно|предимно|(?:i|we)\s+(?:already\s+)?(?:own|have|hold)|i've got|имам|държа|притежавам|some|a (?:bit|little) of|a few|малко|"
                    r"(?:€|\$|£)?\s?\d+(?:[.,]\d+)?(?:€|\$|£)?\s*(?:x|бр\.?|euros?|eur|usd|dollars?|евро|лв\.?|лева)?|"
                    r"(?:shares?|stocks?|units?|акци[ия]|дял(?:а|ове)?)(?:\s+(?:of|in|на|в))?|of|in|на|в|and|и)\s+", re.IGNORECASE)
 
@@ -120,8 +127,14 @@ _LEAD = re.compile(r"^(?:(?:i|we)\s+(?:already\s+)?(?:own|have|hold)|i've got|и
 def _bare(text: str) -> str:
     """'I have 10 shares of Apple' -> 'Apple'. A name that opens with a number stays (3M, 1 Garden)."""
     text = text.strip(" .!\t")
+    if _GENERIC.fullmatch(text) or _SP500.fullmatch(text):
+        return text
     text = re.sub(r"(?i)(?<=\S)\s+(?:shares?|stocks?|акци[ия])$", "", text)
-    while lookup(text)[0] == "look up" or re.match(r"(?i)(?:some|and|и|i|имам|of|in|shares?|stocks?|units?|акци[ия])\s", text):
+    if lookup(text)[0] != "found" and not re.search(r"(?i)\b(?:ftse|stoxx|russell|nikkei|dax|cac|ibex|top|topix|s&p)\s*\d", text):  # VWCE 50%, Apple (3), vwce - 200; never S&P 500
+        cut = re.sub(r"\s*[-:(=x]*\s*[€$£]?\d[\d.,\s]*(?:%|€|\$|£|k|x|бр\.?|eur|usd|euros?|shares?|units?|лв\.?)?\s*\)?$", "", text, flags=re.IGNORECASE)
+        if cut and cut != text and lookup(cut)[0] != "look up":
+            text = cut
+    while lookup(text)[0] == "look up" or re.match(r"(?i)(?:some|just|only|all|and|и|i|имам|of|in|shares?|stocks?|units?|акци[ия])\s", text):
         shorter = _LEAD.sub("", text, count=1).strip()
         if shorter == text or not shorter:
             break
@@ -142,8 +155,9 @@ def _pieces(part: str) -> list[str]:
         halves = [h for h in map(_bare, re.split(joint, part)) if h]
         if len(halves) > 1 and any(map(_known, halves)):
             return [p for h in halves for p in _pieces(h)]
-    if " " in part and all(w.isupper() and lookup(w)[0] == "found" for w in part.split()):
-        return part.split()  # "VWCE AAPL"
+    words = [w for w in part.split() if not re.fullmatch(r"[\d.,]+[%x]?", w)]
+    if len(words) > 1 and all(w.isupper() and lookup(w)[0] != "look up" for w in words):
+        return words  # "VWCE AAPL", "VWCE 5 AAPL"
     return [part]
 
 
@@ -151,30 +165,13 @@ def split_held(text: str) -> list[str]:
     """Written holdings, one by one. 'Procter & Gamble' and 'S&P 500' stay whole."""
     out = []
     for part in re.split(r"[;\n]|(?<!\d),|,(?!\d)", text):
+        if _NOTHING.search(part) and lookup(part)[0] == "look up":
+            continue
         part = _bare(part)
-        if not part:
+        if not re.search(r"\w", part):
             continue
         out += _pieces(part)
     return out
-
-
-_ISSUERS = {"ishares", "vanguard", "spdr", "amundi", "xtrackers", "invesco", "hsbc", "ubs", "bnp", "paribas", "easy", "lyxor", "state", "street",
-            "core", "ii", "iii", "vii", "plc", "etf", "etfs", "ucits", "trust", "fund", "swap", "acc", "dist", "dis", "inc", "accumulating",
-            "accumulation", "distributing", "distribution", "usd", "eur", "gbp", "chf", "c", "d", "a", "1c", "1d", "2c", "dr", "the", "class",
-            "deka", "solutions", "index", "public", "limited", "company", "physical", "synthetic", "portfolio", "spdr®", "tr"}
-
-
-def tracks_sp500(name: str) -> bool:
-    """The plain S&P 500, never a dividend, equal-weight, screened or hedged version of it."""
-    one = lookup(name)[1]
-    if one is None or one.kind != "ETF":
-        return False
-    if one.isin in before.SAME_INDEX["S&P 500"]:
-        return True
-    if not re.search(r"S&P 500\b", one.name, re.IGNORECASE):
-        return False
-    rest = re.sub(r"S&P 500(?:\s*\(R\)|®)?", " ", one.name, flags=re.IGNORECASE)
-    return not [w for w in re.findall(r"[a-z0-9®]+", rest.lower()) if w not in _ISSUERS]
 
 
 def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
@@ -187,12 +184,14 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
     for name in held:
         if name.strip().lower() in _NONE:
             continue
-        if name.strip().lower() in _NO_COMPANIES:
+        if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in _NO_COMPANIES:
             row = [name.strip(), "Nothing to compare", "-", today]
+        elif _GENERIC.fullmatch(name.strip()):
+            row = [name.strip(), f"Not available \u2014 several match {name.strip()}, ask which", "-", today]
         elif name == THIS_ONE:
             row = [before.identify(asked)[0], "Same one", "-", today]
-        elif name == SP500 or re.fullmatch(r"(?i)(?:an? |the )?s&p ?500(?: etf| fund| index)*", name.strip()):
-            if tracks_sp500(asked):
+        elif name == SP500 or _SP500.fullmatch(name.strip()):
+            if before.tracks_sp500(asked):
                 row = [SP500, "Same index", "-", today]
             else:
                 cell = before.compare(asked, "CSPX")
@@ -201,7 +200,8 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
             called, _, one, _ = before.identify(name)
             if one and called == one.name:
                 called = short(called).removeprefix("The ")
-            row = [(called if one else name.strip()).replace("|", "/"), *before.compare(asked, name)]
+            row = before.row(asked, name)
+            row[0] = (row[0].replace(one.name, called) if one else name.strip()).replace("|", "/")
         if row[0].lower() not in seen:
             seen.add(row[0].lower())
             rows.append(row)
@@ -216,8 +216,13 @@ _WORDS = [("EUR", r"€|\beuros?\b|\beur\b|евро\w*|\bевр\b"), ("USD", r"\
           ("SEK", r"\bsek\b"), ("CZK", r"\bczk\b"), ("HUF", r"\bhuf\b"), ("DKK", r"\bdkk\b"), ("NOK", r"\bnok\b"),
           *((c, rf"\b{c.lower()}\b") for c in ("MKD", "RSD", "TRY", "UAH", "MDL", "BAM", "ISK", "JPY", "CNY", "INR", "AUD", "CAD",
                                               "NZD", "SGD", "HKD", "BRL", "MXN", "ZAR", "ILS", "AED", "KRW"))]
-_MONTH = re.compile(r"\b(?:a|per|each|every)\s+month\b|\bmonthly\b|/\s?(?:month|mo|м\w*)\b|на месец|месечно|всеки месец", re.IGNORECASE)
-_TIMES = [(1000, r"k|к|thousand|хил(?:яди|яда)?|хиляди"), (1_000_000, r"m|mln|million|млн|милион\w*")]
+# How often -> how many times a year. Any other rhythm is asked about.
+_EVERY = {"week": (52, r"\b(?:a|per|each|every)\s+week\b|\bweekly\b|/\s?(?:week|wk|седм\w*)\b|на седмица|седмично|всяка седмица"),
+          "month": (12, r"\b(?:a|per|each|every)\s+month\b|\bmonthly\b|/\s?(?:month|mo|м\w*)\b|на месец|месечно|всеки месец"),
+          "year": (1, r"\b(?:a|per|each|every)\s+year\b|\b(?:yearly|annually)\b|/\s?(?:year|yr|г\w*)\b|на година|годишно|всяка година")}
+_ODD = re.compile(r"\b(?:a|per|each|every)\s+(?:day|quarter|other|\w+\s+(?:days|weeks|months))\b|\b(?:daily|quarterly|biweekly|fortnight\w*)\b"
+                  r"|на ден|дневно|всеки ден|тримесеч", re.IGNORECASE)
+_TIMES = [(1000, r"k|к|thousand|хил(?:яди|яда)?|хиляди"), (1_000_000, r"m|mil|mln|million|млн|милион\w*")]
 
 
 def _number(text: str) -> Decimal | None:
@@ -242,31 +247,39 @@ def _number(text: str) -> Decimal | None:
     return None
 
 
-def amount(text: str, currency: str = "EUR") -> tuple[str, Decimal | None, str, bool]:
-    """(how, value, currency, monthly). how: "money", "none", "asked" (they
+def amount(text: str, currency: str = "EUR") -> tuple[str, Decimal | None, str, str]:
+    """(how, value, currency, "" or week, month, year). how: "money", "none", "asked" (they
     want Holdnote to choose, which it never does) or "unclear"."""
     said = text.strip()
     low = said.lower()
     if low in {"", LOOKING.lower(), "nothing", "just looking around", "само гледам", "не знам", "i don't know", "not sure"}:
-        return "none", None, currency, False
+        return "none", None, currency, ""
     if not re.search(r"\d", said):
         asks = re.search(r"\?|\bhow much\b|\byou (?:decide|choose|tell)\b|\brecommend|\bshould i\b|колко|ти (?:кажи|реши)|препоръч", low)
-        return "asked" if asks else "unclear", None, currency, False
+        return "asked" if asks else "unclear", None, currency, ""
     found = [code for code, words in _WORDS if re.search(words, low)]
     if len(found) > 1:
-        return "unclear", None, currency, False
+        return "unclear", None, currency, ""
     currency = found[0] if found else currency
     numbers = re.findall(r"\d(?:[\d.,'’]|[\s\u00a0\u202f](?=\d))*", said)
     if len(numbers) != 1 or re.search(r"%|\bpercent|процент|\bshares?\b|\bstocks?\b|акци[яи]|(?:^|\s)-\s?\d", low):
-        return "unclear", None, currency, False
+        return "unclear", None, currency, ""
+    if _ODD.search(low) or any(unicodedata.category(c) == "Sc" and c not in "€$£" for c in said):
+        return "unclear", None, currency, ""
     value = _number(numbers[0].rstrip(".,"))
     if value is None or value <= 0:
-        return "unclear", None, currency, False
-    after = low.split(numbers[0].lower(), 1)[1].lstrip()
+        return "unclear", None, currency, ""
+    tail = low.split(numbers[0].lower(), 1)[1]
+    glued = re.match(r"[^\W\d_]+", tail)  # 5OO is not five euro
+    if glued and glued[0] not in {"e", "€"} and not any(re.fullmatch(w, glued[0]) for _, w in (*_TIMES, *_WORDS)) \
+            and not any(re.fullmatch(w, glued[0]) for _, w in _TIMES):
+        return "unclear", None, currency, ""
+    after = tail.lstrip()
     for times, words in _TIMES:
         if re.match(rf"(?:{words})(?![a-zа-я])", after):
             value *= times
-    return "money", value, currency, bool(_MONTH.search(low))
+    often = [k for k, (_, words) in _EVERY.items() if re.search(words, low)]
+    return ("money", value, currency, "".join(often)) if len(often) < 2 else ("unclear", None, currency, "")
 
 
 _FORMS = re.compile(r"(?:/The|,|\.|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|SA|SE|AG|NV|N\.V|S\.A|ASA|AB|SpA|Holdings?|Group|& Co))+$")
@@ -277,7 +290,7 @@ def short(name: str) -> str:
     return _FORMS.sub("", name.strip()) or name
 
 
-def sums_fund(asked: str, value: Decimal, currency: str, monthly: bool, fee: str = "", fee_day: str = "") -> list[list[str]]:
+def sums_fund(asked: str, value: Decimal, currency: str, fee: str = "", fee_day: str = "") -> list[list[str]]:
     _, facts, one, _ = before.identify(asked)
     row = before.fees().get(one.isin) if one else None
     if not fee and row:
@@ -329,7 +342,8 @@ def sums_stock(value: Decimal, currency: str, price: tuple[str, str, str] | None
 def reason(asked: str, kind: str, why: str, now: str = "", source: str = "", day: str = "", fee: str = "", fee_day: str = "") -> list[str]:
     """One Your reason row. Their own words are kept exactly."""
     why = why.strip()
-    choice = next((c for c in WHY[kind] if c.lower() == why.lower()), None)
+    plain = why.replace("’", "'").rstrip(" .!").lower()
+    choice = next((c for c in WHY[kind] if c.lower() == plain), None)
     shows = WHY[kind][choice] if choice else "-"
     if not choice and not now:
         return [why.replace("|", "/").replace("\n", " "), "-", "-", "-", "-"]
@@ -363,19 +377,21 @@ def reply(args: argparse.Namespace, kind: str) -> tuple[list[str], list[str]]:
             out += table("You own", ["You own", "Overlap", "Same companies", "Date"], rows)
         if left:
             notes.append(f"Not available: overlap with {', '.join(left)} (only the first {MAX_HELD} are shown)")
-        notes += [f"Look up {r[0]} (references/finding.md), then run this again with its ISIN" for r in rows
+        notes += [f"{r[0]!r} is not a name the list holds. A holding: look it up (references/finding.md) and run this again with its ISIN. "
+                  "Not a holding: run this again without it" for r in rows
                   if r[1] == before.NO_NUMBERS and lookup(r[0])[0] == "look up" and not r[0].startswith(SP500)]
     if args.amount:
-        how, value, currency, monthly = amount(args.amount, args.currency)
+        how, value, currency, every = amount(args.amount, args.currency)
         wrote = args.amount.strip().replace("\n", " ").replace('"', "'")
         if how == "money":
             each = exact(value, currency)
-            said = each + (" a month" if monthly else "")
+            said = each + (f" a {every}" if every else "")
             plain = wrote.replace(" ", "") in (each.replace(" ", ""), each.replace(",", ""))
-            rows = sums_fund(args.asked, value, currency, monthly, args.fee, args.fee_day) if kind == "ETF" \
+            rows = sums_fund(args.asked, value, currency, args.fee, args.fee_day) if kind == "ETF" \
                 else sums_stock(value, currency, args.price, args.rate, args.dividend)
-            if monthly:
-                rows.insert(0, ["Put in over a year", exact(value * 12, currency), f"12 x {each}", rows[0][3]])
+            if every:
+                times = _EVERY[every][0]
+                rows.insert(0, ["Put in over a year", exact(value * times, currency), f"{times} x {each}", rows[0][3]])
             out += ["", f"Amount: {said}" + ("" if plain else f' (you wrote "{wrote}")')]
             out += table("Your amount", ["What", "Comes to", "From", "Date"], rows)
         elif how == "asked":

@@ -33,7 +33,9 @@ Europe and another in the US. A cell ending `ask which` is asked about, not
 printed. At most five rows, their largest holdings first. Overlap is the one figure of
 `references/portfolio-view.md` → Overlap analysis, from the issuers' full
 files, for 23 funds and their other share classes. A stock against a fund is
-exact among the fund's ten biggest companies and a ceiling below them. Rows
+exact among the fund's ten biggest companies and a ceiling below them. A
+plain S&P 500 fund outside the 23 (SPYL, SPY) is counted with CSPX, and the
+row says so. Rows
 are never added up: two funds can overlap through the same companies.
 
 `Not available — no shipped numbers`: when the holdings file of both funds can
@@ -183,6 +185,13 @@ after its report.
    they attached: "I own VWCE and want to put €500 in CSPX" leaves one
    question. All three known: no card, straight to the reply. `--currency`
    is the one their portfolio or their own words use, else euro.
+   | | Stock | ETF |
+   |---|---|---|
+   | Why this one? | It's growing · It looks cheap · It pays dividends · I heard about it | It's spread out · I want this area · The fee is low · I heard about it |
+   | What do you already own? Tap all that fit | Nothing yet · VWCE · IWDA · An S&P 500 ETF | the same; the one asked about becomes "I already own this one", second |
+   | How much are you thinking of? | Just looking · €100 · €500 · €1,000 | the same |
+
+   With no shell, ask from this table.
 3. **No question tool, or the answer could not be sent first:** the report,
    then `card … --text` under it, and the reply comes when they answer.
 
@@ -223,10 +232,15 @@ Your reason
 ```
 
 - **What they own.** "Nothing yet" beside a written holding: the written one
-  counts. "An S&P 500 ETF" uses CSPX's numbers and says so.
+  counts. "An S&P 500 ETF", or one outside the 23 funds such as SPYL, uses
+  CSPX's numbers and says so; beside another plain S&P 500 fund it is `Same
+  index`, no figure. Bonds, metals and coins hold no companies. A word that
+  is not one holding ("some stocks", "MSCI World") is asked about.
 - **How much.** 1.000, 1 000 and 12,50 are read the way they are written in
   Bulgaria, and the reply always names the amount used. "100-200", "10%" and
-  "3 shares" are not one amount of money: the reply asks for one. **"How much
+  "3 shares" are not one amount of money: the reply asks for one. An amount
+  in words ("two hundred", "двеста") is passed in digits. A week, a month and
+  a year are kept as they said them. **"How much
   should I put in?" never gets an amount**, a range, a share of savings or a
   hint, here or anywhere else.
 - **Why.** Their words are kept exactly. A tapped reason gets the figure that
@@ -237,7 +251,10 @@ Your reason
   "I heard about it" the document to read (KID, annual report). A written
   reason that a document can show takes the same three; otherwise it stands
   alone.
-- **A `NOTE` line** is for you, never printed.
+- **A `NOTE` line** is for you, never printed: do what it says, then run it
+  again.
+- **With no shell:** the fee on the amount is the one sum to do by hand, shown
+  as `0.07% of €500`; every overlap is `Not available — needs the script`.
 
 No praise, no "good start", no word on whether the amount, the overlap or
 the reason is sensible. Nothing is saved and nothing is watched: never say
