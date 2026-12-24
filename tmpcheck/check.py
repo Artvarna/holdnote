@@ -29,12 +29,9 @@ for i in items:
 text = open(f("CSPX"), "rb").read().decode("utf-8-sig", "replace")
 print("cspx head", text[:80].replace("\n", " "))
 cs, miss = collections.defaultdict(float), []
-if text.lstrip()[:1] == "{":
-    print("cspx json keys", list(json.loads(text))[:5]); rows = []
-    for r in json.loads(text).get("aaData", []): rows.append((r[0], r[1], r[3], r[5]["raw"] if isinstance(r[5], dict) else r[5]))
-else:
-    body = [l for l in text.splitlines()[1:] if l.strip()]; R = list(csv.reader(body)); H = R[0]
-    rows = [(r[H.index("Ticker")], r[H.index("Name")], r[H.index("Asset Class")], r[H.index("Weight (%)")]) for r in R[1:] if len(r) > H.index("Weight (%)")]
+c = json.loads(text)["componentsByNameMap"]["holdings"]["containersByNameMap"]["all"]["dataPointsByNameMap"]
+rows = list(zip(*(c[k]["value"] for k in ("ticker", "issueName", "assetClass", "holdingPercent"))))
+print("cspx rows", len(rows), "date", c["asOfDate"]["value"], "vwce date", items[0]["effectiveDate"])
 for t, n, cls, w in rows:
     if cls != "Equity": continue
     t = str(t).replace(".", "").replace("/", "").strip()
