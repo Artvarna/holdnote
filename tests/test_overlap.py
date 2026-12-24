@@ -174,6 +174,8 @@ def test_santander_chile_is_not_santander():
     assert not find.same_company("Banco Santander, S.A.", "Banco Santander Chile")
     assert find.same_company("Taiwan Semiconductor Manufacturing Co Ltd", "Taiwan Semiconductor Manufacturing Co. Ltd. (ADR)")
     assert find.same_company("Iberdrola SA", "Iberdrola, S.A.")
+    assert find.same_company("Anthropic PBC", "ANTHROPIC PBC-CL A")
+    assert find.same_company("NN Group NV", "NN Group N.V.") and not find.same_company("NN Group NV", "NN, Inc.")
     assert not find.same_company("Advanced Micro Devices Inc", "Advanced Micro-Fabrication Equipment Inc. China")
 
 

@@ -200,7 +200,7 @@ BEFORE = {"buy", "buying", "купя", "купувам", "about", "the"}  # only
 
 SHARE_WORDS = {"adr", "ads", "gdr", "sponsored", "unsponsored", "pfd", "pref", "preferred", "preference", "cdr", "cad", "hedged",
                "regs", "ord", "ordinary", "registered", "reg", "plc", "spa", "ab", "asa", "oyj", "aktiengesellschaft",
-               "incorporated", "limited", "corporation"}
+               "incorporated", "cl"}
 
 
 def same_company(a: str, b: str) -> bool:
@@ -208,7 +208,11 @@ def same_company(a: str, b: str) -> bool:
     The whole name has to agree: Coca-Cola HBC is not Coca-Cola, and Banco
     Santander Chile is not Banco Santander."""
     def core(name: str) -> list[str]:
-        return [w for w in words(name) if len(w) > 1 and w not in NOISE and w not in SHARE_WORDS]
+        every = [w for w in words(name) if len(w) > 1 and w not in SHARE_WORDS]
+        kept = [w for w in every if w not in NOISE]
+        if len(kept) == 1 and len(kept[0]) < 4:  # NN Group insures, NN Inc makes bearings
+            kept += [w for w in every if w == "group"]
+        return kept
     return bool(core(a)) and core(a) == core(b)
 
 
