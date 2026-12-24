@@ -1229,10 +1229,14 @@ OLD_PRICE_DAYS = 7
 def _shared(who: str, cell: str, count: str, day: str, asked: str = "") -> str:
     """One overlap row as a sentence. Nothing is rounded into 100% or 0%."""
     date = f" *{_day(day, weekday=False)}*"
+    if cell == "Same one":
+        return f"**{who}:** it's the same one."
     if cell == "Same fund":
-        return f"**{who}:** the same fund, in another form or on another exchange."
+        return f"**{who}:** the same fund in another version, for example one that pays dividends out."
     if cell in ("Same company", "Different companies"):
         return f"**{who}:** {cell.lower()}."
+    if "ask which" in cell:
+        return f"**{who}:** {cell.split(' — ', 1)[1].split(',')[0]} exists. Which one is it?"
     if cell.startswith("Not available"):
         return f"**{who}:** no overlap numbers for this one yet."
     if " of " in cell:

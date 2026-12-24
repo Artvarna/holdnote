@@ -1438,7 +1438,7 @@ BEFORE_COLUMNS = {
 }
 OVERLAP_COLUMNS = ["Pair", "Overlap", "Same companies", "Date"]
 # What scripts/before.py own prints, and nothing looser
-_OVERLAP_CELL = re.compile(r"\d{1,3}\.\d{2}%|0%|(?:Under )?\d{1,3}\.\d{2}% of \S.*|Same fund|Same company"
+_OVERLAP_CELL = re.compile(r"\d{1,3}\.\d{2}%|0%|(?:Under )?\d{1,3}\.\d{2}% of \S.*|Same one|Same fund|Same company"
                            r"|Different companies|Not available.*")
 BEFORE_WHAT_WORDS = 25
 BEFORE_DIVIDENDS = {"Kept in the fund", "Paid out", "Not available"}
@@ -1545,7 +1545,10 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             year_end = rf"(?:\d+(?:\.\d+)?{unit}|no profit) \([A-Z][a-z]{{2}} \d{{4}}\)"
             if not re.fullmatch(rf"{year_end}(?:, {year_end}){{0,2}}|Not available.*", r[2]):
                 problems.append(f"Price {r[0]}: Its own past {r[2]!r} is not up to three year ends")
-    problems += _overlap_rows(tables.get("You own", []))
+    held = tables.get("You own", [])
+    if len(held) > 5:
+        problems.append(f"You own has {len(held)} rows, at most 5: their largest holdings")
+    problems += _overlap_rows(held)
     facts = tables["Worth knowing"]
     if not 2 <= len(facts) <= 3:
         problems.append(f"Worth knowing has {len(facts)} rows, 2 or 3 allowed")

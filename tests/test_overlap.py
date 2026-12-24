@@ -47,7 +47,7 @@ def pair(a, b):
 
 
 def test_the_shipped_file_is_whole():
-    assert len(SHIPPED["funds"]) == 23 and len(SHIPPED["overlap"]) == 253
+    assert len(SHIPPED["funds"]) >= 23 and len(SHIPPED["overlap"]) == len(SHIPPED["funds"]) * (len(SHIPPED["funds"]) - 1) // 2
     assert build_overlap.problems(SHIPPED) == []
 
 
@@ -61,7 +61,7 @@ def test_another_name_or_class_of_a_fund_counts_as_that_fund():
     assert before.compare("CSPX", "IWDA") == before.compare("SXR8", "EUNL")
     assert before.compare("CSPX", "VUAA") == before.compare("CSPX", "VUSA")
     for twin in ("SXR8", "CSP1", "IE00B5BMR087"):
-        assert before.compare("CSPX", twin)[0] == "Same fund"
+        assert before.compare("CSPX", twin)[0] == "Same one"
     assert before.compare("VUAA", "VUSA")[0] == "Same fund"
 
 
@@ -86,7 +86,8 @@ def test_what_has_no_numbers_says_so():
     assert before.compare("CSPX", "BND")[0] == before.NO_NUMBERS
     assert "ask which" in before.compare("CSPX", "TSCO")[0]
     assert before.compare("AAPL", "MSFT")[0] == "Different companies"
-    assert before.compare("AAPL", "US0378331005")[0] == "Same company"
+    assert before.compare("AAPL", "US0378331005")[0] == "Same one"
+    assert before.compare("GOOG", "GOOGL")[0] == "Same company"
 
 
 def test_newer_sound_numbers_are_used_and_broken_ones_are_not(monkeypatch):
@@ -117,7 +118,10 @@ def test_the_answers_pass_every_check(draft):
     assert contract.output_problems(draft) == []
 
 
-def test_the_fixtures_are_what_the_script_prints(capsys):
+def test_the_fixtures_are_what_the_script_prints(capsys, monkeypatch):
+    # The numbers of 2026-12-23, frozen: the monthly refresh changes the shipped ones
+    monkeypatch.setattr(before, "OVERLAP", ROOT / "tests/fixtures/overlap-2026-12-23.json")
+    before.overlaps.cache_clear()
     before.main(["own", "CSPX", "VWCE", "VUAA", "AAPL"])
     before.main(["own", "AAPL", "VWCE", "SPYW"])
     before.main(["overlap", "CSPX", "VWCE"])
@@ -154,3 +158,45 @@ def test_two_to_four_funds(capsys):
     assert before.main(["overlap", "CSPX", "VWCE", "IWDA", "EIMI", "ISF"]) == 2
     assert before.main(["overlap", "CSPX", "VWCE", "IWDA", "EIMI"]) == 0
     assert capsys.readouterr().out.count(" and ") == 6
+
+
+# --- bug hunt, 2026-12-24 -------------------------------------------------------
+
+@pytest.mark.parametrize("other", ["GB00BDCPN049", "CH0198251305", "US1910981026"])  # Europacific, HBC, Consolidated
+def test_a_company_with_a_similar_name_is_not_the_company(other):
+    vhyl = before.compare(other, "VHYL")[0]
+    assert vhyl.startswith("Under ")
+    assert before.compare(other, "KO")[0] == "Different companies"
+
+
+def test_santander_chile_is_not_santander():
+    import find
+    assert not find.same_company("Banco Santander, S.A.", "Banco Santander Chile")
+    assert find.same_company("Taiwan Semiconductor Manufacturing Co Ltd", "Taiwan Semiconductor Manufacturing Co. Ltd. (ADR)")
+    assert find.same_company("Iberdrola SA", "Iberdrola, S.A.")
+    assert not find.same_company("Advanced Micro Devices Inc", "Advanced Micro-Fabrication Equipment Inc. China")
+
+
+@pytest.mark.parametrize("code,isin", [("SPYD", "IE00B6YX5D40"), ("SPYI", "IE00B3YLTY66")])
+def test_a_ticker_two_etfs_share_is_asked_about(code, isin):
+    assert "ask which" in before.compare("CSPX", code)[0]
+    assert re.fullmatch(r"\d+\.\d\d%", before.compare("CSPX", isin)[0])
+
+
+@pytest.mark.parametrize("held,label", [("vwce etf", "VWCE"), ("IE00BK5BQT80", "VWCE"), ("LSE:VUSA", "VUSA"), ("PRAW", "PRAW")])
+def test_what_it_is_called(held, label):
+    assert before.identify(held)[0] == label
+
+
+def test_a_fund_given_by_isin_is_named_in_the_cell():
+    assert before.compare("IE00B5BMR087", "aapl")[0].endswith("% of CSPX")
+
+
+def test_at_most_five_rows():
+    row = "| VWCE | 60.94% | 427 | 2026-11-30 |\n"
+    assert any("at most 5" in p for p in contract.output_problems(OWN_FUND.replace(row, row * 5)))
+
+
+def test_a_foreign_subsidiary_is_not_the_company():
+    assert before.compare("INE003A01024", "DE0007236101")[0] == "Different companies"  # Siemens Ltd, Mumbai
+    assert before.compare("INE003A01024", "MEUD")[0].startswith("Under ")

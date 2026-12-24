@@ -28,7 +28,9 @@ You own
 | You own | Overlap | Same companies | Date |
 ```
 
-At most five rows, their largest holdings first. Overlap is the one figure of
+Give the ISIN where a file states it or `find.py` asked: SPYD is one ETF in
+Europe and another in the US. A cell ending `ask which` is asked about, not
+printed. At most five rows, their largest holdings first. Overlap is the one figure of
 `references/portfolio-view.md` → Overlap analysis, from the issuers' full
 files, for 23 funds and their other share classes. A stock against a fund is
 exact among the fund's ten biggest companies and a ceiling below them. Rows

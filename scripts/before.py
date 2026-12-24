@@ -166,38 +166,42 @@ def overlaps() -> dict:
     return shipped
 
 
-def _fund(name: str, isin: str = "") -> dict | None:
-    code = name.strip().upper()
-    for f in overlaps()["funds"]:
-        if code in f["tickers"] or code == f["ticker"] or (isin or code) in f["isins"]:
-            return f
-    return None
+def _fund(isin: str) -> dict | None:
+    return next((f for f in overlaps()["funds"] if isin and isin in f["isins"]), None)
 
 
-def identify(name: str) -> tuple[str, dict | None, object | None]:
-    """(what to call it, its fund facts, what the list of instruments says it is)."""
+def identify(name: str) -> tuple[str, dict | None, object | None, bool]:
+    """(what to call it, its fund facts, the instrument, whether it could be several).
+
+    A ticker two funds share (SPYD is one ETF in Europe and another in the US)
+    is never settled here: the caller asks, or passes the ISIN."""
     import find as finder
-    fund = _fund(name)
-    if fund:
-        return name.strip().upper(), fund, None
     how, got = finder.find(name)
     one = got[0] if how == "found" else None
     if one is None:
-        return name.strip(), None, None
+        return name.strip().upper(), None, None, how == "ask"
     code = finder.split_query(finder.tidy(name))[0]
-    label = code if any(finder.base(s)[0] == code for s in one.symbols) else one.name
-    return label, _fund(name, one.isin), one
+    fund = _fund(one.isin)
+    listed = len(code) < 12 and any(finder.base(s)[0] == code for s in one.symbols)
+    return code if listed else fund["ticker"] if fund else one.name, fund, one, False
 
 
-def _in_fund(stock: object, fund: dict) -> str:
-    """A company's share of a fund: exact among its ten biggest, else a ceiling."""
+def _one_company(a_name: str, a_isin: str, b_name: str, b_isin: str) -> bool:
+    """The same company under two ISINs: one name, and either one country or a
+    US receipt. Siemens Limited in Mumbai is not Siemens AG."""
     import find as finder
+    lands = {a_isin[:2], b_isin[:2]}
+    return finder.same_company(a_name, b_name) and (len(lands) == 1 or "US" in lands or "" in lands)
+
+
+def _in_fund(stock: object, fund: dict, called: str) -> str:
+    """A company's share of a fund: exact among its ten biggest, else a ceiling."""
     from fund_holdings import company_key
     key = company_key(stock.isin) if stock.isin else ""
     for name, weight, k in fund["top10"]:
-        if k == key or finder.company(name) == finder.company(stock.name):  # by name: TSM's receipt, Taipei's share
-            return f"{weight:.2f}% of {fund['ticker']}"
-    return f"Under {fund['top10'][-1][1]:.2f}% of {fund['ticker']}"
+        if k == key or _one_company(name, "US" if k.startswith("cusip:") else k.removeprefix("isin:"), stock.name, stock.isin):  # by name: TSM's receipt, Taipei's share
+            return f"{weight:.2f}% of {called}"
+    return f"Under {fund['top10'][-1][1]:.2f}% of {called}"
 
 
 NO_NUMBERS = "Not available \u2014 no shipped numbers"
@@ -205,26 +209,25 @@ NO_NUMBERS = "Not available \u2014 no shipped numbers"
 
 def compare(asked: str, held: str) -> list[str]:
     """[Overlap, Same companies, Date] of two instruments."""
-    (_, fa, a), (_, fh, h) = identify(asked), identify(held)
+    (ca, fa, a, many_a), (ch, fh, h, many_h) = identify(asked), identify(held)
+    today = overlaps()["generated"][:10]
+    if many_a or many_h:
+        return [f"Not available \u2014 more than one {ca if many_a else ch}, ask which", "-", today]
+    if a is None or h is None:
+        return [NO_NUMBERS, "-", today]
+    if a.isin and a.isin == h.isin:
+        return ["Same one", "-", fa["as_of"] if fa else today]
     if fa and fh:
         if fa is fh:
             return ["Same fund", "-", fa["as_of"]]
         pct, shared = overlaps()["overlap"]["|".join(sorted((fa["ticker"], fh["ticker"])))]
         return ["0%" if shared == 0 else f"{pct:.2f}%", f"{shared:,}", min(fa["as_of"], fh["as_of"])]
-    fund, stock, tag = (fa, h, asked) if fa else (fh, a, held)
-    if fund and stock is not None and stock.kind == "stock":
-        return [_in_fund(stock, {**fund, "ticker": tag.strip().upper()}), "-", fund["as_of"]]
-    if a is not None and h is not None and a.isin and a.isin == h.isin:
-        return ["Same fund" if a.kind == "ETF" else "Same company", "-", overlaps()["generated"][:10]]
-    if a is not None and h is not None and a.kind == h.kind == "stock":
-        import find as finder
-        same = finder.company(a.name) == finder.company(h.name)
-        return ["Same company" if same else "Different companies", "-", overlaps()["generated"][:10]]
-    import find as finder
-    for name, fund, one in ((asked, fa, a), (held, fh, h)):
-        if fund is None and one is None and finder.find(name)[0] == "ask":
-            return [f"Not available \u2014 more than one {name.strip().upper()}, ask which", "-", overlaps()["generated"][:10]]
-    return [NO_NUMBERS, "-", overlaps()["generated"][:10]]
+    fund, stock, called = (fa, h, ca) if fa else (fh, a, ch)
+    if fund and stock.kind == "stock":
+        return [_in_fund(stock, fund, called), "-", fund["as_of"]]
+    if a.kind == h.kind == "stock":
+        return ["Same company" if _one_company(a.name, a.isin, h.name, h.isin) else "Different companies", "-", today]
+    return [NO_NUMBERS, "-", today]
 
 
 def _ratio(price: Decimal, eps: Decimal) -> str | None:

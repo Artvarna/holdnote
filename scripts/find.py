@@ -75,6 +75,8 @@ def checked() -> dict[str, str]:
     if funds.is_file():
         for names, isin in re.findall(r"((?:[A-Z0-9]{2,6}, )*[A-Z0-9]{2,6}) = ([A-Z]{2}[A-Z0-9]{9}\d)", funds.read_text(encoding="utf-8")):
             out.update(dict.fromkeys(names.split(", "), isin))
+        for code, isin in re.findall(r"^\| ([A-Z0-9]{2,6}) \| ([A-Z]{2}[A-Z0-9]{9}\d) \|", funds.read_text(encoding="utf-8"), re.M):
+            out.setdefault(code, isin)
     if stocks.is_file():
         rows = csv.DictReader(ln for ln in stocks.read_text(encoding="utf-8").splitlines() if not ln.startswith("#"))
         out.update({r["ticker"].replace(".", "-"): r["isin"] for r in rows if r["ticker"]})
@@ -196,6 +198,20 @@ ASIDE = {"stock", "stocks", "share", "shares", "etf", "etfs", "ticker", "isin", 
 BEFORE = {"buy", "buying", "купя", "купувам", "about", "the"}  # only in front: Best Buy is a shop
 
 
+SHARE_WORDS = {"adr", "ads", "gdr", "sponsored", "unsponsored", "pfd", "pref", "preferred", "preference", "cdr", "cad", "hedged",
+               "regs", "ord", "ordinary", "registered", "reg", "plc", "spa", "ab", "asa", "oyj", "aktiengesellschaft",
+               "incorporated", "limited", "corporation"}
+
+
+def same_company(a: str, b: str) -> bool:
+    """One company under two spellings, share classes and receipts set aside.
+    The whole name has to agree: Coca-Cola HBC is not Coca-Cola, and Banco
+    Santander Chile is not Banco Santander."""
+    def core(name: str) -> list[str]:
+        return [w for w in words(name) if len(w) > 1 and w not in NOISE and w not in SHARE_WORDS]
+    return bool(core(a)) and core(a) == core(b)
+
+
 def tidy(q: str) -> str:
     """What was meant: no quotes, brackets or side words ("VWCE ETF", "the CSPX
     ETF?"), and a ticker typed on a Bulgarian keyboard (АAPL) in Latin letters."""
@@ -261,7 +277,8 @@ def merge(found: list[One]) -> list[One]:
             a, b = (o, named[twin]) if o.live else (named[twin], o)
             named[twin] = joined(a, b)
     for o in (o for o in found if not o.isin):
-        same = [n for n in named if n.kind == o.kind and company(n.name) == company(o.name)]
+        same = [n for n in named if n.kind == o.kind and (
+            same_company(n.name, o.name) if o.kind == "stock" else company(n.name) == company(o.name))]
         if o.kind == "ETF" and all(base(s)[1] for s in o.symbols):
             same = [n for n in same or named if n.kind == "ETF" and abroad(n)]
         if len(same) == 1:
@@ -324,9 +341,10 @@ def ticker(q: str) -> tuple[str, list[One]] | None:
     head = company(top.name).split(" ")[0]
 
     def rival(o: One) -> bool:
-        if o.kind == top.kind == "ETF" and checked().get(code) == top.isin and words(o.name)[:1] == words(top.name)[:1]:
+        if o.kind == top.kind == "ETF" and checked().get(code) == top.isin and words(o.name)[:1] == words(top.name)[:1] \
+                and (not o.isin or o.isin[:2] in ("IE", "LU")) and top.isin[:2] in ("IE", "LU"):
             return False  # the same issuer's other class, and Holdnote checked which one this is
-        if o.kind == top.kind == "stock" and company(o.name) == company(top.name):
+        if o.kind == top.kind == "stock" and same_company(o.name, top.name):
             return False  # one company's other line, named under Also: BP's ADR, BMW's preferred, a Toronto receipt
         if not at_home(o, code):  # Apple is APC on Xetra; the small US company APC is not what most mean
             return top.size <= 3 and top.kind == "stock" and o.size >= 5 and f"{code}.DE" in o.symbols
