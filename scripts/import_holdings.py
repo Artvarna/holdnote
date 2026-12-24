@@ -570,7 +570,9 @@ def listed(isin: str = "", ticker: str = "", name: str = "") -> tuple[str, str, 
         got = find.by_isin().get(isin)
     else:
         how, found = find.find(ticker) if ticker else ("", [])
-        alone = how == "found" and found and found[0].isin and (name or len(found) == 1)
+        code = find.split_query(ticker)[0] if ticker else ""
+        shared = any(find.at_home(o, code) for o in found[1:] if o.isin)
+        alone = how == "found" and found and found[0].isin and (name or not shared)
         got = found[0] if alone else None
         if got and name:
             mine = {w for w in find.words(name) if w not in find.NOISE and len(w) > 2}

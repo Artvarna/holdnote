@@ -63,6 +63,23 @@ SPELL = {"accumulating": "acc", "accumulation": "acc", "accumul": "acc", "distri
          "distr": "dist", "sp": "s&p", "s&p500": "s&p 500", "allworld": "all-world"}
 
 
+@lru_cache(maxsize=1)
+def checked() -> dict[str, str]:
+    """Ticker -> ISIN from Holdnote's own two catalogues, each read on an
+    issuer's page or in ESMA's register. Where the big list differs, these win:
+    it had VEVE, which pays dividends out, down as the accumulating class."""
+    out: dict[str, str] = {}
+    folder = HOME.parent / "templates"
+    funds, stocks = folder / "fund-catalog.md", folder / "stock-catalog.csv"
+    if funds.is_file():
+        for names, isin in re.findall(r"((?:[A-Z0-9]{2,6}, )*[A-Z0-9]{2,6}) = ([A-Z]{2}[A-Z0-9]{9}\d)", funds.read_text(encoding="utf-8")):
+            out.update(dict.fromkeys(names.split(", "), isin))
+    if stocks.is_file():
+        rows = csv.DictReader(ln for ln in stocks.read_text(encoding="utf-8").splitlines() if not ln.startswith("#"))
+        out.update({r["ticker"].replace(".", "-"): r["isin"] for r in rows if r["ticker"]})
+    return out
+
+
 @dataclass
 class One:
     isin: str
@@ -101,13 +118,17 @@ def everything() -> tuple[One, ...]:
         text = [ln for ln in EXTRA.read_text(encoding="utf-8").splitlines() if ln and not ln.startswith("#")]
         for r in csv.DictReader(text):
             symbols = r["symbols"].split()
-            r["alias"] = f"{r['alias']} {latin(r['alias'])}".strip()
+            r["alias"] = "/".join(filter(None, (r["alias"], latin(r["alias"]))))
             if r["isin"] in at:
                 o = at[r["isin"]]
                 o.symbols += [s for s in symbols if s not in o.symbols]
                 o.alias = r["alias"]
             else:
                 out.append(One(r["isin"], r["kind"], 3, True, r["name"], symbols, r["alias"]))
+    at = {o.isin: o for o in out if o.isin and o.live}
+    for code, isin in checked().items():  # Holdnote's own checked tickers join the instrument they name
+        if isin in at and not any(base(s)[0] == code for s in at[isin].symbols):
+            at[isin].symbols.append(f"{code}.L")
     stocks = HOME.parent / "templates" / "stock-catalog.csv"
     if stocks.is_file():  # each ISIN checked in ESMA's register: it settles its own ticker
         at = {o.isin: o for o in out if o.isin and o.live}
@@ -263,7 +284,7 @@ def ticker(q: str) -> tuple[str, list[One]] | None:
         return sum(base(s)[0] == code for s in o.symbols)
 
     def rank(o: One) -> tuple:
-        return (not at_home(o, code), not o.live, -weight(o), o.kind != "stock", -carries(o), -len(o.symbols))
+        return (o.isin != checked().get(code), not at_home(o, code), not o.live, -weight(o), o.kind != "stock", -carries(o), -len(o.symbols))
 
     found.sort(key=rank)
     top, rest = found[0], found[1:]
@@ -305,7 +326,8 @@ def named(q: str) -> tuple[str, list[One]] | None:
         have = words(f"{o.name} {o.alias}")
         if all(any(h == w or len(w) > 3 and h.startswith(w) for h in have) for w in want):
             core = [h for h in words(o.name) if h not in NOISE]
-            whole = core == want and o.size >= 3 or bool(o.alias) and all(w in words(o.alias) for w in want)
+            called = [words(a) for a in o.alias.split("/") if a]
+            whole = core == want and o.size >= 3 or want in called or any(a[:len(want)] == want and len(want) > 1 for a in called)
             exact = whole or core[:len(want)] == want
             major = any(base(s)[1] in MAJOR for s in o.symbols)
             stock = o.kind == "stock"
@@ -337,7 +359,7 @@ def find(q: str) -> tuple[str, list[One]]:
         return ("found", [o]) if o else ("look up", [])
     looks_like_ticker = bool(re.fullmatch(r"\$?[A-Za-z0-9.\-/:_]{1,14}(?: [A-Za-z]{2})?", q))
     got = ticker(q) if looks_like_ticker else None
-    if q.isalpha() and not q.isupper() and all(w in GENERIC for w in words(q)):
+    if q.replace(" ", "").isalpha() and not q.isupper() and all(w in GENERIC for w in words(q)):
         return "ask", []
     if got and local_only(got[1], split_query(q)[0]) and q.isalpha():
         other = named(q)

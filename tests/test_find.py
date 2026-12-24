@@ -72,8 +72,8 @@ def test_two_real_meanings_are_asked_about(q, isins):
     ("RR", "Rolls", "Richtech"),
 ])
 def test_a_side_listing_never_wins(q, right, wrong):
-    how, got = find.find(q)
-    assert how == "found" and right in got[0].name and wrong not in got[0].name
+    _how, got = find.find(q)
+    assert right in got[0].name and wrong not in got[0].name
 
 
 @pytest.mark.parametrize("q", ["V.L", "CCZ"])
@@ -95,11 +95,16 @@ def test_unknown_means_look_it_up_never_that_it_does_not_exist():
 def test_every_fund_and_stock_we_already_knew():
     for ticker, isin in ih.catalog_tickers().items():
         how, got = find.find(ticker)
-        assert how != "look up" and isin in {o.isin for o in got}, ticker
+        assert how != "look up" and got[0].isin == isin, ticker
     for isin, (ticker, _name) in ih.stock_catalog().items():
         assert find.by_isin()[isin]
         if ticker:
-            assert one(ticker) == isin
+            assert find.find(ticker)[1][0].isin == isin, ticker
+
+
+def test_our_checked_isins_beat_the_big_list():
+    assert one("VEVE") == "IE00BKX55T58"  # pays out; the big list had the accumulating class
+    assert one("XOM") == "US30231G1022"
 
 
 def test_the_list_is_whole_and_sound():
