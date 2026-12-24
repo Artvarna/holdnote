@@ -87,7 +87,7 @@ def test_a_kind_of_thing_is_not_a_thing(q):
 
 
 def test_unknown_means_look_it_up_never_that_it_does_not_exist():
-    out = subprocess.run([sys.executable, str(ROOT / "scripts/find.py"), "QQZZ9", "IE00XXXXXXX1"],
+    out = subprocess.run([sys.executable, str(ROOT / "scripts/find.py"), "QQZZ9", "DE0000000017"],
                          capture_output=True, text=True, check=True).stdout
     assert out.count("LOOK UP") == 2 and "finding.md" in out and "exist" not in out
 
