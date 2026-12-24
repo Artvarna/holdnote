@@ -65,7 +65,6 @@ SKILL_FILES = {
 # the build instead of shipping a command.
 LEDGER_FREE = ("**Measured from the documents.** This edition has no shared ledger: ")
 EDITS = {
-    "RULES.md": [("Mode: Before you buy\n", "")],
     # The directory edition has no before-you-buy.md yet: "should I buy X"
     # still opens the checklist there (plugin/SKILL.md).
     "references/checklist.md": [
@@ -214,6 +213,7 @@ EDITS = {
          "Hold every brief to this order."),
     ],
     "RULES.md": [
+        ("Mode: Before you buy\n", ""),
         # The user comes first (portal, v3.3.0): a skill may not say its rules win
         # over what the user asks. They are the defaults a report is made by.
         ("# RULES.md — Research Agent Constitution", "# RULES.md — How a Holdnote report is made"),
