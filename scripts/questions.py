@@ -19,7 +19,8 @@ wrote exactly as it is: this script splits holdings, reads amounts written
 the Bulgarian way (1.000, 1 000, 12,50) and does every sum.
 
 --fee and --fee-day: a fund's yearly fee and its document's date, where the
-shipped ledger lacks it. --price: a stock's close, its currency and day, in
+shipped ledger lacks it. --why-from: the day they said it, when it comes from a saved check
+(scripts/checks.py next). --price: a stock's close, its currency and day, in
 pounds and never pence. --rate: how much of the price's currency one unit of
 the amount's currency buys, and its day, when the two differ. --now, --source
 and --day: what the documents show about their reason (FILL marks where).
@@ -130,7 +131,7 @@ def card_text(questions: list[dict]) -> str:
 
 # --- what they own --------------------------------------------------------------
 
-_NONE = {"yes", "idk", "not sure", "i don't know", "dunno", "skip", "не знам", "да", "nothing", "nothing yet", "none", "no", "nope", "not yet", "n/a", "-", "нищо", "нищо още", "още нищо", "няма", "нямам", "не"}
+NONE = {"yes", "idk", "not sure", "i don't know", "dunno", "skip", "не знам", "да", "nothing", "nothing yet", "none", "no", "nope", "not yet", "n/a", "-", "нищо", "нищо още", "още нищо", "няма", "нямам", "не"}
 _NOTHING = re.compile(r"\b(?:don.?t|do not|haven.?t)\s+(?:own|have|hold|got|bought)\b(?!.*\bbut\b)|\bnothing\b|\b(?:нищо|нямам)\b", re.IGNORECASE)
 # A kind of thing or an index, not one holding: asked about, never matched to a company
 _GENERIC = re.compile(r"(?:(?:some|a few|several|my|other|random|tech|малко|няколко)\s+)*(?:stocks?|shares|etfs?|funds?|акции|фондове|"
@@ -161,13 +162,13 @@ def _bare(text: str) -> str:
 
 
 def _known(text: str) -> bool:
-    return text.lower() in _NONE | before.NO_COMPANIES or lookup(text)[0] != "look up"
+    return text.lower() in NONE | before.NO_COMPANIES or lookup(text)[0] != "look up"
 
 
 def _pieces(part: str) -> list[str]:
     """Two names joined by a word or a sign, unless the whole is one name."""
     how, got = finder.find(part)
-    if how == "found" or how == "ask" and any(finder.same_company(part, o.name) for o in got) or part.lower() in _NONE | before.NO_COMPANIES:
+    if how == "found" or how == "ask" and any(finder.same_company(part, o.name) for o in got) or part.lower() in NONE | before.NO_COMPANIES:
         return [part]
     for joint in (r"\s+(?:and|и|plus|with)\s+", r"\s*[/+]\s*", r"\s+&\s+"):
         halves = [h for h in map(_bare, re.split(joint, part)) if h]
@@ -200,7 +201,7 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
     for answer in answers:
         held += [answer] if answer in (NOTHING, THIS_ONE, SP500) else split_held(answer)
     for name in held:
-        if name.strip().lower() in _NONE:
+        if name.strip().lower() in NONE:
             continue
         if re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in before.NO_COMPANIES:
             row = [name.strip(), "Nothing to compare", "-", today]
@@ -405,6 +406,7 @@ def reply(args: argparse.Namespace, kind: str) -> tuple[list[str], list[str]]:
             out += ["", f'Amount: not read (you wrote "{wrote}")']
     if args.why:
         row = reason(args.asked, kind, args.why, args.now, args.source, args.day, args.fee, args.fee_day)
+        out += ["", f"Said on: {args.why_from}"] if args.why_from else []
         out += table("Your reason", ["Your reason", "What shows it", "Now", "Source", "Date"], [row])
         if "FILL" in row:
             notes.append(f"Fill: {row[1]}, from the document already read, with its name and date (--now, --source, --day)")
@@ -424,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--why", default="")
     r.add_argument("--own", action="append", default=[])
     r.add_argument("--amount", default="")
-    for name in ("--now", "--source", "--day", "--fee", "--fee-day", "--dividend"):
+    for name in ("--now", "--source", "--day", "--fee", "--fee-day", "--dividend", "--why-from"):
         r.add_argument(name, default="")
     r.add_argument("--price", nargs=3, metavar=("CLOSE", "CURRENCY", "DAY"))
     r.add_argument("--rate", nargs=2, metavar=("RATE", "DAY"))
@@ -462,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
             print(card_text(asks) if args.text else json.dumps(out, ensure_ascii=False, indent=1))
         return 0
     try:
-        for day in (args.day, args.fee_day, *(args.price or [])[2:], *(args.rate or [])[1:]):
+        for day in (args.day, args.fee_day, args.why_from, *(args.price or [])[2:], *(args.rate or [])[1:]):
             if day:
                 dt.date.fromisoformat(day)
         out, notes = reply(args, kind)

@@ -1,0 +1,168 @@
+"""The page to keep and what it remembers: scripts/checks.py,
+references/before-you-buy.md -> First and Part 4."""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import before  # noqa: E402
+import checks  # noqa: E402
+import contract  # noqa: E402
+import questions  # noqa: E402
+import render  # noqa: E402
+
+FIX = ROOT / "tests" / "fixtures"
+DAY = "2026-12-24"
+
+
+@pytest.fixture(autouse=True)
+def frozen(monkeypatch):
+    monkeypatch.setattr(before, "OVERLAP", FIX / "overlap-2026-12-23.json")
+    monkeypatch.setattr(before, "_fetch", lambda: (_ for _ in ()).throw(OSError()))
+    before.overlaps.cache_clear()
+    yield
+    before.overlaps.cache_clear()
+
+
+def save(out: Path, asked: str = "CSPX", *more: str) -> Path:
+    name = asked.lower()
+    assert checks.main(["save", asked, "--answer", str(FIX / f"before-{name}.md"), "--reply", str(FIX / f"answers-{name}.md"),
+                        "--out", str(out), *more]) == 0
+    return out / f"holdnote-before-{asked}-{DAY}.html"
+
+
+def after(capsys, asked: str, file: Path, today: str = "2026-12-28") -> str:
+    assert checks.main(["next", asked, str(file), "--today", today]) == 0
+    return capsys.readouterr().out
+
+
+def test_it_asks_less_every_time(tmp_path, capsys):
+    page = save(tmp_path, "CSPX", "--why", "The fee is low", "--own", "VWCE, 10 apple", "--amount", "€500")
+    capsys.readouterr()
+    new = after(capsys, "AAPL", page)  # a new one: two questions
+    assert "card: --known own\n" in new and "reply:" not in new and "Owned as of: 2026-12-24" in new
+    again = after(capsys, "SXR8", page)  # CSPX's name in Frankfurt: one question
+    assert "card: --known why,own\n" in again and "--why 'The fee is low' --why-from 2026-12-24" in again
+    assert [c["header"] for c in questions.card("SXR8", "ETF", ("why", "own"))] == ["Amount"]
+
+
+def test_what_they_own_is_asked_again_after_three_months_or_when_it_was_nothing(tmp_path, capsys):
+    page = save(tmp_path, "CSPX", "--why", "The fee is low", "--own", "VWCE")
+    capsys.readouterr()
+    assert "--known why\n" in after(capsys, "CSPX", page, "2027-04-01")
+    page = save(tmp_path, "CSPX", "--own", "Nothing yet")
+    capsys.readouterr()
+    assert "nothing known for this one" in after(capsys, "CSPX", page)
+
+
+def test_the_newest_page_carries_every_check(tmp_path, capsys):
+    first = save(tmp_path, "CSPX", "--why", "The fee is low", "--own", "VWCE")
+    second = save(tmp_path, "AAPL", "--why", "It's growing", "--before", str(first))
+    text = second.read_text(encoding="utf-8")
+    assert [r["ticker"] for r in checks.parse(text)] == ["CSPX", "AAPL"]
+    assert "Checked before" in text and "you said “The fee is low”" in text
+    capsys.readouterr()
+    assert "before.py own CSPX VWCE" in after(capsys, "CSPX", second)  # said at the first check, still known
+
+
+def test_the_same_one_twice_in_a_day_is_one_row(tmp_path):
+    first = save(tmp_path, "CSPX", "--why", "The fee is low")
+    again = save(tmp_path, "CSPX", "--why", "I want this area", "--before", str(first))
+    assert [r["why"] for r in checks.parse(again.read_text(encoding="utf-8"))] == ["I want this area"]
+
+
+def test_the_folder_keeps_the_same_rows(tmp_path):
+    me = tmp_path / "me"
+    me.mkdir()
+    save(tmp_path, "CSPX", "--why", "The fee is low", "--folder", str(me))
+    page = save(tmp_path, "AAPL", "--why", "It's growing", "--folder", str(me))
+    kept = (me / "checks.csv").read_text(encoding="utf-8")
+    assert checks.parse(kept) == checks.parse(page.read_text(encoding="utf-8")) and kept.count("\n") == 3
+
+
+@pytest.mark.parametrize("words", ['</pre><script>alert(1)</script>', 'a, "b"; c=d', "**bold** *x*", "=1+1", "евтин е; приятел каза", "line1\nline2", "x" * 900])
+def test_their_words_come_back_as_they_were(tmp_path, words):
+    page = save(tmp_path, "CSPX", "--why", words, "--own", "my uncle's farm; VWCE")
+    text = page.read_text(encoding="utf-8")
+    assert "<script" not in text and text.count("</pre>") == 1
+    assert checks.parse(text)[0]["why"] == " ".join(words.split())[:checks.MAX_TEXT]
+
+
+def test_the_page_opens_anywhere(tmp_path):
+    text = save(tmp_path, "CSPX", "--why", "The fee is low", "--own", "VWCE").read_text(encoding="utf-8")
+    assert not re.search(r"https?://|<script|<link|@import|url\(", text)
+    assert "**" not in text and len(text) < 8000 and 'name="viewport"' in text
+    for line in ("<b>Fee: 0.07% a year.</b>", "<b>€500:</b> the fund's fee is <b>€0.35</b> a year.", "<small>Fee 19 Dec; companies 21 Dec</small>"):
+        assert line in text
+
+
+def test_every_line_of_the_report_is_on_the_page(tmp_path):
+    for asked in ("CSPX", "AAPL"):
+        text = save(tmp_path, asked).read_text(encoding="utf-8")
+        shown = render.report((FIX / f"before-{asked.lower()}.md").read_text(encoding="utf-8")) \
+            + render.report((FIX / f"answers-{asked.lower()}.md").read_text(encoding="utf-8"))
+        assert text.count("<li>") == len({ln for ln in shown.splitlines() if ln.startswith("- ")})
+
+
+def test_a_file_that_is_not_ours(tmp_path, capsys):
+    for name, body in (("a.html", "<p>hi</p>"), ("b.csv", "isin,ticker\nX,Y\n"), ("c.html", "")):
+        (tmp_path / name).write_text(body, encoding="utf-8")
+        assert checks.main(["next", "CSPX", str(tmp_path / name)]) == 2
+        assert "Can't use that file" in capsys.readouterr().out
+
+
+def test_a_row_someone_broke_is_left_out():
+    head = ",".join(checks.FIELDS)
+    good = "2026-12-24,CSPX,IE00B5BMR087,iShares,ETF,The fee is low,VWCE=IE00BK5BQT80,€500"
+    bad = ["yesterday,CSPX,,x,ETF,,,", "2026-12-24,CSPX; rm -rf,,x,ETF,,,", "2026-12-24,CSPX,IE00B5BMR088,x,ETF,,,", "2026-12-24,CSPX,,x,coin,,,", "2026-12-24"]
+    assert [r["ticker"] for r in checks.parse("\n".join([head, *bad, good]))] == ["CSPX"]
+
+
+def test_a_ticker_that_changed_its_meaning_comes_back_as_its_isin():
+    assert checks.owned("SPYD=IE00B6YX5D40; VWCE=IE00BK5BQT80; An S&P 500 ETF; gold") == ["IE00B6YX5D40", "VWCE", "An S&P 500 ETF", "gold"]
+    assert before.identify("IE00B3RBWM25")[0] == "VWRL"  # not VWCE, whose numbers it shares
+
+
+def test_a_saved_sp500_etf_reads_back(capsys):
+    assert before.main(["own", "AAPL", "An S&P 500 ETF", "gold"]) == 0
+    out = capsys.readouterr().out
+    assert "| An S&P 500 ETF (CSPX's numbers) | 7.84% of CSPX |" in out and "| gold | Nothing to compare |" in out
+
+
+def test_the_answer_and_the_reply_say_when_it_was_said():
+    own = (FIX / "before-cspx-own.md").read_text(encoding="utf-8").replace("\nYou own\n|", "\nOwned as of: 2026-12-02\n\nYou own\n|", 1)
+    assert not contract.output_problems(own) and "as you said on 2 Dec" in render.report(own)
+    assert contract.output_problems(own.replace("Owned as of: 2026-12-02", "Owned as of: last week"))
+    reply = (FIX / "answers-cspx.md").read_text(encoding="utf-8").replace("\nYour reason\n|", "\nSaid on: 2026-10-02\n\nYour reason\n|", 1)
+    reply = reply.replace("Next: ", f"Page:           holdnote-before-CSPX-{DAY}.html — attach it next time and Holdnote asks less\nNext: ", 1)
+    assert not contract.output_problems(reply)
+    shown = render.report(reply)
+    assert "On 2 Oct you said “The fee is low”." in shown and f"**Your page to keep** · `holdnote-before-CSPX-{DAY}.html`" in shown
+
+
+def test_an_older_answer_never_goes_after_a_newer_one(tmp_path, capsys):
+    page = save(tmp_path, "CSPX")
+    text = page.read_text(encoding="utf-8").replace("\n2026-12-24,CSPX", "\n2027-01-05,CSPX")
+    (tmp_path / "later.html").write_text(text, encoding="utf-8")
+    assert checks.main(["save", "AAPL", "--answer", str(FIX / "before-aapl.md"), "--out", str(tmp_path), "--before", str(tmp_path / "later.html")]) == 2
+    assert "2027-01-05" in capsys.readouterr().out
+
+
+def test_dates_are_real():
+    assert checks.day_text(DAY) == "24 Dec 2026" and dt.date.fromisoformat(DAY)
+
+
+def test_the_holdings_reader_says_what_the_page_is(tmp_path, capsys):
+    import import_holdings
+    page = save(tmp_path, "CSPX")
+    assert import_holdings.main([str(page), "-o", str(tmp_path / "h.csv")]) != 0
+    assert "scripts/checks.py reads it" in "".join(capsys.readouterr())

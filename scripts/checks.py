@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""What someone looked at before buying, kept: a page to open, and the same
+rows Holdnote reads back next time (references/before-you-buy.md -> Part 4).
+
+Follow RULES.md.
+
+    python3 scripts/checks.py save CSPX --answer answer.md --reply reply.md --out <dir> \
+        --why "The fee is low" --own VWCE --amount "€500" [--before <their last page or checks.csv>]
+    python3 scripts/checks.py next CSPX <their page or checks.csv>
+
+`save` writes holdnote-before-CSPX-<date>.html: the answer and the reply in
+the words they were given in, and every check so far. --answer and --reply are
+the checked drafts; no --reply when every question was skipped. --before is
+the page they attached, or me/checks.csv; its rows are carried over. With
+--folder <me> it also writes me/checks.csv.
+
+`next` says what need not be asked again, and prints the arguments for the
+answer, the card and the reply. What they own is asked again after three months,
+or when they owned nothing.
+
+The page has no script, no font and no web address in it: it opens offline on
+any phone and sends nothing anywhere. A saved row is what they said, word for
+word, and is never edited: a new check is a new row.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import html
+import io
+import re
+import shlex
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import before  # noqa: E402
+import find as finder  # noqa: E402
+import questions  # noqa: E402
+import render  # noqa: E402
+from portfolio_page import CLIP, CSS, MONTHS  # noqa: E402
+
+MARK = "holdnote-checks"
+_DATA = re.compile(r'<pre\b[^>]*\bid="?' + MARK + r'"?[^>]*>(.*?)</pre>', re.S | re.I)
+FIELDS = ["date", "ticker", "isin", "name", "kind", "why", "own", "amount"]
+MAX_ROWS = 60  # a page is text Claude reads, and that counts toward their limits
+FRESH_DAYS = 92
+MAX_TEXT = 400
+
+MORE_CSS = """
+h1{overflow-wrap:anywhere}.w{margin:24px 4px 0;font-size:19px}
+section li{display:block;padding:10px 0 0}section ul{margin:0;padding:0}
+section li b,section li span:nth-child(2){font-weight:600}
+section li small:nth-child(n){display:block;text-align:left;color:#624132;font-size:14px}"""
+
+
+class Unreadable(ValueError):
+    """The file is not one Holdnote wrote; the message says what to do."""
+
+
+# --- the rows -----------------------------------------------------------------
+
+def _real(row: dict[str, str]) -> bool:
+    try:
+        dt.date.fromisoformat(row["date"])
+    except (TypeError, ValueError):
+        return False
+    return bool(re.fullmatch(r"[A-Z0-9][A-Z0-9.\-]{0,14}", row["ticker"] or "")) and row["kind"] in ("stock", "ETF") \
+        and (not row["isin"] or finder.isin_ok(row["isin"]))
+
+
+def parse(text: str) -> list[dict[str, str]]:
+    """The checks in a page or a checks.csv, oldest first. A row that is not
+    one Holdnote writes is left out, never repaired."""
+    m = _DATA.search(text)
+    if m:
+        text = html.unescape(m[1])
+    text = text.replace("\r\n", "\n").lstrip("\ufeff\n")
+    if not text.startswith(",".join(FIELDS)):
+        raise Unreadable("no saved checks in this file. It takes a holdnote-before page or checks.csv; "
+                         "a holdnote-portfolio page is read by import_holdings.py")
+    rows = [{k: (r.get(k) or "").strip()[:MAX_TEXT] for k in FIELDS} for r in csv.DictReader(io.StringIO(text))]
+    return sorted(filter(_real, rows), key=lambda r: r["date"])
+
+
+def as_csv(rows: list[dict[str, str]]) -> str:
+    out = io.StringIO()
+    w = csv.DictWriter(out, FIELDS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    return out.getvalue()
+
+
+def holding(name: str) -> str:
+    """One thing they own as it is kept: VWCE=IE00BK5BQT80, or their words."""
+    if name in (questions.SP500, questions.THIS_ONE):
+        return name
+    called, _, one, _ = before.identify(name)
+    return f"{called}={one.isin}" if one and one.isin else name
+
+
+def held(asked: str, answers: list[str]) -> str:
+    kept: list[str] = []
+    for answer in answers:
+        for name in [answer] if answer in (questions.NOTHING, questions.THIS_ONE, questions.SP500) else questions.split_held(answer):
+            if name.strip().lower() in questions.NONE:
+                continue
+            kept.append(holding(asked if name == questions.THIS_ONE else name).replace(";", ","))
+    return "; ".join(dict.fromkeys(kept)) or ("nothing" if answers else "")
+
+
+def owned(cell: str) -> list[str]:
+    """Back to names questions.py reads: the ticker where it still means that
+    ISIN, else the ISIN."""
+    out = []
+    for item in filter(None, (p.strip() for p in cell.split(";"))):
+        name, _, isin = item.rpartition("=")
+        if not name:
+            out.append(item)
+            continue
+        one = before.identify(name)[2]
+        out.append(name if one and one.isin == isin else isin)
+    return out if cell != "nothing" else []
+
+
+def join(old: list[dict[str, str]], new: dict[str, str]) -> list[dict[str, str]]:
+    """The same thing checked twice in one day is one row, the later one."""
+    rest = [r for r in old if (r["date"], r["isin"] or r["ticker"]) != (new["date"], new["isin"] or new["ticker"])]
+    return [*rest, new][-MAX_ROWS:]
+
+
+# --- the page -----------------------------------------------------------------
+
+def day_text(iso: str) -> str:
+    d = dt.date.fromisoformat(iso)
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def _html(line: str) -> str:
+    """One bullet of a report as HTML: no icon, bold kept, the source under it."""
+    text = html.escape(re.sub(r"^- (?:[^\w\s*“\"€$£]+\s+)?", "", line), quote=False)
+    source = re.search(r"\s\*(?!\*)((?:[^*]|\*\*)+)\*$", text)
+    if source:
+        text = text[:source.start()]
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    return f"<li>{text}" + (f"<small>{source[1].replace('**', '')}</small>" if source else "") + "</li>"
+
+
+def bullets(report: str) -> list[str]:
+    return [_html(ln) for ln in report.splitlines() if ln.startswith("- ")]
+
+
+def page(ticker: str, name: str, what: str, answer: list[str], reply: list[str], rows: list[dict[str, str]]) -> str:
+    esc = html.escape
+    now, earlier = rows[-1], rows[:-1][::-1]
+    parts = [f'<p class="w">{esc(what)}</p>', "<section><h2>What the documents show</h2><ul>", *answer, "</ul></section>"]
+    if reply:
+        parts += ["<section><h2>Your answers</h2><ul>", *reply, "</ul></section>"]
+    if earlier:
+        parts += ["<section><h2>Checked before</h2><ul>", *(
+            f"<li><b>{esc(r['ticker'])}</b> {esc(r['name'])}<small>{day_text(r['date'])}"
+            + (f" · you said “{esc(r['why'])}”" if r["why"] else "") + "</small></li>" for r in earlier), "</ul></section>"]
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(ticker)}, before you buy, {day_text(now['date'])}</title>
+<style>{CSS}{MORE_CSS}</style></head><body><main>
+<header><svg viewBox="52 26 158 198" role="img" aria-label="Holdnote"><path d="{CLIP}" fill="none" stroke="#d97757" stroke-width="22" stroke-linecap="round"/></svg>
+<h1>{esc(ticker)}</h1><p>{esc(name)}<br>checked {day_text(now['date'])}</p></header>
+{chr(10).join(parts)}
+<section><h2>Next time</h2><p>Attach your newest page in Claude and say “I’m thinking of buying …”. Holdnote remembers what you own and what you said, so it asks less.</p></section>
+<footer>This page holds what you own and what you’re thinking of, so keep it to yourself. The figures are from the day it was made. Not financial advice.</footer>
+</main>
+<pre hidden id="{MARK}">{html.escape(as_csv(rows), quote=False)}</pre>
+</body></html>
+"""
+
+
+def page_name(ticker: str, day: str) -> str:
+    return f"holdnote-before-{re.sub(r'[^A-Z0-9]+', '-', ticker.upper()).strip('-')}-{day}.html"
+
+
+def save(args: argparse.Namespace) -> list[str]:
+    draft = args.answer.read_text(encoding="utf-8")
+    shown = render.before(draft)
+    if not shown:
+        raise Unreadable("--answer takes a checked Before you buy draft (scripts/check_output.py)")
+    head = re.match(r"=== ([^—]+?)\s+—\s+([^·=]+)", draft.strip())
+    asof = re.search(r"^Data as of:\s*(\d{4}-\d{2}-\d{2})", draft, re.MULTILINE)
+    if not head or not asof:
+        raise Unreadable("--answer has no title line or no Data as of date")
+    replied = ""
+    if args.reply:
+        replied = render.answers(args.reply.read_text(encoding="utf-8")) or ""
+        if not replied:
+            raise Unreadable("--reply takes a checked Your answers draft (scripts/check_output.py)")
+    ticker, name = head[1].strip(), head[2].strip()
+    one = questions.lookup(args.asked)[1]
+    kind = one.kind if one else "ETF" if "\nCost\n" in draft else "stock"
+    row = {"date": asof[1], "ticker": ticker, "isin": one.isin if one else "", "name": name, "kind": kind,
+           "why": " ".join(args.why.split())[:MAX_TEXT], "own": held(args.asked, args.own), "amount": " ".join(args.amount.split())[:MAX_TEXT]}
+    if not _real(row):
+        raise Unreadable(f"{ticker!r} in the title line is not a ticker")
+    old = parse(args.before.read_text(encoding="utf-8")) if args.before else []
+    mine = args.folder / "checks.csv" if args.folder else None
+    if mine and mine.is_file():
+        for r in parse(mine.read_text(encoding="utf-8")):
+            if r not in old:
+                old.append(r)
+        old.sort(key=lambda r: r["date"])
+    if old and old[-1]["date"] > row["date"]:
+        raise Unreadable(f"the saved checks go up to {old[-1]['date']}, after this answer's {row['date']}")
+    rows = join(old, row)
+    what = next(ln for ln in draft.splitlines() if ln.startswith("What it is:")).removeprefix("What it is:").strip()
+    args.out.mkdir(parents=True, exist_ok=True)
+    target = args.out / page_name(ticker, row["date"])
+    answer = bullets(shown)
+    target.write_text(page(ticker, name, what, answer, [b for b in bullets(replied) if b not in answer], rows), encoding="utf-8")
+    out = [f"Page: {target}"]
+    if mine:
+        mine.write_text(as_csv(rows), encoding="utf-8")
+        out.append(f"Saved: {mine} ({len(rows)} check{'' if len(rows) == 1 else 's'})")
+    return [*out, f"METHOD line:\nPage: {target.name} — attach it next time and Holdnote asks less"]
+
+
+# --- next time ------------------------------------------------------------------
+
+def known(asked: str, rows: list[dict[str, str]], today: dt.date) -> tuple[tuple[str, str], tuple[list[str], str]]:
+    """((why they looked at this one before, its day), (what they own, its day)); empty where not known."""
+    one = questions.lookup(asked)[1]
+    isin, code = one.isin if one else "", asked.strip().upper()
+    same = [r for r in rows if (r["isin"] == isin if isin and r["isin"] else r["ticker"] == code) and r["why"]]
+    told = [r for r in rows if r["own"]]
+    fresh = told and (today - dt.date.fromisoformat(told[-1]["date"])).days <= FRESH_DAYS
+    names = owned(told[-1]["own"]) if fresh else []
+    return (same[-1]["why"], same[-1]["date"]) if same else ("", ""), (names, told[-1]["date"] if names else "")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("save", help="the page to keep")
+    s.add_argument("asked")
+    s.add_argument("--answer", type=Path, required=True)
+    s.add_argument("--reply", type=Path)
+    s.add_argument("--before", type=Path)
+    s.add_argument("--folder", type=Path, help="their me/ folder, when they keep checks there")
+    s.add_argument("--out", type=Path, required=True)
+    s.add_argument("--why", default="")
+    s.add_argument("--own", action="append", default=[])
+    s.add_argument("--amount", default="")
+    n = sub.add_parser("next", help="what need not be asked again")
+    n.add_argument("asked")
+    n.add_argument("file", type=Path)
+    n.add_argument("--today", type=dt.date.fromisoformat, default=None)
+    args = ap.parse_args(argv)
+    try:
+        if args.cmd == "save":
+            print("\n".join(save(args)))
+            return 0
+        rows = parse(args.file.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, Unreadable) as exc:
+        print(f"Can't use that file: {exc}")
+        return 2
+    (why, why_day), (names, own_day) = known(args.asked, rows, args.today or dt.date.today())
+    if not rows:
+        print("No checks in it yet: ask all three questions")
+        return 0
+    print(f"{len(rows)} saved check{'' if len(rows) == 1 else 's'}, the newest {rows[-1]['ticker']} on {rows[-1]['date']}")
+    if names:
+        print(f"answer: before.py own {shlex.join([args.asked, *names])}, with the line 'Owned as of: {own_day}' above its table")
+    keys = [k for k, v in (("why", why), ("own", names)) if v]
+    print(f"card: --known {','.join(keys)}" if keys else "card: nothing known for this one, ask all three")
+    if why:
+        print(f"reply: {shlex.join(['--why', why, '--why-from', why_day])}")
+    print("save: --before this file; --why and --own only for what they say today")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

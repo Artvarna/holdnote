@@ -41,6 +41,10 @@ privacy policy: https://www.anthropic.com/legal/privacy
 - **Fund overlap.** To compare funds, Holdnote may read one public file from
   its own GitHub repository: the same file for everyone. The request says
   nothing about you or what you own; the comparison happens in your session.
+- **The page you keep** after "Before you buy" is made in your session and
+  given to you. It holds what you said you own, why and how much you were
+  thinking of, and what you checked before. Holdnote has no copy: attach it
+  again or delete it as you like.
 - **"Report a problem".** Holdnote builds a pre-filled GitHub issue link,
   with amounts, quantities and account numbers removed. Nothing is sent
   until you open it and press Submit yourself, and the issue is public.

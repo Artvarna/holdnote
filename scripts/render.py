@@ -706,6 +706,16 @@ def _welcome(sections: dict[str, str], mode: str) -> list[str]:
     return [f"> {r}  " for r in rows[:-1]] + [f"> {rows[-1]}"]
 
 
+def _line(result: str, label: str) -> str:
+    return next((ln.strip().removeprefix(label).strip() for ln in result.splitlines() if ln.strip().startswith(label)), "")
+
+
+def _kept(method: str) -> list[str]:
+    """The page to keep (references/before-you-buy.md -> Part 4), as a card."""
+    m = re.search(r"^\s*Page:\s*(holdnote-before-[A-Z0-9-]+\.html)\b", method, re.MULTILINE)
+    return ["", f"> 🗂️ **Your page to keep** · `{m[1]}`  ", "> Attach it next time and Holdnote asks less."] if m else []
+
+
 def _span(first: str, last: str) -> str:
     """'19 to 22 Dec', '30 Nov to 21 Dec', or the one day."""
     a, b = _day(first, weekday=False), _day(last, weekday=False)
@@ -1375,6 +1385,7 @@ def before(text: str) -> str | None:
             dated = f" *Price of {_day(day, weekday=False)}{', the newest found' if old else ''}*" if n == 0 else ""
             out.append(f"- {'🏷️' if measure == 'Price to earnings' else '💸'} {said}{tail}{dated}")
     out += _owned(tables.get("You own", []), _title(text, mode)[3:].split(" · ")[0])
+    owned_on = _line(result, "Owned as of:")
     for fact, source, day in tables["Worth knowing"]:
         out.append(f"- 👀 {fact.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
     missing = _missing(sections.get("CONTEXT", ""))
@@ -1383,6 +1394,8 @@ def before(text: str) -> str | None:
     warnings = _warnings(sections.get("METHOD", ""))
     if warnings:
         out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
+    if owned_on:
+        out += ["", f"*What you own is as you said on {_day(owned_on, weekday=False)}. Tell me what changed and I'll use that.*"]
     who = INVESTORS["Cost" if "Cost" in tables else "Price"]
     out += ["", "🤝 **No pick** — your call", "", f"🎩 **Investor check** · say \"check it like {who[0]}\" (or {_or(who[1:])})"]
     nxt = _next(sections.get("METHOD", ""))
@@ -1442,6 +1455,7 @@ def answers(text: str) -> str | None:
     asked = _title(text, mode)[3:].split(" · ")[0]
     out = [_header(sections, mode, units=False), f"## {asked} · your answers", ""]
     out += _owned(tables.get("You own", []), asked)
+    said_on = _line(result, "Said on:")
     line = next((ln.strip() for ln in result.splitlines() if ln.strip().startswith("Amount:")), "")
     wrote = re.search(r'"(.+)"\)$', line)
     if "Your amount" in tables:
@@ -1451,12 +1465,13 @@ def answers(text: str) -> str | None:
         out.append("- 💶 **How much:** that's yours to decide, Holdnote never suggests an amount. Give one and it does the sums.")
     elif wrote:
         out.append(f"- 💶 **How much:** I couldn't read one amount of money from \"{wrote[1]}\". Write it like \"500\" and I'll do the sums.")
+    you = f"On {_day(said_on, weekday=False)} you said" if said_on else "You said"
     for why, shows, now, source, day in tables.get("Your reason", []):
         if shows == "-":
-            out.append(f"- 📝 **You said** \u201c{why}\u201d")
+            out.append(f"- 📝 **{you}** \u201c{why}\u201d")
         else:
             what = "" if shows == "What a document shows" else f"{shows}: "
-            out.append(f"- 📝 **You said \u201c{why}\u201d.** {what}{now.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
+            out.append(f"- 📝 **{you} \u201c{why}\u201d.** {what}{now.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
     missing = _missing(sections.get("CONTEXT", ""))
     if missing:
         out += ["", missing]
@@ -1465,6 +1480,7 @@ def answers(text: str) -> str | None:
         out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
     if "Your amount" in tables:
         out += ["", "*Before your broker's own costs and any tax.*"]
+    out += _kept(sections.get("METHOD", ""))
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]

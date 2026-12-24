@@ -1490,6 +1490,12 @@ def overlap_problems(sections: dict[str, str]) -> list[str]:
     return _overlap_rows(tables["Pairs"])
 
 
+def _since(result: str, label: str, name: str, tables: dict) -> list[str]:
+    """The day an answer kept from an earlier check was given (scripts/checks.py)."""
+    days = [ln.strip().removeprefix(label).strip() for ln in result.splitlines() if ln.strip().startswith(label)]
+    return [f"{label} {days} is not one date for the {name} table"] if days and (len(days) > 1 or not _real_day(days[0]) or name not in tables) else []
+
+
 def before_problems(sections: dict[str, str]) -> list[str]:
     """A Before you buy answer against references/before-you-buy.md."""
     if not is_before(sections):
@@ -1546,6 +1552,7 @@ def before_problems(sections: dict[str, str]) -> list[str]:
             if not re.fullmatch(rf"{year_end}(?:, {year_end}){{0,2}}|Not available.*", r[2]):
                 problems.append(f"Price {r[0]}: Its own past {r[2]!r} is not up to three year ends")
     held = tables.get("You own", [])
+    problems += _since(result, "Owned as of:", "You own", tables)
     if len(held) > 5:
         problems.append(f"You own has {len(held)} rows, at most 5: their largest holdings")
     problems += _overlap_rows(held)
@@ -1653,6 +1660,7 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
         problems.append("Your answers has nothing in it: an unanswered card gets one plain sentence, no report")
     if problems:
         return problems
+    problems += _since(result, "Said on:", "Your reason", tables)
     held = tables.get("You own", [])
     if len(held) > 5:
         problems.append(f"You own has {len(held)} rows, at most 5")
