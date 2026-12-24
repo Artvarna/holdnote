@@ -24,8 +24,8 @@ for i in items:
     if len(code) == 12 and str(i.get("securityType", "")).startswith("EQ"):
         k = code[2:8] if code[:2] in ("US", "CA") else code
         van[k] += float(i.get("marketValuePercentage") or 0)
-        t = (i.get("ticker") or i.get("bticker") or "").split(" ")[0].replace("/", "").replace(".", "")
-        if t and i.get("bloombergIsoCountry", "US") in ("US", "IE", "GB", "CH", "BM", "NL", "PA", "LR", "JE", "SG"): tick.setdefault(t, k)
+        t = (i.get("ticker") or i.get("bticker") or "").replace("/", "").replace(".", "").replace(" ", "")
+        if t: tick.setdefault(t, []).append((k, (i.get("securityLongDescription") or "") + " " + (i.get("issuerName") or "")))
 text = open(f("CSPX"), "rb").read().decode("utf-8-sig", "replace")
 print("cspx head", text[:80].replace("\n", " "))
 cs, miss = collections.defaultdict(float), []
@@ -34,8 +34,10 @@ rows = list(zip(*(c[k]["value"] for k in ("ticker", "issueName", "assetClass", "
 print("cspx rows", len(rows), "date", c["asOfDate"]["value"], "vwce date", items[0]["effectiveDate"])
 for t, n, cls, w in rows:
     if cls != "Equity": continue
-    t = str(t).replace(".", "").replace("/", "").strip()
-    k = tick.get(t)
+    t = str(t).replace(".", "").replace("/", "").replace(" ", "").strip()
+    head = "".join(c for c in n.upper() if c.isalnum())[:4]
+    k = next((k for k, m in tick.get(t, []) if head in "".join(c for c in m.upper() if c.isalnum())), None)
+    if k is None and tick.get(t): print("same ticker, other name:", t, n, [m for _, m in tick[t]][:2])
     if k is None: miss.append((t, n, w)); continue
     cs[k] += float(str(w).replace(",", ""))
 print("CSPX|VWCE", round(sum(min(cs[k], van[k]) for k in cs), 2), len(cs), "not matched by ticker:", len(miss), miss[:12])
