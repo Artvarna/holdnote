@@ -291,3 +291,22 @@ def test_the_finder_index_reads_like_the_slow_way():
         slow = [o for o in find.everything() if o.live and all(
             any(h == w or len(w) > 3 and h.startswith(w) for h in find.words(f"{o.name} {o.alias}")) for w in want)]
         assert find.carrying(want) == slow
+
+
+def test_the_card_carries_what_it_covers(capsys):
+    """24 Dec, live: the card covered the answer above it on a phone."""
+    for name, asked, title, fact in (
+            ("before-cspx", "CSPX", "CSPX: 0.07% a year, dividends stay in the fund", "The ten biggest companies make up 38.26% of it"),
+            ("before-aapl", "AAPL", "AAPL: 38.1 times yearly profit, dividend 0.31% a year", "Apple says memory and storage parts are short")):
+        assert q.main(["card", asked, "--from", str(FIX / f"{name}.md")]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert out["title"] == title and out["questions"][0]["description"].startswith(fact)
+        assert len(out["title"]) <= 80 and len(out["questions"]) == 3
+    assert q.main(["card", "CSPX", "--from", str(FIX / "answers-cspx.md")]) == 2  # not an answer
+    assert "No card" in capsys.readouterr().out
+
+
+def test_the_card_of_a_company_with_no_profit():
+    draft = (FIX / "before-aapl.md").read_text(encoding="utf-8").replace("| 38.1x |", "| Not available — no profit in the last 12 months |")
+    draft = draft.replace("| Dividend yield | 0.31% |", "| Dividend yield | 0% |")
+    assert q.gist(draft)[0] == "AAPL: no profit in the last 12 months, no dividend for the last year"

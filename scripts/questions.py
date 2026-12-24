@@ -4,7 +4,7 @@
 Follow RULES.md. The wording and the order are fixed, the same for everyone:
 references/before-you-buy.md -> Part 2 and Part 3.
 
-    python3 scripts/questions.py card CSPX                      the card, as JSON
+    python3 scripts/questions.py card CSPX --from draft.md      the card, as JSON, with the answer's main facts on it
     python3 scripts/questions.py card CSPX --known own,amount   leave out what they already said
     python3 scripts/questions.py card CSPX --text               plain text, where there is no card
 
@@ -97,6 +97,28 @@ def card(asked: str, kind: str, known: tuple[str, ...] = (), currency: str = "EU
              "amount": (ASK_AMOUNT, "Amount", False, sizes)}
     return [{"question": q, "header": h, "multiSelect": many, "options": [{"label": o} for o in options]}
             for key, (q, h, many, options) in every.items() if key not in known]
+
+
+def gist(draft: str) -> tuple[str, str]:
+    """(title, fact) of a checked Before you buy draft: its price or fee in a
+    line, and its first Worth knowing fact. A card can cover the answer it
+    follows, so it carries what the answer said. Cells as printed, nothing new."""
+    from render import contract
+    sections = contract.split_sections(draft)
+    tables = contract.result_tables(sections.get("RESULT", ""))
+    if not contract.is_before(sections) or contract.before_problems(sections) or "Worth knowing" not in tables:
+        raise ValueError("--from takes a checked Before you buy draft (scripts/check_output.py)")
+    name = re.match(r"=== ([^—]+?)\s+—", draft.strip())
+    if "Cost" in tables:
+        _, _, fee, pays, _ = tables["Cost"][0]
+        said = [f"{fee} a year" if fee.endswith("%") else "", {"Kept in the fund": "dividends stay in the fund", "Paid out": "dividends are paid out"}.get(pays, "")]
+    else:
+        now = {r[0]: r[1] for r in tables["Price"]}
+        earns, pays = now["Price to earnings"], now.get("Dividend yield", "")
+        said = [f"{earns[:-1]} times yearly profit" if earns.endswith("x") else "no profit in the last 12 months" if "no profit" in earns else "",
+                "no dividend for the last year" if pays == "0%" else f"dividend {pays} a year" if pays.endswith("%") else ""]
+    line = ", ".join(filter(None, said))
+    return (f"{name[1]}: {line}" if name and line else line), tables["Worth knowing"][0][0]
 
 
 def card_text(questions: list[dict]) -> str:
@@ -396,6 +418,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("asked")
     c.add_argument("--known", default="", help="what they already said: why, own, amount")
     c.add_argument("--text", action="store_true")
+    c.add_argument("--from", dest="draft", type=Path, help="the checked draft of the answer the card follows")
     r = sub.add_parser("reply", help="the reply's tables")
     r.add_argument("asked")
     r.add_argument("--why", default="")
@@ -427,7 +450,16 @@ def main(argv: list[str] | None = None) -> int:
         if not asks:
             print("Nothing left to ask: go straight to reply")
         else:
-            print(card_text(asks) if args.text else json.dumps({"questions": asks}, ensure_ascii=False, indent=1))
+            out: dict = {"questions": asks}
+            if args.draft and not args.text:
+                try:
+                    title, fact = gist(args.draft.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as exc:
+                    print(f"No card: {exc}")
+                    return 2
+                asks[0]["description"] = fact
+                out = {"title": title, **out}
+            print(card_text(asks) if args.text else json.dumps(out, ensure_ascii=False, indent=1))
         return 0
     try:
         for day in (args.day, args.fee_day, *(args.price or [])[2:], *(args.rate or [])[1:]):

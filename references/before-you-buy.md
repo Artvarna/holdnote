@@ -175,16 +175,21 @@ is owed.
 After a complete answer, and only then. This is the one route that goes on
 after its report.
 
-1. **Send the answer first.** A question card can cover the text written
-   before it. Send the checked report as its own message (`SendUserMessage`
-   where the run has it), then ask.
+1. **Send the answer first**, the checked report as its own message
+   (`SendUserMessage` where the run has it), then ask.
 2. **Print the card and ask it word for word**, in one `AskUserQuestion` call
    or the app's own question tool. Same choices, same order, for everyone;
    none marked, none added. The tool adds its own row for writing something
    else. Where it demands a description for a choice, repeat the choice.
    ```
-   python3 <skill>/scripts/questions.py card <asked> [--known why,own,amount] [--currency USD]
+   python3 <skill>/scripts/questions.py card <asked> --from <draft> [--known why,own,amount] [--currency USD]
    ```
+   - **The card covers the answer above it** on a phone, so it carries the
+     main facts: `title` (the fee or the price) and the first question's
+     `description` (the first `Worth knowing` fact), copied from the draft.
+     Always pass both. A question tool with no such fields gets them in front
+     of the first question: "CSPX: 0.07% a year, dividends stay in the fund.
+     Why this one?"
    - `--known` leaves out what they already said, in this chat or in a file:
      "I own VWCE and want to put €500 in CSPX" leaves one question. All three
      known: no card, straight to the reply.
