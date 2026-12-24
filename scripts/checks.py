@@ -211,10 +211,11 @@ def save(args: argparse.Namespace) -> list[str]:
         replied = render.answers(args.reply.read_text(encoding="utf-8")) or ""
         if not replied:
             raise Unreadable("--reply takes a checked Your answers draft (scripts/check_output.py)")
-    ticker, name = head[1].strip(), head[2].strip()
+    ticker, name = head[1].split()[0], head[2].strip()  # "VUSA (Dist)" is VUSA
     one = questions.lookup(args.asked)[1]
+    printed = next(filter(finder.isin_ok, re.findall(r"\b[A-Z]{2}[A-Z0-9]{9}\d\b", draft.strip().splitlines()[0])), "")
     kind = one.kind if one else "ETF" if "\nCost\n" in draft else "stock"
-    row = {"date": asof[1], "ticker": ticker, "isin": one.isin if one else "", "name": name, "kind": kind,
+    row = {"date": asof[1], "ticker": ticker, "isin": printed or (one.isin if one else ""), "name": name, "kind": kind,
            "why": " ".join(args.why.split())[:MAX_TEXT], "own": held(args.asked, args.own), "amount": " ".join(args.amount.split())[:MAX_TEXT]}
     if not _real(row):
         raise Unreadable(f"{ticker!r} in the title line is not a ticker")
@@ -274,11 +275,14 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, UnicodeDecodeError, Unreadable) as exc:
         print(f"Can't use that file: {exc}")
         return 2
+    if questions.lookup(args.asked)[0] == "ask":
+        print(f"{args.asked} is more than one thing: ask which, then run this with its ISIN")
+        return 2
     (why, why_day), (names, own_day) = known(args.asked, rows, args.today or dt.date.today())
     if not rows:
         print("No checks in it yet: ask all three questions")
         return 0
-    last = max(rows, key=lambda r: r["date"])
+    last = max(reversed(rows), key=lambda r: r["date"])
     print(f"{len(rows)} saved check{'' if len(rows) == 1 else 's'}, the newest {last['ticker']} on {last['date']}")
     if names:
         print(f"answer: before.py own {shlex.join([args.asked, *names])}, with the line 'Owned as of: {own_day}' above its table")

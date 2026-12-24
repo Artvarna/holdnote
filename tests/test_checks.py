@@ -218,3 +218,16 @@ def test_a_star_they_typed_is_a_star(tmp_path):
     (tmp_path / "r.md").write_text(reply, encoding="utf-8")
     page = save(tmp_path, "CSPX", "--reply", str(tmp_path / "r.md"))
     assert "<b>You said “my *best* **friend**”.</b>" in page.read_text(encoding="utf-8")
+
+
+def test_a_reason_stays_with_the_fund_it_was_for(tmp_path, capsys):
+    """SPYD is one ETF in Europe and another in the US."""
+    draft = (FIX / "before-cspx.md").read_text(encoding="utf-8")
+    first, rest = draft.split("\n", 1)
+    (tmp_path / "a.md").write_text("=== SPYD (Dist) — SPDR S&P U.S. Dividend Aristocrats UCITS ETF · IE00B6YX5D40 ===\n" + rest, encoding="utf-8")
+    assert checks.main(["save", "IE00B6YX5D40", "--answer", str(tmp_path / "a.md"), "--out", str(tmp_path), "--why", "dividends"]) == 0
+    page = tmp_path / f"holdnote-before-SPYD-{DAY}.html"
+    capsys.readouterr()
+    assert "--known why" in after(capsys, "IE00B6YX5D40", page)
+    assert "nothing known" in after(capsys, "US78468R7888", page)
+    assert checks.main(["next", "SPYD", str(page)]) == 2 and "ask which" in capsys.readouterr().out
