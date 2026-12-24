@@ -413,3 +413,30 @@ def test_a_typed_fund_is_read_back_by_name(tmp_path, ticker, name):
     out = tmp_path / "h.csv"
     assert ih.main([str(src), "-o", str(out), "--as-of", "2026-12-23"]) == 0
     assert ih.load_holdings(out).holdings[0].name == name
+
+
+# --- files that are not UTF-8, or not files (audit of 2026-12-24) -----------
+
+BG = "Наименование;ISIN;Брой;Пазарна стойност (EUR)\nApple;US0378331005;2;400,00\n"
+
+
+@pytest.mark.parametrize("enc", ["utf-8", "utf-8-sig", "utf-16", "cp1251"])
+def test_a_bulgarian_export_reads_in_every_encoding_excel_saves(tmp_path, enc):
+    f = tmp_path / "bg.csv"
+    f.write_bytes(BG.encode(enc))
+    code, out = run(tmp_path, str(f))
+    assert code == 0, out
+    assert holdings(tmp_path)[APPLE].quantity == 2
+
+
+def test_german_text_is_not_taken_for_cyrillic():
+    assert ih._decode("Stück;Münchener Rück;Größe".encode("cp1252")) == "Stück;Münchener Rück;Größe"
+
+
+@pytest.mark.parametrize("data", [None, b"", bytes(range(256))])
+def test_a_missing_empty_or_broken_file_is_refused_in_words(tmp_path, data):
+    f = tmp_path / "x.csv"
+    if data is not None:
+        f.write_bytes(data)
+    code, out = run(tmp_path, str(f))
+    assert code in (1, 2) and "x.csv" in out or "Needs input" in out

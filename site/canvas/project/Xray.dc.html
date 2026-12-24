@@ -230,7 +230,18 @@ var HX = {
     if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
     return rows.map(function (r) { return r.map(function (c) { return c.trim(); }); });
   },
+  // Files from Excel are not always UTF-8: in Bulgarian it saves windows-1251,
+  // where whole words sit above 0xBF. Western text has such letters singly.
+  decode: function (buf) {
+    var b = new Uint8Array(buf);
+    if ((b[0] === 0xff && b[1] === 0xfe) || (b[0] === 0xfe && b[1] === 0xff)) return new TextDecoder(b[0] === 0xff ? 'utf-16le' : 'utf-16be').decode(b);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) {}
+    var run = 0;
+    for (var i = 0; i < b.length && run < 3; i++) run = b[i] >= 0xc0 ? run + 1 : 0;
+    return new TextDecoder(run >= 3 ? 'windows-1251' : 'windows-1252').decode(b);
+  },
   num: function (raw) {
+    var k = /[0-9]\s?[kк]\s*$/i.test(String(raw || '')) ? 1000 : 1;  // "6k" is six thousand
     var s = String(raw || '').replace(/\u2212/g, '-').replace(/[^0-9,.\-]/g, '');
     if (!/[0-9]/.test(s)) return null;
     var neg = s.indexOf('-') > -1; s = s.replace(/-/g, '');
@@ -243,7 +254,7 @@ var HX = {
       s = thousands ? parts.join('') : parts.join('.');
     }
     var v = parseFloat(s);
-    return isNaN(v) ? null : (neg ? -v : v);
+    return isNaN(v) ? null : (neg ? -v : v) * k;
   },
   VALUE_WORDS: ['market value', 'mkt val', 'current value', 'position value', 'value in', 'waarde in', 'wert in', 'total value', 'valorisation', 'valeur', 'marktwert', 'kurswert', 'valor de mercado', 'valore', 'wartosc', 'пазарна стойност', 'стойност', 'стоимость', 'value', 'wert', 'waarde', 'valor'],
   HIST_TOTAL: ['total amount', 'total', 'amount', 'net amount', 'betrag'],
@@ -529,8 +540,8 @@ class Component extends DCLogic {
     if (!file) return;
     if (/\.xlsx?$/i.test(file.name)) { self.setState({ importNote: 'That\u2019s an Excel file. Save it as CSV first.' }); return; }
     var fr = new FileReader();
-    fr.onload = function () { self.importText(String(fr.result || '')); };
-    fr.readAsText(file);
+    fr.onload = function () { self.importText(HX.decode(fr.result)); };
+    fr.readAsArrayBuffer(file);
   }
   renderVals() {
     var self = this, s = this.state, d = s.data;
@@ -644,9 +655,11 @@ class Component extends DCLogic {
     base.cardDate = 'Holdings as of ' + fmt(dates[0]) + (dates[dates.length - 1] !== dates[0] ? ' \u2013 ' + fmt(dates[dates.length - 1]) : '') + '.';
     var pt = topC ? topC[1] : 0;
     base.cardTitle = topC ? (pt >= 99.5 && pt < 99.95 ? 'Over 99%' : Math.round(pt) + '%') + ' of your money is in ' + (/^United /.test(topC[0]) ? 'the ' : '') + topC[0] + '.' : '';
+    // A split opened from someone else's link isn't "my money" until it is edited.
+    var shared = s.importNote.indexOf('A shared split') === 0;
     var card = {
-      kicker: s.isExample ? 'An example portfolio' : 'Inside my ETFs',
-      title: base.cardTitle.replace('of your money', s.isExample ? 'of the money' : 'of my money'),
+      kicker: s.isExample ? 'An example portfolio' : shared ? 'A shared portfolio' : 'Inside my ETFs',
+      title: base.cardTitle.replace('of your money', s.isExample || shared ? 'of the money' : 'of my money'),
       rows: base.companies.slice(0, 5),
       foot: best && best.v >= 1 ? best.a + ' and ' + best.b + ' overlap by ' + Math.round(best.v) + '%' : '',
       date: (coList.slice(0, 5).some(function (c) { return c.atLeast; }) ? '+ means at least. ' : '') + base.cardDate + ' Research, not financial advice.'

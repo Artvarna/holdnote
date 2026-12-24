@@ -36,10 +36,17 @@ withholding each fund pays, measured from its own annual report.
 On an older Claude Code: `/plugin marketplace add Artvarna/holdnote`, then
 `/plugin install holdnote@holdnote`.
 
-**Claude app (web, desktop, phone)**: download
-[`holdnote.zip`](../../releases/latest/download/holdnote.zip), then in
-Claude turn on *Code execution and file creation* and upload the zip under
-*Skills*. Needs a paid plan (see [Needs](#get-started), below).
+**Claude app, one click**:
+[Add to Claude](https://claude.ai/plugins/id/4795b48a-58f1-43aa-a590-85000e5ca915%40anthropic-plugin-directory).
+The directory edition: fund and stock briefs, comparisons, earnings recaps
+and the thesis journal. It does not read portfolios.
+
+**Claude app, full edition**: download
+[`holdnote.zip`](../../releases/latest/download/holdnote.zip). In Claude,
+open *Settings → Capabilities* and turn on *Code execution and file
+creation*. Then open *Plugins*, click *Add → Upload plugin* and pick the zip.
+If you see *Customize* instead of *Plugins*, upload it under *Skills* there.
+Works best on a paid plan (see [Needs](#get-started), below).
 
 **Agensi**: [agensi.io/skills/holdnote](https://agensi.io/skills/holdnote)
 
@@ -184,11 +191,10 @@ through **Use this template** → a private repo; full look-through starts
 after its Action's first run, and week-on-week changes a week after that.
 
 **Needs:**
-- **A paid Claude plan (Pro or higher).** Skills need code execution, and
-  one report makes dozens of searches and fetches, which the Free plan's
-  limits won't cover.
-- **Skills enabled:** turn on *Code execution and file creation*, then
-  upload the zip under Skills.
+- **A paid Claude plan (Pro or higher) for full reports.** Skills work on
+  every plan, but one report makes dozens of searches and fetches, and the
+  Free plan's limits usually stop it early.
+- **Code execution and file creation** turned on in Claude's settings.
 - **Works on your phone.** Stock and fund briefs, earnings recaps,
   head-to-heads and price moves run in full on the web and the phone:
   filings, factsheets, KIDs and ECB rates are read without a browser, and
@@ -205,7 +211,7 @@ after its Action's first run, and week-on-week changes a week after that.
 | Problem | Fix |
 |---|---|
 | Claude answers without Holdnote | Check *Code execution and file creation* is on and the skill is enabled, then mention Holdnote by name in your message |
-| Runs stop early or hit limits | Ask for a **quick brief** ("quick brief on KO"), which fetches only what the scorecard needs. Holdnote needs a paid Claude plan |
+| Runs stop early or hit limits | Ask for a **quick brief** ("quick brief on KO"), which fetches only what the scorecard needs. The Free plan's limits usually stop a full report early |
 | Fund prices show `Not available` | Today's closes need the Claude desktop app's built-in browser. Without it, the portfolio view uses the values in your export |
 | Look-through only covers each fund's top 10 | Full holdings need the free GitHub option ("set up full look-through"); without it, funds are looked through from their factsheet top 10 |
 | My broker's export isn't recognised | Attach it anyway: Holdnote asks rather than guesses. If it still fails, open an issue with the column headers (no amounts) |

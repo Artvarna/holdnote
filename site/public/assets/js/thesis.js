@@ -60,6 +60,8 @@ class Component extends DCLogic {
     var go = function (to) { self.setState({ step: Math.max(0, Math.min(STEPS.length - 1, to)), status: '' }); self.focusAnswer(); };
     var advance = function () {
       if (st.key === 'ticker' && !self.v('ticker')) { self.setState({ status: 'Add the ticker first.' }); return; }
+      var many = st.key === 'q5' ? self.v('q5').split(/\n+/).filter(function (x) { return x.trim(); }).length : 0;
+      if (many > 3) { self.setState({ status: 'The file holds three. Keep the ones that matter most (you have ' + many + ').' }); return; }
       if (last) self.setState({ done: true, status: '' }); else go(s.step + 1);
     };
     var keys = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'];

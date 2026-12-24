@@ -2263,3 +2263,21 @@ picture appears on the page to press and hold. The CSP is unchanged.
 
 **The homepage's first paragraph** says what the X-ray shows before what the
 skill does. "Never trades, never paid" stays in "Held at zero".
+
+## An audit, 2026-12-24
+
+Every page at four widths, the X-ray and the importer on awkward files, and
+the claims in the README against the site and Claude's help pages.
+
+- **Windows Cyrillic.** Excel in Bulgarian saves CSV as windows-1251. Both the
+  importer and the X-ray read it as gibberish and found no columns. Three
+  letters above 0xBF in a row now mean Cyrillic; Western text has them one or
+  two at a time.
+- **A missing, empty or damaged file** is refused in words, not a traceback.
+- **"6k"** in the X-ray was six euros. It is six thousand.
+- **A split opened from someone's link** is not "my money" on the share card.
+- **The Thesis builder** kept three conditions and dropped the rest without a
+  word. It now asks for the three that matter.
+- **Install steps** follow Claude's current menus (Plugins, Add, Upload
+  plugin). The README no longer says skills need a paid plan: they don't, the
+  Free plan's limits are the problem. It now names the one-click edition too.

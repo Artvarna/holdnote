@@ -282,8 +282,15 @@ def parse_number(raw: str, comma: bool) -> Decimal | None:
 
 # --- reading any export -----------------------------------------------------
 
+# Three letters above 0xBF in a row: a word in Windows' Cyrillic page, where
+# every letter sits up there. Western text has them one or two at a time (Stück).
+CYRILLIC_RUN = re.compile(rb"[\xc0-\xff]{3}")
+
+
 def _decode(data: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-16", "cp1252"):
+    # Excel in Bulgarian saves "CSV" in cp1251, which cp1252 reads as "Íàèì".
+    legacy = "cp1251" if CYRILLIC_RUN.search(data) else "cp1252"
+    for enc in ("utf-8-sig", "utf-16", legacy):
         try:
             text = data.decode(enc)
             if enc == "utf-16" and not data[:2] in (b"\xff\xfe", b"\xfe\xff"):
@@ -329,8 +336,13 @@ def read_tables(path: Path) -> list[tuple[str, list[list[str]], str]]:
     if path.suffix.lower() == ".xls":
         raise Refused(f"{path.name}: old .xls files can't be read here; save it as .xlsx or CSV")
     text = _decode(path.read_bytes())
+    if not text.strip():
+        raise Refused(f"{path.name}: the file is empty")
     delim = _delimiter(text)
-    rows = list(csv.reader(io.StringIO(text), delimiter=delim))
+    try:
+        rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=delim))
+    except csv.Error:
+        raise Refused(f"{path.name}: not a readable CSV; export it again, or attach a screenshot")
     return [(path.name, rows, delim)]
 
 
@@ -1053,6 +1065,8 @@ def main(argv: list[str] | None = None) -> int:
         infos = []
         own: HoldingsFile | None = None  # an input already in Holdnote's format
         for f in args.files:
+            if not f.is_file():
+                raise Refused(f"{f}: no such file")
             if own is None and is_holdnote_file(f):
                 own = load_holdings(f)
             rows, info = parse_export(f, overrides, args.decimal)
