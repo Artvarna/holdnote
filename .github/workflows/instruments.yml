@@ -1,0 +1,51 @@
+# Refreshes instruments/instruments.tsv.gz, the list of stocks and ETFs
+# Holdnote recognises (scripts/find.py), and commits it to the branch it ran
+# on. New listings reach users with the next release; until then find.py says
+# LOOK UP and the skill searches the web (references/finding.md).
+#
+# Runs monthly and by hand (Actions -> Instruments -> Run workflow). Only in
+# the public Holdnote repo: users' copies made from the template never run it.
+
+name: Instruments
+
+on:
+  schedule:
+    - cron: "43 5 3 * *"  # the 3rd of each month, 05:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instruments-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'Artvarna/holdnote'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rebuild the list
+        run: python3 scripts/build_instruments.py
+
+      # The whole suite: this job commits straight to the branch, and a ticker
+      # that changed its meaning must fail here, not at release time.
+      - name: Check it still recognises everything it did
+        run: |
+          pip install -q pytest
+          python3 -m pytest -q
+
+      - name: Commit it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add instruments/instruments.tsv.gz
+          if git diff --cached --quiet; then
+            echo "The list is unchanged."
+            exit 0
+          fi
+          git commit -q -m "Instruments: list of $(date -u +%F)"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}"

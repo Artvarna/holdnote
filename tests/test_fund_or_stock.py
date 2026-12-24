@@ -49,11 +49,20 @@ def test_the_register_decides_not_the_brand(tmp_path, isin, name, kind):
     assert kinds == {isin: kind}
 
 
+# Valid ISINs no list holds: Allianz and Invesco are recognised since 2026-12-24
+NEW_DE, NEW_GB = "DE0000000017", "GB0000000025"
+
+
 def test_nothing_is_written_until_it_is_known(tmp_path):
-    code, text, kinds = run(tmp_path, [(ALLIANZ, "Allianz"), (INVESCO, "Invesco Ltd")])
+    code, text, kinds = run(tmp_path, [(NEW_DE, "Neue"), (NEW_GB, "Newco Ltd")])
     assert code == 2 and not kinds
-    assert "fund or stock not known for Allianz, Invesco Ltd" in text
-    assert f"q=isin:({ALLIANZ}%20{INVESCO})" in text and "guess" not in text
+    assert "fund or stock not known for Neue, Newco Ltd" in text
+    assert f"q=isin:({NEW_DE}%20{NEW_GB})" in text and "guess" not in text
+
+
+def test_a_listed_company_needs_no_lookup(tmp_path):
+    code, _, kinds = run(tmp_path, [(ALLIANZ, "Allianz"), (INVESCO, "Invesco Ltd")])
+    assert code == 0 and kinds == {ALLIANZ: "stock", INVESCO: "stock"}
 
 
 def test_no_lookup_where_it_is_already_stated(tmp_path):
@@ -83,7 +92,7 @@ def test_every_address_is_short_enough_to_fetch():
 def test_a_first_trading212_export_asks_the_same_way(tmp_path):
     data = tmp_path / "data"
     data.mkdir()
-    write_export(data, "a.csv", [buy(isin=ALLIANZ, ticker="ALV", name="Allianz")])
+    write_export(data, "a.csv", [buy(isin=NEW_DE, ticker="NEUE", name="Neue")])
     out, buf = tmp_path / "h.csv", io.StringIO()
     args = ["--data-dir", str(data), "--ownership", str(tmp_path / "no.md"), "--holdings-only",
             "--own-account", "--holdings-csv", str(out)]
@@ -92,7 +101,7 @@ def test_a_first_trading212_export_asks_the_same_way(tmp_path):
     assert "registers.esma.europa.eu" in buf.getvalue() and not out.exists()
     assert not list(tmp_path.glob("*.new"))
     with redirect_stdout(io.StringIO()):
-        assert t.main([*args, "--cfi", f"{ALLIANZ}=ESVUFR"]) == 0
+        assert t.main([*args, "--cfi", f"{NEW_DE}=ESVUFR"]) == 0
     assert ih.load_holdings(out).holdings[0].kind == "stock"
 
 

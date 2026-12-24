@@ -65,6 +65,9 @@ SKILL_FILES = {
 # the build instead of shipping a command.
 LEDGER_FREE = ("**Measured from the documents.** This edition has no shared ledger: ")
 EDITS = {
+    "references/stock-brief.md": [
+        ("not by name\n(`references/finding.md`). Companies share", "not by name. Companies share"),
+    ],
     # The directory edition has no before-you-buy.md yet: "should I buy X"
     # still opens the checklist there (plugin/SKILL.md).
     "references/checklist.md": [
@@ -177,6 +180,8 @@ EDITS = {
          "for one index id at a time,"),
     ],
     "references/fund-documents.md": [
+        ("unambiguous. `references/finding.md` gets the ISIN from a ticker or name. If the\nuser gives only a name, resolve",
+         "unambiguous. If the user gives only a name, resolve"),
         ("`/etfs/<TICKER>/` if it exists", "an `etfs` folder named for the ticker, if it exists"),
         ("say which file to\n   download", "say which file to\n   save"),
         ("fund page, \"Downloads\"", "fund page, its documents tab"),

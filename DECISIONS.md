@@ -2341,3 +2341,25 @@ facts, on two phone screens.
   risky and the like), so the answer cannot lean either way.
 - **The directory edition is unchanged** while its appeal is open
   (CASE-00CDA07D): there, "should I buy X" still opens the checklist.
+
+## Every listed stock and ETF is recognised
+
+**DECIDED** 2026-12-24 (3.5). In force in `references/finding.md`.
+
+Holdnote knew 23 funds and 66 stocks by itself and resolved the rest by
+searching, so a ticker with two meanings depended on what came up first. It
+now ships a list of about 100,000 listed instruments and a finder.
+
+- **The list only identifies.** It comes from FinanceDatabase (MIT), which
+  is not a primary source, so nothing in a report is quoted from it and the
+  ISIN is confirmed on the issuer's document.
+- **A wrong match is worse than a question.** A company's home exchange beats
+  a side listing abroad, two known companies on one ticker are asked about,
+  and a match only on a small exchange is offered, not used.
+- **No list is complete.** New listings and small exchanges are looked up on
+  the web, and "I couldn't find it" is never "it doesn't exist".
+- **Broker files use it too**, for tickers with one meaning whose name agrees.
+  An investment trust among the shares is still asked about: it holds other
+  companies.
+- **bse-sofia.bg blocks automated reading**, so Bulgarian codes come from
+  Expat's published SOFIX basket and infostock.bg, by hand in `extra.csv`.
