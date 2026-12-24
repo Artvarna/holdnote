@@ -74,6 +74,16 @@ def fees(path: Path = TER) -> dict[str, dict[str, str]]:
     return {r["isin"]: r for r in csv.DictReader(lines)}
 
 
+def fee_on(isin: str) -> tuple[str, str, str] | None:
+    """(yearly fee without its sign, the day it is from, its page's title). The
+    document's own date, or the day the page was read where it prints none."""
+    row = fees().get(isin)
+    if not row:
+        return None
+    dated = re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["published"])
+    return row["ter"], row["published"] if dated else row["retrieved"], re.sub(r"\s*\([^()]*\)$", "", row["source_title"])
+
+
 def tickers(path: Path = CATALOG) -> dict[str, tuple[str, set[str]]]:
     """ISIN -> (the catalogue's ticker, every ticker it lists for that ISIN)."""
     out: dict[str, tuple[str, set[str]]] = {}
@@ -132,10 +142,9 @@ def peers(name: str) -> tuple[str, list[list[str]]] | None:
     asked = name.strip().upper()
 
     def row(i: str) -> list[str]:
-        published = fee[i]["published"]
-        read = published if re.fullmatch(r"\d{4}-\d{2}-\d{2}", published) else fee[i]["retrieved"]
+        ter, read, _ = fee_on(i)
         ticker = asked if i == isin and asked in names[i][1] else names[i][0]
-        return [ticker, i, f"{fee[i]['ter']}%", dividends(i), read]
+        return [ticker, i, f"{ter}%", dividends(i), read]
 
     return index, [row(isin), *map(row, others)]
 

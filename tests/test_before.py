@@ -202,7 +202,7 @@ def test_every_compared_fund_says_what_it_does_with_dividends():
 
 def test_the_report_does_not_pass_a_few_funds_off_as_all_and_says_who_pays_out():
     fee = next(ln for ln in render.report(CSPX).splitlines() if "Fee:" in ln)
-    assert "Some others" in fee and "Dividends stay in the fund" in fee and "which pay dividends out" in fee
+    assert "Some other funds" in fee and "Dividends stay in the fund" in fee and "(dividends paid out)" in fee
 
 
 def test_old_fees_are_named(monkeypatch, capsys):

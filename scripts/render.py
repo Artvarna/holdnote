@@ -424,15 +424,6 @@ def _bar(value: str, top: Decimal, size: int = BAR) -> str:
     return "▰" * full + "▱" * (size - full)
 
 
-def _why(cell: str) -> str:
-    """A gap with its reason, short: `n/a (launched 2026-05-07)`."""
-    if cell in _SHORT:
-        return _SHORT[cell]
-    if cell.startswith("Not available — "):
-        return f"n/a ({cell.removeprefix('Not available — ')})"
-    return _short(cell)
-
-
 def _per_class(rows: list[list[str]], get, h: str, show=_short) -> str:
     """One value when every share class prints the same, else each with its class."""
     vals = [(show(get(r, h)), get(r, "Class")) for r in rows]
@@ -715,19 +706,33 @@ def _welcome(sections: dict[str, str], mode: str) -> list[str]:
     return [f"> {r}  " for r in rows[:-1]] + [f"> {rows[-1]}"]
 
 
-def _footer(sections: dict[str, str]) -> str:
+def _span(first: str, last: str) -> str:
+    """'19 to 22 Dec', '30 Nov to 21 Dec', or the one day."""
+    a, b = _day(first, weekday=False), _day(last, weekday=False)
+    if a == b:
+        return a
+    return f"{a.split()[0]} to {b}" if a.split()[1:] == b.split()[1:] else f"{a} to {b}"
+
+
+def _footer(sections: dict[str, str], short: bool = False) -> str:
+    """Build, sources, "show proof". `short`, for the few-line answers: the
+    dates as a reader says them, and stale or unverified only when there are any."""
     build = re.search(r"^\s*Build:\s*(.+)$", sections.get("METHOD", ""), re.MULTILINE)
     body = [ln.strip() for ln in sections.get("SOURCES", "").splitlines() if ln.strip()]
     summary = next((ln for ln in body if re.match(r"^\d+ documents? · ", ln)), "")
     if summary:
         sources = summary.split(' · full list on')[0]
+        if short:
+            sources = re.sub(r" · 0 (?:stale|unverified)\b", "", sources)
+            sources = re.sub(r" · published (\S+) to (\S+)", lambda m: ", " + _span(m[1], m[2]), sources)
     elif any(ln.startswith("SOURCES: export only") for ln in body):
         sources = "your export only"
     else:
         rows = [ln for ln in body if ln.startswith("|")][2:] or [ln for ln in body if ln.startswith("- ")]
         sources = _count(len(rows), "source") if rows else "no sources"
-    parts = [f"Build {build.group(1).strip()}" if build else "", sources,
-             '**"show proof"** for the working']
+    parts = [f"Build {build.group(1).strip()}" if build else "", sources, '**"show proof"** for the working']
+    if short:
+        parts = [*parts[1:], parts[0]]
     return "*" + " · ".join(p for p in parts if p) + "*"
 
 
@@ -1226,45 +1231,77 @@ INVESTORS = {"Price": ["Buffett", "Graham", "Lynch", "Greenblatt", "Piotroski", 
 OLD_PRICE_DAYS = 7
 
 
-def _shared(who: str, cell: str, count: str, day: str, asked: str = "") -> str:
-    """One overlap row as a sentence. Nothing is rounded into 100% or 0%."""
+def _shared(cell: str, count: str, day: str, asked: str = "", who: str = "") -> str:
+    """One overlap row, after its name. Nothing is rounded into 100% or 0%.
+    `asked` is the one they are thinking of; without it the row is a pair."""
     date = f" *{_day(day, weekday=False)}*"
+    beside = f" with {asked}" if asked else ""
     if cell == "Same one":
-        return f"**{who}:** it's the {'one you asked about' if asked else 'same one'}."
+        return "that's the one you asked about." if asked else "the same one."
     if cell == "Same fund":
-        return f"**{who}:** the same fund in another version, for example one that pays dividends out."
-    if cell == "Same index":
-        return f"**{who}:** it follows the same index, so the two are nearly the same."
-    if cell == "Nothing to compare":
-        return f"**{who}:** no companies in it, so nothing to compare."
+        return "the same fund in another version, for example one that pays dividends out."
     if cell in ("Same company", "Different companies"):
-        return f"**{who}:** {cell.lower()}."
+        return f"{cell.lower()}."
     if "ask which" in cell:
         name = cell.split("several match ", 1)[-1].removesuffix(", ask which")
-        if name.lower() == who.lower():
-            return f"**{who}:** that could be more than one fund or stock. Which one is it?"
-        return f"**{who}:** more than one fund or stock goes by {name}. Which one is it?"
-    if cell.startswith("Not available"):
-        return f"**{who}:** no overlap numbers for this one yet."
+        if name.lower() in (who.lower(), ""):
+            return "that could be more than one fund or stock. Which one is it?"
+        return f"more than one fund or stock goes by {name}. Which one is it?"
     if " of " in cell:
         share, fund = cell.split(" of ", 1)
-        if (fund == who or who.endswith(f"({fund}'s numbers)")) and asked:  # a stock asked about, inside a fund they hold
-            if cell.startswith("Under "):
-                return (f"**{who}:** {asked} isn't among its ten biggest companies, so it's under "
-                        f"{share.removeprefix('Under ')} of it, if it's there.{date}")
-            return f"**{who}:** {asked} is already {share} of it.{date}"
-        if cell.startswith("Under "):
-            return f"**{who}:** not among the ten biggest companies in {fund}, so under {share.removeprefix('Under ')} of it, if it's there.{date}"
-        return f"**{who}:** it is {share} of {fund}.{date}"
+        under = share.removeprefix("Under ")
+        inside = fund == who or who.endswith(f"({fund}'s numbers)")
+        if asked and inside:  # a stock asked about, in a fund they hold
+            if under != share:
+                return f"{asked} isn't one of its ten biggest companies. If it holds {asked}, that's under {under}.{date}"
+            return f"{asked} already makes up {share} of it.{date}"
+        if under != share:
+            return f"not one of {fund}'s ten biggest companies. If {fund} holds it, that's under {under}.{date}"
+        return f"already in {fund}, at {share}.{date}"
     pct = float(cell.rstrip("%"))
     if cell == "0%":
-        return f"**{who}:** no company in common.{date}"
-    many = f"{count} {'company' if count == '1' else 'companies'}"
+        return f"no overlap{beside}, not one company in both.{date}"
+    both = f"{count} {'company' if count == '1' else 'companies'} in both.{date}"
     if pct >= 95:
-        return f"**{who}:** nearly the same fund, {cell} alike through {many}.{date}"
+        return f"nearly the same fund, {cell} overlap{beside}, {both}"
     if pct < 1:
-        return f"**{who}:** less than 1% alike, through {many}.{date}"
-    return f"**{who}:** {cell} of the two is the same, through {many} both hold.{date}"
+        return f"less than 1% overlap{beside}, {both}"
+    return f"{cell} overlap{beside}, {both}"
+
+
+# Rows that say the same thing are one line: five shares held are not five lines
+ALIKE = {
+    "Different companies": ("a different company.", "different companies."),
+    "Nothing to compare": ("no companies in it, so nothing to compare.", "no companies in them, so nothing to compare."),
+    "Same index": ("follows the same index{as_asked}, so the two are nearly the same.",
+                   "follow the same index{as_asked}, so they are nearly the same."),
+    "Not available": ("no overlap numbers for this one yet.", "no overlap numbers for these yet."),
+}
+
+
+def _alike(cell: str) -> str:
+    return "Not available" if cell.startswith("Not available") and "ask which" not in cell else cell
+
+
+def _a(name: str) -> str:
+    return "an" + name[2:] if name.startswith("An ") else name  # "You own an S&P 500 ETF"
+
+
+def _owned(rows: list[list[str]], asked: str) -> list[str]:
+    """The You own rows as lines, in the order given."""
+    out, done = [], set()
+    for who, cell, count, day in rows:
+        kind = _alike(cell)
+        if kind in ALIKE:
+            if kind not in done:
+                done.add(kind)
+                names = [f"**{_a(r[0])}**" for r in rows if _alike(r[1]) == kind]
+                names[-1] = names[-1][:-2] + ":**"
+                said = ALIKE[kind][len(names) > 1].replace("{as_asked}", f" as {asked}" if asked else "")
+                out.append(f"- 🔗 You own {_or(names, 'and')} {said}")
+            continue
+        out.append(f"- 🔗 You own **{_a(who)}:** {_shared(cell, count, day, asked, who)}")
+    return out
 
 
 def overlap(text: str) -> str | None:
@@ -1280,13 +1317,15 @@ def overlap(text: str) -> str | None:
     _REF_YEAR[0] = int(year.group(1)) if year else 0
     rows = contract.result_tables(result)["Pairs"]
     out = [_header(sections, mode, units=False), "## How much they overlap", ""]
-    out += [f"- 🔗 {_shared(*r)}" for r in rows]
-    out += ["", "*Alike: the part of each fund that is the same companies, at the smaller of the two sizes.*"]
+    for who, cell, count, day in rows:
+        plain = ALIKE[_alike(cell)][0].replace("{as_asked}", "") if _alike(cell) in ALIKE else _shared(cell, count, day, who=who)
+        out.append(f"- 🔗 **{who}:** {plain}")
+    out += ["", "*Overlap: for each company in both funds, the smaller of its two shares, added up.*"]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]
     out = _monos(out)
-    out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
+    out += ["", "---", _footer(sections, short=True) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -1312,11 +1351,11 @@ def before(text: str) -> str | None:
         line += {"Kept in the fund": " Dividends stay in the fund.", "Paid out": " Dividends are paid out to you."}.get(pays, "")
         if others:  # a few, never "all": the ledger does not hold every fund
             groups = []
-            for kind, words in (("Kept in the fund", "which keep dividends in"), ("Paid out", "which pay dividends out"), ("Not available", "")):
-                names = ", ".join(f"{r[0]} {r[2]}" for r in others if r[3] == kind)
+            for kind, words in (("Kept in the fund", "dividends kept in"), ("Paid out", "dividends paid out"), ("Not available", "")):
+                names = _or([f"{r[0]} {r[2]}" for r in others if r[3] == kind], "and")
                 if names:
-                    groups.append(names + (f", {words if ', ' in names else words.replace('keep', 'keeps').replace('pay ', 'pays ')}" if words else ""))
-            line += " Some others on this index: " + "; ".join(groups) + "."
+                    groups.append(names + (f" ({words})" if words else "") + ".")
+            line += " Some other funds on the same index: " + " ".join(groups)
         out.append(f"{line} *Checked {_day(min([read, *(r[4] for r in others)]), weekday=False)}*")
     else:
         day = contract._PRICE_DAY.search(sections.get("METHOD", ""))[1]
@@ -1332,11 +1371,10 @@ def before(text: str) -> str | None:
                 said = "**No dividend for the last year.**"
             else:
                 said = f"**Dividend: {now} a year.**"
-            tail = f" Past year ends: {past}." if not past.startswith("Not available") else " Its past isn't available."
+            tail = f" Before: {past}." if not past.startswith("Not available") else " Its past isn't available."
             dated = f" *Price of {_day(day, weekday=False)}{', the newest found' if old else ''}*" if n == 0 else ""
             out.append(f"- {'🏷️' if measure == 'Price to earnings' else '💸'} {said}{tail}{dated}")
-    for r in tables.get("You own", []):
-        out.append(f"- 🔗 You own {_shared(*r, asked=_title(text, mode)[3:].split(' · ')[0])}")
+    out += _owned(tables.get("You own", []), _title(text, mode)[3:].split(" · ")[0])
     for fact, source, day in tables["Worth knowing"]:
         out.append(f"- 👀 {fact.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
     missing = _missing(sections.get("CONTEXT", ""))
@@ -1354,7 +1392,7 @@ def before(text: str) -> str | None:
     if hello:
         out += ["", *hello]
     out = _monos(out)
-    out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
+    out += ["", "---", _footer(sections, short=True) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -1373,7 +1411,7 @@ def _amount(said: str, rows: list[list[str]]) -> str:
     into = [r for r in rows if r[0].startswith("Into ")]
     if into:
         parts = [f"**{r[1]}** {'goes ' if n == 0 else ''}into {r[0].removeprefix('Into ')}" for n, r in enumerate(into)]
-        said_so = (f"Of each {each}, " if monthly else "") + (parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]) + "."
+        said_so = (f"Of each {each}, " if monthly else "") + _or(parts, "and") + "."
         out.append(re.sub(r"^\W*[a-z]", lambda m: m[0].upper(), said_so))
         dates.append(f"companies {_day(into[0][3], weekday=False)}")
     if "Shares" in by:
@@ -1401,10 +1439,9 @@ def answers(text: str) -> str | None:
     year = re.search(r"\b(\d{4})-\d{2}-\d{2}\b", _field(sections.get("CONTEXT", ""), "Data as of"))
     _REF_YEAR[0] = int(year.group(1)) if year else 0
     tables = contract.result_tables(result)
-    title = _title(text, mode)
-    out = [_header(sections, mode, units=False), title, ""]
-    for r in tables.get("You own", []):
-        out.append(f"- 🔗 You own {_shared(*r, asked=title[3:].split(' · ')[0])}")
+    asked = _title(text, mode)[3:].split(" · ")[0]
+    out = [_header(sections, mode, units=False), f"## {asked} · your answers", ""]
+    out += _owned(tables.get("You own", []), asked)
     line = next((ln.strip() for ln in result.splitlines() if ln.strip().startswith("Amount:")), "")
     wrote = re.search(r'"(.+)"\)$', line)
     if "Your amount" in tables:
@@ -1428,17 +1465,16 @@ def answers(text: str) -> str | None:
         out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
     if "Your amount" in tables:
         out += ["", "*Before your broker's own costs and any tax.*"]
-    out += ["", "🤝 **No pick** — your call"]
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]
     out = _monos(out)
-    out += ["", "---", _footer(sections) + "  ", f"*{DISCLAIMER}*"]
+    out += ["", "---", _footer(sections, short=True) + "  ", f"*{DISCLAIMER}*"]
     return "\n".join(out).rstrip() + "\n"
 
 
-def _or(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+def _or(names: list[str], word: str = "or") -> str:
+    return "".join(names) if len(names) < 2 else ", ".join(names[:-1]) + f" {word} " + names[-1]
 
 
 def report(text: str, tables: bool = False) -> str:

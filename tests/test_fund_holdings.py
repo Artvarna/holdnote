@@ -473,7 +473,7 @@ def test_report_looks_through_the_rest_when_a_held_fund_has_no_file(holdings_dir
                EIMI.isin: Decimal("10"), VUSA.isin: Decimal("10")}
     tickers = {i: fh.SOURCES[i].ticker for i in weights}
     monkeypatch.setattr(fh, "market_weights",
-                        lambda *a: (weights, tickers, {i: "ETF" for i in weights}, date(2026, 10, 9)))
+                        lambda *a: (weights, tickers, dict.fromkeys(weights, "ETF"), date(2026, 10, 9)))
     fh.cmd_report(report_args(holdings_dir, prices=Path("p.json")))
     out = capsys.readouterr().out
     assert "| SPPW - MEUD | 1 (largest: ASML Holding NV) | 0.50 |" in out
@@ -493,7 +493,7 @@ def test_report_withholds_lookthrough_when_no_fund_has_a_file(holdings_dir, caps
     weights = {SPPW.isin: Decimal("60"), MEUD.isin: Decimal("40")}
     tickers = {i: fh.SOURCES[i].ticker for i in weights}
     monkeypatch.setattr(fh, "market_weights",
-                        lambda *a: (weights, tickers, {i: "ETF" for i in weights}, date(2026, 10, 9)))
+                        lambda *a: (weights, tickers, dict.fromkeys(weights, "ETF"), date(2026, 10, 9)))
     fh.cmd_report(report_args(holdings_dir, prices=Path("p.json")))
     out = capsys.readouterr().out
     assert "| all | Not available - no holdings file for any fund (SPPW 60.00% of the portfolio" in out

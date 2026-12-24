@@ -2,7 +2,7 @@
 """The three questions after a Before you buy answer, and the reply to them.
 
 Follow RULES.md. The wording and the order are fixed, the same for everyone:
-references/before-you-buy.md -> The three questions.
+references/before-you-buy.md -> Part 2 and Part 3.
 
     python3 scripts/questions.py card CSPX                      the card, as JSON
     python3 scripts/questions.py card CSPX --known own,amount   leave out what they already said
@@ -45,7 +45,7 @@ import find as finder  # noqa: E402
 WHY = {
     "stock": {"It's growing": "Its yearly sales", "It looks cheap": "Its yearly profit",
               "It pays dividends": "Its dividend per share", "I heard about it": "Its own document"},
-    "ETF": {"It's spread out": "Its ten biggest companies", "I want this area": "Where its companies are",
+    "ETF": {"It's spread out": "How many companies it holds", "I want this area": "Where its companies are",
             "The fee is low": "Its yearly fee", "I heard about it": "Its own document"},
 }
 NOTHING, THIS_ONE, SP500 = "Nothing yet", "I already own this one", "An S&P 500 ETF"
@@ -292,10 +292,9 @@ def short(name: str) -> str:
 
 def sums_fund(asked: str, value: Decimal, currency: str, fee: str = "", fee_day: str = "") -> list[list[str]]:
     _, facts, one, _ = before.identify(asked)
-    row = before.fees().get(one.isin) if one else None
-    if not fee and row:
-        fee = row["ter"]
-        fee_day = row["published"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["published"]) else row["retrieved"]
+    known = before.fee_on(one.isin) if one else None
+    if not fee and known:
+        fee, fee_day, _ = known
     if not fee or not fee_day:
         raise ValueError(f"no fee on file for {asked}: read it from its document and give --fee 0.07 --fee-day 2026-12-19")
     each = exact(value, currency)
@@ -347,19 +346,18 @@ def reason(asked: str, kind: str, why: str, now: str = "", source: str = "", day
     shows = WHY[kind][choice] if choice else "-"
     if not choice and not now:
         return [why.replace("|", "/").replace("\n", " "), "-", "-", "-", "-"]
-    if not now and shows == "Its ten biggest companies":
+    if not now and shows == "How many companies it holds":
         name, facts, _, _ = before.identify(asked)
         if facts:
             top = sum(Decimal(str(w)) for _, w, _ in facts["top10"])
-            now, source, day = f"{top:.2f}% of it, among {facts['companies']:,} companies", f"{name} holdings file", facts["as_of"]
+            now, source, day = f"{facts['companies']:,}; the ten biggest make up {top:.2f}%", f"{name} holdings file", facts["as_of"]
     if not now and shows == "Its yearly fee":
         one = before.identify(asked)[2]
-        row = before.fees().get(one.isin) if one else None
+        known = before.fee_on(one.isin) if one else None
         if fee and fee_day:
             now, source, day = f"{fee.rstrip('%')}%", source or "FILL", fee_day
-        elif row:
-            dated = re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["published"])
-            now, source, day = f"{row['ter']}%", re.sub(r"\s*\(.*?\)$", "", row["source_title"]), row["published"] if dated else row["retrieved"]
+        elif known:
+            now, source, day = f"{known[0]}%", known[2], known[1]
     return [(choice or why).replace("|", "/").replace("\n", " "), shows if choice else "What a document shows",
             *(c.replace("|", "/") or "FILL" for c in (now, source, day))]
 
