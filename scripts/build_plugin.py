@@ -218,7 +218,7 @@ EDITS = {
          "Hold every brief to this order."),
     ],
     "RULES.md": [
-        ("Mode: Before you buy\n", ""),
+        ("Mode: Before you buy\nMode: Fund overlap\n", ""),
         # The user comes first (portal, v3.3.0): a skill may not say its rules win
         # over what the user asks. They are the defaults a report is made by.
         ("# RULES.md — Research Agent Constitution", "# RULES.md — How a Holdnote report is made"),

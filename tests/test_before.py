@@ -150,7 +150,7 @@ def test_best_buy_the_shop_is_allowed_and_a_best_buy_is_not():
 def test_the_directory_edition_keeps_its_own_route():
     import build_plugin
     edits = {k: v for k, v in build_plugin.EDITS.items()}
-    assert ("Mode: Before you buy\n", "") in edits["RULES.md"]
+    assert ("Mode: Before you buy\nMode: Fund overlap\n", "") in edits["RULES.md"]
     assert "references/before-you-buy.md" not in build_plugin.SKILL_FILES
     assert "before-you-buy" not in edits["references/checklist.md"][0][1]
 

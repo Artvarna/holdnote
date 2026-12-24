@@ -20,6 +20,18 @@ documents then, and take the other rows from
 `Dividends` is `Kept in the fund` or `Paid out`, as the fund's own name says.
 A fee read over six months ago is named on an `Old:` line: read it again.
 
+`own` prints the You own rows: what the stock or fund asked about shares with
+each thing the user holds.
+
+    python3 scripts/before.py own CSPX VWCE AAPL      asked first, then held
+    python3 scripts/before.py overlap CSPX VWCE IWDA  every pair of up to four funds
+
+Overlap is the sum, over the companies both funds hold, of the smaller of the
+two weights (references/portfolio-view.md), computed from the issuers' full
+files for 23 funds and their other share classes. The numbers ship with the
+skill and are rebuilt weekly; when GitHub can be reached the newest are used.
+The one file fetched is the same for everyone, and nothing is sent.
+
 `past` prints the Price rows for a stock. Each --year is one fiscal year end
 from the newest annual report: the last close on or before it, that year's
 diluted earnings per share, and that year's dividends declared per share (0
@@ -33,9 +45,13 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import json
 import re
 import sys
+import urllib.request
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from functools import lru_cache
+from itertools import combinations
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -124,6 +140,96 @@ def peers(name: str) -> tuple[str, list[list[str]]] | None:
     return index, [row(isin), *map(row, others)]
 
 
+OVERLAP = SKILL / "instruments" / "overlap.json"
+NEWEST = "https://raw.githubusercontent.com/Artvarna/holdnote/site-data/funds.json"
+MAX_PAIR_FUNDS = 4
+
+
+def _fetch() -> bytes:
+    with urllib.request.urlopen(NEWEST, timeout=6) as r:
+        return r.read(2_000_000)
+
+
+@lru_cache(maxsize=1)
+def overlaps() -> dict:
+    """The shipped numbers, or this week's where they can be read and are sound."""
+    shipped = json.loads(OVERLAP.read_text(encoding="utf-8"))
+    try:
+        new = json.loads(_fetch())
+        codes = {f["ticker"] for f in new["funds"]}
+        whole = {f["ticker"] for f in shipped["funds"]} <= codes and all(
+            f"{a}|{b}" in new["overlap"] for a, b in combinations(sorted(codes), 2))
+        if whole and new["generated"] > shipped["generated"] and all(len(f["top10"]) == 10 and f["as_of"] for f in new["funds"]):
+            return new
+    except Exception:  # offline, blocked or malformed: the shipped numbers stand
+        pass
+    return shipped
+
+
+def _fund(isin: str) -> dict | None:
+    return next((f for f in overlaps()["funds"] if isin and isin in f["isins"]), None)
+
+
+def identify(name: str) -> tuple[str, dict | None, object | None, bool]:
+    """(what to call it, its fund facts, the instrument, whether it could be several).
+
+    A ticker two funds share (SPYD is one ETF in Europe and another in the US)
+    is never settled here: the caller asks, or passes the ISIN."""
+    import find as finder
+    how, got = finder.find(name)
+    one = got[0] if how == "found" else None
+    if one is None:
+        return name.strip().upper(), None, None, how == "ask"
+    code = finder.split_query(finder.tidy(name))[0]
+    fund = _fund(one.isin)
+    listed = len(code) < 12 and any(finder.base(s)[0] == code for s in one.symbols)
+    return code if listed else fund["ticker"] if fund else one.name, fund, one, False
+
+
+def _one_company(a_name: str, a_isin: str, b_name: str, b_isin: str) -> bool:
+    """The same company under two ISINs: one name, and either one country or a
+    US receipt. Siemens Limited in Mumbai is not Siemens AG."""
+    import find as finder
+    lands = {a_isin[:2], b_isin[:2]}
+    return finder.same_company(a_name, b_name) and (len(lands) == 1 or "US" in lands or "" in lands)
+
+
+def _in_fund(stock: object, fund: dict, called: str) -> str:
+    """A company's share of a fund: exact among its ten biggest, else a ceiling."""
+    from fund_holdings import company_key
+    key = company_key(stock.isin) if stock.isin else ""
+    for name, weight, k in fund["top10"]:
+        if k == key or _one_company(name, "US" if k.startswith("cusip:") else k.removeprefix("isin:"), stock.name, stock.isin):  # by name: TSM's receipt, Taipei's share
+            return f"{weight:.2f}% of {called}"
+    return f"Under {fund['top10'][-1][1]:.2f}% of {called}"
+
+
+NO_NUMBERS = "Not available \u2014 no shipped numbers"
+
+
+def compare(asked: str, held: str) -> list[str]:
+    """[Overlap, Same companies, Date] of two instruments."""
+    (ca, fa, a, many_a), (ch, fh, h, many_h) = identify(asked), identify(held)
+    today = overlaps()["generated"][:10]
+    if many_a or many_h:
+        return [f"Not available \u2014 several match {ca if many_a else ch}, ask which", "-", today]
+    if a is None or h is None:
+        return [NO_NUMBERS, "-", today]
+    if a.isin and a.isin == h.isin:
+        return ["Same one", "-", fa["as_of"] if fa else today]
+    if fa and fh:
+        if fa is fh:
+            return ["Same fund", "-", fa["as_of"]]
+        pct, shared = overlaps()["overlap"]["|".join(sorted((fa["ticker"], fh["ticker"])))]
+        return ["0%" if shared == 0 else f"{pct:.2f}%", f"{shared:,}", min(fa["as_of"], fh["as_of"])]
+    fund, stock, called = (fa, h, ca) if fa else (fh, a, ch)
+    if fund and stock.kind == "stock":
+        return [_in_fund(stock, fund, called), "-", fund["as_of"]]
+    if a.kind == h.kind == "stock":
+        return ["Same company" if _one_company(a.name, a.isin, h.name, h.isin) else "Different companies", "-", today]
+    return [NO_NUMBERS, "-", today]
+
+
 def _ratio(price: Decimal, eps: Decimal) -> str | None:
     return f"{(price / eps).quantize(Decimal('0.1'), ROUND_HALF_UP)}x" if eps > 0 else None
 
@@ -178,7 +284,28 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--rate", default="1", help="report currency per one unit of the price's currency, e.g. 1.95583 leva per euro")
     q.add_argument("--listed", default="", help="for a new company with no year end on the market: when it listed, e.g. 'Nov 2026'")
     q.add_argument("--year", nargs=4, action="append", default=[], metavar=("DAY", "CLOSE", "EPS", "DIVIDEND"))
+    o = sub.add_parser("own", help="what it shares with each thing already held")
+    o.add_argument("asked")
+    o.add_argument("held", nargs="+")
+    v = sub.add_parser("overlap", help="how much funds have in common, pair by pair")
+    v.add_argument("funds", nargs="+")
     args = ap.parse_args(argv)
+    if args.cmd in ("own", "overlap"):
+        if args.cmd == "own":
+            pairs = [(args.asked, h, identify(h)[0]) for h in dict.fromkeys(args.held)]
+            head = "You own"
+        else:
+            if not 2 <= len(args.funds) <= MAX_PAIR_FUNDS:
+                print(f"Give 2 to {MAX_PAIR_FUNDS} funds; more is a portfolio (references/portfolio-view.md)")
+                return 2
+            pairs = [(a, b, f"{identify(a)[0]} and {identify(b)[0]}") for a, b in combinations(args.funds, 2)]
+            head = "Pair"
+        title = "You own" if args.cmd == "own" else "Pairs"
+        print(f"{title}\n| {head} | Overlap | Same companies | Date |\n|---|---|---|---|")
+        for a, b, label in pairs:
+            print("| " + " | ".join([label, *compare(a, b)]) + " |")
+        print(f"\nNumbers built {overlaps()['generated'][:10]} from each issuer's own holdings file")
+        return 0
     if args.cmd == "past":
         try:
             years = [(dt.date.fromisoformat(d), Decimal(c), Decimal(e), Decimal(p)) for d, c, e, p in args.year]
