@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 PAGES = {  # canvas file stem -> (route, output file)
     "Main": ("/", "index.html"),
+    "Buy": ("/buy", "buy.html"),
     "Xray": ("/xray", "xray.html"),
     "Thesis": ("/thesis", "thesis.html"),
     "Privacy": ("/privacy", "privacy.html"),
@@ -328,7 +329,7 @@ def extras(out):
         '<h1 style="margin: 0; font-size: clamp(36px, 4.4vw, 52px); line-height: 1.05; font-weight: 600; letter-spacing: -0.025em">This page isn\u2019t here.</h1>'
         '<p style="margin: 0; font-size: 19px; color: #624132">The link may be old or mistyped. Try one of these instead:</p>'
         '<ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px">'
-        '<li><a href="/">Holdnote home</a></li><li><a href="/xray">Portfolio X-ray</a></li>'
+        '<li><a href="/">Holdnote home</a></li><li><a href="/buy">Before you buy</a></li><li><a href="/xray">Portfolio X-ray</a></li>'
         '<li><a href="/thesis">Thesis builder</a></li><li><a href="/contact">Contact</a></li></ul>'
         "</article>")
     page = legal[:art.start()] + missing + legal[art.end():]

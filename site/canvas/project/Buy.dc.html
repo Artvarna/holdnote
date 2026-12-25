@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before you buy an ETF · Holdnote</title>
+<meta name="description" content="Thinking of buying an ETF? See its yearly fee, where your money goes and how much of it you already own. Free, and worked out in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22150f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Before you buy an ETF · Holdnote">
+<meta property="og:description" content="See its yearly fee, where your money goes and how much of it you already own. Free, and nothing leaves your device.">
+<meta property="og:image" content="/_blob/891ba3869f37d0a1b17b006c72406925">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/_blob/891ba3869f37d0a1b17b006c72406925">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="icon" type="image/png" href="/_blob/b2441cac7a93e987d70226f5bbfa8e0a">
+<style>
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/3ee7c28d673a65d4dca865edf861eb27) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/3231bd3b8298b91369c691ceda8117d9) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/_blob/8a4975bc1a1486a47edd56d2b334bf74) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/_blob/aea3877360e171fa214a308509485ec3) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/_blob/57ec2ffb0d493b5e811fa1d4cff8612c) format('woff2')}
+</style>
+<style>
+body{margin:0;background:#f6f3ee}
+a{color:#a84a2a}a:hover{color:#22150f}
+h1,h2{text-wrap:balance}p{text-wrap:pretty}
+:focus-visible{outline:3px solid #d97757;outline-offset:3px;border-radius:4px}
+.hn-btn{transition:background .2s}.hn-btn:hover{background:#3e281d!important}
+.hn-nav:hover{color:#a84a2a!important}
+.hn-wrap{max-width:1280px;margin:0 auto;padding-left:40px;padding-right:40px;box-sizing:border-box}
+.hn-field{font:inherit;font-size:16px;color:#22150f;background-color:#fff;border:1px solid #dccac1;border-radius:10px;padding:0 14px;box-sizing:border-box;height:50px;transition:border-color .15s}
+select.hn-field{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23865e4b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:16px}
+.hn-field:hover{border-color:#a98270}
+.hn-field:focus{outline:none;border-color:#22150f;box-shadow:0 0 0 3px rgba(217,119,87,.3)}
+.hn-field::placeholder{color:#865e4b}
+.hn-amt{width:104px;flex:none;text-align:right}
+.hn-amtbox{position:relative;flex:none;display:flex}
+.hn-x{flex:none;width:44px;height:44px;margin:0 -12px 0 -4px;border:0;border-radius:50%;background:transparent;color:#a98270;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .15s}.hn-x:hover{color:#22150f}
+.hn-act{font:inherit;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:0;min-height:44px;color:#22150f;cursor:pointer;text-align:left;transition:color .15s}.hn-act:hover{color:#a84a2a}.hn-act:focus-within{outline:3px solid #d97757;outline-offset:3px;border-radius:4px}
+.hn-act svg{flex:none}
+.hn-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hn-mut{color:#624132}
+.hn-top{padding-top:48px;padding-bottom:72px}.hn-lead{margin:16px 0 48px;font-size:19px;line-height:1.5}
+.hn-tool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px;align-items:start}
+:root{--hn-panel:347px}.hn-panel{box-sizing:border-box;background:#22150f;color:#f6f3ee;border-radius:20px;padding:36px 40px 32px}
+.hn-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid #4a372d;padding-top:24px}
+.hn-stat b{display:block;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.hn-panel .hn-mut{color:#cdb9ad}.hn-panel .hn-act{color:#f6f3ee}.hn-panel .hn-act:hover{color:#e58d70}
+.hn-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 72px}
+.hn-row{display:grid;grid-template-columns:minmax(0,1fr) auto 4.2em;gap:0 14px;align-items:baseline;padding:13px 0 0;font-size:17px}
+.hn-track{grid-column:1/-1;height:4px;margin-top:9px;border-radius:2px;background:#ede3de;overflow:hidden}
+.hn-row .hn-track{background:none}
+.hn-track i{display:block;height:100%;border-radius:2px;background:#d97757;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.hn-h2{margin:0;font-size:clamp(28px,3.2vw,38px);line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.hn-h3{margin:0 0 8px;font-size:17px;font-weight:600}
+.hn-over{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 72px;align-items:start}
+.hn-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 48px;background:#22150f;color:#f6f3ee;border-radius:20px;padding:36px 40px}
+.hn-pic{font:inherit;font-size:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px;align-self:flex-start;background:#f6f3ee;color:#22150f;border:0;border-radius:10px;padding:0 22px;min-height:50px;cursor:pointer;transition:background .2s}.hn-pic:hover{background:#ede3de}
+.hn-add{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:16px;font-weight:600;background:#d97757;color:#22150f;text-decoration:none;border-radius:10px;padding:0 26px;min-height:50px;transition:background .2s}.hn-add:hover{background:#e58d70;color:#22150f}
+.hn-ask .hn-act{color:#f6f3ee;white-space:normal}.hn-ask .hn-act:hover{color:#e58d70}
+@media (max-width: 900px){.hn-tool,.hn-over{grid-template-columns:minmax(0,1fr);gap:36px}}
+.hn-nav{padding:6px 0}
+@media (max-width: 720px){:root{--hn-panel:286px}header>div{padding:16px 20px!important}header>div{flex-wrap:nowrap!important;gap:12px!important}header img{height:23px!important}header nav{flex-wrap:nowrap!important;gap:16px!important;font-size:14px!important}header .hn-btn{padding:9px 14px!important}.hn-lg{display:none}.hn-wrap{padding-left:20px;padding-right:20px}.hn-lists{grid-template-columns:minmax(0,1fr);gap:44px}.hn-panel{padding:26px 22px 22px;border-radius:16px}.hn-stats{gap:12px}.hn-stat b{font-size:23px}.hn-stat span{font-size:13px!important}.hn-top{padding-top:20px;padding-bottom:52px}.hn-lead{margin:14px 0 30px;font-size:18px}.hn-ask{padding:28px 22px;border-radius:16px}.hn-add,.hn-pic{width:100%}.hn-amt{width:104px;padding:0 10px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width: 350px){header nav{gap:11px!important}header .hn-btn{padding:9px 10px!important}header img{height:21px!important}}
+header nav a{white-space:nowrap}
+.hn-act{white-space:nowrap}
+.hn-lab{font-size:17px;font-weight:600;margin:0 0 2px}
+.hn-step{display:flex;flex-direction:column;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.hn-pair{display:flex;gap:8px}
+.hn-why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.hn-why li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid #dccac1;font-size:17px}
+</style>
+</helmet>
+<div style="background: #f6f3ee; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header>
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="Main.dc.html" aria-label="Holdnote home" style="display: flex"><img src="/_blob/7704236adee7fcc63845502792cc1fb6" alt="Holdnote" style="height: 28px; width: auto; display: block"></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500">
+<a href="Buy.dc.html" aria-current="page" class="hn-nav hn-lg" style="color: #a84a2a; text-decoration: none">Before you buy</a>
+<a href="Xray.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none"><span class="hn-lg">Portfolio </span>X-ray</a>
+<a href="Thesis.dc.html" class="hn-nav" style="color: #22150f; text-decoration: none">Thesis<span class="hn-lg"> builder</span></a>
+<a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: #22150f; color: #f6f3ee; text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">GitHub</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="hn-wrap hn-top">
+<h1 style="margin: 0; font-size: clamp(42px, 5.6vw, 68px); line-height: 1; font-weight: 600; letter-spacing: -0.04em">Look before you buy.</h1>
+<p class="hn-mut hn-lead">Pick the ETF you have your eye on. See what it costs, where the money goes and how much of it you already own.</p>
+
+<div class="hn-tool">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div class="hn-step">
+<label for="by-fund" class="hn-lab">What are you thinking of buying?</label>
+<select id="by-fund" class="hn-field" value="{{ buy }}" onChange="{{ setBuy }}">
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="5"><option value="{{ o.ticker }}">{{ o.label }}</option></sc-for>
+</select>
+</div>
+<fieldset class="hn-step">
+<legend class="hn-lab" style="padding: 0; margin-bottom: 8px">What do you already own?</legend>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; gap: 8px">
+<label for="{{ r.fid }}" class="hn-sr">Fund you own, {{ r.n }}</label>
+<select id="{{ r.fid }}" class="hn-field" value="{{ r.ticker }}" onChange="{{ r.setFund }}" style="flex: 1 1 auto; min-width: 0">
+<option value="">Nothing yet</option>
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="5"><option value="{{ o.ticker }}">{{ o.label }}</option></sc-for>
+</select>
+<sc-if value="{{ r.canRemove }}" hint-placeholder-val="{{ false }}"><button type="button" class="hn-x" onClick="{{ r.remove }}" aria-label="Remove fund {{ r.n }}"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" class="hn-act" onClick="{{ addRow }}" style="align-self: flex-start"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>Add another</button></sc-if>
+</fieldset>
+<div class="hn-step">
+<label for="by-amt" class="hn-lab">How much are you thinking of?</label>
+<div class="hn-pair">
+<label for="by-ccy" class="hn-sr">Currency</label>
+<select id="by-ccy" class="hn-field" value="{{ ccy }}" onChange="{{ setCcy }}" style="flex: none; width: 82px"><option value="€">€</option><option value="$">$</option><option value="£">£</option></select>
+<input id="by-amt" class="hn-field hn-num" value="{{ amount }}" onInput="{{ setAmount }}" inputmode="decimal" placeholder="Just looking" autocomplete="off" style="flex: 1 1 auto; min-width: 0">
+</div>
+<sc-if value="{{ badAmount }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 15px; color: #a84a2a">Write one amount, like 500.</p></sc-if>
+</div>
+</div>
+
+<div class="hn-panel" aria-live="polite" style="display: flex; flex-direction: column; gap: 26px; min-height: {{ panelMin }}">
+<div class="hn-mut" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; min-height: 24px"><span>{{ tab }}</span>
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><button type="button" class="hn-act" onClick="{{ shareLink }}" title="{{ linkNote }}" style="margin: -10px 0"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M7.5 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M8.5 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></svg>{{ shareBtn }}</button></sc-if></div>
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.08; font-weight: 600; letter-spacing: -0.035em; max-width: 14em">{{ title }}</h2>
+<div class="hn-stats">
+<sc-for list="{{ facts }}" as="f" hint-placeholder-count="3">
+<div class="hn-stat" style="min-width: 0"><span class="hn-mut" style="display: block; font-size: 14px; margin-bottom: 6px">{{ f.label }}</span><b>{{ f.value }}</b><span class="hn-mut" style="display: block; font-size: 14px; line-height: 1.35; margin-top: 4px; overflow-wrap: anywhere">{{ f.sub }}</span></div>
+</sc-for>
+</div>
+<p class="hn-mut" style="margin: 0; font-size: 15px">{{ dates }}</p>
+</sc-if>
+<sc-if value="{{ notReady }}" hint-placeholder-val="{{ true }}">
+<p class="hn-mut" style="margin: 0; font-size: 19px">{{ emptyText }}</p>
+</sc-if>
+</div>
+</div>
+</section>
+
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Inside the fund" class="hn-wrap" style="padding-bottom: 88px">
+<div class="hn-lists">
+<div>
+<h3 class="hn-h3">{{ goesTitle }}</h3>
+<sc-for list="{{ companies }}" as="c" hint-placeholder-count="8">
+<div class="hn-row"><span style="min-width: 0; overflow-wrap: anywhere">{{ c.name }}</span><span class="hn-num hn-mut">{{ c.amt }}</span><span class="hn-num" style="text-align: right; font-weight: 600">{{ c.pct }}</span><span class="hn-track" aria-hidden="true"><i style="width: {{ c.bar }}"></i></span></div>
+</sc-for>
+<p class="hn-mut" style="margin: 20px 0 0; font-size: 14px">{{ goesNote }}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 44px">
+<sc-if value="{{ hasOwn }}" hint-placeholder-val="{{ true }}">
+<div>
+<h3 class="hn-h3">Next to what you own</h3>
+<sc-for list="{{ overlaps }}" as="c" hint-placeholder-count="1">
+<div class="hn-row"><span style="min-width: 0; overflow-wrap: anywhere">{{ c.name }}</span><span class="hn-num hn-mut">{{ c.amt }}</span><span class="hn-num" style="text-align: right; font-weight: 600">{{ c.pct }}</span><span class="hn-track" aria-hidden="true"><i style="width: {{ c.bar }}"></i></span></div>
+</sc-for>
+<p class="hn-mut" style="margin: 20px 0 0; font-size: 14px">Overlap is the part the two funds have in common. Don’t add the rows up: two of your funds can share the same companies.</p>
+</div>
+</sc-if>
+<div>
+<h3 class="hn-h3">{{ feeTitle }}</h3>
+<ul class="hn-why">
+<sc-for list="{{ fees }}" as="f" hint-placeholder-count="3"><li><span style="min-width: 0; overflow-wrap: anywhere">{{ f.name }}</span><span class="hn-num" style="font-weight: 600">{{ f.fee }}</span></li></sc-for>
+</ul>
+<p class="hn-mut" style="margin: 16px 0 0; font-size: 14px">{{ feeNote }} <a href="{{ feeUrl }}">Read {{ buy }}’s own page</a></p>
+</div>
+<div>
+<h3 class="hn-h3">Countries</h3>
+<sc-for list="{{ countries }}" as="c" hint-placeholder-count="5">
+<div class="hn-row"><span style="min-width: 0; overflow-wrap: anywhere">{{ c.name }}</span><span class="hn-num hn-mut">{{ c.amt }}</span><span class="hn-num" style="text-align: right; font-weight: 600">{{ c.pct }}</span><span class="hn-track" aria-hidden="true"><i style="width: {{ c.bar }}"></i></span></div>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+</sc-if>
+
+<section class="hn-wrap" style="padding-bottom: 72px">
+<div class="hn-ask">
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 class="hn-h2" style="font-size: clamp(26px, 2.8vw, 32px)">A stock, or another ETF?</h2>
+<p style="margin: 10px 0 0; font-size: 17px; color: #dccac1; max-width: 50ch">Holdnote does this in Claude for about 100,000 stocks and ETFs. It reads the newest documents, asks why you want it, and checks that reason again when you ask. Say: “{{ prompt }}”</p>
+<button type="button" class="hn-act" onClick="{{ promptCopy }}" aria-label="{{ promptLabel }}" style="margin-top: 6px; text-decoration: underline; text-underline-offset: 3px">{{ promptBtn }}</button>
+</div>
+<a href="Main.dc.html#start" class="hn-add">Get the full edition</a>
+</div>
+<p class="hn-mut" style="margin: 32px 0 0; font-size: 14px; max-width: 84ch">Covers 23 popular ETFs from Vanguard, iShares, SPDR and Amundi, read weekly from each issuer's own holdings file. {{ generated }} It never says what to buy or how much. For research and education, not financial advice: see the <a href="Disclaimer.dc.html">investment disclaimer</a>.</p>
+</section>
+</main>
+<dc-import name="Footer" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+var BX = {
+  num: function (raw) {
+    var k = /[0-9]\s?[kк]\s*$/i.test(String(raw || '')) ? 1000 : 1;  // "6k" is six thousand
+    var s = String(raw || '').replace(/\u2212/g, '-').replace(/[^0-9,.\-]/g, '');
+    if (!/[0-9]/.test(s)) return null;
+    var neg = s.indexOf('-') > -1; s = s.replace(/-/g, '');
+    var lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+    if (lc > -1 && ld > -1) { s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); }
+    else if (lc > -1 || ld > -1) {
+      var sep = lc > -1 ? ',' : '.', parts = s.split(sep);
+      // 1.500 is fifteen hundred; 1234.567 and 0.125 are decimals.
+      var thousands = parts.length > 2 || (parts[1].length === 3 && /^[1-9]\d{0,2}$/.test(parts[0]));
+      s = thousands ? parts.join('') : parts.join('.');
+    }
+    var v = parseFloat(s);
+    return isNaN(v) ? null : (neg ? -v : v) * k;
+  }
+};
+// Funds that follow one index: SAME_INDEX in scripts/before.py, by this site's tickers.
+var SAME = { 'S&P 500': ['CSPX', 'IUSA', 'SPY5', 'VUSA'], 'MSCI World': ['MWRD', 'SPPW', 'SWDA'] };
+var DATA_URL = '/_blob/3dd90f12fa93f729f7ffe6e8484bf476';
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var CCY = { EUR: '\u20ac', USD: '$', GBP: '\u00a3' };
+var MOST = 5;
+var uid = 0;
+function own(t) { uid += 1; return { key: uid, ticker: t || '' }; }
+function day(x) { return +x.slice(8, 10) + ' ' + MONTHS[+x.slice(5, 7) - 1]; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { data: null, failed: false, buy: 'CSPX', rows: [own('VWCE')], amount: '500', ccy: '\u20ac', isExample: true, copied: '' };
+  }
+  componentDidMount() {
+    var self = this;
+    fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { self.setState({ data: d }, function () { self.fromLink(); }); })
+      .catch(function () { self.setState({ failed: true }); });
+    this.onHash = function () { self.fromLink(); };
+    window.addEventListener('hashchange', this.onHash);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('hashchange', this.onHash);
+    clearTimeout(this.copyTimer);
+  }
+  // A link such as /buy#VWCE&own=CSPX,EIMI&amount=500&ccy=EUR fills the page.
+  // The part after # never leaves the browser.
+  fromLink() {
+    var d = this.state.data, h = (location.hash || '').replace(/^#/, ''), at = {}, next = {};
+    if (!d || !h) return;
+    d.funds.forEach(function (f) { f.isins.concat(f.tickers, [f.ticker]).forEach(function (k) { at[k] = f.ticker; }); });
+    var find = function (x) { return at[String(x || '').trim().toUpperCase()] || ''; };
+    h.split('&').forEach(function (part, i) {
+      var kv = part.split('='), k, v;
+      try { k = decodeURIComponent(kv[0]).trim(); v = decodeURIComponent(kv[1] || '').trim(); } catch (e) { return; }
+      if (i === 0 && !v) { if (find(k)) next.buy = find(k); return; }
+      k = k.toLowerCase();
+      if (k === 'own') next.rows = v.split(',').map(find).filter(function (t, j, a) { return t && a.indexOf(t) === j; }).slice(0, MOST).map(own);
+      if (k === 'amount' && BX.num(v) > 0) next.amount = String(BX.num(v));
+      if (k === 'ccy' && CCY[v.toUpperCase()]) next.ccy = CCY[v.toUpperCase()];
+    });
+    if (!next.buy) return;
+    if (!next.rows || !next.rows.length) next.rows = [own('')];
+    if (!next.amount) next.amount = '';
+    next.isExample = false;
+    this.setState(next);
+  }
+  copy(which, text) {
+    var self = this;
+    var done = function (ok) {
+      clearTimeout(self.copyTimer);
+      self.setState({ copied: ok ? which : which + '-no' });
+      self.copyTimer = setTimeout(function () { self.setState({ copied: '' }); }, 2500);
+    };
+    var old = function () {
+      var t = document.createElement('textarea'), ok = false;
+      t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, old);
+    else old();
+  }
+  short(name) { return String(name || '').replace(/\s*\(.*\)\s*$/, ''); }
+  coName(name) {
+    var n = String(name || '').replace(/\/The$/, '').replace(/\bSA\/NV$/, 'SA')
+      .replace(/\s+(Co\.?|Company|Corp\.?|Corporation|Inc\.?|Ltd\.?|Limited|plc|PLC|AG|NV|SA|SE|SpA|A\/S|Holding|Holdings)(?=\s|$)/g, '')
+      .trim().replace(/\s*&$/, '').replace(/\.com$/, '');
+    var known = { 'Taiwan Semiconductor Manufacturing': 'TSMC', 'Samsung Electronics': 'Samsung', 'Samsung Electronics Pfd': 'Samsung (preferred)', 'Meta Platforms': 'Meta', 'NVIDIA': 'Nvidia', 'NIKE': 'Nike',
+      'Space Exploration Technologies': 'SpaceX', 'Advanced Micro Devices': 'AMD', 'Muenchener Rueckversicherungs-Gesellschaft in Muenchen': 'Munich Re', 'Hannover Rueck': 'Hannover Re',
+      'Southern': 'Southern Company', 'ISHARES MSCI INDIA UCITS ETF': 'iShares MSCI India ETF' };
+    return known[n] || n;
+  }
+  short(name) { return String(name || '').replace(/\s*\(.*\)\s*$/, ''); }
+  // Cents below ten, whole above it: the same as in Holdnote's own answer.
+  money(v) {
+    var c = this.state.ccy;
+    if (v > 0 && v < 0.005) return 'under ' + c + '0.01';
+    return c + (v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString('en-GB'));
+  }
+  typed(v) { return this.state.ccy + (v % 1 ? v.toFixed(2) : v.toLocaleString('en-GB')); }
+  pc(v) { return (v > 0 && v < 0.05 ? '<0.1' : v.toFixed(1)) + '%'; }
+  renderVals() {
+    var self = this, s = this.state, d = s.data;
+    var sum = BX.num(s.amount), has = sum !== null && sum > 0 && !/[-\u2212%]/.test(s.amount) && !/\d\s*[-\u2013]\s*\d/.test(s.amount);
+    var set = function (patch) { patch.isExample = false; self.setState(patch); };
+    var mine = s.rows.map(function (r) { return r.ticker; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; });
+    var ask = 'I\u2019m thinking of buying ' + s.buy + '.' + (mine.length ? ' I own ' + mine.join(', ') + '.' : '') + (has ? ' Maybe ' + this.typed(sum) + '.' : '');
+    var base = {
+      buy: s.buy, amount: s.amount, ccy: s.ccy,
+      setBuy: function (e) { set({ buy: e.target.value }); },
+      setAmount: function (e) { set({ amount: e.target.value }); },
+      setCcy: function (e) { set({ ccy: e.target.value }); },
+      badAmount: !!s.amount.trim() && !has,
+      canAdd: s.rows.length < MOST && !!s.rows[s.rows.length - 1].ticker,
+      addRow: function () { set({ rows: s.rows.concat([own('')]) }); },
+      prompt: ask, promptCopy: function () { self.copy('ask', ask); },
+      promptBtn: s.copied === 'ask' ? 'Copied. Paste it into Claude.' : s.copied === 'ask-no' ? 'Couldn\u2019t copy' : 'Copy what to say',
+      promptLabel: s.copied === 'ask' ? 'Copied' : 'Copy what to say: ' + ask,
+      shareLink: function () {}, shareBtn: s.copied === 'link' ? 'Copied' : s.copied === 'link-no' ? 'Not copied' : 'Copy link',
+      linkNote: 'The link carries the funds and the amount shown here',
+      options: [s.buy].concat(mine).filter(function (t, i, a) { return a.indexOf(t) === i; }).map(function (t) { return { ticker: t, label: t }; }),
+      panelMin: d || s.failed ? '0' : 'var(--hn-panel)', ready: false, notReady: true, hasOwn: false,
+      tab: s.isExample ? 'Example' : 'Your check',
+      emptyText: s.failed ? 'The fund data didn\u2019t load. Refresh the page to try again.' : 'Loading fund data\u2026',
+      title: '', facts: [], companies: [], countries: [], overlaps: [], fees: [], dates: '', goesTitle: '', goesNote: '', feeTitle: '', feeNote: '', feeUrl: '#', generated: ''
+    };
+    base.rows = s.rows.map(function (r, i) {
+      return {
+        n: i + 1, fid: 'by-o' + r.key, ticker: r.ticker, canRemove: s.rows.length > 1,
+        setFund: function (e) { set({ rows: s.rows.map(function (x) { return x.key === r.key ? { key: x.key, ticker: e.target.value } : x; }) }); },
+        remove: function () { set({ rows: s.rows.filter(function (x) { return x.key !== r.key; }) }); }
+      };
+    });
+    if (!d) return base;
+
+    var F = {};
+    d.funds.forEach(function (f) { F[f.ticker] = f; });
+    base.options = d.funds.slice().sort(function (a, b) { return a.ticker < b.ticker ? -1 : 1; })
+      .map(function (f) {
+        var also = f.tickers.filter(function (t) { return t !== f.ticker; }).slice(0, 3);
+        return { ticker: f.ticker, label: f.ticker + ' \u2014 ' + self.short(f.name) + (also.length ? ' (' + also.join(', ') + ')' : '') };
+      });
+    base.generated = d.generated ? 'Last updated ' + d.generated.slice(0, 10) + '.' : '';
+    var B = F[s.buy];
+    if (!B) return base;
+    var fee = B.ter ? B.ter.value : null, top = B.top10[0], dates = [B.as_of];
+    var amt = function (p) { return has ? self.money(sum * p / 100) : ''; };
+
+    var pairs = mine.filter(function (t) { return t !== s.buy && F[t]; }).map(function (t) {
+      var p = d.overlap[[t, s.buy].sort().join('|')] || [0, 0];
+      dates.push(F[t].as_of);
+      return { t: t, v: p[0], n: p[1] };
+    });
+    base.hasOwn = mine.length > 0;
+    base.overlaps = (mine.indexOf(s.buy) > -1 ? [{ name: s.buy, amt: '', pct: 'Same', bar: '100%' }] : []).concat(pairs.map(function (p) {
+      return { name: p.t + ' \u2014 ' + self.short(F[p.t].name), amt: p.n.toLocaleString('en-GB') + ' shared', pct: p.n ? self.pc(p.v) : '0%', bar: p.v.toFixed(1) + '%' };
+    }));
+    var most = pairs.slice().sort(function (a, b) { return b.v - a.v; })[0];
+    var near = function (v) { return v >= 99.5 && v < 100 ? 'almost all' : v > 0 && v < 1 ? 'less than 1%' : Math.round(v) + '%'; };
+    base.title = mine.indexOf(s.buy) > -1 ? 'You already own ' + s.buy + '.'
+      : most && most.n ? s.buy + ' and your ' + most.t + ' overlap by ' + near(most.v) + '.'
+      : most ? s.buy + ' and your ' + most.t + ' share no companies.'
+      : s.buy + ' holds ' + B.companies.toLocaleString('en-GB') + ' companies.';
+    base.facts = [
+      { label: 'Fee a year', value: fee === null ? '\u2014' : has ? self.money(sum * fee / 100) : fee.toFixed(2) + '%', sub: fee === null ? 'not available' : has ? fee.toFixed(2) + '% of ' + self.typed(sum) : 'of what you put in' },
+      { label: 'Into ' + self.coName(top[0]), value: has ? amt(top[1]) : self.pc(top[1]), sub: has ? self.pc(top[1]) + ' of the fund' : 'its biggest company' },
+      most ? { label: 'In both', value: most.n.toLocaleString('en-GB'), sub: 'companies, with ' + most.t }
+        : { label: 'Ten biggest', value: self.pc(B.top10_total), sub: 'of the whole fund' }
+    ];
+    var bar = function (v, m) { return (m > 0 ? Math.max(1, v / m * 100) : 0).toFixed(1) + '%'; };
+    base.goesTitle = has ? 'Where ' + this.typed(sum) + ' goes' : 'Its ten biggest companies';
+    base.companies = B.top10.map(function (r) { return { name: self.coName(r[0]), amt: amt(r[1]), pct: self.pc(r[1]), bar: bar(r[1], top[1]) }; });
+    base.goesNote = 'The ten biggest make up ' + self.pc(B.top10_total) + '. The rest is spread over ' + Math.max(0, B.companies - B.top10.length).toLocaleString('en-GB') + ' more companies.';
+    base.countries = B.countries.filter(function (r) { return r[0] !== 'Other countries' && r[0].length > 2; }).slice(0, 5).map(function (r, i, a) { return { name: r[0], amt: amt(r[1]), pct: self.pc(r[1]), bar: bar(r[1], a[0][1]) }; });
+
+    var index = Object.keys(SAME).filter(function (k) { return SAME[k].indexOf(s.buy) > -1; })[0];
+    var group = index ? [s.buy].concat(SAME[index].filter(function (t) { return t !== s.buy && F[t]; })) : [s.buy];
+    base.feeTitle = index ? 'Yearly fee, next to others on the ' + index : 'Yearly fee';
+    var share = function (t) { var m = F[t].name.match(/\b(Acc|Dist)\b/); return m ? ', ' + m[1] : ''; };
+    base.fees = group.map(function (t) { return { name: t + ' \u2014 ' + self.short(F[t].name) + share(t), fee: F[t].ter ? F[t].ter.value.toFixed(2) + '%' : 'Not available' }; });
+    base.feeNote = (index ? 'Listed by ticker, not by fee. ' : '') + 'The fee comes out of the fund by itself; your broker\u2019s own costs are on top.';
+    base.feeUrl = (B.ter && B.ter.source) || B.page;
+
+    dates.sort();
+    base.dates = 'Holdings as of ' + day(dates[0]) + (dates[dates.length - 1] !== dates[0] ? ' \u2013 ' + day(dates[dates.length - 1]) : '') + '.';
+    var code = Object.keys(CCY).filter(function (k) { return CCY[k] === s.ccy; })[0];
+    var link = 'https://holdnote.app/buy#' + s.buy + (mine.length ? '&own=' + mine.join(',') : '') + (has ? '&amount=' + sum : '') + '&ccy=' + code;
+    base.shareLink = function () { self.copy('link', link); };
+    base.ready = true; base.notReady = false;
+    return base;
+  }
+}
+</script>
+</body>
+</html>

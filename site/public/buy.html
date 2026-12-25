@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before you buy an ETF · Holdnote</title>
+<meta name="description" content="Thinking of buying an ETF? See its yearly fee, where your money goes and how much of it you already own. Free, and worked out in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22150f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Before you buy an ETF · Holdnote">
+<meta property="og:description" content="See its yearly fee, where your money goes and how much of it you already own. Free, and nothing leaves your device.">
+<meta property="og:image" content="https://holdnote.app/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://holdnote.app/assets/img/og.png">
+<meta property="og:site_name" content="Holdnote">
+<meta property="og:url" content="https://holdnote.app/buy">
+<link rel="canonical" href="https://holdnote.app/buy">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>body{margin:0;background:#f6f3ee}
+a{color:#a84a2a}a:hover{color:#22150f}
+h1,h2{text-wrap:balance}p{text-wrap:pretty}
+:focus-visible{outline:3px solid #d97757;outline-offset:3px;border-radius:4px}
+.hn-btn{transition:background .2s}.hn-btn:hover{background:#3e281d!important}
+.hn-nav:hover{color:#a84a2a!important}
+.hn-wrap{max-width:1280px;margin:0 auto;padding-left:40px;padding-right:40px;box-sizing:border-box}
+.hn-field{font:inherit;font-size:16px;color:#22150f;background-color:#fff;border:1px solid #dccac1;border-radius:10px;padding:0 14px;box-sizing:border-box;height:50px;transition:border-color .15s}
+select.hn-field{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23865e4b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:16px}
+.hn-field:hover{border-color:#a98270}
+.hn-field:focus{outline:none;border-color:#22150f;box-shadow:0 0 0 3px rgba(217,119,87,.3)}
+.hn-field::placeholder{color:#865e4b}
+.hn-amt{width:104px;flex:none;text-align:right}
+.hn-amtbox{position:relative;flex:none;display:flex}
+.hn-x{flex:none;width:44px;height:44px;margin:0 -12px 0 -4px;border:0;border-radius:50%;background:transparent;color:#a98270;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .15s}.hn-x:hover{color:#22150f}
+.hn-act{font:inherit;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:0;min-height:44px;color:#22150f;cursor:pointer;text-align:left;transition:color .15s}.hn-act:hover{color:#a84a2a}.hn-act:focus-within{outline:3px solid #d97757;outline-offset:3px;border-radius:4px}
+.hn-act svg{flex:none}
+.hn-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hn-mut{color:#624132}
+.hn-top{padding-top:48px;padding-bottom:72px}.hn-lead{margin:16px 0 48px;font-size:19px;line-height:1.5}
+.hn-tool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px;align-items:start}
+:root{--hn-panel:347px}.hn-panel{box-sizing:border-box;background:#22150f;color:#f6f3ee;border-radius:20px;padding:36px 40px 32px}
+.hn-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid #4a372d;padding-top:24px}
+.hn-stat b{display:block;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.hn-panel .hn-mut{color:#cdb9ad}.hn-panel .hn-act{color:#f6f3ee}.hn-panel .hn-act:hover{color:#e58d70}
+.hn-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 72px}
+.hn-row{display:grid;grid-template-columns:minmax(0,1fr) auto 4.2em;gap:0 14px;align-items:baseline;padding:13px 0 0;font-size:17px}
+.hn-track{grid-column:1/-1;height:4px;margin-top:9px;border-radius:2px;background:#ede3de;overflow:hidden}
+.hn-row .hn-track{background:none}
+.hn-track i{display:block;height:100%;border-radius:2px;background:#d97757;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.hn-h2{margin:0;font-size:clamp(28px,3.2vw,38px);line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.hn-h3{margin:0 0 8px;font-size:17px;font-weight:600}
+.hn-over{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 72px;align-items:start}
+.hn-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 48px;background:#22150f;color:#f6f3ee;border-radius:20px;padding:36px 40px}
+.hn-pic{font:inherit;font-size:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px;align-self:flex-start;background:#f6f3ee;color:#22150f;border:0;border-radius:10px;padding:0 22px;min-height:50px;cursor:pointer;transition:background .2s}.hn-pic:hover{background:#ede3de}
+.hn-add{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:16px;font-weight:600;background:#d97757;color:#22150f;text-decoration:none;border-radius:10px;padding:0 26px;min-height:50px;transition:background .2s}.hn-add:hover{background:#e58d70;color:#22150f}
+.hn-ask .hn-act{color:#f6f3ee;white-space:normal}.hn-ask .hn-act:hover{color:#e58d70}
+@media (max-width: 900px){.hn-tool,.hn-over{grid-template-columns:minmax(0,1fr);gap:36px}}
+.hn-nav{padding:6px 0}
+@media (max-width: 720px){:root{--hn-panel:286px}header>div{padding:16px 20px!important}header>div{flex-wrap:nowrap!important;gap:12px!important}header img{height:23px!important}header nav{flex-wrap:nowrap!important;gap:16px!important;font-size:14px!important}header .hn-btn{padding:9px 14px!important}.hn-lg{display:none}.hn-wrap{padding-left:20px;padding-right:20px}.hn-lists{grid-template-columns:minmax(0,1fr);gap:44px}.hn-panel{padding:26px 22px 22px;border-radius:16px}.hn-stats{gap:12px}.hn-stat b{font-size:23px}.hn-stat span{font-size:13px!important}.hn-top{padding-top:20px;padding-bottom:52px}.hn-lead{margin:14px 0 30px;font-size:18px}.hn-ask{padding:28px 22px;border-radius:16px}.hn-add,.hn-pic{width:100%}.hn-amt{width:104px;padding:0 10px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width: 350px){header nav{gap:11px!important}header .hn-btn{padding:9px 10px!important}header img{height:21px!important}}
+header nav a{white-space:nowrap}
+.hn-act{white-space:nowrap}
+.hn-lab{font-size:17px;font-weight:600;margin:0 0 2px}
+.hn-step{display:flex;flex-direction:column;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.hn-pair{display:flex;gap:8px}
+.hn-why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.hn-why li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid #dccac1;font-size:17px}</style>
+<style>body{margin:0}
+footer :focus-visible{outline:3px solid #d97757;outline-offset:3px;border-radius:4px}
+footer nav a{padding:4px 0;margin:-2px 0}
+footer span,footer div{overflow-wrap:break-word}
+@media (max-width: 720px){.hn-fw{padding:48px 20px 32px!important}}</style>
+</head>
+<body>
+<noscript><p style="margin: 0; padding: 12px 20px; background: #22150f; color: #f6f3ee; font: 15px/1.5 'Instrument Sans', system-ui, sans-serif; text-align: center">This tool runs in your browser and needs JavaScript. Turn it on to use it.</p></noscript>
+<div id="dc-root"><!--prerender-->
+<div style="background: rgb(246, 243, 238); color: rgb(34, 21, 15); font-family: &quot;Instrument Sans&quot;, system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip;">
+<header>
+<div style="max-width: 1200px; margin: 0px auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+<a href="/" aria-label="Holdnote home" style="display: flex;"><img src="/assets/img/holdnote-logo.svg" alt="Holdnote" style="height: 28px; width: auto; display: block;"></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500;">
+<a href="/buy" aria-current="page" class="hn-nav hn-lg" style="color: rgb(168, 74, 42); text-decoration: none;">Before you buy</a>
+<a href="/xray" class="hn-nav" style="color: rgb(34, 21, 15); text-decoration: none;"><span class="hn-lg">Portfolio </span>X-ray</a>
+<a href="/thesis" class="hn-nav" style="color: rgb(34, 21, 15); text-decoration: none;">Thesis<span class="hn-lg"> builder</span></a>
+<a href="https://github.com/Artvarna/holdnote" class="hn-btn" style="background: rgb(34, 21, 15); color: rgb(246, 243, 238); text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center;">GitHub</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="hn-wrap hn-top">
+<h1 style="margin: 0px; font-size: clamp(42px, 5.6vw, 68px); line-height: 1; font-weight: 600; letter-spacing: -0.04em;">Look before you buy.</h1>
+<p class="hn-mut hn-lead">Pick the ETF you have your eye on. See what it costs, where the money goes and how much of it you already own.</p>
+
+<div class="hn-tool">
+<div style="display: flex; flex-direction: column; gap: 28px;">
+<div class="hn-step">
+<label for="by-fund" class="hn-lab">What are you thinking of buying?</label>
+<select id="by-fund" class="hn-field">
+<option value="CSPX">CSPX</option><option value="VWCE">VWCE</option>
+</select>
+</div>
+<fieldset class="hn-step">
+<legend class="hn-lab" style="padding: 0px; margin-bottom: 8px;">What do you already own?</legend>
+
+<div style="display: flex; align-items: center; gap: 8px;">
+<label for="by-o1" class="hn-sr">Fund you own, 1</label>
+<select id="by-o1" class="hn-field" style="flex: 1 1 auto; min-width: 0px;">
+<option value="">Nothing yet</option>
+<option value="CSPX">CSPX</option><option value="VWCE">VWCE</option>
+</select>
+
+</div>
+
+<button type="button" class="hn-act" style="align-self: flex-start;"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"></path></svg>Add another</button>
+</fieldset>
+<div class="hn-step">
+<label for="by-amt" class="hn-lab">How much are you thinking of?</label>
+<div class="hn-pair">
+<label for="by-ccy" class="hn-sr">Currency</label>
+<select id="by-ccy" class="hn-field" style="flex: 0 0 auto; width: 82px;"><option value="€">€</option><option value="$">$</option><option value="£">£</option></select>
+<input id="by-amt" class="hn-field hn-num" inputmode="decimal" placeholder="Just looking" autocomplete="off" style="flex: 1 1 auto; min-width: 0px;">
+</div>
+
+</div>
+</div>
+
+<div class="hn-panel" aria-live="polite" style="display: flex; flex-direction: column; gap: 26px; min-height: var(--hn-panel);">
+<div class="hn-mut" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; min-height: 24px;"><span>Example</span>
+</div>
+
+
+<p class="hn-mut" style="margin: 0px; font-size: 19px;">Loading fund data…</p>
+
+</div>
+</div>
+</section>
+
+
+
+<section class="hn-wrap" style="padding-bottom: 72px;">
+<div class="hn-ask">
+<div style="flex: 1 1 380px; min-width: 0px;">
+<h2 class="hn-h2" style="font-size: clamp(26px, 2.8vw, 32px);">A stock, or another ETF?</h2>
+<p style="margin: 10px 0px 0px; font-size: 17px; color: rgb(220, 202, 193); max-width: 50ch;">Holdnote does this in Claude for about 100,000 stocks and ETFs. It reads the newest documents, asks why you want it, and checks that reason again when you ask. Say: “I’m thinking of buying CSPX. I own VWCE. Maybe €500.”</p>
+<button type="button" class="hn-act" aria-label="Copy what to say: I’m thinking of buying CSPX. I own VWCE. Maybe €500." style="margin-top: 6px; text-decoration: underline; text-underline-offset: 3px;">Copy what to say</button>
+</div>
+<a href="/#start" class="hn-add">Get the full edition</a>
+</div>
+<p class="hn-mut" style="margin: 32px 0px 0px; font-size: 14px; max-width: 84ch;">Covers 23 popular ETFs from Vanguard, iShares, SPDR and Amundi, read weekly from each issuer's own holdings file.  It never says what to buy or how much. For research and education, not financial advice: see the <a href="/disclaimer">investment disclaimer</a>.</p>
+</section>
+</main>
+<footer style="background: rgb(34, 21, 15); color: rgb(220, 202, 193); font-family: &quot;Instrument Sans&quot;, system-ui, sans-serif; font-size: 15px; line-height: 1.5;">
+<div class="hn-fw" style="max-width: 1200px; margin: 0px auto; padding: 64px 40px 40px; display: flex; flex-direction: column; gap: 44px;">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px;">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 14px; max-width: 340px;">
+<a href="/" aria-label="Holdnote home" style="align-self: flex-start;"><img src="/assets/img/holdnote-logo-paper.svg" alt="holdnote" style="height: 30px; width: auto; display: block;"></a>
+<div style="color: rgb(246, 243, 238); font-size: 17px;">Know what you hold.</div>
+<div>The AI agent that does your investing homework. Free and open source.</div>
+</div>
+<div style="flex: 2 1 360px; display: flex; flex-wrap: wrap; gap: 24px;">
+<nav aria-label="Product" style="flex: 1 1 100px; display: flex; flex-direction: column; gap: 10px;">
+<div style="font-family: &quot;IBM Plex Mono&quot;, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: rgb(197, 168, 155);">PRODUCT</div>
+<a href="/" style="color: rgb(246, 243, 238); text-decoration: none;">Home</a>
+<a href="/buy" style="color: rgb(246, 243, 238); text-decoration: none;">Before you buy</a>
+<a href="/xray" style="color: rgb(246, 243, 238); text-decoration: none;">Portfolio X-ray</a>
+<a href="/thesis" style="color: rgb(246, 243, 238); text-decoration: none;">Thesis builder</a>
+<a href="/contact" style="color: rgb(246, 243, 238); text-decoration: none;">Contact</a>
+<a href="https://github.com/Artvarna/holdnote" style="color: rgb(246, 243, 238); text-decoration: none;">GitHub</a>
+<a href="https://github.com/Artvarna/holdnote/releases" style="color: rgb(246, 243, 238); text-decoration: none;">Releases</a>
+</nav>
+<nav aria-label="Legal" style="flex: 1.4 1 120px; display: flex; flex-direction: column; gap: 10px;">
+<div style="font-family: &quot;IBM Plex Mono&quot;, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: rgb(197, 168, 155);">LEGAL</div>
+<a href="/privacy" style="color: rgb(246, 243, 238); text-decoration: none;">Privacy policy</a>
+<a href="/terms" style="color: rgb(246, 243, 238); text-decoration: none;">Terms of use</a>
+<a href="/cookies" style="color: rgb(246, 243, 238); text-decoration: none;">Cookie policy</a>
+<a href="/disclaimer" style="color: rgb(246, 243, 238); text-decoration: none;">Investment disclaimer</a>
+<a href="/legal" style="color: rgb(246, 243, 238); text-decoration: none;">Legal notice</a>
+</nav>
+<nav aria-label="Follow" style="flex: 1 1 100px; display: flex; flex-direction: column; gap: 10px;">
+<div style="font-family: &quot;IBM Plex Mono&quot;, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: rgb(197, 168, 155);">FOLLOW</div>
+<a href="https://x.com/Artvarna010" style="color: rgb(246, 243, 238); text-decoration: none;">X</a>
+<a href="https://www.instagram.com/artvarna_" style="color: rgb(246, 243, 238); text-decoration: none;">Instagram</a>
+<a href="https://www.reddit.com/user/Artvarna" style="color: rgb(246, 243, 238); text-decoration: none;">Reddit</a>
+</nav>
+</div>
+</div>
+<div style="border-top: 1px solid rgb(62, 40, 29); padding-top: 24px; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;">
+<span>Holdnote is for research and education, not financial advice. No tracking cookies.</span>
+<span>© 2026 Artvarna · Built on Claude. Not made by or affiliated with Anthropic.</span>
+</div>
+</div>
+</footer>
+</div>
+<!--/prerender--></div>
+<script type="application/json" data-dc="Buy">["\n",["div",{"style":"background: #f6f3ee; color: #22150f; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip"},"\n",["header",{},"\n",["div",{"style":"max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px"},"\n",["a",{"href":"/","aria-label":"Holdnote home","style":"display: flex"},["img",{"src":"/assets/img/holdnote-logo.svg","alt":"Holdnote","style":"height: 28px; width: auto; display: block"}]],"\n",["nav",{"aria-label":"Main","style":"display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500"},"\n",["a",{"href":"/buy","aria-current":"page","class":"hn-nav hn-lg","style":"color: #a84a2a; text-decoration: none"},"Before you buy"],"\n",["a",{"href":"/xray","class":"hn-nav","style":"color: #22150f; text-decoration: none"},["span",{"class":"hn-lg"},"Portfolio "],"X-ray"],"\n",["a",{"href":"/thesis","class":"hn-nav","style":"color: #22150f; text-decoration: none"},"Thesis",["span",{"class":"hn-lg"}," builder"]],"\n",["a",{"href":"https://github.com/Artvarna/holdnote","class":"hn-btn","style":"background: #22150f; color: #f6f3ee; text-decoration: none; padding: 11px 18px; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center"},"GitHub"],"\n"],"\n"],"\n"],"\n\n",["main",{},"\n",["section",{"class":"hn-wrap hn-top"},"\n",["h1",{"style":"margin: 0; font-size: clamp(42px, 5.6vw, 68px); line-height: 1; font-weight: 600; letter-spacing: -0.04em"},"Look before you buy."],"\n",["p",{"class":"hn-mut hn-lead"},"Pick the ETF you have your eye on. See what it costs, where the money goes and how much of it you already own."],"\n\n",["div",{"class":"hn-tool"},"\n",["div",{"style":"display: flex; flex-direction: column; gap: 28px"},"\n",["div",{"class":"hn-step"},"\n",["label",{"for":"by-fund","class":"hn-lab"},"What are you thinking of buying?"],"\n",["select",{"id":"by-fund","class":"hn-field","value":"{{ buy }}","onchange":"{{ setBuy }}"},"\n",["sc-for",{"list":"{{ options }}","as":"o","hint-placeholder-count":"5"},["option",{"value":"{{ o.ticker }}"},"{{ o.label }}"]],"\n"],"\n"],"\n",["fieldset",{"class":"hn-step"},"\n",["legend",{"class":"hn-lab","style":"padding: 0; margin-bottom: 8px"},"What do you already own?"],"\n",["sc-for",{"list":"{{ rows }}","as":"r","hint-placeholder-count":"1"},"\n",["div",{"style":"display: flex; align-items: center; gap: 8px"},"\n",["label",{"for":"{{ r.fid }}","class":"hn-sr"},"Fund you own, {{ r.n }}"],"\n",["select",{"id":"{{ r.fid }}","class":"hn-field","value":"{{ r.ticker }}","onchange":"{{ r.setFund }}","style":"flex: 1 1 auto; min-width: 0"},"\n",["option",{"value":""},"Nothing yet"],"\n",["sc-for",{"list":"{{ options }}","as":"o","hint-placeholder-count":"5"},["option",{"value":"{{ o.ticker }}"},"{{ o.label }}"]],"\n"],"\n",["sc-if",{"value":"{{ r.canRemove }}","hint-placeholder-val":"{{ false }}"},["button",{"type":"button","class":"hn-x","onclick":"{{ r.remove }}","aria-label":"Remove fund {{ r.n }}"},["svg",{"aria-hidden":"true","viewBox":"0 0 16 16","width":"15","height":"15","fill":"none","stroke":"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"},["path",{"d":"M4.5 4.5l7 7M11.5 4.5l-7 7"}]]]],"\n"],"\n"],"\n",["sc-if",{"value":"{{ canAdd }}","hint-placeholder-val":"{{ true }}"},["button",{"type":"button","class":"hn-act","onclick":"{{ addRow }}","style":"align-self: flex-start"},["svg",{"aria-hidden":"true","viewBox":"0 0 16 16","width":"15","height":"15","fill":"none","stroke":"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"},["path",{"d":"M8 3v10M3 8h10"}]],"Add another"]],"\n"],"\n",["div",{"class":"hn-step"},"\n",["label",{"for":"by-amt","class":"hn-lab"},"How much are you thinking of?"],"\n",["div",{"class":"hn-pair"},"\n",["label",{"for":"by-ccy","class":"hn-sr"},"Currency"],"\n",["select",{"id":"by-ccy","class":"hn-field","value":"{{ ccy }}","onchange":"{{ setCcy }}","style":"flex: none; width: 82px"},["option",{"value":"€"},"€"],["option",{"value":"$"},"$"],["option",{"value":"£"},"£"]],"\n",["input",{"id":"by-amt","class":"hn-field hn-num","value":"{{ amount }}","oninput":"{{ setAmount }}","inputmode":"decimal","placeholder":"Just looking","autocomplete":"off","style":"flex: 1 1 auto; min-width: 0"}],"\n"],"\n",["sc-if",{"value":"{{ badAmount }}","hint-placeholder-val":"{{ false }}"},["p",{"role":"status","style":"margin: 0; font-size: 15px; color: #a84a2a"},"Write one amount, like 500."]],"\n"],"\n"],"\n\n",["div",{"class":"hn-panel","aria-live":"polite","style":"display: flex; flex-direction: column; gap: 26px; min-height: {{ panelMin }}"},"\n",["div",{"class":"hn-mut","style":"display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; min-height: 24px"},["span",{},"{{ tab }}"],"\n",["sc-if",{"value":"{{ ready }}","hint-placeholder-val":"{{ false }}"},["button",{"type":"button","class":"hn-act","onclick":"{{ shareLink }}","title":"{{ linkNote }}","style":"margin: -10px 0"},["svg",{"aria-hidden":"true","viewBox":"0 0 16 16","width":"15","height":"15","fill":"none","stroke":"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"},["path",{"d":"M6.5 9.5l3-3M7.5 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M8.5 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"}]],"{{ shareBtn }}"]]],"\n",["sc-if",{"value":"{{ ready }}","hint-placeholder-val":"{{ false }}"},"\n",["h2",{"style":"margin: 0; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.08; font-weight: 600; letter-spacing: -0.035em; max-width: 14em"},"{{ title }}"],"\n",["div",{"class":"hn-stats"},"\n",["sc-for",{"list":"{{ facts }}","as":"f","hint-placeholder-count":"3"},"\n",["div",{"class":"hn-stat","style":"min-width: 0"},["span",{"class":"hn-mut","style":"display: block; font-size: 14px; margin-bottom: 6px"},"{{ f.label }}"],["b",{},"{{ f.value }}"],["span",{"class":"hn-mut","style":"display: block; font-size: 14px; line-height: 1.35; margin-top: 4px; overflow-wrap: anywhere"},"{{ f.sub }}"]],"\n"],"\n"],"\n",["p",{"class":"hn-mut","style":"margin: 0; font-size: 15px"},"{{ dates }}"],"\n"],"\n",["sc-if",{"value":"{{ notReady }}","hint-placeholder-val":"{{ true }}"},"\n",["p",{"class":"hn-mut","style":"margin: 0; font-size: 19px"},"{{ emptyText }}"],"\n"],"\n"],"\n"],"\n"],"\n\n",["sc-if",{"value":"{{ ready }}","hint-placeholder-val":"{{ false }}"},"\n",["section",{"aria-label":"Inside the fund","class":"hn-wrap","style":"padding-bottom: 88px"},"\n",["div",{"class":"hn-lists"},"\n",["div",{},"\n",["h3",{"class":"hn-h3"},"{{ goesTitle }}"],"\n",["sc-for",{"list":"{{ companies }}","as":"c","hint-placeholder-count":"8"},"\n",["div",{"class":"hn-row"},["span",{"style":"min-width: 0; overflow-wrap: anywhere"},"{{ c.name }}"],["span",{"class":"hn-num hn-mut"},"{{ c.amt }}"],["span",{"class":"hn-num","style":"text-align: right; font-weight: 600"},"{{ c.pct }}"],["span",{"class":"hn-track","aria-hidden":"true"},["i",{"style":"width: {{ c.bar }}"}]]],"\n"],"\n",["p",{"class":"hn-mut","style":"margin: 20px 0 0; font-size: 14px"},"{{ goesNote }}"],"\n"],"\n",["div",{"style":"display: flex; flex-direction: column; gap: 44px"},"\n",["sc-if",{"value":"{{ hasOwn }}","hint-placeholder-val":"{{ true }}"},"\n",["div",{},"\n",["h3",{"class":"hn-h3"},"Next to what you own"],"\n",["sc-for",{"list":"{{ overlaps }}","as":"c","hint-placeholder-count":"1"},"\n",["div",{"class":"hn-row"},["span",{"style":"min-width: 0; overflow-wrap: anywhere"},"{{ c.name }}"],["span",{"class":"hn-num hn-mut"},"{{ c.amt }}"],["span",{"class":"hn-num","style":"text-align: right; font-weight: 600"},"{{ c.pct }}"],["span",{"class":"hn-track","aria-hidden":"true"},["i",{"style":"width: {{ c.bar }}"}]]],"\n"],"\n",["p",{"class":"hn-mut","style":"margin: 20px 0 0; font-size: 14px"},"Overlap is the part the two funds have in common. Don’t add the rows up: two of your funds can share the same companies."],"\n"],"\n"],"\n",["div",{},"\n",["h3",{"class":"hn-h3"},"{{ feeTitle }}"],"\n",["ul",{"class":"hn-why"},"\n",["sc-for",{"list":"{{ fees }}","as":"f","hint-placeholder-count":"3"},["li",{},["span",{"style":"min-width: 0; overflow-wrap: anywhere"},"{{ f.name }}"],["span",{"class":"hn-num","style":"font-weight: 600"},"{{ f.fee }}"]]],"\n"],"\n",["p",{"class":"hn-mut","style":"margin: 16px 0 0; font-size: 14px"},"{{ feeNote }} ",["a",{"href":"{{ feeUrl }}"},"Read {{ buy }}’s own page"]],"\n"],"\n",["div",{},"\n",["h3",{"class":"hn-h3"},"Countries"],"\n",["sc-for",{"list":"{{ countries }}","as":"c","hint-placeholder-count":"5"},"\n",["div",{"class":"hn-row"},["span",{"style":"min-width: 0; overflow-wrap: anywhere"},"{{ c.name }}"],["span",{"class":"hn-num hn-mut"},"{{ c.amt }}"],["span",{"class":"hn-num","style":"text-align: right; font-weight: 600"},"{{ c.pct }}"],["span",{"class":"hn-track","aria-hidden":"true"},["i",{"style":"width: {{ c.bar }}"}]]],"\n"],"\n"],"\n"],"\n"],"\n"],"\n"],"\n\n",["section",{"class":"hn-wrap","style":"padding-bottom: 72px"},"\n",["div",{"class":"hn-ask"},"\n",["div",{"style":"flex: 1 1 380px; min-width: 0"},"\n",["h2",{"class":"hn-h2","style":"font-size: clamp(26px, 2.8vw, 32px)"},"A stock, or another ETF?"],"\n",["p",{"style":"margin: 10px 0 0; font-size: 17px; color: #dccac1; max-width: 50ch"},"Holdnote does this in Claude for about 100,000 stocks and ETFs. It reads the newest documents, asks why you want it, and checks that reason again when you ask. Say: “{{ prompt }}”"],"\n",["button",{"type":"button","class":"hn-act","onclick":"{{ promptCopy }}","aria-label":"{{ promptLabel }}","style":"margin-top: 6px; text-decoration: underline; text-underline-offset: 3px"},"{{ promptBtn }}"],"\n"],"\n",["a",{"href":"/#start","class":"hn-add"},"Get the full edition"],"\n"],"\n",["p",{"class":"hn-mut","style":"margin: 32px 0 0; font-size: 14px; max-width: 84ch"},"Covers 23 popular ETFs from Vanguard, iShares, SPDR and Amundi, read weekly from each issuer's own holdings file. {{ generated }} It never says what to buy or how much. For research and education, not financial advice: see the ",["a",{"href":"/disclaimer"},"investment disclaimer"],"."],"\n"],"\n"],"\n",["footer",{"style":"background: #22150f; color: #dccac1; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.5"},"\n",["div",{"class":"hn-fw","style":"max-width: 1200px; margin: 0 auto; padding: 64px 40px 40px; display: flex; flex-direction: column; gap: 44px"},"\n",["div",{"style":"display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px"},"\n",["div",{"style":"flex: 1 1 260px; display: flex; flex-direction: column; gap: 14px; max-width: 340px"},"\n",["a",{"href":"/","aria-label":"Holdnote home","style":"align-self: flex-start"},["img",{"src":"/assets/img/holdnote-logo-paper.svg","alt":"holdnote","style":"height: 30px; width: auto; display: block"}]],"\n",["div",{"style":"color: #f6f3ee; font-size: 17px"},"Know what you hold."],"\n",["div",{},"The AI agent that does your investing homework. Free and open source."],"\n"],"\n",["div",{"style":"flex: 2 1 360px; display: flex; flex-wrap: wrap; gap: 24px"},"\n",["nav",{"aria-label":"Product","style":"flex: 1 1 100px; display: flex; flex-direction: column; gap: 10px"},"\n",["div",{"style":"font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: #c5a89b"},"PRODUCT"],"\n",["a",{"href":"/","style":"color: #f6f3ee; text-decoration: none"},"Home"],"\n",["a",{"href":"/buy","style":"color: #f6f3ee; text-decoration: none"},"Before you buy"],"\n",["a",{"href":"/xray","style":"color: #f6f3ee; text-decoration: none"},"Portfolio X-ray"],"\n",["a",{"href":"/thesis","style":"color: #f6f3ee; text-decoration: none"},"Thesis builder"],"\n",["a",{"href":"/contact","style":"color: #f6f3ee; text-decoration: none"},"Contact"],"\n",["a",{"href":"https://github.com/Artvarna/holdnote","style":"color: #f6f3ee; text-decoration: none"},"GitHub"],"\n",["a",{"href":"https://github.com/Artvarna/holdnote/releases","style":"color: #f6f3ee; text-decoration: none"},"Releases"],"\n"],"\n",["nav",{"aria-label":"Legal","style":"flex: 1.4 1 120px; display: flex; flex-direction: column; gap: 10px"},"\n",["div",{"style":"font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: #c5a89b"},"LEGAL"],"\n",["a",{"href":"/privacy","style":"color: #f6f3ee; text-decoration: none"},"Privacy policy"],"\n",["a",{"href":"/terms","style":"color: #f6f3ee; text-decoration: none"},"Terms of use"],"\n",["a",{"href":"/cookies","style":"color: #f6f3ee; text-decoration: none"},"Cookie policy"],"\n",["a",{"href":"/disclaimer","style":"color: #f6f3ee; text-decoration: none"},"Investment disclaimer"],"\n",["a",{"href":"/legal","style":"color: #f6f3ee; text-decoration: none"},"Legal notice"],"\n"],"\n",["nav",{"aria-label":"Follow","style":"flex: 1 1 100px; display: flex; flex-direction: column; gap: 10px"},"\n",["div",{"style":"font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: #c5a89b"},"FOLLOW"],"\n",["a",{"href":"https://x.com/Artvarna010","style":"color: #f6f3ee; text-decoration: none"},"X"],"\n",["a",{"href":"https://www.instagram.com/artvarna_","style":"color: #f6f3ee; text-decoration: none"},"Instagram"],"\n",["a",{"href":"https://www.reddit.com/user/Artvarna","style":"color: #f6f3ee; text-decoration: none"},"Reddit"],"\n"],"\n"],"\n"],"\n",["div",{"style":"border-top: 1px solid #3e281d; padding-top: 24px; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px"},"\n",["span",{},"Holdnote is for research and education, not financial advice. No tracking cookies."],"\n",["span",{},"© 2026 Artvarna · Built on Claude. Not made by or affiliated with Anthropic."],"\n"],"\n"],"\n"],"\n"],"\n"]</script>
+<script src="/assets/js/preact.min.js"></script>
+<script src="/assets/js/dc-lite.js"></script>
+<script src="/assets/js/buy.js"></script>
+</body>
+</html>
