@@ -2,6 +2,12 @@
 
 The history of RULES.md, kept out of the rules themselves so it is not read on every run.
 
+- **v23 (2026-12-26)** — Rule 12: a reason tapped in Before you buy sets up
+  its own check (yearly sales, profit or dividend that falls; a fund's fee,
+  index or closing). It compares a new document with the one before it, so no
+  limit is Holdnote's. Rule 11's words on the Watchdog stand: figure, source,
+  once, nothing about what to do. Rule numbers are untouched.
+
 - **v22 (2026-12-24)** — Before you buy: three modes (`Before you buy`,
   `Your answers`, `Fund overlap`; `references/before-you-buy.md`). Rule 11: an
   amount is the user's, Holdnote does sums on it and never suggests one. Rule

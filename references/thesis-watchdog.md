@@ -19,7 +19,9 @@ you wrote has been met" is the whole message; the decision is the user's.
   the portfolio sync's `Next:` line taken up.
 - **Check:** the scheduled weekly brief (below), or "check my tripwires",
   "anything I'm watching changed?".
-- **List:** "what am I watching?" → `watchdog.py list`.
+- **From a page:** "anything changed?" with a `holdnote-before-….html`
+  attached, or with rows a tapped reason set up → Asked from a page, below.
+- **List:** "what am I watching?" → `watchdog.py list` (it reads a page too).
 - **Not here:** "is my AAPL thesis still holding?" with no tripwire on file
   is the thesis check (`references/thesis-journal.md` → Checking a thesis).
   A price alert ("tell me when NVDA hits 100") is not a tripwire: say in one
@@ -39,6 +41,14 @@ Without a saved `me/` folder there is nowhere to keep a tripwire: say so,
 print the row it would have been, and offer setup (`references/setup.md`).
 GitHub storage is the one that works for the weekly check, because the
 scheduled run cannot reach a computer that is asleep.
+
+**Rows a tapped reason set up** (`From` starts `before-you-buy`) come from
+`scripts/checks.py save` (`references/before-you-buy.md` → What the reason
+watches), without the questions below. They use `falls`, `rises` and `changes`:
+each new document is compared with the one before it, one alert per document,
+and the new figure becomes the next one to compare with. A new reason for the
+same stock or ETF replaces them; a row in the user's own words is never
+touched. `watchdog.py stop --holding AAPL` takes them out.
 
 ## Adding a tripwire
 
@@ -83,6 +93,7 @@ Then one line: `Watching AAPL: you'll hear about it only if that changes.`
 | `revenue_growth`, `gross_margin`, `operating_margin`, `net_margin`, `fcf_margin`, `return_on_equity`, `share_count_change` | % | stock | SEC companyfacts, the tags and formulas of `references/stock-brief.md` → Margins, Returns, Growth |
 | `free_cash_flow` | USD m | stock | as above |
 | `net_debt_to_ebitda`, `pe_ratio` | x | stock | as above; P/E on the brief's own close |
+| `yearly_sales`, `yearly_profit`, `dividend_per_share` | as stated | stock | the annual report, any country, with the year before as the same report prints it (`before`); tested with `falls` |
 | `filing_figure` | as stated | stock | a figure the filing states that companyfacts does not carry — a segment's sales or margin, a customer count. Its passage is quoted in the values file, or the check refuses |
 | `ter`, `tracking_difference` | %, pp | fund | the KID or factsheet |
 | `top10_weight`, `largest_holding_weight`, `holdings_count` | %, x | fund | the full holdings file (`fund_holdings.py report`) |
@@ -139,6 +150,36 @@ The script, not the model, compares. Its outcomes:
 A met tripwire with a newer thesis for the same holding, dated after it was
 met, carries `Note: a newer thesis was written on [date], after this was
 met` — the history stays visible (rule 12).
+
+## Asked from a page
+
+"Anything changed?" from someone with no folder. The page they attach carries
+its own rows.
+
+```
+python3 <skill>/scripts/watchdog.py todo --watch <page> --out <scratch>/values.json
+python3 <skill>/scripts/watchdog.py check --watch <page> --values <scratch>/values.json \
+  --write --out <dir>
+```
+
+1. `todo` names the document to read for each row and writes the values file
+   with everything but the figures. Fetch as a brief does: the newest annual
+   report; the newest factsheet or KID; the issuer's fund page and notices.
+2. Fill `value`, `date` (the document's own), `source` and `evidence`, and
+   `before` for a yearly figure: the year before, from the same report, so a
+   share split is not read as a cut. When the newest annual report is the one
+   already seen, `date` and `evidence` are enough. `fund_status` is `Open`, or
+   the issuer's words about closing or merging. Leave out what can't be read;
+   never fill it from memory.
+3. `check` compares and prints the answer. It goes in `RESULT` as printed,
+   after `Mode: Thesis Watchdog`, with nothing added. `Next:` offers
+   `say "full brief on AAPL" for everything else` for one that changed.
+4. Send the page it wrote (`Page:`): it knows what has been read, so the same
+   news is not told twice. The one they attached is not changed.
+
+The title line is `=== Watching — <what is on the page> ===`. A page with
+nothing in it to watch: say so in one line, and offer `I'm thinking of buying
+…`. With a folder it is the same on `me/watch.md`, without `--out`.
 
 ## The output
 

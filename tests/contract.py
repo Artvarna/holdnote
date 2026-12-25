@@ -1666,6 +1666,24 @@ def _sum_problem(row: list[str], each: str, every: str | None) -> str | None:
     return None if abs(got[0] - want) <= step / 2 else f"{what}: {cell} is not {came}"
 
 
+_LOOKS_OUT = ("its yearly sales fall", "its yearly profit falls", "its dividend per share is cut",
+              "its fee goes up, its index changes or it closes or merges", "its fee goes up or it closes or merges")
+WATCHING = rf"(?P<what>if (?:{'|'.join(_LOOKS_OUT)})) \((?P<where>page|folder)\)(?P<fell> — already lower than the year before)?"
+
+
+def _watching_problems(sections: dict[str, str]) -> list[str]:
+    """METHOD's Watching line is the one scripts/checks.py printed, beside the
+    page that holds it. A reply never says it watches in words of its own."""
+    lines = [ln.strip() for ln in sections.get("METHOD", "").splitlines() if ln.strip().startswith("Watching:")]
+    if not lines:
+        return []
+    if len(lines) > 1 or not re.fullmatch(r"Watching:\s*" + WATCHING, lines[0]):
+        return [f"METHOD's Watching line {lines} is not one that checks.py prints"]
+    if not re.search(r"^\s*Page:\s*holdnote-before-", sections.get("METHOD", ""), re.MULTILINE):
+        return ["METHOD has a Watching line and no Page line: checks.py save prints both"]
+    return []
+
+
 def answers_problems(sections: dict[str, str]) -> list[str]:
     """The reply to the three questions, against scripts/questions.py."""
     if ANSWERS_MODE not in (_mode_line(sections.get("RESULT", "")) or "").split(" + "):
@@ -1685,6 +1703,7 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
     if problems:
         return problems
     problems += _since(result, "Said on:", "Your reason", tables)
+    problems += _watching_problems(sections)
     held = tables.get("You own", [])
     if len(held) > 5:
         problems.append(f"You own has {len(held)} rows, at most 5")

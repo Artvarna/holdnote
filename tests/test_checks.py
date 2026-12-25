@@ -93,7 +93,7 @@ def test_the_folder_keeps_the_same_rows(tmp_path):
 def test_their_words_come_back_as_they_were(tmp_path, words):
     page = save(tmp_path, "CSPX", "--why", words, "--own", "my uncle's farm; VWCE")
     text = page.read_text(encoding="utf-8")
-    assert "<script" not in text and text.count("</pre>") == 1
+    assert "<script" not in text and text.count("</pre>") == 2  # the checks, and what is watched
     assert checks.parse(text)[0]["why"] == " ".join(words.split())[:checks.MAX_TEXT]
 
 
@@ -110,6 +110,7 @@ def test_every_line_of_the_report_is_on_the_page(tmp_path):
         text = save(tmp_path, asked).read_text(encoding="utf-8")
         shown = render.report((FIX / f"before-{asked.lower()}.md").read_text(encoding="utf-8")) \
             + render.report((FIX / f"answers-{asked.lower()}.md").read_text(encoding="utf-8"))
+        text = re.sub(r'<section id="watching">.*?</section>', "", text)
         assert text.count("<li>") == len({ln for ln in shown.splitlines() if ln.startswith("- ")})
 
 
@@ -253,3 +254,155 @@ def test_a_page_made_before_the_file_day_was_kept_still_reads():
 def test_the_own_button_beside_another_tap_is_saved_by_name():
     assert checks.held("VWCE", ["I already own this one, IWDA"]) == checks.held("VWCE", ["I already own this one", "IWDA"])
     assert "this one" not in checks.held("VWCE", ["I already own this one, IWDA"])
+
+
+# --- what a tapped reason watches (3.5, step 5) ---------------------------------------------
+
+import json  # noqa: E402
+
+import watchdog  # noqa: E402
+
+FIGURES = {"date": "2027-10-29", "source": "Apple 10-K", "evidence": "0000320193-27-000001"}
+
+
+def values(tmp_path: Path, watch: Path, **figures: dict) -> Path:
+    """todo's file, filled the way a run fills it."""
+    out = tmp_path / "values.json"
+    assert watchdog.main(["todo", "--watch", str(watch), "--out", str(out)]) == 0
+    spec = json.loads(out.read_text(encoding="utf-8"))
+    for key, got in figures.items():
+        spec["values"][key.replace("_", "-")].update(got)
+    out.write_text(json.dumps(spec), encoding="utf-8")
+    return out
+
+
+def test_a_tap_sets_up_its_own_check(tmp_path, capsys):
+    page = save(tmp_path, "AAPL")
+    out = capsys.readouterr().out
+    assert "Watching: if its yearly sales fall (page)" in out
+    (row,) = watchdog.load(page)
+    assert (row.metric, row.test, row.baseline, row.words) == ("yearly_sales", "falls", "416.2", "It's growing")
+    assert row.definition == "Yearly sales in $B, annual report" and row.baseline_date == "2026-11-03" and row.isin == "US0378331005"
+    page = save(tmp_path, "CSPX")
+    assert [(w.metric, w.test, w.baseline) for w in watchdog.load(page)] == [("ter", "rises", "0.07"), ("index", "changes", "S&P 500"), ("fund_status", "changes", "Open")]
+    assert "if its fee goes up, its index changes or it closes or merges (page)" in capsys.readouterr().out
+
+
+def test_anything_changed_from_the_page_alone(tmp_path, capsys):
+    page = save(tmp_path, "AAPL")
+    fell = values(tmp_path, page, AAPL_1={"value": "400.1", "before": "416.2", **FIGURES})
+    capsys.readouterr()
+    copy = tmp_path / "new"
+    assert watchdog.main(["check", "--watch", str(page), "--values", str(fell), "--write", "--out", str(copy)]) == 0
+    said = capsys.readouterr().out
+    assert "1 thing you're watching has changed." in said
+    assert 'AAPL: Its yearly sales fell to $400.1B, from $416.2B the year before. (29 Oct 2027, Apple 10-K) You said: "It\'s growing"' in said
+    assert watchdog.load(page)[0].baseline == "416.2"  # what they attached is not touched
+    (after_,) = watchdog.load(copy / page.name)
+    assert (after_.baseline, after_.baseline_date, after_.state) == ("400.1", "2027-10-29", "armed")
+    # the same report again says nothing; the next fall is news again
+    watchdog.main(["check", "--watch", str(copy / page.name), "--values", str(fell)])
+    assert "Nothing you're watching has changed." in capsys.readouterr().out
+    again = values(tmp_path, copy / page.name, AAPL_1={"value": "390.0", "before": "400.1", "date": "2028-10-28", "source": "Apple 10-K", "evidence": "x"})
+    watchdog.main(["check", "--watch", str(copy / page.name), "--values", str(again)])
+    assert "fell to $390.0B" in capsys.readouterr().out
+    assert checks.parse((copy / page.name).read_text(encoding="utf-8")) == checks.parse(page.read_text(encoding="utf-8"))
+
+
+def test_a_split_is_not_a_cut_and_the_same_report_is_not_news(tmp_path, capsys):
+    page = save(tmp_path, "AAPL")
+    split = values(tmp_path, page, AAPL_1={"value": "104.5", "before": "104.05", **FIGURES})
+    old = values(tmp_path, page, AAPL_1={"date": "2026-11-03", "evidence": "a"})
+    capsys.readouterr()
+    for file, said in ((old, "no new document since 3 Nov 2026"),):
+        watchdog.main(["check", "--watch", str(page), "--values", str(file)])
+        assert said in capsys.readouterr().out
+    split = values(tmp_path, page, AAPL_1={"value": "104.5", "before": "104.05", **FIGURES})
+    capsys.readouterr()
+    watchdog.main(["check", "--watch", str(page), "--values", str(split)])
+    assert "Nothing you're watching has changed." in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("ter,index,status,said", [
+    ("0.07", "S&P 500 Index", "Open", "Nothing you're watching has changed."),
+    ("0.07", "S&P 500 Net Total Return USD", "open", "Nothing you're watching has changed."),
+    ("0.10", "S&P 500", "Open", "Its yearly fee went up to 0.10%, from 0.07%."),
+    ("0.05", "S&P 500", "Open", "down to 0.05%, from 0.07%"),
+    ("0.07", "S&P 500 ESG", "Open", "It follows another index now: S&P 500 ESG. Before: S&P 500."),
+    ("0.07", "S&P 500", "Merging into IUSA on 2027-03-01", "The fund's status changed: Merging into IUSA on 2027-03-01. Before: Open.")])
+def test_a_fund_is_watched_for_three_things(tmp_path, capsys, ter, index, status, said):
+    page = save(tmp_path, "CSPX")
+    doc = {"date": "2027-03-01", "source": "iShares KID", "evidence": "KID 2027-03-01"}
+    file = values(tmp_path, page, CSPX_1={"value": ter, **doc}, CSPX_2={"value": index, **doc}, CSPX_3={"value": status, **doc})
+    capsys.readouterr()
+    assert watchdog.main(["check", "--watch", str(page), "--values", str(file)]) == 0
+    assert said in capsys.readouterr().out
+
+
+def test_nothing_read_is_never_an_all_clear(tmp_path, capsys):
+    page = save(tmp_path, "CSPX")
+    file = values(tmp_path, page)
+    capsys.readouterr()
+    watchdog.main(["check", "--watch", str(page), "--values", str(file)])
+    assert "Nothing could be checked, so this is not an all-clear." in capsys.readouterr().out
+    doc = {"date": "2027-03-01", "source": "iShares KID", "evidence": "KID"}
+    file = values(tmp_path, page, CSPX_1={"value": "0.07", **doc})
+    capsys.readouterr()
+    watchdog.main(["check", "--watch", str(page), "--values", str(file)])
+    assert "Nothing changed in what could be checked. 2 of 3 could not be." in capsys.readouterr().out
+
+
+def test_the_next_page_and_the_folder_carry_it(tmp_path, capsys):
+    me = tmp_path / "me"
+    me.mkdir()
+    watchdog.main(["add", "--watch", str(me / "watch.md"), "--holding", "AAPL", "--words", "If margins fall under 40% I was wrong", "--metric", "gross_margin",
+                   "--definition", "gross margin, quarter", "--test", "< 40", "--baseline", "46", "--baseline-date", "2026-11-03", "--baseline-source", "10-K"])
+    first = save(tmp_path, "CSPX", "--folder", str(me))
+    save(tmp_path, "AAPL", "--folder", str(me), "--before", str(first))
+    rows = watchdog.load(me / "watch.md")
+    assert [w.id for w in rows] == ["AAPL-1", "CSPX-1", "CSPX-2", "CSPX-3", "AAPL-2"]
+    save(tmp_path, "AAPL", "--folder", str(me))  # again: replaced, never doubled, and their own words stay
+    assert [w.id for w in watchdog.load(me / "watch.md")] == ["AAPL-1", "CSPX-1", "CSPX-2", "CSPX-3", "AAPL-2"]
+    second = save(tmp_path / "p", "AAPL", "--before", str(first))
+    assert {w.holding for w in watchdog.load(second)} == {"CSPX", "AAPL"}
+    capsys.readouterr()
+    assert watchdog.main(["stop", "--watch", str(me / "watch.md"), "--holding", "aapl"]) == 0
+    assert "AAPL-1" in [w.id for w in watchdog.load(me / "watch.md")] and "AAPL-2" not in [w.id for w in watchdog.load(me / "watch.md")]
+
+
+def test_do_not_watch(tmp_path, capsys):
+    page = save(tmp_path, "CSPX", "--no-watch")
+    assert "Watching" not in capsys.readouterr().out and watchdog.load(page) == [] and "Watching" not in page.read_text(encoding="utf-8")
+    page = save(tmp_path, "CSPX")
+    assert watchdog.main(["stop", "--watch", str(page), "--holding", "CSPX", "--out", str(tmp_path / "s")]) == 0
+    assert watchdog.load(tmp_path / "s" / page.name) == [] and "You asked Holdnote to stop." in (tmp_path / "s" / page.name).read_text(encoding="utf-8")
+    assert len(watchdog.load(page)) == 3
+
+
+def test_the_reply_says_what_is_watched_and_only_as_the_script_does():
+    text = (FIX / "answers-aapl.md").read_text(encoding="utf-8")
+    line = "Page: holdnote-before-AAPL-2026-12-24.html\nWatching: if its yearly sales fall (page)\nNext:  "
+    good = text.replace("Next:  ", line, 1)
+    assert not contract.answers_problems(contract.split_sections(good))
+    assert 'Attach that page and ask "anything changed?" any time.' in render.report(good)
+    fell = good.replace("(page)", "(folder) — already lower than the year before")
+    assert "It's already lower than the year before." in render.report(fell) and '> Ask "anything changed?"' in render.report(fell)
+    for bad in (good.replace("if its yearly sales fall (page)", "if its price drops (page)"), good.replace("Page: holdnote-before-AAPL-2026-12-24.html\n", "")):
+        assert contract.answers_problems(contract.split_sections(bad))
+
+
+@pytest.mark.parametrize("now,read", [
+    ("$416.2B in fiscal 2025, $391.0B the year before", ("416.2", "391.0", "$B", "fiscal 2025")), ("$2.04 in 2025, $1.94 the year before", ("2.04", "1.94", "$", "2025")),
+    ("-€1.2B in 2025, €0.3B the year before.", ("-1.2", "0.3", "€B", "2025")), ("45.1M BGN in 2025, 40M BGN the year before", ("45.1", "40", "BGNM", "2025")),
+    ("$1.2B in 2025, $900M the year before", None), ("$2.04 in 2025", None), ("up a lot", None)])
+def test_two_years_are_read_or_refused(now, read):
+    assert questions.two_years(now) == read
+
+
+def test_a_reason_nothing_can_show_is_not_watched(tmp_path, capsys):
+    reply = (FIX / "answers-aapl.md").read_text(encoding="utf-8")
+    for words in ("I heard about it", "Warren Buffett owns it"):
+        file = tmp_path / "r.md"
+        file.write_text(re.sub(r"\| It's growing \|.*", f"| {words} | - | - | - | - |", reply), encoding="utf-8")
+        assert checks.main(["save", "AAPL", "--answer", str(FIX / "before-aapl.md"), "--reply", str(file), "--out", str(tmp_path)]) == 0
+        assert "Watching" not in capsys.readouterr().out
