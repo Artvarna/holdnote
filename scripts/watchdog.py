@@ -343,7 +343,7 @@ def merge(wires: list[Wire], new: list[Wire]) -> list[Wire]:
 # --------------------------------------------------------------------------
 
 NAMES = {"yearly_sales": "yearly sales", "yearly_profit": "yearly profit", "dividend_per_share": "dividend per share",
-         "ter": "yearly fee", "index": "index", "fund_status": "fund itself"}
+         "ter": "yearly fee", "index": "index", "fund_status": "status"}
 MONEY = re.compile(r"\bin (?P<sign>[€$£]|[A-Z]{3})(?P<size>[KMBT]?)(?=,|$)")
 
 
@@ -372,6 +372,11 @@ def moved(r: "Result") -> str:
     return f"The fund's status changed: {now}. Before: {w.baseline}."
 
 
+def reminds(w: Wire) -> bool:
+    """Whether their reason is about this row: 'It's spread out' says nothing of a fee."""
+    return w.metric in YEARLY or (w.metric == "ter" and "fee" in w.words.lower())
+
+
 def promise(wires: list[Wire]) -> str:
     """What the rows of one instrument look out for: 'its yearly sales fall'."""
     said = {"yearly_sales": "its yearly sales fall", "yearly_profit": "its yearly profit falls", "dividend_per_share": "its dividend per share is cut",
@@ -390,7 +395,7 @@ def shown(wires: list[Wire]) -> str:
     if not rows:
         return "<h2>Watching</h2><p>Nothing. You asked Holdnote to stop.</p>"
     return ("<h2>Watching</h2><ul>" + "".join(rows) + "</ul><p>Attach this page in Claude and ask “anything changed?”. "
-            "Holdnote reads the newest documents and tells you only what did.</p>")
+            "Holdnote reads the newest documents and tells you what did.</p>")
 
 
 def _plain(iso: str) -> str:
@@ -570,6 +575,8 @@ def quiet_line(r: Result) -> str:
         return f"{w.holding}, {name}: {amount(r.value, w)}, {way} {amount(r.before, w)} the year before ({_plain(r.date)}, {r.source})."
     if w.metric == "ter" and number(r.value, w.id) < number(w.baseline, w.id):
         return f"{w.holding}, {name}: down to {amount(r.value, w)}, from {amount(w.baseline, w)} ({_plain(r.date)}, {r.source})."
+    if w.metric == "fund_status":
+        return f"{w.holding}: still {str(r.value).strip().lower()} ({_plain(r.date)}, {r.source})."
     return f"{w.holding}, {name}: still {amount(r.value, w)} ({_plain(r.date)}, {r.source})."
 
 
@@ -582,7 +589,7 @@ def plain(results: list[Result], as_of: date) -> list[str]:
         n = len(met)
         out += [f"{n} thing{'s' if n > 1 else ''} you're watching {'have' if n > 1 else 'has'} changed.", ""]
         for r in met:
-            out.append(f"- {r.wire.holding}: {moved(r)} ({_plain(r.date)}, {r.source}) You said: \"{r.wire.words}\"")
+            out.append(f"- {r.wire.holding}: {moved(r)} ({_plain(r.date)}, {r.source})" + (f" You said: \"{r.wire.words}\"" if reminds(r.wire) else ""))
             if r.why:
                 out.append(f"  {r.why[:1].upper()}{r.why[1:]}.")
     elif len(gaps) == len(results):
@@ -612,7 +619,7 @@ def render(results: list[Result], wires: list[Wire], as_of: date) -> list[str]:
         for r in met:
             w = r.wire
             if w.tapped:
-                out += [f"{w.holding} ({w.id}). You said: \"{w.words}\"", f"  {moved(r)} ({r.date}, {r.source})", ""]
+                out += [f"{w.holding} ({w.id})." + (f" You said: \"{w.words}\"" if reminds(w) else ""), f"  {moved(r)} ({r.date}, {r.source})", ""]
                 continue
             out.append(f"{w.holding} ({w.id}). You wrote: \"{w.words}\"")
             out.append(f"  Check: {w.definition} {w.test}. Baseline {w.baseline} "
@@ -698,7 +705,7 @@ def email(results: list[Result], wires: list[Wire], as_of: date) -> dict:
         for r in met:
             w = r.wire
             if w.tapped:
-                lines += [f"{w.holding}: {moved(r)} ({r.date}, {r.source})", f"You said: \"{w.words}\"", ""]
+                lines += [f"{w.holding}: {moved(r)} ({r.date}, {r.source})", *([f"You said: \"{w.words}\""] if reminds(w) else []), ""]
                 continue
             lines += [f"{w.holding}: a condition you wrote has been met.",
                       f"You wrote: \"{w.words}\"",
