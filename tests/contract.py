@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -1607,9 +1607,9 @@ ANSWERS_COLUMNS = {
     "Your amount": ["What", "Comes to", "From", "Date"],
     "Your reason": ["Your reason", "What shows it", "Now", "Source", "Date"],
 }
-_AMOUNT_LINE = re.compile(r'Amount: (?:(?P<sum>(?!not )\S.*?)(?P<every> a (?:week|month|year))?(?: \(you wrote ".+"\))?'
+_AMOUNT_LINE = re.compile(r'Amount: (?:(?P<sum>(?!not )\S.*?)(?P<every> a (?:week|month|year))?(?: \((?:from (?P<leva>\d[\d,]*(?:\.\d+)?) BGN at 1 EUR = 1\.95583 BGN; )?you wrote ".+"\))?'
                           r'|not (?:suggested \(you asked|read \(you wrote) ".+"\))')
-_AT_RATE = r"(?:, 1 [A-Z]{3} = (?P<rate>\d+(?:\.\d+)?) [A-Z]{3})?"
+_AT_RATE = r"(?:, 1 [A-Z]{3} = (?P<rate>\d+(?:\.\d+)?) [A-Z]{3}(?: on (?P<on>\d{4}-\d{2}-\d{2}))?)?"
 # A size that Holdnote picked, in any wording
 _SIZE_ADVICE = re.compile(r"\b(?:should (?:put|invest|buy|start)|(?:i|we)'?d? (?:suggest|recommend)|recommended|ideal(?:ly)?|"
                           r"start with|sensible|reasonable|enough|препоръч\w*|започни)\b", re.IGNORECASE)
@@ -1699,6 +1699,10 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
         if not _cash(each):
             problems.append(f"Amount {each!r} is not an amount of money")
         else:
+            if said["leva"]:
+                euro = (Decimal(said["leva"].replace(",", "")) / Decimal("1.95583")).quantize(Decimal("0.01"), ROUND_HALF_UP)
+                if _cash(each) != (max(euro, Decimal("0.01")), "€"):
+                    problems.append(f"Amount {each} is not {said['leva']} BGN in euro")
             problems += [p for r in tables["Your amount"] if (p := _sum_problem(r, each, said["every"]))]
         if not tables["Your amount"]:
             problems.append("Your amount has no rows")
@@ -1711,6 +1715,7 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
         elif r[1:] != ["-"] * 4 and (r[2] in ("", "-") or not r[3] or r[3] == "-" or not _real_day(r[4])):
             problems.append("Your reason shows a figure with no source or date")
     dated = [(r[0], r[3]) for r in tables.get("Your amount", [])]
+    dated += [("rate", m[1]) for r in tables.get("Your amount", []) if (m := re.search(r" [A-Z]{3} on (\d{4}-\d{2}-\d{2})$", r[2]))]
     problems += _short_answer_problems(sections, dated + [(r[0], r[3]) for r in held if "%" in r[1]] + [(r[0], r[4]) for r in reasons])
     problems += [f"Your amount {what}: Date {day!r} is not a date" for what, day in dated if not _real_day(day)]
     mine = [c for r in held for c in r[1:]] + [c for r in tables.get("Your amount", []) for c in r] + [c for r in reasons for c in r[1:]]

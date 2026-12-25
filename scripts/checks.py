@@ -111,11 +111,10 @@ def holding(name: str) -> str:
 
 def held(asked: str, answers: list[str]) -> str:
     kept: list[str] = []
-    for answer in answers:
-        for name in [answer] if answer in (questions.NOTHING, questions.THIS_ONE, questions.SP500) else questions.split_held(answer):
-            if name.strip().lower() in questions.NONE or questions.GENERIC.fullmatch(name.strip()):
-                continue  # "some stocks" names nothing to remember
-            kept.append(holding(asked if name == questions.THIS_ONE else name).replace(";", ","))
+    for name in questions.told(answers):
+        if name.strip().lower() in questions.NONE or questions.GENERIC.fullmatch(name.strip()):
+            continue  # "some stocks" names nothing to remember
+        kept.append(holding(asked if name == questions.THIS_ONE else name).replace(";", ","))
     said_none = any(a.strip().lower() in questions.NONE for a in answers)
     return "; ".join([*dict.fromkeys(kept)][:MAX_HELD]) or ("nothing" if said_none else "")
 

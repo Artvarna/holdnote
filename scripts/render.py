@@ -1434,6 +1434,7 @@ def _amount(said: str, rows: list[list[str]]) -> str:
         n = float(count.replace(",", ""))
         many = "exactly 1 share" if n == 1 else f"about {count} shares" if n > 1 else f"less than one share, about {count} of it"
         out.append(f"{'Each ' + each + ' is ' if monthly else ''}{many} at {close}.")
+        rate = re.sub(r" on (\d{4}-\d{2}-\d{2})$", lambda m: f" on {_day(m[1], weekday=False)}", rate)
         dates.append(f"price {_day(day, weekday=False)}" + (f", {rate}" if rate else ""))
     if "Last year's dividends" in by:
         paid = by["Last year's dividends"][1]
@@ -1461,7 +1462,8 @@ def answers(text: str) -> str | None:
     wrote = re.search(r'"(.+)"\)$', line)
     if "Your amount" in tables:
         said = contract._AMOUNT_LINE.fullmatch(line)
-        out.append(f"- 💶 {_amount(said['sum'] + (said['every'] or ''), tables['Your amount'])}")
+        leva = f"{said['leva']} leva is {said['sum']} at the fixed rate. " if said["leva"] else ""
+        out.append(f"- 💶 {leva}{_amount(said['sum'] + (said['every'] or ''), tables['Your amount'])}")
     elif "not suggested" in line:
         out.append("- 💶 **How much:** that's yours to decide, Holdnote never suggests an amount. Give one and it does the sums.")
     elif wrote:

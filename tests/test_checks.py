@@ -248,3 +248,8 @@ def test_a_page_made_before_the_file_day_was_kept_still_reads():
     old = checks.FIELDS[:8]
     rows = checks.parse(",".join(old) + "\n2026-12-24,CSPX,IE00B5BMR087,iShares,ETF,The fee is low,VWCE=IE00BK5BQT80,€500\n")
     assert rows[0]["own_from"] == "" and checks.known("CSPX", rows, dt.date(2026, 12, 28))[1] == (["VWCE"], DAY)
+
+
+def test_the_own_button_beside_another_tap_is_saved_by_name():
+    assert checks.held("VWCE", ["I already own this one, IWDA"]) == checks.held("VWCE", ["I already own this one", "IWDA"])
+    assert "this one" not in checks.held("VWCE", ["I already own this one, IWDA"])

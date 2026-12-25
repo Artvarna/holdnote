@@ -264,7 +264,8 @@ python3 <skill>/scripts/questions.py reply AAPL --own "apple, nvidia" --amount "
 - `--price` is the close already in the answer, `--dividend` the last year's
   per share.
 - `--rate` is the ECB's (`references/no-browser.md` → ECB reference rates),
-  only when the price is in another currency.
+  only when the price is in another currency. It has its own day beside the
+  price's.
 - `--fee` and `--fee-day`, already read, for a fund the ledger lacks.
 - A `NOTE` line is for you, never printed: do what it says and run it again.
 
@@ -286,11 +287,12 @@ Your reason
 ```
 
 **What they own.** "Nothing yet" beside a written holding: the written one
-counts. A word that is not one holding ("some stocks", "MSCI World") is asked
+counts. Several taps handed over as one line are passed as that line. A word that is not one holding ("some stocks", "MSCI World") is asked
 about.
 
 **How much.** 1.000, 1 000 and 12,50 are read the way they are written in
-Bulgaria, and the reply always names the amount used. "100-200", "10%" and "3
+Bulgaria, and the reply always names the amount used. Leva are turned into euro
+at the fixed 1.95583 by the script, so `--rate` is always per euro there. "100-200", "10%" and "3
 shares" are not one amount of money: the reply asks for one. An amount in
 words ("two hundred", "двеста") is passed in digits. A week, a month and a
 year are kept as they said them. **"How much should I put in?" never gets an
