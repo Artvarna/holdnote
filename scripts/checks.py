@@ -62,7 +62,8 @@ MORE_CSS = """
 h1{overflow-wrap:anywhere}.w{margin:24px 4px 0;font-size:19px}
 section li{display:block;padding:10px 0 0}section ul{margin:0;padding:0}
 section li b,section li span:nth-child(2){font-weight:600}
-section li small:nth-child(n){display:block;text-align:left;color:#624132;font-size:14px}"""
+section li small:nth-child(n){display:block;text-align:left;color:#624132;font-size:14px}
+#watching p{margin-top:16px}"""
 
 
 class Unreadable(ValueError):

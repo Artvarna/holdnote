@@ -406,3 +406,30 @@ def test_a_reason_nothing_can_show_is_not_watched(tmp_path, capsys):
         file.write_text(re.sub(r"\| It's growing \|.*", f"| {words} | - | - | - | - |", reply), encoding="utf-8")
         assert checks.main(["save", "AAPL", "--answer", str(FIX / "before-aapl.md"), "--reply", str(file), "--out", str(tmp_path)]) == 0
         assert "Watching" not in capsys.readouterr().out
+
+
+def test_a_reason_is_quoted_only_beside_what_it_is_about(tmp_path, capsys):
+    page = save(tmp_path, "CSPX")  # "The fee is low"
+    doc = {"date": "2027-03-01", "source": "iShares KID", "evidence": "KID"}
+    file = values(tmp_path, page, CSPX_1={"value": "0.10", **doc}, CSPX_2={"value": "MSCI USA", **doc}, CSPX_3={"value": "Open", **doc})
+    capsys.readouterr()
+    watchdog.main(["check", "--watch", str(page), "--values", str(file)])
+    fee, index = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("- CSPX: I")]
+    assert 'You said: "The fee is low"' in fee and "You said" not in index
+
+
+def test_a_mix_of_tapped_rows_and_their_own_words(tmp_path, capsys):
+    me = tmp_path / "me"
+    me.mkdir()
+    watch = me / "watch.md"
+    watchdog.main(["add", "--watch", str(watch), "--holding", "AAPL", "--words", "If margins fall under 40% I was wrong", "--metric", "gross_margin",
+                   "--definition", "gross margin, quarter", "--test", "< 40", "--baseline", "46", "--baseline-date", "2026-11-03", "--baseline-source", "10-K"])
+    save(tmp_path, "AAPL", "--folder", str(me))
+    file = values(tmp_path, watch, AAPL_1={"value": "39", "date": "2027-02-01", "source": "Apple 10-Q", "evidence": "q"}, AAPL_2={"value": "400", "before": "416.2", **FIGURES})
+    capsys.readouterr()
+    assert watchdog.main(["check", "--watch", str(watch), "--values", str(file), "--write", "--email", str(tmp_path / "m.json")]) == 0
+    out, mail = capsys.readouterr().out, json.loads((tmp_path / "m.json").read_text(encoding="utf-8"))
+    assert "2 things you're watching have changed." in out and 'You wrote: "If margins fall under 40% I was wrong"' in out and "fell to $400B" in out
+    assert mail["subject"] == "Holdnote weekly: 2 things you're watching changed" and "a condition you wrote has been met" in mail["body"]
+    watchdog.main(["check", "--watch", str(watch), "--values", str(file)])
+    assert "Subject: Holdnote weekly: nothing new changed (1 still met)" in capsys.readouterr().out
