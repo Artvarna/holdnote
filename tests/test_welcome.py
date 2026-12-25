@@ -43,7 +43,7 @@ def welcomed(draft: str) -> str:
 def test_a_new_user_sees_what_to_try_next_after_the_answer():
     view = render.report(welcomed(MARKET))
     assert view.count("👋") == 1
-    for key in ("own", "brief", "demo"):
+    for key in ("buy", "own", "demo"):
         assert render.WELCOME[key] in view
     assert view.index("➡️ **Next**") < view.index("👋") < view.index("\n---\n")
 
@@ -54,11 +54,20 @@ def test_no_card_without_the_line():
 
 def test_the_card_leaves_out_what_they_just_did():
     view = render.report(welcomed(PORTFOLIO))
-    assert render.WELCOME["brief"] in view and render.WELCOME["thesis"] in view
+    assert render.WELCOME["buy"] in view and render.WELCOME["thesis"] in view
     assert render.WELCOME["own"] not in view and render.WELCOME["demo"] not in view
     done = {"STATUS": "Complete.", "METHOD": "Welcome: new user"}
     brief = "\n".join(render._welcome(done, "Fund brief (Mode A, quick)"))
     assert "See what you own" in brief and "Check a stock" not in brief
+    buying = "\n".join(render._welcome(done, "Before you buy"))
+    assert "See what you own" in buying and "Thinking of buying" not in buying
+
+
+def test_before_you_buy_comes_first():
+    text = (ROOT / "references" / "welcome.md").read_text(encoding="utf-8")
+    choices = re.findall(r"^  - `([^`]+)` →", text, re.MULTILINE)
+    assert choices == ["Check something before I buy", "See what I own", "Show me an example"]
+    assert list(render.WELCOME)[0] == "buy" and render.report(welcomed(MARKET)).index("Thinking of buying") < render.report(welcomed(MARKET)).index("See what you own")
 
 
 def test_no_card_on_a_halt_a_demo_or_the_tables():

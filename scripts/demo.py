@@ -2,6 +2,7 @@
 """The Holdnote demo: a full portfolio report with no setup and no fetch.
 
     python3 scripts/demo.py --draft <draft.md> [--tables Allocation,Stocks] [--proof]
+    python3 scripts/demo.py --before --draft <draft.md>
 
 Runs Mode C (references/portfolio-view.md) on the synthetic demo portfolio in
 demo/holdings.csv and the frozen snapshot of public data in demo/data/,
@@ -19,6 +20,11 @@ same contract as scripts/check_output.py, and prints the rendered report
 and nothing is recalled: every figure is in demo/data/ with its source and
 dates, and Data as of is the snapshot's date, never today's.
 
+--before is Before you buy (references/before-you-buy.md) for a made-up person
+who owns VWCE and is thinking of putting EUR 500 in CSPX: the answer, what
+they tapped and the reply, from the numbers shipped with the skill. No page
+to keep comes with it, because it would remember holdings nobody has.
+
 Exit codes: 0 printed; 1 the draft failed a contract check, or the fund
 report was computed from a different demo/holdings.csv or prices.json than
 the ones here (problems on stdout).
@@ -33,6 +39,7 @@ import re
 import subprocess
 import sys
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -320,6 +327,65 @@ def share(out: Path) -> list[Path]:
     return [p for p in written if p.suffix == ".png"] or [p for p in written if p.suffix == ".svg"]
 
 
+BUYING, HOLDS, WHY, AMOUNT = "CSPX", "VWCE", "The fee is low", "€500"
+
+
+def _draft(result: list[str], latest: str, units: str, method: str, nxt: str, days: list[str], count: int) -> str:
+    today = date.today().isoformat()
+    return "\n".join([
+        "=== CSPX — iShares Core S&P 500 UCITS ETF · IE00B5BMR087 ===", "", "STATUS", "", "Complete.", "", "CONTEXT", "",
+        f"Data as of:       {today}", f"Latest period:    {latest}", f"Currency / units: {units}", "Not available:    none",
+        "Coverage:         every row", "", "RESULT", "", *result, "", "METHOD", "", f"Build:          {build_stamp()}", method,
+        "Demo:           a made-up person, with the numbers shipped with Holdnote", "Conflict:       none", "Fallbacks:      none", f"Next:           {nxt}", "", "SOURCES", "",
+        f"{count} documents · published {min(days)} to {max(days)} · 0 stale · 0 unverified · full list on \"show proof\"", ""])
+
+
+def before_you_buy() -> tuple[str, str]:
+    """(the answer's draft, the reply's draft), every figure from the scripts a
+    real run uses."""
+    import before
+    import questions
+
+    def table(name: str, columns: list[str], rows: list[list[str]]) -> list[str]:
+        return questions.table(name, columns, rows)[1:]
+    _, costs = before.peers(BUYING) or ("", [])
+    _, facts, _, _ = before.identify(BUYING)
+    if not costs or not facts:
+        raise SystemExit("the shipped numbers for the demo fund are missing")
+    three = sum(Decimal(str(w)) for _, w, _ in facts["top10"][:3])
+    names = [before.short(n) for n, _, _ in facts["top10"][:3]]
+    known = [before.biggest(BUYING), [f"{names[0]}, {names[1]} and {names[2]} together are {three:.2f}% of it", "iShares holdings file", facts["as_of"]]]
+    held = [before.row(BUYING, HOLDS)]
+    answer = ["Mode: Before you buy", "What it is: CSPX is an ETF that holds the 500 or so companies of the S&P 500, the biggest in the US.", "",
+              *table("Cost", ["Fund", "ISIN", "Yearly fee", "Dividends", "Read"], costs), "",
+              *table("You own", ["You own", "Overlap", "Same companies", "Date"], held), "",
+              *table("Worth knowing", ["Fact", "Source", "Date"], known)]
+    args = argparse.Namespace(asked=BUYING, why=WHY, own=[], amount=AMOUNT, currency="EUR", now="", source="", day="", fee="", fee_day="", dividend="",
+                              why_from="", price=None, rate=None)
+    reply, _ = questions.reply(args, "ETF")
+    days = [r[4] for r in costs] + [held[0][3], facts["as_of"]]
+    first = _draft(answer, f"fund documents to {max(days)}", "% a year; % of the fund", "Cost:           fees from the shipped ledger",
+                   'say "full brief on CSPX" for everything else', days, len(costs) + 2)
+    second = _draft(reply, f"fund documents to {max(days)}", "EUR; % of the fund", "Sums:           scripts/questions.py, from the answers as given",
+                    'say "write a thesis for CSPX" to put your reason in writing', [costs[0][4], facts["as_of"]], 2)
+    return first, second
+
+
+def show_before(out: Path) -> int:
+    first, second = before_you_buy()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(first, encoding="utf-8")
+    problems = contract.output_problems(first) + contract.output_problems(second)
+    if problems:
+        print("\n".join(dict.fromkeys(problems)))
+        return 1
+    print(f"*This is a made-up person who owns {HOLDS} and says \"I'm thinking of buying {BUYING}\".*\n")
+    print(render.report(first))
+    print(f"*Then three taps: why, what they own (Holdnote knew that already) and how much. They tapped \"{WHY}\" and \"{AMOUNT}\".*\n")
+    print(render.report(second), end="")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--draft", type=Path, required=True, help="where to write the full draft")
@@ -331,7 +397,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="print every table instead of the story (\"show the tables\")")
     ap.add_argument("--share", type=Path, default=None,
                     help="also write the demo's share images to this folder (paths go to stderr)")
+    ap.add_argument("--before", action="store_true", help="the Before you buy demo instead of the portfolio one")
     args = ap.parse_args(argv)
+    if args.before:
+        return show_before(args.draft)
     if args.tables == "default":
         wanted = DEFAULT
     elif args.tables == "all":

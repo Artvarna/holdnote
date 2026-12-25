@@ -680,6 +680,7 @@ def _holdings_file(method: str) -> list[str]:
 # The welcome (references/welcome.md): what a new user could try next, less
 # whatever they just did. The words live here, so every answer says the same.
 WELCOME = {
+    "buy": "**Thinking of buying something?** Say \"I'm thinking of buying CSPX\"",
     "own": "**See what you own:** attach your broker's export or a screenshot",
     "brief": "**Check a stock or fund:** say \"quick brief on NVDA\"",
     "thesis": "**Note why you bought something:** say \"write a thesis for VWCE\"",
@@ -697,11 +698,13 @@ def _welcome(sections: dict[str, str], mode: str) -> list[str]:
     if "Demo" in parts:
         return []  # the demo ends on its own invitation
     if {"Portfolio", "Any broker", "Portfolio sync"} & set(parts):
-        keys = ["brief", "thesis"]
+        keys = ["buy", "thesis"]
     elif {"Fund brief", "Stock brief"} & set(parts):
         keys = ["own", "demo"]
+    elif "Before you buy" in parts:
+        keys = ["own", "demo"]
     else:
-        keys = ["own", "brief", "demo"]
+        keys = ["buy", "own", "demo"]
     rows = ["👋 **New to Holdnote? Try one of these next**"] + [WELCOME[k] for k in keys]
     return [f"> {r}  " for r in rows[:-1]] + [f"> {rows[-1]}"]
 

@@ -13,15 +13,16 @@ No fetch, no report sections. One line, then one `AskUserQuestion`:
 - Line: `Holdnote reads the real fund documents and company filings for you.
   Research, not financial advice.`
 - Question: `What do you want to do first?`
+  - `Check something before I buy` → ask which stock or ETF, then
+    `references/before-you-buy.md`. It needs no file, so it comes first
   - `See what I own` → `references/setup.md`, from step 1
-  - `Check a stock or fund` → ask which one, then a quick brief on it
   - `Show me an example` → `references/demo.md`
 
 Where that tool is not available, print the line and these three:
 
 ```
-1. See what you own: attach your broker's export or a screenshot
-2. Check a stock or fund: "quick brief on NVDA"
+1. Thinking of buying something? Say "I'm thinking of buying CSPX"
+2. See what you own: attach your broker's export or a screenshot
 3. See an example: "show me a demo"
 ```
 
