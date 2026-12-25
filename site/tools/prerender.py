@@ -19,7 +19,7 @@ import threading
 
 from playwright.sync_api import sync_playwright
 
-PAGES = ["index.html", "xray.html", "thesis.html"]
+PAGES = ["index.html", "buy.html", "xray.html", "thesis.html"]
 START, END = "<!--prerender-->", "<!--/prerender-->"
 ROOT_RE = re.compile(r'<div id="dc-root">.*?</div>(?=\n<script type="application/json")', re.S)
 
