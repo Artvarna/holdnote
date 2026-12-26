@@ -62,7 +62,8 @@ whether they read on:
 2. **The report**: print the script's output as it is — a short story,
    a count of its tables at its end. "Show the tables" reruns the same command
    with `--show-tables`.
-3. **One closing line**:
+3. **Two closing lines**:
+   `Thinking of buying something? Say "I'm thinking of buying CSPX", or "demo before you buy" for an example.`
    `Want yours? Attach your broker's export or a screenshot and ask "what do I own?" or "me vs my lazy twin". Say "make a card" to get these images for your own portfolio.`
 
 The other four images (`wide.png` and `mirror-wide.png` for X, and the two
@@ -89,6 +90,21 @@ Exit 1 means a contract check failed or the shipped data does not fit
 together: print what it says, say the demo could not be shown, and offer a
 stock brief instead. Never build the
 demo's tables by hand or from memory.
+
+## Before you buy
+
+"Demo before you buy", "show me how it works before I buy":
+
+```
+python3 <skill>/scripts/demo.py --before --draft <scratch>/before-draft.md
+```
+
+Print what it prints, as it is: a made-up person who owns VWCE is thinking of
+putting €500 in CSPX. Nothing is fetched and no card is shown; the three taps
+are told in a line. No page to keep comes with it, because it would remember
+holdings nobody has: say in one closing line `With yours you also get a page to
+keep, and Holdnote watches the fund's fee, index and closing for you. What are
+you thinking of buying?`
 
 ## The Mirror and the Watchdog
 

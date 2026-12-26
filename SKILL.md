@@ -115,7 +115,7 @@ printed so nothing is lost.
 | "Check it like Buffett", "the Graham test on X" — any investor by name | The stock or fund brief, quick, with that lens (`references/lenses.md`) |
 | "Checklist for X" | `references/checklist.md` with that brief — one instrument |
 | "Quick brief on X", "just the scorecard" — or any brief when `Report length` is `quick` and "full" is not said | The stock or fund brief, quick (`references/brief-layout.md` → Quick brief) |
-| "Show me a demo", "what does Holdnote do?" — nothing of theirs attached | `references/demo.md`; "demo the lazy twin" → `references/decision-mirror.md` → Demo; "demo the Watchdog" → `references/thesis-watchdog.md` → Demo |
+| "Show me a demo", "what does Holdnote do?" — nothing of theirs attached | `references/demo.md`; "demo before you buy" is there too; "demo the lazy twin" → `references/decision-mirror.md` → Demo; "demo the Watchdog" → `references/thesis-watchdog.md` → Demo |
 | "Make a card", "something I can post", "share my portfolio" | `references/cards.md` on a checked Mode C draft; after a Mirror, `references/decision-mirror.md` → Card |
 | What Buffett's ideas are, "why is it called the Buffett scorecard" | `references/buffett.md` → Principles; never what he would think of an instrument |
 | A general question with nothing named — what a TER is, how ETFs work | Plain prose: no contract, fetches or scorecard; any figure still names its source. Offer a brief when an instrument comes up |

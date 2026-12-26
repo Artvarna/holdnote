@@ -50,7 +50,8 @@ Works best on a paid plan (see [Needs](#get-started), below).
 
 **Agensi**: [agensi.io/skills/holdnote](https://agensi.io/skills/holdnote)
 
-Then say **"show me a demo"**. No account, no files, no setup.
+Then say **"I'm thinking of buying CSPX"**, or any stock or ETF you have your eye
+on. Or **"show me a demo"**. No account, no files, no setup.
 
 > Holdnote is a research tool, not a financial adviser. It describes what
 > filings and fund documents say; it never says buy, sell or hold. It can be
@@ -62,6 +63,7 @@ Then say **"show me a demo"**. No account, no files, no setup.
 
 | Ask | You get |
 |---|---|
+| `I'm thinking of buying CSPX` · `Should I buy AAPL?` | **Before you buy:** one short answer. What it is, what it costs (an ETF's fee next to others on the same index, a stock's price against its own past), and two or three facts worth knowing, each with its source. Say what you own ("I have VWCE") and it shows how much of the new one you already have. Then three questions to tap (why, what you own, how much) and one reply: what €500 costs a year, which companies it goes into, what you already own of them. Skip any. You also get a page to keep: attach it next time and Holdnote remembers what you own and what you said, so it asks less. The reason you tap sets up its own check: ask `anything changed?` later and it reads the newest report or fund document and tells you what did. Never a verdict, never an amount |
 | `Show me a demo` | A full portfolio report on a sample portfolio, in seconds, with no setup: a few plain sentences first, every table on `show the tables` |
 | `Quick brief on KO` | Just the Buffett scorecard: the fastest brief, and the lightest on your plan's limits |
 | `Brief me on NVDA` | A Buffett scorecard (moat, returns on capital, debt, owner earnings, margin of safety), key numbers, what changed since your last run, and red flags from the filings |
@@ -77,7 +79,6 @@ Then say **"show me a demo"**. No account, no files, no setup.
 | `How much do CSPX and VWCE overlap?` · `How much do my ETFs overlap?` | Shared companies and shared weight for each pair of funds. 23 popular ETFs answer at once, even on your phone |
 | `What am I really betting on?` | **Hidden bets:** every company you own through two or more holdings, and how much more of it you own than any one of them shows |
 | `Make a card` | A one-page factsheet of what your portfolio looks through to: composition, key figures, top 10 companies with each fund's part, countries, sectors. Percentages only, never amounts |
-| `I'm thinking of buying CSPX` · `Should I buy AAPL?` | **Before you buy:** one short answer. What it is, what it costs (an ETF's fee next to others on the same index, a stock's price against its own past), and two or three facts worth knowing, each with its source. Say what you own ("I have VWCE") and it shows how much of the new one you already have. Then three questions to tap (why, what you own, how much) and one reply: what €500 costs a year, which companies it goes into, what you already own of them. Skip any. You also get a page to keep: attach it next time and Holdnote remembers what you own and what you said, so it asks less. Never a verdict, never an amount |
 | Any ticker, ISIN or name | About 100,000 listed stocks and ETFs, however your broker writes them, Bulgarian companies included. When a ticker means two things (JEDI, BA, TSCO) it asks which one; anything newer it looks up |
 | `Check it like Graham` | **Investor check:** the same stock or ETF against one investor's published tests: Buffett, Graham, Lynch, Greenblatt, Piotroski, Terry Smith, Munger or, for ETFs, Bogle |
 | `Checklist for AAPL` | Buffett's four filters, answered from the scorecard and two questions to you — never a recommendation |

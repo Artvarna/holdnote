@@ -277,3 +277,12 @@ def test_no_reference_hard_codes_the_demo_company_count():
         text = (root / rel).read_text(encoding="utf-8")
         hit = re.search(r"I own [\d,]+ companies", text)
         assert not hit, f"{rel}: {hit.group(0)!r}"
+
+
+def test_before_you_buy_demo_runs_on_shipped_numbers(run):
+    code, out, draft = run("--before")
+    assert code == 0, out
+    assert not contract.output_problems(draft)
+    for said in ("I'm thinking of buying CSPX", "**Fee: 0.07% a year.**", "You own **VWCE:**", "**€500:** the fund's fee is **€0.35** a year.", "“The fee is low”"):
+        assert said in out
+    assert "holdnote-before-" not in out and "Watching" not in out  # nothing made up is remembered
