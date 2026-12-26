@@ -1,6 +1,6 @@
 # RULES.md — Research Agent Constitution
 
-Version 22 · Last edited 2026-12-24
+Version 23 · Last edited 2026-12-26
 
 Every module obeys these rules; if a rule conflicts with a request, the rule
 wins. Rule numbers are append-only — a new rule takes the next number and is
@@ -167,7 +167,9 @@ for word on review.
 **A tapped reason is not a thesis (v22).** The card in
 `references/before-you-buy.md` offers everyone the same short reasons in the
 same order. The one they tap, or write, is theirs and is quoted as it is; a
-thesis is still written in their own words.
+thesis is still written in their own words. A tapped reason sets up its own
+check (v23): a new document against the one before it, never against a limit of
+Holdnote's.
 
 ### 13. Primary documents stay non-optional
 

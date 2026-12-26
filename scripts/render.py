@@ -716,6 +716,16 @@ def _kept(method: str) -> list[str]:
     return ["", f"> 🗂️ **Your page to keep** · `{m[1]}`  ", "> Attach it next time and Holdnote asks less."] if m else []
 
 
+def _watching(method: str) -> list[str]:
+    """What a tapped reason set up. Nothing runs by itself, so it says when it is read."""
+    m = re.search(r"^\s*Watching:\s*" + contract.WATCHING + r"\s*$", method, re.MULTILINE)
+    if not m:
+        return []
+    when = "Attach that page and ask" if m["where"] == "page" else "Ask"
+    fell = " It's already lower than the year before." if m["fell"] else ""
+    return ["", f"> 👁️ **Watching** · {m['what']}.{fell}  ", f"> {when} \"anything changed?\" any time. Say \"don't watch\" to stop."]
+
+
 def _span(first: str, last: str) -> str:
     """'19 to 22 Dec', '30 Nov to 21 Dec', or the one day."""
     a, b = _day(first, weekday=False), _day(last, weekday=False)
@@ -1486,6 +1496,7 @@ def answers(text: str) -> str | None:
     if "Your amount" in tables:
         out += ["", "*Before your broker's own costs and any tax.*"]
     out += _kept(sections.get("METHOD", ""))
+    out += _watching(sections.get("METHOD", ""))
     nxt = _next(sections.get("METHOD", ""))
     if nxt:
         out += ["", f"➡️ **Next** · {nxt}"]

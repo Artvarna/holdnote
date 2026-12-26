@@ -287,14 +287,14 @@ Your reason
 ```
 
 **What they own.** "Nothing yet" beside a written holding: the written one
-counts. Several taps handed over as one line are passed as that line. A word that is not one holding ("some stocks", "MSCI World") is asked
-about.
+counts. Several taps handed over as one line are passed as that line. A word
+that is not one holding ("some stocks", "MSCI World") is asked about.
 
 **How much.** 1.000, 1 000 and 12,50 are read the way they are written in
 Bulgaria, and the reply always names the amount used. Leva are turned into euro
-at the fixed 1.95583 by the script, so `--rate` is always per euro there. "100-200", "10%" and "3
-shares" are not one amount of money: the reply asks for one. An amount in
-words ("two hundred", "двеста") is passed in digits. A week, a month and a
+at the fixed 1.95583 by the script, so `--rate` is always per euro there.
+"100-200", "10%" and "3 shares" are not one amount of money: the reply asks for
+one. An amount in words ("two hundred", "двеста") is passed in digits. A week, a month and a
 year are kept as they said them. **"How much should I put in?" never gets an
 amount**, a range, a share of savings or a hint, here or anywhere else.
 
@@ -305,8 +305,8 @@ already read:
 
 | Reason | `--now` |
 |---|---|
-| It's growing · It looks cheap | yearly sales, or yearly profit, beside the year before |
-| It pays dividends | the dividend per share beside the year before |
+| It's growing · It looks cheap | yearly sales, or yearly profit, beside the year before: `$416.2B in fiscal 2025, $391.0B the year before`, both in one unit |
+| It pays dividends | the dividend per share, written the same way: `$2.04 in 2025, $1.94 the year before` |
 | I want this area | the largest countries or sectors |
 | I heard about it | the document to read: the KID, the annual report |
 | Written by them | what a document can show, else leave it out and their words stand alone |
@@ -315,7 +315,7 @@ already read:
 out here.
 
 No praise, no "good start", no word on whether the amount, the overlap or the
-reason is sensible. Nothing is watched: never say so. Then draft, check and render as always. `Next:` offers `say "write a thesis
+reason is sensible. What the reason watches is Part 4's to say, never yours. Then draft, check and render as always. `Next:` offers `say "write a thesis
 for CSPX" to put your reason in writing`.
 
 Everything skipped, or nothing owned and just looking: the script says so, and
@@ -340,7 +340,8 @@ python3 <skill>/scripts/checks.py save <asked> --answer <draft> --reply <draft> 
   Otherwise the page can't tell the next chat what they own.
 - `--before` whenever they attached a page or have `me/checks.csv`: the new
   page then holds every check, so the newest one is always enough.
-- Put the `Page:` line it prints on the reply's `METHOD`, render the reply,
+- Put the `Page:` line it prints on the reply's `METHOD`, and the `Watching:`
+  line when there is one, both exactly as printed. Then render the reply,
   and send the file with it (`SendUserFile`, or the outputs folder). Never
   write or edit the page by hand.
 - Every question skipped: no page, unless they say "save it"; then leave
@@ -349,10 +350,37 @@ python3 <skill>/scripts/checks.py save <asked> --answer <draft> --reply <draft> 
   the reply `Keep your checks in your Holdnote folder too?`. On yes, add
   `--folder <me>`: it writes `me/checks.csv`. That file being there is the
   yes from then on. A write follows `SKILL.md` → Writing.
-- With no shell there is no page: never say one was made.
+- With no shell there is no page, and nothing is watched: never say otherwise.
 - "Forget that one", "delete my checks": they delete the file, or the row
   goes from `me/checks.csv`. Say plainly that a page already sent is theirs
   to delete.
+
+## What the reason watches
+
+The reason they tapped sets up its own check, with no question about it. `save`
+does it from the figures the answer and the reply already printed:
+
+| They said | Watched |
+|---|---|
+| It's growing | yearly sales fall |
+| It looks cheap | yearly profit falls |
+| It pays dividends | the dividend per share is cut |
+| Any reason, for an ETF | its fee goes up, its index changes, it closes or merges |
+| I heard about it, or their own words, for a stock | nothing |
+
+No limit is Holdnote's: each new document is compared with the one before it.
+
+- A `NOTE` from `save` is for you, never printed: do what it says and run it
+  again. `Index not watched` wants `--index "FTSE All-World"`, the index the
+  fund's own document names.
+- Already lower than the year before: the `Watching:` line says so by itself.
+- **Nothing runs on its own.** It is checked when they ask, and in the weekly
+  brief of someone who set one up. Never "I'll let you know", never a promise
+  of a message.
+- **"Don't watch"**: `watchdog.py stop --watch <page or me/watch.md> --holding
+  AAPL`, with `--out <dir>` for a page, and send the new page. Said before the
+  page was made: `save … --no-watch`.
+- **"Anything changed?"** is `references/thesis-watchdog.md` → Asked from a page.
 
 # Fund overlap
 

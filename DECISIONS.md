@@ -2374,6 +2374,25 @@ and `RULES.md` rules 11 and 12.
 - **Their words are rows that are never edited.** A new check is a new row.
 - **A folder is asked about once.** `me/checks.csv` being there is the yes.
 
+## Before you buy: the reason watches itself
+
+**DECIDED** 2026-12-26 (3.5, step 5). In force in `references/before-you-buy.md`
+→ What the reason watches and `references/thesis-watchdog.md`.
+
+- **One tap, no second question.** The figures the reply already printed are the
+  ones compared with later.
+- **No limits.** A fall is a fall against the year before in the same report.
+  That also keeps a share split from reading as a dividend cut.
+- **One alert per document.** The new figure becomes the next baseline, so
+  nothing is "still true" week after week.
+- **It works with no folder.** The page carries its own rows, and "anything
+  changed?" reads them. Only people with files have a weekly check, so the reply
+  says when it is read and never promises a message.
+- **Their own words stay theirs.** A new tap replaces the rows of the last tap
+  for that stock or ETF and never a tripwire they wrote.
+- **A typed reason on a stock is not guessed at.** It is kept; "watch AAPL"
+  still sets up a check on it, in their words.
+
 ## Every listed stock and ETF is recognised
 
 **DECIDED** 2026-12-24 (3.5). In force in `references/finding.md`.

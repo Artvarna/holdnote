@@ -362,11 +362,36 @@ def sums_stock(value: Decimal, currency: str, price: tuple[str, str, str] | None
 
 # --- why ----------------------------------------------------------------------------
 
+# A tapped reason -> the line of the annual report that is watched for it (scripts/checks.py)
+WATCHED = {"It's growing": "yearly_sales", "It looks cheap": "yearly_profit", "It pays dividends": "dividend_per_share"}
+_SUM = r"-?(?:[€$£]\d[\d,]*(?:\.\d+)?[KMBT]?|\d[\d,]*(?:\.\d+)?[KMBT]? [A-Z]{3})"
+_TWO_YEARS = re.compile(rf"(?P<now>{_SUM}) (?:in|for) (?P<period>[^,]+), (?P<before>{_SUM}) the year before\.?")
+_ONE_SUM = re.compile(r"(?P<minus>-?)(?:(?P<sign>[€$£])(?P<a>[\d,.]+?)(?P<sa>[KMBT]?)|(?P<b>[\d,.]+?)(?P<sb>[KMBT]?) (?P<code>[A-Z]{3}))")
+
+
+def tapped(kind: str, why: str) -> str | None:
+    """The choice on the card that these words are, however they were typed."""
+    plain = why.strip().replace("’", "'").rstrip(" .!").lower()
+    return next((c for c in WHY[kind] if c.lower() == plain), None)
+
+
+def two_years(now: str) -> tuple[str, str, str, str] | None:
+    """'$416.2B in fiscal 2025, $391.0B the year before' -> (416.2, 391.0, "$B",
+    "fiscal 2025"). None when it is not written that way, or in two units."""
+    m = _TWO_YEARS.fullmatch(now.strip())
+    if not m:
+        return None
+    parts = [_ONE_SUM.fullmatch(m[k]) for k in ("now", "before")]
+    units = [f"{p['sign'] or p['code']}{p['sa'] or p['sb'] or ''}" for p in parts if p]
+    if len(units) != 2 or units[0] != units[1]:
+        return None
+    a, b = (p["minus"] + (p["a"] or p["b"]).replace(",", "") for p in parts if p)
+    return a, b, units[0], m["period"].strip()
+
 def reason(asked: str, kind: str, why: str, now: str = "", source: str = "", day: str = "", fee: str = "", fee_day: str = "") -> list[str]:
     """One Your reason row. Their own words are kept exactly."""
     why = why.strip()
-    plain = why.replace("’", "'").rstrip(" .!").lower()
-    choice = next((c for c in WHY[kind] if c.lower() == plain), None)
+    choice = tapped(kind, why)
     shows = WHY[kind][choice] if choice else "-"
     if not choice and not now:
         return [why.replace("|", "/").replace("\n", " "), "-", "-", "-", "-"]
@@ -428,7 +453,11 @@ def reply(args: argparse.Namespace, kind: str) -> tuple[list[str], list[str]]:
         out += ["", f"Said on: {args.why_from}"] if args.why_from else []
         out += table("Your reason", ["Your reason", "What shows it", "Now", "Source", "Date"], [row])
         if "FILL" in row:
-            notes.append(f"Fill: {row[1]}, from the document already read, with its name and date (--now, --source, --day)")
+            notes.append(f"Fill: {row[1]}, from the document already read, with its name and date (--now, --source, --day)"
+                         + (', --now written as "$416.2B in fiscal 2025, $391.0B the year before"' if kind == "stock" and tapped(kind, args.why) in WATCHED else ""))
+        elif kind == "stock" and tapped(kind, args.why) in WATCHED and not two_years(row[2]):
+            notes.append('Write --now as "$416.2B in fiscal 2025, $391.0B the year before", both years in one unit: '
+                         "that is what the reason is watched by")
     return out, notes
 
 
