@@ -66,6 +66,15 @@ It prints `Cost` rows from the shipped ledger, each with the day it was read.
   says it.
 - An `Old:` line names fees to read again.
 
+How much its ten biggest companies make up comes from one command, never from
+the factsheet, whose month-end figure is older than the overlap and the reply:
+
+```
+python3 <skill>/scripts/before.py biggest <ISIN or ticker>
+```
+
+It prints the `Worth knowing` row. `No holdings numbers`: the factsheet then.
+
 **Stock.** The newest annual report, which prints three years of earnings and
 dividends per share on one share basis; the last four quarters' earnings when
 a quarterly report is newer; the newest close, and the last close on or before
@@ -192,6 +201,12 @@ Graham, Lynch, Greenblatt, Piotroski, Terry Smith, Munger. ETFs: Buffett,
 Bogle. It shows which tests the numbers meet, never what the investor would
 think, and never runs unasked.
 
+**No warning that repeats a source.** Every figure here prints its source and
+date beside it, and an issuer's own document settles its own fund: no
+`Confirmation:` line and no `unverified` count for those. Both stay for a price
+or a rate found on one page only. `SOURCES` counts every document behind a
+figure, the holdings files of `before.py` included, so its dates cover them.
+
 **A stopped run** prints what could be read and names the rest on `Not
 available:`. With neither a fee nor a price, `STATUS` is `Halted` and no table
 is owed.
@@ -249,7 +264,8 @@ python3 <skill>/scripts/questions.py reply AAPL --own "apple, nvidia" --amount "
 - `--price` is the close already in the answer, `--dividend` the last year's
   per share.
 - `--rate` is the ECB's (`references/no-browser.md` → ECB reference rates),
-  only when the price is in another currency.
+  only when the price is in another currency. It has its own day beside the
+  price's.
 - `--fee` and `--fee-day`, already read, for a fund the ledger lacks.
 - A `NOTE` line is for you, never printed: do what it says and run it again.
 
@@ -271,11 +287,12 @@ Your reason
 ```
 
 **What they own.** "Nothing yet" beside a written holding: the written one
-counts. A word that is not one holding ("some stocks", "MSCI World") is asked
+counts. Several taps handed over as one line are passed as that line. A word that is not one holding ("some stocks", "MSCI World") is asked
 about.
 
 **How much.** 1.000, 1 000 and 12,50 are read the way they are written in
-Bulgaria, and the reply always names the amount used. "100-200", "10%" and "3
+Bulgaria, and the reply always names the amount used. Leva are turned into euro
+at the fixed 1.95583 by the script, so `--rate` is always per euro there. "100-200", "10%" and "3
 shares" are not one amount of money: the reply asks for one. An amount in
 words ("two hundred", "двеста") is passed in digits. A week, a month and a
 year are kept as they said them. **"How much should I put in?" never gets an
@@ -318,6 +335,9 @@ python3 <skill>/scripts/checks.py save <asked> --answer <draft> --reply <draft> 
 - `--why`, `--own` and `--amount` are what they said **today**, exactly as
   given to `questions.py reply`. What came from an earlier page is carried by
   `--before` and keeps its own date.
+- **What they own came from a file** (their portfolio file, `me/holdings.csv`):
+  give those holdings too, largest first, with `--own-from <the file's as_of>`.
+  Otherwise the page can't tell the next chat what they own.
 - `--before` whenever they attached a page or have `me/checks.csv`: the new
   page then holds every check, so the newest one is always enough.
 - Put the `Page:` line it prints on the reply's `METHOD`, render the reply,

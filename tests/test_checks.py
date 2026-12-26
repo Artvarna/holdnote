@@ -140,7 +140,7 @@ def test_a_saved_sp500_etf_reads_back(capsys):
 
 def test_the_answer_and_the_reply_say_when_it_was_said():
     own = (FIX / "before-cspx-own.md").read_text(encoding="utf-8").replace("\nYou own\n|", "\nOwned as of: 2026-12-02\n\nYou own\n|", 1)
-    assert not contract.output_problems(own) and "as you said on 2 Dec" in render.report(own)
+    assert not contract.output_problems(own) and "What you own is from 2 Dec." in render.report(own)
     assert contract.output_problems(own.replace("Owned as of: 2026-12-02", "Owned as of: last week"))
     reply = (FIX / "answers-cspx.md").read_text(encoding="utf-8").replace("\nYour reason\n|", "\nSaid on: 2026-10-02\n\nYour reason\n|", 1)
     reply = reply.replace("Next: ", f"Page:           holdnote-before-CSPX-{DAY}.html — attach it next time and Holdnote asks less\nNext: ", 1)
@@ -231,3 +231,25 @@ def test_a_reason_stays_with_the_fund_it_was_for(tmp_path, capsys):
     assert "--known why" in after(capsys, "IE00B6YX5D40", page)
     assert "nothing known" in after(capsys, "US78468R7888", page)
     assert checks.main(["next", "SPYD", str(page)]) == 2 and "ask which" in capsys.readouterr().out
+
+
+# --- the first run in a new chat, 2026-12-24 ------------------------------------------
+
+def test_holdings_from_a_file_are_known_next_time_from_the_files_day(tmp_path, capsys):
+    page = save(tmp_path, "CSPX", "--own", "SPPW", "--own", "AAPL", "--own-from", "2026-12-22")
+    capsys.readouterr()
+    out = after(capsys, "AAPL", page)
+    assert "before.py own AAPL SPPW AAPL" in out and "Owned as of: 2026-12-22" in out
+    assert "nothing known" in after(capsys, "AAPL", page, "2027-03-25")  # three months from the file, not from the check
+    assert checks.main(["save", "CSPX", "--answer", str(FIX / "before-cspx.md"), "--out", str(tmp_path), "--own", "VWCE", "--own-from", "last week"]) == 2
+
+
+def test_a_page_made_before_the_file_day_was_kept_still_reads():
+    old = checks.FIELDS[:8]
+    rows = checks.parse(",".join(old) + "\n2026-12-24,CSPX,IE00B5BMR087,iShares,ETF,The fee is low,VWCE=IE00BK5BQT80,€500\n")
+    assert rows[0]["own_from"] == "" and checks.known("CSPX", rows, dt.date(2026, 12, 28))[1] == (["VWCE"], DAY)
+
+
+def test_the_own_button_beside_another_tap_is_saved_by_name():
+    assert checks.held("VWCE", ["I already own this one, IWDA"]) == checks.held("VWCE", ["I already own this one", "IWDA"])
+    assert "this one" not in checks.held("VWCE", ["I already own this one, IWDA"])

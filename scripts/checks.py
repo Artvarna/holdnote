@@ -45,7 +45,7 @@ from portfolio_page import CLIP, CSS, MONTHS  # noqa: E402
 
 MARK = "holdnote-checks"
 _DATA = re.compile(r'<pre\b[^>]*\bid="?' + MARK + r'"?[^>]*>(.*?)</pre>', re.S | re.I)
-FIELDS = ["date", "ticker", "isin", "name", "kind", "why", "own", "amount"]
+FIELDS = ["date", "ticker", "isin", "name", "kind", "why", "own", "amount", "own_from"]
 MAX_ROWS = 60  # a page is text Claude reads, and that counts toward their limits
 FRESH_DAYS = 92
 MAX_TEXT = 400
@@ -64,13 +64,16 @@ class Unreadable(ValueError):
 
 # --- the rows -----------------------------------------------------------------
 
-def _real(row: dict[str, str]) -> bool:
+def _day(text: str) -> bool:
+    """A real day, and not one ahead: a day of time zones, no more."""
     try:
-        if dt.date.fromisoformat(row["date"]) > dt.date.today() + dt.timedelta(days=1):  # a day of time zones, no more
-            return False
+        return dt.date.fromisoformat(text) <= dt.date.today() + dt.timedelta(days=1)
     except (TypeError, ValueError):
         return False
-    return bool(re.fullmatch(r"[A-Z0-9][A-Z0-9.\-]{0,14}", row["ticker"] or "")) and row["kind"] in ("stock", "ETF") \
+
+
+def _real(row: dict[str, str]) -> bool:
+    return _day(row["date"]) and bool(re.fullmatch(r"[A-Z0-9][A-Z0-9.\-]{0,14}", row["ticker"] or "")) and row["kind"] in ("stock", "ETF") \
         and (not row["isin"] or finder.isin_ok(row["isin"]))
 
 
@@ -81,7 +84,7 @@ def parse(text: str) -> list[dict[str, str]]:
     if m:
         text = html.unescape(m[1])
     text = text.replace("\r\n", "\n").lstrip("\ufeff\n")
-    if not text.startswith(",".join(FIELDS)):
+    if not text.startswith(",".join(FIELDS[:8])):  # own_from came later
         raise Unreadable("no saved checks in this file. It takes a holdnote-before page or checks.csv; "
                          "a holdnote-portfolio page is read by import_holdings.py")
     rows = [{k: (r.get(k) or "").strip()[:MAX_TEXT if k != "own" else None] for k in FIELDS} for r in csv.DictReader(io.StringIO(text))]
@@ -108,11 +111,10 @@ def holding(name: str) -> str:
 
 def held(asked: str, answers: list[str]) -> str:
     kept: list[str] = []
-    for answer in answers:
-        for name in [answer] if answer in (questions.NOTHING, questions.THIS_ONE, questions.SP500) else questions.split_held(answer):
-            if name.strip().lower() in questions.NONE or questions.GENERIC.fullmatch(name.strip()):
-                continue  # "some stocks" names nothing to remember
-            kept.append(holding(asked if name == questions.THIS_ONE else name).replace(";", ","))
+    for name in questions.told(answers):
+        if name.strip().lower() in questions.NONE or questions.GENERIC.fullmatch(name.strip()):
+            continue  # "some stocks" names nothing to remember
+        kept.append(holding(asked if name == questions.THIS_ONE else name).replace(";", ","))
     said_none = any(a.strip().lower() in questions.NONE for a in answers)
     return "; ".join([*dict.fromkeys(kept)][:MAX_HELD]) or ("nothing" if said_none else "")
 
@@ -140,7 +142,7 @@ def join(old: list[dict[str, str]], new: dict[str, str]) -> list[dict[str, str]]
     rows: dict[tuple[str, str], dict[str, str]] = {}
     for r in [*old, new]:
         first = rows.pop(key(r), {})
-        rows[key(r)] = {k: r[k] or first.get(k, "") for k in FIELDS}
+        rows[key(r)] = {k: r[k] or first.get(k, "") for k in FIELDS} | ({"own_from": r["own_from"]} if r["own"] else {})
     last = rows.pop(key(new))
     return [*sorted(rows.values(), key=lambda r: r["date"]), last][-MAX_ROWS:]
 
@@ -216,7 +218,9 @@ def save(args: argparse.Namespace) -> list[str]:
     printed = next(filter(finder.isin_ok, re.findall(r"\b[A-Z]{2}[A-Z0-9]{9}\d\b", draft.strip().splitlines()[0])), "")
     kind = one.kind if one else "ETF" if "\nCost\n" in draft else "stock"
     row = {"date": asof[1], "ticker": ticker, "isin": printed or (one.isin if one else ""), "name": name, "kind": kind,
-           "why": " ".join(args.why.split())[:MAX_TEXT], "own": held(args.asked, args.own), "amount": " ".join(args.amount.split())[:MAX_TEXT]}
+           "why": " ".join(args.why.split())[:MAX_TEXT], "own": held(args.asked, args.own), "amount": " ".join(args.amount.split())[:MAX_TEXT], "own_from": args.own_from if args.own else ""}
+    if args.own_from and not _day(args.own_from):
+        raise Unreadable(f"--own-from {args.own_from!r} is not a day like 2026-12-22")
     if not _real(row):
         raise Unreadable(f"{ticker!r} in the title line is not a ticker")
     old = parse(args.before.read_text(encoding="utf-8")) if args.before else []
@@ -243,10 +247,10 @@ def known(asked: str, rows: list[dict[str, str]], today: dt.date) -> tuple[tuple
     one = questions.lookup(asked)[1]
     isin, code = one.isin if one else "", asked.strip().upper()
     same = [r for r in rows if (r["isin"] == isin if isin and r["isin"] else r["ticker"] == code) and r["why"]]
-    told = sorted((r for r in rows if r["own"]), key=lambda r: r["date"])
-    fresh = told and (today - dt.date.fromisoformat(told[-1]["date"])).days <= FRESH_DAYS
-    names = owned(told[-1]["own"]) if fresh else []
-    return (same[-1]["why"], same[-1]["date"]) if same else ("", ""), (names, told[-1]["date"] if names else "")
+    told = sorted(((r["own_from"] if _day(r["own_from"]) else r["date"], r["own"]) for r in rows if r["own"]), key=lambda t: t[0])
+    fresh = told and (today - dt.date.fromisoformat(told[-1][0])).days <= FRESH_DAYS
+    names = owned(told[-1][1]) if fresh else []
+    return (same[-1]["why"], same[-1]["date"]) if same else ("", ""), (names, told[-1][0] if names else "")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -261,6 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--why", default="")
     s.add_argument("--own", action="append", default=[])
+    s.add_argument("--own-from", default="", help="the day of the file, when what they own came from one")
     s.add_argument("--amount", default="")
     n = sub.add_parser("next", help="what need not be asked again")
     n.add_argument("asked")

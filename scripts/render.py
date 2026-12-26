@@ -1395,8 +1395,8 @@ def before(text: str) -> str | None:
     if warnings:
         out += [""] + [f"> ⚠️ {w}" + ("  " if i < len(warnings) - 1 else "") for i, w in enumerate(warnings)]
     if owned_on:
-        when = "earlier today" if owned_on == _field(sections.get("CONTEXT", ""), "Data as of")[:10] else f"on {_day(owned_on, weekday=False)}"
-        out += ["", f"*What you own is as you said {when}. Tell me what changed and I'll use that.*"]
+        when = "earlier today" if owned_on == _field(sections.get("CONTEXT", ""), "Data as of")[:10] else _day(owned_on, weekday=False)
+        out += ["", f"*What you own is from {when}. Tell me what changed and I'll use that.*"]
     who = INVESTORS["Cost" if "Cost" in tables else "Price"]
     out += ["", "🤝 **No pick** — your call", "", f"🎩 **Investor check** · say \"check it like {who[0]}\" (or {_or(who[1:])})"]
     nxt = _next(sections.get("METHOD", ""))
@@ -1434,6 +1434,7 @@ def _amount(said: str, rows: list[list[str]]) -> str:
         n = float(count.replace(",", ""))
         many = "exactly 1 share" if n == 1 else f"about {count} shares" if n > 1 else f"less than one share, about {count} of it"
         out.append(f"{'Each ' + each + ' is ' if monthly else ''}{many} at {close}.")
+        rate = re.sub(r" on (\d{4}-\d{2}-\d{2})$", lambda m: f" on {_day(m[1], weekday=False)}", rate)
         dates.append(f"price {_day(day, weekday=False)}" + (f", {rate}" if rate else ""))
     if "Last year's dividends" in by:
         paid = by["Last year's dividends"][1]
@@ -1461,7 +1462,8 @@ def answers(text: str) -> str | None:
     wrote = re.search(r'"(.+)"\)$', line)
     if "Your amount" in tables:
         said = contract._AMOUNT_LINE.fullmatch(line)
-        out.append(f"- 💶 {_amount(said['sum'] + (said['every'] or ''), tables['Your amount'])}")
+        leva = f"{said['leva']} leva is {said['sum']} at the fixed rate. " if said["leva"] else ""
+        out.append(f"- 💶 {leva}{_amount(said['sum'] + (said['every'] or ''), tables['Your amount'])}")
     elif "not suggested" in line:
         out.append("- 💶 **How much:** that's yours to decide, Holdnote never suggests an amount. Give one and it does the sums.")
     elif wrote:

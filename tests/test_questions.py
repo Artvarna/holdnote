@@ -120,7 +120,10 @@ def test_the_sums_by_hand():
     assert q.sums_fund("CSPX", Decimal(500), "EUR")[:2] == [
         ["Fee a year", "€0.35", "0.07% of €500", "2026-12-19"], ["Into Apple", "€39", "7.84% of €500", "2026-12-21"]]
     rows = q.sums_stock(Decimal(1000), "EUR", ("342.43", "USD", "2026-12-23"), ("1.1745", "2026-12-22"), "1.06")
-    assert [r[1] for r in rows] == ["3.43", "€3.10"] and rows[0][3] == "2026-12-22"  # the older of the two days
+    assert [r[1] for r in rows] == ["3.43", "€3.10"] and rows[0][3] == "2026-12-23"
+    assert rows[0][2].endswith("1 EUR = 1.1745 USD on 2026-12-22")  # each its own day
+    same = q.sums_stock(Decimal(1000), "EUR", ("342.43", "USD", "2026-12-23"), ("1.1745", "2026-12-23"))
+    assert same[0][2].endswith("1 EUR = 1.1745 USD")
 
 
 def test_sums_that_can_not_be_done_say_why(capsys):
@@ -310,3 +313,46 @@ def test_the_card_of_a_company_with_no_profit():
     draft = (FIX / "before-aapl.md").read_text(encoding="utf-8").replace("| 38.1x |", "| Not available — no profit in the last 12 months |")
     draft = draft.replace("| Dividend yield | 0.31% |", "| Dividend yield | 0% |")
     assert q.gist(draft)[0] == "AAPL: no profit in the last 12 months, no dividend for the last year"
+
+
+# --- the test of 2026-12-25 ---------------------------------------------------------------
+
+def reply_draft(base: str, out: str) -> str:
+    """The fixture with another RESULT in it."""
+    return re.sub(r"(RESULT\n\n).*?(\n\nMETHOD)", lambda m: m[1] + out.split("\n\nNOTE")[0].strip() + m[2], base, flags=re.DOTALL)
+
+
+@pytest.mark.parametrize("answers", [["I already own this one, An S&P 500 ETF"], ["An S&P 500 ETF; i already own this one."],
+                                     ["I already own this one", "An S&P 500 ETF"], ["вече го имам, An S&P 500 ETF"]])
+def test_the_own_button_works_beside_another_tap(answers):
+    assert sorted(r[0] for r in q.owned("VWCE", answers)[0]) == ["An S&P 500 ETF (CSPX's numbers)", "VWCE"]
+
+
+def test_taps_on_one_line_split_like_written_ones():
+    assert q.told(["Nothing yet, AAPL, 3M"]) == ["Nothing yet", "AAPL", "3M"]
+    assert q.told(["I own Apple, gold"]) == q.split_held("I own Apple, gold")
+
+
+def test_the_price_keeps_its_day_when_the_rate_is_older(capsys):
+    out = run(capsys, "AAPL", "--amount", "€500", "--price", "342.43", "USD", "2026-12-23", "--rate", "1.1745", "2026-12-21", "--dividend", "1.06")
+    draft = reply_draft(AAPL, out)
+    assert not problems(draft)
+    assert "Price 23 Dec, 1 EUR = **1.1745** USD on 21 Dec" in (render.answers(draft) or "")
+
+
+def test_a_rate_newer_than_the_sources_line_is_caught(capsys):
+    out = run(capsys, "AAPL", "--amount", "€500", "--price", "342.43", "USD", "2026-12-23", "--rate", "1.1745", "2026-12-24")
+    assert any("rate" in p or "2026-12-24" in p for p in problems(reply_draft(AAPL, out)))
+
+
+@pytest.mark.parametrize("wrote,line,shares", [
+    ("200 лв", 'Amount: €102.26 (from 200 BGN at 1 EUR = 1.95583 BGN; you wrote "200 лв")', "0.35"),
+    ("100 лева на месец", 'Amount: €51.13 a month (from 100 BGN at 1 EUR = 1.95583 BGN; you wrote "100 лева на месец")', "0.18")])
+def test_leva_become_euro_at_the_fixed_rate(wrote, line, shares, capsys):
+    # 200 / 1.95583 = 102.258; 102.26 x 1.1745 / 342.43 = 0.3507
+    out = run(capsys, "AAPL", "--amount", wrote, *PRICE)
+    assert line in out and f"| Shares | {shares}" in out
+    draft = reply_draft(AAPL, out)
+    assert not problems(draft)
+    assert "leva is €" in (render.answers(draft) or "").replace("**", "")
+    assert problems(draft.replace("from 200 BGN", "from 300 BGN").replace("from 100 BGN", "from 300 BGN"))

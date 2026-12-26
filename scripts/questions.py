@@ -22,7 +22,8 @@ the Bulgarian way (1.000, 1 000, 12,50) and does every sum.
 shipped ledger lacks it. --why-from: the day they said it, when it comes from a saved check
 (scripts/checks.py next). --price: a stock's close, its currency and day, in
 pounds and never pence. --rate: how much of the price's currency one unit of
-the amount's currency buys, and its day, when the two differ. --now, --source
+the amount's currency buys, and its day, when the two differ. Leva are turned
+into euro here, so the rate is per euro. --now, --source
 and --day: what the documents show about their reason (FILL marks where).
 """
 
@@ -50,7 +51,9 @@ WHY = {
             "The fee is low": "Its yearly fee", "I heard about it": "Its own document"},
 }
 NOTHING, THIS_ONE, SP500 = "Nothing yet", "I already own this one", "An S&P 500 ETF"
+_OWNS_IT = re.compile(r"(?:i\s+)?(?:already\s+)?(?:own|have)\s+(?:this(?:\s+one)?|it)(?:\s+already)?|(?:вече\s+)?(?:(?:го|я)\s+имам|имам\s+(?:го|я))(?:\s+вече)?", re.IGNORECASE)
 LOOKING = "Just looking"
+LEVA = Decimal("1.95583")  # to one euro, fixed for good: Council Regulation (EU) 2025/1409. Bulgaria has paid in euro since 2026
 SIGNS = {"EUR": "€", "USD": "$", "GBP": "£"}
 ASK_WHY, ASK_OWN, ASK_AMOUNT = "Why this one?", "What do you already own? Tap all that fit", "How much are you thinking of?"
 KNOWN = ("why", "own", "amount")
@@ -193,6 +196,16 @@ def split_held(text: str) -> list[str]:
     return out
 
 
+def told(answers: list[str]) -> list[str]:
+    """Every holding in what they tapped and wrote. A question tool can hand
+    several taps over as one line, "I already own this one, IWDA"."""
+    out: list[str] = []
+    for answer in answers:
+        for part in [answer] if answer in (NOTHING, SP500) else re.split(r"[;\n]|(?<!\d),|,(?!\d)", answer):
+            out += [THIS_ONE] if _OWNS_IT.fullmatch(part.strip(" .!")) else [part] if part in (NOTHING, SP500) else split_held(part)
+    return out
+
+
 def no_companies(name: str) -> bool:
     """Cash, gold, a house, "bitcoin etf": words, not one instrument."""
     return re.sub(r"\s+(?:etfs?|etcs?|funds?)$", "", name.strip().lower()) in before.NO_COMPANIES
@@ -202,10 +215,7 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
     """(You own rows, what is left out past five). 'Nothing yet' beside a
     written holding: the written one counts."""
     rows, seen, today = [], set(), before.overlaps()["generated"][:10]
-    held: list[str] = []
-    for answer in answers:
-        held += [answer] if answer in (NOTHING, THIS_ONE, SP500) else split_held(answer)
-    for name in held:
+    for name in told(answers):
         if name.strip().lower() in NONE:
             continue
         if no_companies(name):
@@ -338,14 +348,15 @@ def sums_stock(value: Decimal, currency: str, price: tuple[str, str, str] | None
     if swap <= 0:
         raise ValueError("a rate has to be above zero")
     at = f", 1 {currency} = {swap} {theirs}" if theirs != currency else ""
-    when = min(day, rate[1]) if at else day
+    if at and rate and rate[1] != day:  # the price keeps its own day, and the rate shows its own
+        at += f" on {rate[1]}"
     shares = count_text(value * swap / close)
     if Decimal(shares.replace(",", "")) == 0:
         raise ValueError("that amount buys no countable part of a share; check the price and the currency")
-    rows = [["Shares", shares, f"{exact(value, currency)} at {exact(close, theirs)}{at}", when]]
+    rows = [["Shares", shares, f"{exact(value, currency)} at {exact(close, theirs)}{at}", day]]
     if dividend and Decimal(dividend) > 0:
         paid = Decimal(dividend) * Decimal(shares.replace(",", "")) / swap
-        rows.append(["Last year's dividends", money(paid, currency), f"{exact(Decimal(dividend), theirs)} a share on {shares} shares{at}", when])
+        rows.append(["Last year's dividends", money(paid, currency), f"{exact(Decimal(dividend), theirs)} a share on {shares} shares{at}", day])
     return rows
 
 
@@ -362,8 +373,7 @@ def reason(asked: str, kind: str, why: str, now: str = "", source: str = "", day
     if not now and shows == "How many companies it holds":
         name, facts, _, _ = before.identify(asked)
         if facts:
-            top = sum(Decimal(str(w)) for _, w, _ in facts["top10"])
-            now, source, day = f"{facts['companies']:,}; the ten biggest make up {top:.2f}%", f"{name} holdings file", facts["as_of"]
+            now, source, day = f"{facts['companies']:,}; the ten biggest make up {before.ten_biggest(facts)}", f"{name} holdings file", facts["as_of"]
     if not now and shows == "Its yearly fee":
         one = before.identify(asked)[2]
         known = before.fee_on(one.isin) if one else None
@@ -395,6 +405,10 @@ def reply(args: argparse.Namespace, kind: str) -> tuple[list[str], list[str]]:
         how, value, currency, every = amount(args.amount, args.currency)
         wrote = args.amount.strip().replace("\n", " ").replace('"', "'")
         if how == "money":
+            leva = ""
+            if currency == "BGN" and not (args.price and args.price[1].upper() == "BGN"):
+                leva = f"from {exact(value, currency)} at 1 EUR = {LEVA} BGN"
+                value, currency = max((value / LEVA).quantize(Decimal("0.01"), ROUND_HALF_UP), Decimal("0.01")), "EUR"
             each = exact(value, currency)
             said = each + (f" a {every}" if every else "")
             plain = wrote.replace(" ", "") in (each.replace(" ", ""), each.replace(",", ""))
@@ -403,7 +417,7 @@ def reply(args: argparse.Namespace, kind: str) -> tuple[list[str], list[str]]:
             if every:
                 times = _EVERY[every][0]
                 rows.insert(0, ["Put in over a year", exact(value * times, currency), f"{times} x {each}", rows[0][3]])
-            out += ["", f"Amount: {said}" + ("" if plain else f' (you wrote "{wrote}")')]
+            out += ["", f"Amount: {said}" + (f' ({leva}; you wrote "{wrote}")' if leva else "" if plain else f' (you wrote "{wrote}")')]
             out += table("Your amount", ["What", "Comes to", "From", "Date"], rows)
         elif how == "asked":
             out += ["", f'Amount: not suggested (you asked "{wrote}")']

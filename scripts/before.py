@@ -23,6 +23,7 @@ A fee read over six months ago is named on an `Old:` line: read it again.
 `own` prints the You own rows: what the stock or fund asked about shares with
 each thing the user holds.
 
+    python3 scripts/before.py biggest CSPX            its ten biggest companies, as a fact row
     python3 scripts/before.py own CSPX VWCE AAPL      asked first, then held
     python3 scripts/before.py overlap CSPX VWCE IWDA  every pair of up to four funds
 
@@ -162,6 +163,26 @@ def peers(name: str) -> tuple[str, list[list[str]]] | None:
         return [ticker, i, f"{ter}%", dividends(i), read]
 
     return index, [row(isin), *map(row, others)]
+
+
+ISSUERS = {"ishares": "iShares", "vanguard": "Vanguard", "ssga": "SSGA", "amundi": "Amundi"}
+
+
+def ten_biggest(facts: dict) -> str:
+    """One decimal: ten weights rounded to two can add up to 0.01 off."""
+    return f"{sum(Decimal(str(w)) for _, w, _ in facts['top10']).quantize(Decimal('0.1'), ROUND_HALF_UP)}%"
+
+
+def biggest(name: str) -> list[str] | None:
+    """The Worth knowing row on how concentrated a fund is, from the numbers the
+    overlap and the reply use: one answer never gives one company two weights."""
+    _, facts, one, _ = identify(name)
+    if not facts:
+        return None
+    line = next((ln for ln in CATALOG.read_text(encoding="utf-8").splitlines() if any(f"| {i} |" in ln for i in facts["isins"])), "")
+    issuer = next((v for k, v in ISSUERS.items() if f"| {k} |" in line), "Issuer's")
+    first, weight, _ = facts["top10"][0]
+    return [f"The ten biggest companies make up {ten_biggest(facts)} of it; {short(first)} alone is {weight:.2f}%", f"{issuer} holdings file", facts["as_of"]]
 
 
 OVERLAP = SKILL / "instruments" / "overlap.json"
@@ -389,9 +410,15 @@ def main(argv: list[str] | None = None) -> int:
     o = sub.add_parser("own", help="what it shares with each thing already held")
     o.add_argument("asked")
     o.add_argument("held", nargs="+")
+    b = sub.add_parser("biggest", help="how much its ten biggest companies make up, as a Worth knowing row")
+    b.add_argument("fund")
     v = sub.add_parser("overlap", help="how much funds have in common, pair by pair")
     v.add_argument("funds", nargs="+")
     args = ap.parse_args(argv)
+    if args.cmd == "biggest":
+        found_row = biggest(args.fund)
+        print("| " + " | ".join(found_row) + " |" if found_row else f"No holdings numbers for {args.fund}: read its factsheet")
+        return 0 if found_row else 1
     if args.cmd in ("own", "overlap"):
         if args.cmd == "own":
             import questions  # one way to read holdings, typed or from a saved check

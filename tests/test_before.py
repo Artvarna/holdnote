@@ -277,3 +277,40 @@ def test_dividends_of_every_fund_in_the_ledger():
 def test_an_sp500_fund_the_ledger_lacks_needs_no_index(capsys):
     assert before.main(["peers", "SPYL"]) == 0
     assert "| CSPX |" in capsys.readouterr().out
+
+
+# --- the first run in a new chat, 2026-12-24 -------------------------------------------
+
+OWN = (ROOT / "tests/fixtures/before-cspx-own.md").read_text(encoding="utf-8")
+
+
+def test_one_company_never_has_two_weights():
+    """That run said Apple is 7.82% of CSPX (its holdings file) and 8.15% (the
+    factsheet of 30 November) in one answer."""
+    assert not contract.output_problems(OWN)
+    mixed = OWN.replace("| iShares holdings file | 2026-12-21 |", "| iShares factsheet | 2026-11-30 |")
+    assert mixed != OWN and any("before.py biggest" in p for p in contract.output_problems(mixed))
+
+
+def test_the_ten_biggest_row(capsys, monkeypatch):
+    monkeypatch.setattr(before, "OVERLAP", ROOT / "tests/fixtures/overlap-2026-12-23.json")
+    monkeypatch.setattr(before, "_fetch", lambda: (_ for _ in ()).throw(OSError()))
+    before.overlaps.cache_clear()
+    assert before.main(["biggest", "SXR8"]) == 0
+    row = capsys.readouterr().out.strip()
+    assert row == "| The ten biggest companies make up 38.3% of it; Apple alone is 7.84% | iShares holdings file | 2026-12-21 |" and len(row.split("|")[1].split()) <= contract.BEFORE_FACT_WORDS
+    assert before.main(["biggest", "SPYL"]) == 1
+    for f in before.overlaps()["funds"]:
+        assert len(before.biggest(f["isins"][0])[0].split()) <= contract.BEFORE_FACT_WORDS
+    before.overlaps.cache_clear()
+
+
+def test_no_warning_that_repeats_a_source():
+    line = "Confirmation:   the technology share rests on the product page alone (single source)\nConflict:"
+    assert any("prints its own source" in p for p in contract.output_problems(OWN.replace("Conflict:", line, 1)))
+    price = "Confirmation:   the price rests on one source, the company's page\nConflict:"
+    assert not contract.output_problems(AAPL.replace("Conflict:", price, 1))
+
+
+def test_the_sources_line_covers_every_figure():
+    assert any("a figure is dated 2026-12-22" in p for p in contract.output_problems(OWN.replace("to 2026-12-22 ·", "to 2026-12-20 ·")))
