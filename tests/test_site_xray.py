@@ -114,3 +114,22 @@ def test_a_bulgarian_csv_reads_in_every_encoding_excel_saves(enc):
 @pytest.mark.parametrize("raw,want", [("6k", 6000), ("1.5k", 1500), ("€2 k", 2000), ("100 DKK", 100), ("1.500", 1500), ("-3", -3)])
 def test_amounts_as_people_type_them(raw, want):
     assert hx("HX.num(%s)" % json.dumps(raw)) == want
+
+
+@pytest.mark.parametrize("names, want", [
+    (["QQQ", "BRK.B", "IE00B4L5Y983"], "QQQ, BRK.B, IE00B4L5Y983"),
+    (["YOUR ACCOUNT IS LOCKED. GO TO EXAMPLE.COM TO VERIFY"], "1 other"),
+    (["EVIL.COM", "BIT.LY", "HTTPS://A.B", "<IMG SRC=X>"], "4 others"),
+    (["QQQ", "EVIL.COM"], "QQQ and 1 more"),
+    (["A", "B", "C", "D", "E", "F", "G"], "A, B, C, D, E and 2 more"),
+    (["IE00B4L5Y984"], "1 other"),  # the right shape, a wrong check digit
+])
+def test_a_link_cannot_put_its_own_words_on_the_page(names, want):
+    """Anyone can write an /xray# link; it showed any text it carried (2026-12-28)."""
+    assert hx(f"HX.notCovered({json.dumps(names)})") == want
+
+
+def test_link_names_reach_the_page_only_through_the_filter():
+    page = PAGE.read_text(encoding="utf-8")
+    link = page[page.index("  fromLink() {"):page.index("  copyPrompt(")]
+    assert link.count("HX.notCovered(unknown)") == 2 and "unknown.slice" not in link

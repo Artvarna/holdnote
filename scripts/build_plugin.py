@@ -223,7 +223,6 @@ EDITS = {
     "RULES.md": [
         ("Mode: Before you buy\nMode: Your answers\nMode: Fund overlap\n", ""),
         # The card and the reply are not in the directory edition (appeal open)
-        ("Version 23 · Last edited 2026-12-26", "Version 21 · Last edited 2026-12-22"),
         ("\n**An amount is the user's (v22).** Holdnote does the sums on an amount the\n"
          "user gave (the fee on it, where it goes) and never suggests, rounds or judges\n"
          "one. \"How much should I put in?\" gets no figure.\n", ""),
