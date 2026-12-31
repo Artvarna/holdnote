@@ -6,6 +6,7 @@
 
 ## What it does
 
+- Before you buy: what a stock or ETF costs, what is inside it and how much of it you already own, then a check on the reason you gave
 - Fund briefs: costs, holdings, index, domicile, taken from the fund's own documents
 - Stock research from SEC filings (10-K, 10-Q, 8-K) and company reports
 - Compare two funds or stocks, and show which ETFs track an index
@@ -16,6 +17,7 @@
 ## Links
 
 - [Website](https://holdnote.app/)
+- [Before you buy](https://holdnote.app/buy)
 - [Portfolio X-ray](https://holdnote.app/xray)
 - [Thesis builder](https://holdnote.app/thesis)
 - [Source code on GitHub](https://github.com/Artvarna/holdnote)

@@ -23,8 +23,8 @@ python3 site/tools/prerender.py site/public
 The second step (Playwright and Chrome) fills each interactive page with its
 first render, so it reads without JavaScript and for crawlers.
 
-Static pages (legal pages) become plain HTML. The home page, Portfolio X-ray
-and Thesis builder ship their markup as JSON templates that
+Static pages (legal pages) become plain HTML. The home page, Before you buy,
+Portfolio X-ray and Thesis builder ship their markup as JSON templates that
 `assets/js/dc-lite.js` renders with Preact (vendored, MIT). Every script and
 font is served from holdnote.app itself, which the `_headers` security policy
 enforces.
