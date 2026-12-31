@@ -132,6 +132,13 @@ def test_a_file_whose_name_disagrees_settles_nothing():
     assert ih.listed(ticker="AAPL", name="Ground beef futures") == ("", "", "")
 
 
+@pytest.mark.parametrize("code,name,isin", [
+    ("HPQ", "HP Inc", "US40434L1052"), ("MMM", "3M Co", "US88579Y1010"), ("PG", "P&G", "US7427181091"), ("BMW", "BMW", "DE0005190003"),
+    ("NEXT", "Next PLC", ""), ("HP", "HP Inc", "")])  # NEXT is NextDecade and HP is Helmerich & Payne: asked about
+def test_a_short_name_in_a_broker_file_agrees_with_its_ticker(code, name, isin):
+    assert ih.listed(ticker=code, name=name)[0] == isin
+
+
 def test_a_ticker_with_two_meanings_settles_nothing_without_a_name():
     assert ih.listed(ticker="JEDI")[0] == "" and ih.listed(ticker="RR")[0] == ""
 

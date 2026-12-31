@@ -233,7 +233,7 @@ def test_an_old_list_of_what_they_own_is_refused():
 
 
 def test_a_name_reads_as_a_name():
-    for name, said in (("ANTHROPIC PBC-CL A", "Anthropic"), ("Alphabet Inc. Class A", "Alphabet"), ("NVIDIA Corp", "NVIDIA"), ("BASF SE", "BASF"),
+    for name, said in (("ANTHROPIC PBC-CL A", "Anthropic"), ("Alphabet Inc. Class A", "Alphabet"), ("NVIDIA Corp", "NVIDIA"), ("BASF SE", "BASF"), ("Siemens Aktiengesellschaft", "Siemens"),
                        ("Novo Nordisk A/S", "Novo Nordisk"), ("S&P Global Inc", "S&P Global"), ("Procter & Gamble Co/The", "Procter & Gamble")):
         assert before.short(name) == said
 

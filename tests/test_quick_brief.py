@@ -126,3 +126,11 @@ def test_renders_with_the_offer_of_the_full_brief():
     assert render._section("Buffett scorecard") in out
     assert 'full brief on AAA' in out
     assert "Key numbers" not in out
+
+
+def test_an_old_tag_is_never_read_as_todays_figure():
+    """31 Dec, live: Coca-Cola's long-term debt tag stopped in March 2024."""
+    from pathlib import Path
+    for name in ("stock-brief", "no-browser", "lenses"):
+        text = " ".join((Path(__file__).resolve().parent.parent / "references" / f"{name}.md").read_text(encoding="utf-8").split())
+        assert "three traps" in text and "replaced" in text

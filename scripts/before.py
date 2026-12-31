@@ -339,7 +339,7 @@ def no_companies(name: str) -> bool:
         o.kind != "stock" and _BARE.search(o.name) and not _FIRMS.search(o.name.replace("iShares", "")) for o in got[:1 if how == "found" else None])
 
 
-_FORMS = re.compile(r"(?:/The|,|\.|\s+\(ADR\)|\s*-?\s*\b(?:Class|CL)[ .][A-D]|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|PBC|SA|SE|AG|AD|NV|N\.V|S\.A|A/S|ASA|AB|SpA|Holdings?|Group|& Co))+$")
+_FORMS = re.compile(r"(?:/The|,|\.|\s+\(ADR\)|\s*-?\s*\b(?:Class|CL)[ .][A-D]|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|PBC|SA|SE|AG|Aktiengesellschaft|AD|NV|N\.V|S\.A|A/S|ASA|AB|SpA|Holdings?|Group|& Co))+$")
 
 
 def short(name: str) -> str:

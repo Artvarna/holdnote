@@ -326,12 +326,12 @@ def _pies(text: str) -> tuple[str, str]:
     Its watchlist is not owned and has no 'Of portfolio' column."""
     rows, head = [], []
     for line in text.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.lstrip().startswith("|") else []
+        cells = [c.strip().strip("*").strip() for c in line.strip().strip("|").split("|")] if line.lstrip().startswith("|") else []
         if "Ticker" in cells:
             head = cells
         elif not cells:
             head = []
-        elif "Of portfolio" in head and len(cells) == len(head) and re.match(r"[A-Z0-9]", cells[0]):
+        elif "Of portfolio" in head and len(cells) == len(head) and re.match(r"[A-Z0-9]", cells[0]) and not cells[0].lower().startswith(("total", "sum")):
             got = dict(zip(head, cells))
             size = re.match(r"\d+(?:\.\d+)?", got["Of portfolio"])
             isin = got.get("ISIN", "")

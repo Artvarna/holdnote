@@ -322,9 +322,9 @@ journal. A lens the request names adds only what that lens's rows need from
 company facts, which is already open. `Coverage` counts scorecard checks:
 `5 of 6 scorecard checks (quick brief)`.
 
-**Where the numbers come from, and two traps.** SEC company facts
+**Where the numbers come from, and three traps.** SEC company facts
 (`data.sec.gov/api/xbrl/companyfacts/CIK##########.json`) carries the
-standard-tag figures for every period. Two things in it are easy to get
+standard-tag figures for every period. Three things in it are easy to get
 wrong:
 
 - **It misses a company's own tags.** A figure a company reported under an
@@ -338,6 +338,15 @@ wrong:
   after a split. Adjust each figure by the splits dated after its own
   `filed` date, not after its period end (`references/buffett-scorecard.md`
   → One share basis).
+- **A company changes tags, and the old one just stops.** Its newest entry
+  still looks like today's figure: Coca-Cola's `LongTermDebtNoncurrent` ends at
+  2024-03-29, and its long-term debt since is under
+  `LongTermDebtAndCapitalLeaseObligations`. Read the `end` date of every figure.
+  All balance sheet figures in one table are from one balance sheet, the newest
+  filing's; a tag that ends earlier is replaced by the one that filing uses, or
+  by its balance sheet page, and named on `METHOD`: `Long-term debt: read from
+  LongTermDebtAndCapitalLeaseObligations (LongTermDebtNoncurrent ends
+  2024-03-29)`. Found in neither: `Not available`, never the old figure.
 
 Risks keep the filing's own order. Reordering them is ranking by severity,
 which rule 6 forbids, and a table sorted by anything is a table making a

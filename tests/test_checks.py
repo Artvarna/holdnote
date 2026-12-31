@@ -266,7 +266,8 @@ Last updated: {day}
 
 | Ticker | Company | In pie | Of portfolio |
 |---|---|---|---|
-| KO | Coca-Cola | 100% | 25.00% |
+| **KO** | Coca-Cola | 100% | 25.00% |
+| Total | | 100% | 25.00% |
 
 ## Watchlist
 
