@@ -258,6 +258,15 @@ var HX = {
     var v = parseFloat(s);
     return isNaN(v) ? null : (neg ? -v : v) * k;
   },
+  // Names from a link that no fund matched. Anyone can write a link, so only what
+  // looks like a ticker or a real ISIN is shown and the rest is counted; otherwise
+  // a link could put a stranger's sentence or web address on this page.
+  notCovered: function (names) {
+    var ok = names.filter(function (n) { return /^[A-Z0-9]{1,6}(?:[.\-][A-Z])?$/.test(n) || HX.isinOk(n); }).slice(0, 5);
+    var rest = names.length - ok.length;
+    if (!ok.length) return rest + (rest === 1 ? ' other' : ' others');
+    return ok.join(', ') + (rest ? ' and ' + rest + ' more' : '');
+  },
   VALUE_WORDS: ['market value', 'mkt val', 'current value', 'position value', 'value in', 'waarde in', 'wert in', 'total value', 'valorisation', 'valeur', 'marktwert', 'kurswert', 'valor de mercado', 'valore', 'wartosc', 'пазарна стойност', 'стойност', 'стоимость', 'value', 'wert', 'waarde', 'valor'],
   HIST_TOTAL: ['total amount', 'total', 'amount', 'net amount', 'betrag'],
   ISIN_WORDS: ['isin', 'symbool isin', 'symbol isin', 'code isin'],
@@ -414,9 +423,9 @@ class Component extends DCLogic {
     if (order.length) {
       next.rows = order.map(function (t) { return mkRow(t, sums[t] ? String(Math.round(sums[t] * 100) / 100) : ''); });
       next.isExample = false;
-      next.importNote = (mix ? 'A shared split, shown as if it were ' + (next.ccy || this.state.ccy) + '100. Put in your own amounts.' : 'Opened from a Holdnote link.') + (unknown.length ? ' Not covered yet: ' + unknown.slice(0, 5).join(', ') + '.' : '');
+      next.importNote = (mix ? 'A shared split, shown as if it were ' + (next.ccy || this.state.ccy) + '100. Put in your own amounts.' : 'Opened from a Holdnote link.') + (unknown.length ? ' Not covered yet: ' + HX.notCovered(unknown) + '.' : '');
     } else if (unknown.length) {
-      next.importNote = 'None of the funds in that link are among the 23 yet: ' + unknown.slice(0, 5).join(', ') + '.';
+      next.importNote = 'None of the funds in that link are among the 23 yet: ' + HX.notCovered(unknown) + '.';
     }
     if (Object.keys(next).length) this.setState(next);
   }
