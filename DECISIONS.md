@@ -2393,6 +2393,24 @@ and `RULES.md` rules 11 and 12.
 - **A typed reason on a stock is not guessed at.** It is kept; "watch AAPL"
   still sets up a check on it, in their words.
 
+## Before you buy: everything they own, from the newest file
+
+**DECIDED** 2026-12-31 (3.5). In force in `references/before-you-buy.md` → First
+and What they already own.
+From the first run on a phone.
+
+- **Nothing they own is left out unsaid.** Five rows was the limit, and the rest
+  went on a note only Claude saw. Funds still stop at five lines; stocks share
+  one, with what they make up of the fund together; the rest is named.
+- **One company is counted once.** GOOGL and GOOG are one share of a fund, and
+  one row.
+- **The newest file wins, by its own date**, whoever wrote it. Before, a file
+  attached came first and nothing said which saved one did, so an old list
+  could be used beside a newer one.
+- **Over three months old is asked again.** The report checker refuses it too.
+- **The fact on the card says it is one.** Under "Why this one?" a bare fact
+  read as the answer.
+
 ## Every listed stock and ETF is recognised
 
 **DECIDED** 2026-12-24 (3.5). In force in `references/finding.md`.

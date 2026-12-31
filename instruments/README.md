@@ -4,7 +4,8 @@
 (1 or 0), name, symbols. Built by `scripts/build_instruments.py` from
 [FinanceDatabase](https://github.com/JerBouma/FinanceDatabase), refreshed
 monthly. `extra.csv`: listings and everyday names it lacks, each with where
-it was read.
+it was read. `nicknames.csv`: what people say when the list has a company under
+another name (`кока кола`, `coke`), and well-known names it lacks.
 
 It answers one question: which instrument does this ticker, ISIN or name
 mean? Nothing in a report is quoted from it.

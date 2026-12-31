@@ -98,6 +98,10 @@ gave FY2025 416,161,000,000 (accn 0000320193-25-000079); the same filing's
 195,201, which adds. The shares concept listed every 10-K and 10-Q back to
 FY2024 with its accession number.
 
+- **Check each concept's newest `end` date** against the newest filing's. One
+  that ends earlier has been replaced by another tag
+  (`references/stock-brief.md` → three traps): its last value is old, not
+  current.
 - **The tag list** is the one `references/stock-brief.md` → Margins,
   Returns and Growth map; a figure under a company's own extension tag has
   no concept file, and is read from the statement page alone, confirmed by

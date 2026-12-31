@@ -1280,7 +1280,7 @@ def _shared(cell: str, count: str, day: str, asked: str = "", who: str = "") -> 
             return f"{asked} already makes up {share} of it.{date}"
         if under != share:
             return f"not one of {fund}'s ten biggest companies. If {fund} holds it, that's under {under}.{date}"
-        return f"already in {fund}, at {share}.{date}"
+        return f"already in {fund}{_twin(fund, asked)} at {share}.{date}"
     pct = float(cell.rstrip("%"))
     if cell == "0%":
         return f"no overlap{beside}, not one company in both.{date}"
@@ -1310,20 +1310,48 @@ def _a(name: str) -> str:
     return "an" + name[2:] if name.startswith("An ") else name  # "You own an S&P 500 ETF"
 
 
-def _owned(rows: list[list[str]], asked: str) -> list[str]:
+def _twin(fund: str, asked: str) -> str:
+    """SPYL asked about, CSPX's numbers used: said once, beside CSPX's name."""
+    return ", which follows the same index," if asked and fund == "CSPX" and asked.split()[0] != "CSPX" else ","
+
+
+def _in_it(rows: list[list[str]], under: bool, together: str, asked: str) -> str:
+    """The stocks they hold beside the fund asked about, on one line."""
+    fund = rows[0][1].split(" of ", 1)[1]
+    date = f" *{_day(rows[0][3], weekday=False)}*"
+    if under:
+        most = rows[0][1].split("%", 1)[0].removeprefix("Under ")
+        names = _or([f"**{r[0]}**" for r in rows], "and")[:-2] + ":**"
+        return f"- 🔗 You own {names} not among {fund}'s ten biggest companies. If {fund} holds them, that's under {most}% each.{date}"
+    names = _or([f"**{r[0]}** ({r[1].split(' of ', 1)[0]})" for r in rows], "and")
+    return f"- 🔗 You own {names}: already in {fund}{_twin(fund, asked)} **{together.split(' of ', 1)[0]} of it** together.{date}"
+
+
+def _owned(rows: list[list[str]], asked: str, said: dict[str, str] | None = None) -> list[str]:
     """The You own rows as lines, in the order given."""
     out, done = [], set()
-    for who, cell, count, day in rows:
+    said = said or {}
+    exact = contract.in_the_fund(rows) if asked else []
+    under = [r for r in rows if asked and r[1].startswith("Under ") and not contract.takes_a_line(r)]
+    for row in rows:
+        who, cell, count, day = row
+        group = next((g for g in (exact, under) if len(g) > 1 and row in g), None)
+        if group:
+            if row is group[0]:
+                out.append(_in_it(group, group is under, said.get("Together:", ""), asked))
+            continue
         kind = _alike(cell)
         if kind in ALIKE:
             if kind not in done:
                 done.add(kind)
                 names = [f"**{_a(r[0])}**" for r in rows if _alike(r[1]) == kind]
                 names[-1] = names[-1][:-2] + ":**"
-                said = ALIKE[kind][len(names) > 1].replace("{as_asked}", f" as {asked}" if asked else "")
-                out.append(f"- 🔗 You own {_or(names, 'and')} {said}")
+                words = ALIKE[kind][len(names) > 1].replace("{as_asked}", f" as {asked}" if asked else "")
+                out.append(f"- 🔗 You own {_or(names, 'and')} {words}")
             continue
         out.append(f"- 🔗 You own **{_a(who)}:** {_shared(cell, count, day, asked, who)}")
+    if said.get("Not shown:"):
+        out.append(f"- 🔗 You also own {said['Not shown:']}, not compared here.")
     return out
 
 
@@ -1397,7 +1425,7 @@ def before(text: str) -> str | None:
             tail = f" Before: {past}." if not past.startswith("Not available") else " Its past isn't available."
             dated = f" *Price of {_day(day, weekday=False)}{', the newest found' if old else ''}*" if n == 0 else ""
             out.append(f"- {'🏷️' if measure == 'Price to earnings' else '💸'} {said}{tail}{dated}")
-    out += _owned(tables.get("You own", []), _title(text, mode)[3:].split(" · ")[0])
+    out += _owned(tables.get("You own", []), _title(text, mode)[3:].split(" · ")[0], contract.own_lines(result))
     owned_on = _line(result, "Owned as of:")
     for fact, source, day in tables["Worth knowing"]:
         out.append(f"- 👀 {fact.rstrip('.')}. *{source}, {_day(day, weekday=False)}*")
@@ -1469,7 +1497,7 @@ def answers(text: str) -> str | None:
     tables = contract.result_tables(result)
     asked = _title(text, mode)[3:].split(" · ")[0]
     out = [_header(sections, mode, units=False), f"## {asked} · your answers", ""]
-    out += _owned(tables.get("You own", []), asked)
+    out += _owned(tables.get("You own", []), asked, contract.own_lines(result))
     said_on = _line(result, "Said on:")
     line = next((ln.strip() for ln in result.splitlines() if ln.strip().startswith("Amount:")), "")
     wrote = re.search(r'"(.+)"\)$', line)

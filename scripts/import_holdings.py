@@ -582,11 +582,13 @@ def listed(isin: str = "", ticker: str = "", name: str = "") -> tuple[str, str, 
         how, found = (find.ticker(ticker) if known else None) or ("", [])
         code = find.split_query(ticker)[0] if ticker else ""
         shared = any(find.at_home(o, code) for o in found[1:] if o.isin)
+        name = "" if name.strip().upper() == code else name  # the ticker again says nothing new
         alone = how == "found" and found and found[0].isin and (name or not shared)
         got = found[0] if alone else None
         if got and name:
             mine = {w for w in find.words(name) if w not in find.NOISE and len(w) > 2}
-            if not mine & {w for w in find.words(f"{got.name} {got.alias}") if w not in find.NOISE}:
+            if not mine & {w for w in find.words(f"{got.name} {got.alias}") if w not in find.NOISE} \
+                    and not find.same_company(name, got.name) and find.nicknames().get(name.strip().lower()) != got.isin:  # HP Inc, 3M, P&G
                 got = None
     if got is None:
         return "", "", ""

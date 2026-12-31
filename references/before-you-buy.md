@@ -17,24 +17,29 @@ expensive (rules 6 and 11).
 
 # First: did they come back?
 
-They attached a `holdnote-before-….html` page, or their folder has
-`me/checks.csv`: read it before anything else.
+They attached a page or a holdings file, or they have a `me/` folder: give
+every file there is to one command, before anything else.
 
 ```
-python3 <skill>/scripts/checks.py next <asked> <the page or checks.csv>
+python3 <skill>/scripts/checks.py next <asked> <file> [<file> …]
 ```
 
-It prints what need not be asked again, as arguments for each part:
+It takes a `holdnote-before-….html` page, `me/checks.csv`, `me/holdings.csv`,
+a `holdnote-portfolio` page or `holdnote-holdings` spreadsheet, and
+`me/portfolio.md`. Never read what they own out of one of these by hand: the
+newest wins, and only the script knows which that is. It prints what need not
+be asked again, as arguments for each part:
 
 - **What they own**, for `You own` in the answer, with the line `Owned as of:
   2026-12-24` above that table. Asked again after three months, or when they
-  owned nothing.
+  owned nothing. A `NOTE` that a file is too old: leave `You own` out, let the
+  card ask, and say the file's date in one line with it.
 - **Why they looked at this one before**, for the reply, which says "On 24
   Dec you said …".
 - **How much** is asked every time.
 
-Holdings in a broker file or a portfolio page they attached with it come
-before the ones saved here: those are what they hold, not what they said.
+A broker's own export is imported first (`references/any-broker.md`), then
+given here like any other.
 
 So a new stock or ETF takes two questions, and one they checked before takes
 one. What they say today always wins: "I sold VWCE", "that's not why". A file
@@ -176,8 +181,12 @@ the card asks; never ask for it here.
 python3 <skill>/scripts/before.py own <asked> <held> [<held> …]
 ```
 
-- At most five rows, their largest holdings first. Never add rows up: two
-  funds can overlap through the same companies.
+- **Give everything they own**, largest first, and print what comes back as it
+  is: the rows, and the `Together:` and `Not shown:` lines under them. Up to
+  five funds get a line each. Their stocks share one, and what there is no room
+  for is named, never dropped.
+- `Together:` is the only sum: their stocks in the fund asked about, each
+  company once. Never add funds up: two can overlap through the same companies.
 - Give the ISIN where a file states it. SPYD is one ETF in Europe and another
   in the US; a cell ending `ask which` is a question for them.
 - The numbers are `references/portfolio-view.md` → Overlap analysis, from the
@@ -227,10 +236,10 @@ after its report.
    ```
    - **The card covers the answer above it** on a phone, so it carries the
      main facts: `title` (the fee or the price) and the first question's
-     `description` (the first `Worth knowing` fact), copied from the draft.
-     Always pass both. A question tool with no such fields gets them in front
-     of the first question: "CSPX: 0.07% a year, dividends stay in the fund.
-     Why this one?"
+     `description` (the first `Worth knowing` fact, labelled as one), copied
+     from the draft. Always pass both, as printed. A question tool with no
+     such fields gets the title in front of the first question and no fact:
+     "CSPX: 0.07% a year, dividends stay in the fund. Why this one?"
    - `--known` leaves out what they already said, in this chat or in a file:
      "I own VWCE and want to put €500 in CSPX" leaves one question. All three
      known: no card, straight to the reply.
@@ -336,7 +345,7 @@ python3 <skill>/scripts/checks.py save <asked> --answer <draft> --reply <draft> 
   given to `questions.py reply`. What came from an earlier page is carried by
   `--before` and keeps its own date.
 - **What they own came from a file** (their portfolio file, `me/holdings.csv`):
-  give those holdings too, largest first, with `--own-from <the file's as_of>`.
+  give those holdings too, as the `save:` line of `checks.py next` prints them.
   Otherwise the page can't tell the next chat what they own.
 - `--before` whenever they attached a page or have `me/checks.csv`: the new
   page then holds every check, so the newest one is always enough.

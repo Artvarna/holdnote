@@ -11,14 +11,16 @@ python3 <skill>/scripts/find.py "<what they typed>" ["<another>" …]
 
 It reads the shipped list (`instruments/README.md`): about 100,000 listed
 stocks and ETFs by ticker, ISIN or name, any broker's spelling (`VUAAl_EQ`,
-`SXR8 GY`, `LSE:VUSA`, `BRK.B`), Bulgarian names included.
+`SXR8 GY`, `LSE:VUSA`, `BRK.B`), everyday and Bulgarian names included (`coke`,
+`кока кола`).
 
 - **`FOUND`** — go on with that ISIN. When it prints `Also:`, `METHOD` says
   which one was used: `Identified: RR = Rolls-Royce Holdings plc
   (GB00B63H8491); also a ticker of Richtech Robotics`. The report's title
   carries the full name, so a wrong guess shows at once.
 - **`ASK`** — one question, with the options it prints, by name and
-  exchange. Never pick one silently, and never ask when what they wrote
+  exchange. BYD is a casino company's ticker and a car maker's name: both are
+  offered. Never pick one silently, and never ask when what they wrote
   already settles it: "BAE", "the London one", their broker's currency, a
   holding in their file.
 - **`TYPO`** — an ISIN with a wrong check digit. Ask them to check it; never

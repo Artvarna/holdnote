@@ -248,7 +248,102 @@ def test_holdings_from_a_file_are_known_next_time_from_the_files_day(tmp_path, c
 def test_a_page_made_before_the_file_day_was_kept_still_reads():
     old = checks.FIELDS[:8]
     rows = checks.parse(",".join(old) + "\n2026-12-24,CSPX,IE00B5BMR087,iShares,ETF,The fee is low,VWCE=IE00BK5BQT80,€500\n")
-    assert rows[0]["own_from"] == "" and checks.known("CSPX", rows, dt.date(2026, 12, 28))[1] == (["VWCE"], DAY)
+    assert rows[0]["own_from"] == "" and checks.known("CSPX", rows, dt.date(2026, 12, 28))[1] == (["VWCE"], DAY, "")
+
+
+PIES = """# Portfolio
+
+Last updated: {day}
+
+## Pie 1
+
+| Ticker | ISIN | Fund | Class | In pie | Of portfolio |
+|---|---|---|---|---|---|
+| VUSA / VUSD | IE00B3XXRP09 | Vanguard S&P 500 | Dist | 40% | 30.00% |
+| VWCE | IE00BK5BQT80 | Vanguard FTSE All-World | Acc | 60% | 45.00% |
+
+## Pie 2
+
+| Ticker | Company | In pie | Of portfolio |
+|---|---|---|---|
+| **KO** | Coca-Cola | 100% | 25.00% |
+| Total | | 100% | 25.00% |
+
+## Watchlist
+
+| Ticker / ISIN | Fund or company | Why |
+|---|---|---|
+| AAPL | Apple | looking |
+"""
+LIST = """# as_of: {day}
+# source: test
+isin,ticker,name,kind,quantity,group,target_pct,value,value_ccy
+IE00B4L5Y983,IWDA,iShares MSCI World,fund,1,P,,100,EUR
+US5949181045,MSFT,Microsoft,stock,1,P,,300,EUR
+US67066G1040,NVDA,NVIDIA,stock,0,P,,0,EUR
+"""
+
+
+def files(tmp_path, pies: str, listed: str) -> tuple[Path, Path]:
+    a, b = tmp_path / "portfolio.md", tmp_path / "holdings.csv"
+    a.write_text(PIES.format(day=pies), encoding="utf-8")
+    b.write_text(LIST.format(day=listed), encoding="utf-8")
+    return a, b
+
+
+def nexts(capsys, *paths: Path, today: str = "2026-12-28") -> str:
+    assert checks.main(["next", "CSPX", *map(str, paths), "--today", today]) == 0
+    return capsys.readouterr().out
+
+
+def test_the_newest_file_says_what_they_own(tmp_path, capsys):
+    """26 Dec, live: a list from September was used with nobody told."""
+    a, b = files(tmp_path, "2026-11-01", "2026-12-20")
+    out = nexts(capsys, a, b)
+    assert "what they own: holdings.csv, 2026-12-20" in out and "before.py own CSPX MSFT IWDA," in out  # largest first, none sold
+    assert out == nexts(capsys, b, a) and "card: --known own\n" in out
+    assert "save: --own MSFT --own IWDA --own-from 2026-12-20" in out and "--before" not in out
+    a, b = files(tmp_path, "2026-12-21", "2026-12-20")
+    assert "before.py own CSPX VWCE VUSA KO," in nexts(capsys, a, b)  # and never the watchlist
+
+
+def test_a_name_with_a_comma_comes_back_as_one_holding():
+    """31 Dec: LVMH and Amazon were saved, and gone the next time."""
+    for name in ("LVMH", "amazon", "procter & gamble"):
+        back = checks.owned(checks.held("CSPX", [name]))
+        assert len(back) == 1 and questions.lookup(back[0])[1].isin == questions.lookup(name)[1].isin
+        assert questions.told(back) == back
+
+
+def test_a_newer_page_beats_an_older_file(tmp_path, capsys):
+    page = save(tmp_path, "CSPX", "--own", "VWCE", "--why", "The fee is low")
+    capsys.readouterr()
+    a, b = files(tmp_path, "2026-09-16", "2026-12-20")
+    out = nexts(capsys, page, a, b)
+    assert "before.py own CSPX VWCE," in out and f"Owned as of: {DAY}" in out and "card: --known why,own" in out
+    a, b = files(tmp_path, "2026-09-16", DAY)
+    assert "what they own: holdings.csv" in nexts(capsys, page, a, b)  # on one day, the file
+
+
+def test_an_old_file_is_never_used_in_silence(tmp_path, capsys):
+    a, b = files(tmp_path, "2026-09-16", "2026-08-01")
+    out = nexts(capsys, a, b)
+    assert "NOTE portfolio.md is from 2026-09-16" in out and "ask all three" in out and "before.py" not in out and "--own-from" not in out
+
+
+def test_a_file_that_can_not_be_read_is_named_and_the_rest_used(tmp_path, capsys):
+    a, b = files(tmp_path, "2026-12-01", "2026-12-20")
+    a.write_text("# Portfolio\n", encoding="utf-8")
+    assert "NOTE left out portfolio.md" in (out := nexts(capsys, a, b)) and "holdings.csv, 2026-12-20" in out
+    b.write_text(b.read_text(encoding="utf-8").replace("# as_of: 2026-12-20\n", ""), encoding="utf-8")
+    assert checks.main(["next", "CSPX", str(a), str(b)]) == 2 and "what day it is from" in capsys.readouterr().out
+    assert checks.main(["next", "CSPX", str(tmp_path / "gone.csv")]) == 2
+
+
+def test_the_portfolio_page_is_read_too(tmp_path, capsys):
+    import import_holdings
+    _, b = files(tmp_path, "2026-12-01", "2026-12-20")
+    assert "before.py own CSPX MSFT IWDA," in nexts(capsys, import_holdings.write_page(b))
 
 
 def test_the_own_button_beside_another_tap_is_saved_by_name():

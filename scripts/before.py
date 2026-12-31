@@ -243,14 +243,30 @@ def _one_company(a_name: str, a_isin: str, b_name: str, b_isin: str) -> bool:
     return finder.same_company(a_name, b_name) and (len(lands) == 1 or "US" in lands or "" in lands)
 
 
-def _in_fund(stock: object, fund: dict, called: str) -> str:
-    """A company's share of a fund: exact among its ten biggest, else a ceiling."""
+def _in_ten(stock: object, fund: dict) -> tuple[float, str] | None:
+    """(its share, the company's key) when it is one of a fund's ten biggest."""
     from fund_holdings import company_key
     key = company_key(stock.isin) if stock.isin else ""
     for name, weight, k in fund["top10"]:
         if k == key or _one_company(name, "US" if k.startswith("cusip:") else k.removeprefix("isin:"), stock.name, stock.isin):  # by name: TSM's receipt, Taipei's share
-            return f"{weight:.2f}% of {called}"
-    return f"Under {fund['top10'][-1][1]:.2f}% of {called}"
+            return weight, k
+    return None
+
+
+def _in_fund(stock: object, fund: dict, called: str) -> str:
+    """A company's share of a fund: exact among its ten biggest, else a ceiling."""
+    ten = _in_ten(stock, fund)
+    return f"{ten[0]:.2f}% of {called}" if ten else f"Under {fund['top10'][-1][1]:.2f}% of {called}"
+
+
+def company_in(asked: str, held: str) -> str:
+    """Which of the ten biggest companies of the fund asked about a stock they
+    hold is, or "". GOOGL and GOOG are one company and one share of the fund."""
+    fund, stock = identify(asked)[1], identify(held)[2]
+    if fund is None and tracks_sp500(asked):
+        fund = identify("CSPX")[1]
+    ten = _in_ten(stock, fund) if fund and stock and stock.kind == "stock" else None
+    return ten[1] if ten else ""
 
 
 NO_NUMBERS = "Not available \u2014 no shipped numbers"
@@ -323,12 +339,14 @@ def no_companies(name: str) -> bool:
         o.kind != "stock" and _BARE.search(o.name) and not _FIRMS.search(o.name.replace("iShares", "")) for o in got[:1 if how == "found" else None])
 
 
-_FORMS = re.compile(r"(?:/The|,|\.|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|SA|SE|AG|NV|N\.V|S\.A|ASA|AB|SpA|Holdings?|Group|& Co))+$")
+_FORMS = re.compile(r"(?:/The|,|\.|\s+\(ADR\)|\s*-?\s*\b(?:Class|CL)[ .][A-D]|\s+(?:Inc|Corp|Corporation|Co|Company|Ltd|Limited|PLC|plc|PBC|SA|SE|AG|Aktiengesellschaft|AD|NV|N\.V|S\.A|A/S|ASA|AB|SpA|Holdings?|Group|& Co))+$")
 
 
 def short(name: str) -> str:
-    """Apple Inc -> Apple. For a sentence; the table's source names it in full."""
-    return _FORMS.sub("", name.strip()) or name
+    """Apple Inc -> Apple, ANTHROPIC PBC-CL A -> Anthropic. For a sentence;
+    the table's source names it in full."""
+    shouted, name = name.isupper(), _FORMS.sub("", name.strip()) or name
+    return " ".join(w.capitalize() if len(w) > 5 else w for w in name.split()) if shouted else name
 
 
 def row(asked: str, held: str) -> list[str]:
@@ -349,7 +367,7 @@ def row(asked: str, held: str) -> list[str]:
     if mine or theirs:
         near = compare("CSPX" if mine else asked, "CSPX" if theirs else held)
         if not near[0].startswith("Not available"):
-            return [f"{called} (CSPX's numbers)", *near]
+            return [called if one.kind == "stock" else f"{called} (CSPX's numbers)", *near]  # a stock's cell names CSPX itself
     return [called, *cell]
 
 
@@ -423,19 +441,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "own":
             import questions  # one way to read holdings, typed or from a saved check
             pairs, left = questions.owned(args.asked, args.held)
-            if left:
-                print(f"NOTE only the first {questions.MAX_HELD} are shown; not shown: {', '.join(left)}")
-            head = "You own"
+            head, under = "You own", questions.under_table(pairs, left)
         else:
             if not 2 <= len(args.funds) <= MAX_PAIR_FUNDS:
                 print(f"Give 2 to {MAX_PAIR_FUNDS} funds; more is a portfolio (references/portfolio-view.md)")
                 return 2
             pairs = [[f"{identify(a)[0]} and {identify(b)[0]}", *compare(a, b)] for a, b in combinations(args.funds, 2)]
-            head = "Pair"
+            head, under = "Pair", []
         title = "You own" if args.cmd == "own" else "Pairs"
         print(f"{title}\n| {head} | Overlap | Same companies | Date |\n|---|---|---|---|")
         for cells in pairs:
             print("| " + " | ".join(cells) + " |")
+        print("\n".join(under), end="\n" if under else "")
         print(f"\nNumbers built {overlaps()['generated'][:10]} from each issuer's own holdings file")
         return 0
     if args.cmd == "past":

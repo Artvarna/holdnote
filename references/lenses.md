@@ -53,6 +53,8 @@ lens is never improvised from what the agent recalls of an investor.
 **Shared inputs.** Share price, market capitalization and the 10-year bond
 yield are fetched exactly as the Buffett scorecard fetches them, for one
 price date, so a brief with several lenses uses one price throughout.
+Every balance sheet figure is from that one balance sheet: a tag whose newest
+entry is older has been replaced (`references/stock-brief.md` → three traps).
 Enterprise value = market capitalization + total debt − cash and
 equivalents, debt as the scorecard defines it. Periods follow the
 scorecard's two kinds (`references/buffett-scorecard.md` → Two kinds of

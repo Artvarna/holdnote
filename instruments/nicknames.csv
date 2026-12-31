@@ -1,0 +1,115 @@
+# What people call a company when the list has it under another name, in English
+# or Bulgarian. Each ISIN is one of the list's own; tests/test_find.py checks it.
+# No ISIN: well-known names the list lacks (a private company, a small listing),
+# which a look-alike must not answer for. They are searched for, since any of
+# them can list one day. Never matched in capitals: COKE and LEGO are tickers.
+name,isin,company
+епъл,US0378331005,Apple
+ейпъл,US0378331005,Apple
+эпъл,US0378331005,Apple
+майкрософт,US5949181045,Microsoft
+гугъл,US02079K3059,Alphabet
+гугл,US02079K3059,Alphabet
+амазон,US0231351067,Amazon
+alphabet,US02079K3059,Alphabet
+continental,DE0005439004,Continental
+фейсбук,US30303M1027,Meta
+мета,US30303M1027,Meta
+instagram,US30303M1027,Meta
+инстаграм,US30303M1027,Meta
+whatsapp,US30303M1027,Meta
+нетфликс,US64110L1061,Netflix
+кока кола,US1912161007,Coca-Cola
+кока-кола,US1912161007,Coca-Cola
+coke,US1912161007,Coca-Cola
+coca cola,US1912161007,Coca-Cola
+cocacola,US1912161007,Coca-Cola
+пепси,US7134481081,PepsiCo
+макдоналдс,US5801351017,McDonald's
+mcdonald,US5801351017,McDonald's
+mcdonalds,US5801351017,McDonald's
+дисни,US2546871060,Walt Disney
+найк,US6541061031,Nike
+нвидиа,US67066G1040,NVIDIA
+нвидия,US67066G1040,NVIDIA
+енвидиа,US67066G1040,NVIDIA
+енвидия,US67066G1040,NVIDIA
+старбъкс,US8552441094,Starbucks
+спотифай,LU1778762911,Spotify
+убер,US90353T1007,Uber
+еърбнб,US0090661010,Airbnb
+виза,US92826C8394,Visa
+мастъркард,US57636Q1040,Mastercard
+мастеркард,US57636Q1040,Mastercard
+пейпал,US70450Y1038,PayPal
+боинг,US0970231058,Boeing
+оракъл,US68389X1054,Oracle
+сиско,US17275R1023,Cisco
+jp morgan,US46625H1005,JPMorgan Chase
+j.p. morgan,US46625H1005,JPMorgan Chase
+jpmorgan,US46625H1005,JPMorgan Chase
+p&g,US7427181091,Procter & Gamble
+procter,US7427181091,Procter & Gamble
+роблокс,US7710491033,Roblox
+редит,US75734B1008,Reddit
+коинбейс,US19260Q1076,Coinbase
+антропик,US03703U1079,Anthropic
+space x,US84615Q1031,SpaceX
+спейс екс,US84615Q1031,SpaceX
+спейсекс,US84615Q1031,SpaceX
+microstrategy,US5949724083,Strategy (MicroStrategy)
+майкростратеджи,US5949724083,Strategy (MicroStrategy)
+бъркшир,US0846707026,Berkshire Hathaway
+berkshire,US0846707026,Berkshire Hathaway
+файзер,US7170811035,Pfizer
+пфайзер,US7170811035,Pfizer
+ferrari,NL0011585146,Ferrari
+ферари,NL0011585146,Ferrari
+siemens,DE0007236101,Siemens
+сименс,DE0007236101,Siemens
+алианц,DE0008404005,Allianz
+райнметал,DE0007030009,Rheinmetall
+еърбъс,NL0000235190,Airbus
+ербъс,NL0000235190,Airbus
+фолксваген,DE0007664039,"Volkswagen, the preferred share in the DAX"
+vw,DE0007664039,"Volkswagen, the preferred share in the DAX"
+мерцедес,DE0007100000,Mercedes-Benz
+mercedes benz,DE0007100000,Mercedes-Benz
+бмв,DE0005190003,BMW
+адидас,DE000A1EWWW0,adidas
+ново нордиск,DK0062498333,Novo Nordisk
+louis vuitton,FR0000121014,LVMH
+луи вютон,FR0000121014,LVMH
+лореал,FR0000120321,L'Oreal
+ермес,FR0000052292,Hermes
+сони,JP3435000009,Sony
+нинтендо,JP3756600007,Nintendo
+zara,ES0148396007,Inditex
+зара,ES0148396007,Inditex
+inditex,ES0148396007,Inditex
+дойче телеком,DE0005557508,Deutsche Telekom
+дойче банк,DE0005140008,Deutsche Bank
+glaxosmithkline,GB00BN7SWP63,GSK
+philips,NL0000009538,Philips
+филипс,NL0000009538,Philips
+total,FR0000120271,TotalEnergies
+lego,,not in the list: search before saying anything
+лего,,not in the list: search before saying anything
+ikea,,not in the list: search before saying anything
+икеа,,not in the list: search before saying anything
+rolex,,not in the list: search before saying anything
+ролекс,,not in the list: search before saying anything
+revolut,,not in the list: search before saying anything
+револют,,not in the list: search before saying anything
+stripe,,not in the list: search before saying anything
+openai,,not in the list: search before saying anything
+canva,,not in the list: search before saying anything
+epic games,,not in the list: search before saying anything
+valve,,not in the list: search before saying anything
+discord,,not in the list: search before saying anything
+databricks,,not in the list: search before saying anything
+huawei,,not in the list: search before saying anything
+xai,,not in the list: search before saying anything
+trading 212,,not in the list: search before saying anything
+телелинк,,not in the list: search before saying anything
+telelink,,not in the list: search before saying anything
