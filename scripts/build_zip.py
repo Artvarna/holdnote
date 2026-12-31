@@ -40,6 +40,7 @@ FILES = {
     "references/finding.md": "references/finding.md",
     "instruments/instruments.tsv.gz": "instruments/instruments.tsv.gz",
     "instruments/extra.csv": "instruments/extra.csv",
+    "instruments/nicknames.csv": "instruments/nicknames.csv",
     "instruments/overlap.json": "instruments/overlap.json",
     "instruments/README.md": "instruments/README.md",
     "ledger/withholding.csv": "ledger/withholding.csv",

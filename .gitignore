@@ -48,3 +48,4 @@ me/cases/*.tmp
 # Holdnote's own list of classified stocks, not anyone's data
 !templates/stock-catalog.csv
 !instruments/extra.csv
+!instruments/nicknames.csv

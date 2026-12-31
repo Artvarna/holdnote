@@ -57,7 +57,7 @@ LEVA = Decimal("1.95583")  # to one euro, fixed for good: Council Regulation (EU
 SIGNS = {"EUR": "€", "USD": "$", "GBP": "£"}
 ASK_WHY, ASK_OWN, ASK_AMOUNT = "Why this one?", "What do you already own? Tap all that fit", "How much are you thinking of?"
 KNOWN = ("why", "own", "amount")
-MAX_HELD = 5
+MAX_NAMED = 10  # holdings named on the Not shown line before "and 3 more"
 
 
 def money(value: Decimal, currency: str) -> str:
@@ -212,9 +212,12 @@ def no_companies(name: str) -> bool:
 
 
 def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
-    """(You own rows, what is left out past five). 'Nothing yet' beside a
-    written holding: the written one counts."""
+    """(You own rows, the names of what is left out). 'Nothing yet' beside a
+    written holding: the written one counts. A phone shows a few lines, so rows
+    that take a line of their own stop at five; the rest share one."""
+    from render import contract
     rows, seen, today = [], set(), before.overlaps()["generated"][:10]
+    inside: dict[str, list[str]] = {}
     for name in told(answers):
         if name.strip().lower() in NONE:
             continue
@@ -233,10 +236,40 @@ def owned(asked: str, answers: list[str]) -> tuple[list[list[str]], list[str]]:
         else:
             row = before.row(asked, name)
             row[0] = (row[0] if before.identify(name)[2] else name.strip()).replace("|", "/")
-        if row[0].lower() not in seen:
-            seen.add(row[0].lower())
-            rows.append(row)
-    return rows[:MAX_HELD], [r[0] for r in rows[MAX_HELD:]]
+        if row[0].lower() in seen:
+            continue
+        seen.add(row[0].lower())
+        company = before.company_in(asked, name) if " of " in row[1] and not row[1].startswith(("Under", "Not")) else ""
+        if company in inside:  # GOOGL and GOOG: one company, counted once
+            inside[company][0] += f" + {row[0]}"
+            continue
+        if company:
+            inside[company] = row
+        rows.append(row)
+    kept, left, alone = [], [], 0
+    for row in rows:
+        own_line = contract.takes_a_line(row)
+        if len(kept) == contract.MAX_OWN_ROWS or own_line and alone == contract.MAX_OWN_LINES:
+            left.append(row[0])
+            continue
+        alone += own_line
+        kept.append(row)
+    return kept, left
+
+
+def under_table(rows: list[list[str]], left: list[str]) -> list[str]:
+    """The lines under You own: what their stocks make up of the fund together,
+    and what the table has no room for. Nothing they hold is left out unsaid."""
+    from render import contract
+    out = []
+    parts = contract.in_the_fund(rows)
+    if len(parts) > 1:
+        fund = parts[0][1].split(" of ", 1)[1]
+        out.append(f"Together: {sum(Decimal(r[1].split('%')[0]) for r in parts)}% of {fund}")
+    left = [name.replace(" (CSPX's numbers)", "") for name in left]
+    if left:
+        out.append("Not shown: " + ", ".join(left[:MAX_NAMED]) + (f" and {len(left) - MAX_NAMED} more" if len(left) > MAX_NAMED else ""))
+    return ["", *out] if out else []
 
 
 # --- how much ---------------------------------------------------------------------
@@ -420,9 +453,7 @@ def reply(args: argparse.Namespace, kind: str) -> tuple[list[str], list[str]]:
     if args.own:
         rows, left = owned(args.asked, args.own)
         if rows:
-            out += table("You own", ["You own", "Overlap", "Same companies", "Date"], rows)
-        if left:
-            notes.append(f"Not available: overlap with {', '.join(left)} (only the first {MAX_HELD} are shown)")
+            out += table("You own", ["You own", "Overlap", "Same companies", "Date"], rows) + under_table(rows, left)
         notes += [f"{r[0]!r} is not a name the list holds. A holding: look it up (references/finding.md) and run this again with its ISIN. "
                   "Not a holding: run this again without it" for r in rows
                   if r[1] == before.NO_NUMBERS and lookup(r[0])[0] == "look up" and not r[0].startswith(SP500)]
@@ -507,7 +538,7 @@ def main(argv: list[str] | None = None) -> int:
                 except (OSError, ValueError) as exc:
                     print(f"No card: {exc}")
                     return 2
-                asks[0]["description"] = fact
+                asks[0]["description"] = f"Worth knowing: {fact}"  # never read as an answer to the question over it
                 out = {"title": title, **out}
             print(card_text(asks) if args.text else json.dumps(out, ensure_ascii=False, indent=1))
         return 0

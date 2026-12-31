@@ -36,7 +36,8 @@ need the computer.
   decision; market weights come from the Allocation table. Never ask for
   weights already on file. A `Last updated` over three months old is said
   once, as a clause on `CONTEXT` → `Latest period`. Market-wide requests
-  never read holdings.
+  never read holdings. Before you buy picks the file itself, the newest, and
+  uses none over three months old (`scripts/checks.py next`).
 
 ## Your files
 

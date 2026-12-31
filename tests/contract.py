@@ -1440,6 +1440,10 @@ OVERLAP_COLUMNS = ["Pair", "Overlap", "Same companies", "Date"]
 # What scripts/before.py own prints, and nothing looser
 _OVERLAP_CELL = re.compile(r"\d{1,3}\.\d{2}%|0%|(?:Under )?\d{1,3}\.\d{2}% of \S.*|Same one|Same fund|Same company"
                            r"|Different companies|Same index|Nothing to compare|Not available.*")
+MAX_OWN_LINES = 5   # rows that each take a line on a phone
+MAX_OWN_ROWS = 15   # with the ones that share a line
+OWN_FRESH_DAYS = 92
+_SHARES_A_LINE = ("Different companies", "Nothing to compare", "Same index")
 BEFORE_WHAT_WORDS = 25
 BEFORE_DIVIDENDS = {"Kept in the fund", "Paid out", "Not available"}
 BEFORE_FACT_WORDS = 20
@@ -1477,6 +1481,44 @@ def _overlap_rows(rows: list[list[str]]) -> list[str]:
     return problems
 
 
+def _in_asked(row: list[str]) -> bool:
+    """A stock they hold, as a share of the fund asked about. A fund they hold
+    names itself in the cell: 'SPPW | 5.79% of SPPW'."""
+    share, _, fund = row[1].partition(" of ")
+    return bool(fund) and "%" in share and fund != row[0] and not row[0].endswith(f"({fund}'s numbers)")
+
+
+def in_the_fund(rows: list[list[str]]) -> list[list[str]]:
+    """The stocks they hold that are among its ten biggest: an exact share each."""
+    return [r for r in rows if _in_asked(r) and not r[1].startswith("Under ")]
+
+
+def takes_a_line(row: list[str]) -> bool:
+    """Rows that say the same thing share one line in the report."""
+    return not (_in_asked(row) or row[1] in _SHARES_A_LINE or row[1].startswith("Not available") and "ask which" not in row[1])
+
+
+def own_lines(result: str) -> dict[str, str]:
+    """The Together and Not shown lines scripts/questions.py prints under You own."""
+    return {k: ln.strip().removeprefix(k).strip() for ln in result.splitlines()
+            for k in ("Together:", "Not shown:") if ln.strip().startswith(k)}
+
+
+def _held_problems(result: str, rows: list[list[str]]) -> list[str]:
+    problems = _overlap_rows(rows)
+    alone = sum(map(takes_a_line, rows))
+    if alone > MAX_OWN_LINES or len(rows) > MAX_OWN_ROWS:
+        problems.append(f"You own has {alone} rows that take a line of their own and {len(rows)} in all, at most {MAX_OWN_LINES} and {MAX_OWN_ROWS}: "
+                        "print the rows and the Not shown line of before.py own")
+    said, parts = own_lines(result), in_the_fund(rows)
+    want = f"{sum(Decimal(r[1].split('%')[0]) for r in parts)}% of {parts[0][1].split(' of ', 1)[1]}" if len(parts) > 1 else None
+    if said.get("Together:") != want:
+        problems.append(f"Together is {said.get('Together:')!r}, and the stocks in You own make {want!r}: print the line of before.py own as it is")
+    if said.get("Not shown:") == "":
+        problems.append("Not shown names nothing")
+    return problems
+
+
 def overlap_problems(sections: dict[str, str]) -> list[str]:
     """A Fund overlap answer: one Pairs table (references/before-you-buy.md)."""
     if OVERLAP_MODE not in (_mode_line(sections.get("RESULT", "")) or "").split(" + "):
@@ -1494,6 +1536,16 @@ def _since(result: str, label: str, name: str, tables: dict) -> list[str]:
     """The day an answer kept from an earlier check was given (scripts/checks.py)."""
     days = [ln.strip().removeprefix(label).strip() for ln in result.splitlines() if ln.strip().startswith(label)]
     return [f"{label} {days} is not one date for the {name} table"] if days and (len(days) > 1 or not _real_day(days[0]) or name not in tables) else []
+
+
+def _old_holdings(sections: dict[str, str]) -> list[str]:
+    """What they own is asked again after three months, never quoted from an old file."""
+    since = re.search(r"^\s*Owned as of:\s*(\d{4}-\d{2}-\d{2})\s*$", sections.get("RESULT", ""), re.MULTILINE)
+    now = re.search(r"Data as of:\s*(\d{4}-\d{2}-\d{2})", sections.get("CONTEXT", ""))
+    if since and now and _real_day(since[1]) and _real_day(now[1]) \
+            and (_dt.date.fromisoformat(now[1]) - _dt.date.fromisoformat(since[1])).days > OWN_FRESH_DAYS:
+        return [f"Owned as of {since[1]} is over three months old: leave You own out and let the card ask (scripts/checks.py next)"]
+    return []
 
 
 _TOP_TEN = re.compile(r"\b(?:ten|10) (?:biggest|largest)\b|\btop (?:ten|10)\b", re.IGNORECASE)
@@ -1572,9 +1624,8 @@ def before_problems(sections: dict[str, str]) -> list[str]:
                 problems.append(f"Price {r[0]}: Its own past {r[2]!r} is not up to three year ends")
     held = tables.get("You own", [])
     problems += _since(result, "Owned as of:", "You own", tables)
-    if len(held) > 5:
-        problems.append(f"You own has {len(held)} rows, at most 5: their largest holdings")
-    problems += _overlap_rows(held)
+    problems += _old_holdings(sections)
+    problems += _held_problems(result, held)
     facts = tables["Worth knowing"]
     if not 2 <= len(facts) <= 3:
         problems.append(f"Worth knowing has {len(facts)} rows, 2 or 3 allowed")
@@ -1588,7 +1639,8 @@ def before_problems(sections: dict[str, str]) -> list[str]:
     newest = max((day for (_, day), r in zip(measured, [h for h in held if "%" in h[1]]) if " of " in r[1]), default="")
     problems += [f"Worth knowing has the ten biggest from {r[2]} beside weights of {newest}: print the row `before.py biggest` gives"
                  for r in facts if _TOP_TEN.search(r[0]) and names[0] == "Cost" and r[2] < newest]
-    said = [(what or [""])[0], *(c for rows in tables.values() for r in rows for c in r)]
+    # never what they own: SAFE and SOLID are tickers
+    said = [(what or [""])[0], *(c for name, rows in tables.items() for r in rows for c in (r[1:] if name == "You own" else r))]
     for text in said:
         for hit in _BEFORE_LEANS.finditer(_NAME_OPENS.sub("(name) ", _COMPANY_NAMES.sub("(name)", text))):
             problems.append(f"a verdict word in a Before you buy answer: {hit.group(0)!r} in {text!r}")
@@ -1705,9 +1757,7 @@ def answers_problems(sections: dict[str, str]) -> list[str]:
     problems += _since(result, "Said on:", "Your reason", tables)
     problems += _watching_problems(sections)
     held = tables.get("You own", [])
-    if len(held) > 5:
-        problems.append(f"You own has {len(held)} rows, at most 5")
-    problems += _overlap_rows(held)
+    problems += _held_problems(result, held)
     said = _AMOUNT_LINE.fullmatch(lines[0]) if len(lines) == 1 else None
     if lines and not said:
         problems.append(f"Amount line {lines} is not one that questions.py prints")

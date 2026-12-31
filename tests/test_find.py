@@ -172,6 +172,44 @@ def test_everyday_names(q, start):
     assert how == "found" and got[0].name.startswith(start), [o.name for o in got[:3]]
 
 
+@pytest.mark.parametrize("q,isin", [
+    ("Siemens", "DE0007236101"), ("ferrari", "NL0011585146"), ("MicroStrategy", "US5949724083"),  # not Mumbai's, a courier, a preferred share
+    ("continental", "DE0005439004"), ("coke", "US1912161007"), ("COKE", "US1910981026"), ("jp morgan", "US46625H1005"), ("p&g", "US7427181091"),
+    ("епъл", "US0378331005"), ("Кока Кола", "US1912161007"), ("КОКА КОЛА", "US1912161007"), ("Майкрософт", "US5949181045"), ("бмв", "DE0005190003"),
+])
+def test_what_people_call_a_company(q, isin):
+    """31 Dec: "Siemens" was Siemens Limited in Mumbai."""
+    assert find.find(q)[0] == "found" and find.find(q)[1][0].isin == isin
+
+
+@pytest.mark.parametrize("q,both", [("BYD", ("Boyd", "BYD")), ("HP", ("Helmerich", "HP")), ("hp", ("Helmerich", "HP")), ("CSL", ("Carlisle", "CSL")),
+                                    ("NEXT", ("NextDecade", "NEXT")), ("NTT", ("NTT System", "NTT, Inc"))])
+def test_a_ticker_that_is_another_companys_name_is_asked_about(q, both):
+    how, got = find.find(q)
+    assert how == "ask" and all(any(o.name.startswith(b) for o in got[:3]) for b in both)
+
+
+@pytest.mark.parametrize("q", ["AAPL", "VWCE", "VUSA", "GE", "NOW", "SAP", "BP", "Ford", "micron", "UBS", "pepsi", "robinhood", "coinbase", "byd"])
+def test_and_nothing_else_is(q):
+    assert find.find(q)[0] == "found"
+
+
+@pytest.mark.parametrize("q", ["revolut", "Lego", "rolex", "OpenAI", "Телелинк"])
+def test_a_look_alike_never_answers_for_a_name_the_list_lacks(q):
+    assert find.find(q) == ("look up", [])  # not Revolution Medicines, Legato Merger, a Mumbai ring maker, an AI fund
+
+
+def test_a_name_that_only_opens_a_longer_one_is_offered_not_used():
+    assert find.find("nvid")[0] == "ask" and find.find("nvid")[1][0].isin == "US67066G1040"
+
+
+def test_every_nickname_is_in_the_list():
+    names = find.nicknames()
+    assert len(names) > 100 and all(n == n.lower().strip() for n in names)
+    assert all(i in find.by_isin() for i in names.values() if i)
+    assert find.find("all world") == ("ask", [])  # an index, not All World Resources
+
+
 def test_a_mistyped_isin_is_called_a_typo(capsys):
     find.main(["find.py", "US0378331006"])
     assert capsys.readouterr().out.startswith("TYPO")

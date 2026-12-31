@@ -6,7 +6,7 @@ Follow RULES.md.
 
     python3 scripts/checks.py save CSPX --answer answer.md --reply reply.md --out <dir> \
         --why "The fee is low" --own VWCE --amount "€500" [--before <their last page or checks.csv>]
-    python3 scripts/checks.py next CSPX <their page or checks.csv>
+    python3 scripts/checks.py next CSPX <every file they have: page, checks.csv, holdings>
 
 The reason in --reply sets up what is watched, with no question about it
 (references/before-you-buy.md -> Part 4): a stock's yearly sales, profit or
@@ -21,8 +21,10 @@ the page they attached, or me/checks.csv; its rows are carried over. With
 --folder <me> it also writes me/checks.csv.
 
 `next` says what need not be asked again, and prints the arguments for the
-answer, the card and the reply. What they own is asked again after three months,
-or when they owned nothing.
+answer, the card and the reply. It takes every file there is: their page,
+checks.csv, me/holdings.csv, a holdnote-portfolio page or me/portfolio.md. What
+they own comes from the newest of them, and is asked again after three months,
+or when they owned nothing. An old file is never used in silence.
 
 The page has no script, no font and no web address in it: it opens offline on
 any phone and sends nothing anywhere. A saved row is what they said, word for
@@ -129,7 +131,7 @@ def held(asked: str, answers: list[str]) -> str:
 
 def owned(cell: str) -> list[str]:
     """Back to names questions.py reads: the ticker where it still means that
-    ISIN, else the ISIN."""
+    ISIN, else the ISIN. "Amazon.com, Inc." has a comma, and would be read as two."""
     out = []
     for item in filter(None, (p.strip() for p in cell.split(";"))):
         name, _, isin = item.rpartition("=")
@@ -137,7 +139,7 @@ def owned(cell: str) -> list[str]:
             out.append(item)
             continue
         one = before.identify(name)[2]
-        out.append(name if one and one.isin == isin else isin)
+        out.append(name if one and one.isin == isin and questions.told([name]) == [name] else isin)
     return out if cell != "nothing" else []
 
 
@@ -319,15 +321,78 @@ def save(args: argparse.Namespace) -> list[str]:
 
 # --- next time ------------------------------------------------------------------
 
-def known(asked: str, rows: list[dict[str, str]], today: dt.date) -> tuple[tuple[str, str], tuple[list[str], str]]:
-    """((why they looked at this one before, its day), (what they own, its day)); empty where not known."""
+def _pies(text: str) -> tuple[str, str]:
+    """(holdings, the day) of a Trading 212 sync's portfolio.md, largest first.
+    Its watchlist is not owned and has no 'Of portfolio' column."""
+    rows, head = [], []
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.lstrip().startswith("|") else []
+        if "Ticker" in cells:
+            head = cells
+        elif not cells:
+            head = []
+        elif "Of portfolio" in head and len(cells) == len(head) and re.match(r"[A-Z0-9]", cells[0]):
+            got = dict(zip(head, cells))
+            size = re.match(r"\d+(?:\.\d+)?", got["Of portfolio"])
+            isin = got.get("ISIN", "")
+            rows.append((float(size[0]) if size else 0.0, re.split(r"\s*/\s*", got["Ticker"])[0], isin if finder.isin_ok(isin) else ""))
+    day = re.search(r"^Last updated:\s*(\d{4}-\d{2}-\d{2})", text, re.MULTILINE)
+    rows.sort(key=lambda r: -r[0])
+    return "; ".join(f"{t}={i}" if i else t for _, t, i in rows), day[1] if day else ""
+
+
+def holdings(path: Path) -> tuple[str, str]:
+    """(what they hold as a saved cell, the day it is from), largest first where
+    the file says how much each is worth."""
+    import import_holdings as imports
+    if path.suffix.lower() == ".md":
+        cell, day = _pies(path.read_text(encoding="utf-8"))
+        if not cell:
+            raise Unreadable("no holdings table in it")
+        return cell, day
+    try:
+        f = imports.load_holdings(path)
+    except imports.Refused as exc:
+        raise Unreadable(str(exc))
+    rows = [h for h in f.holdings if h.quantity > 0]
+    if all(h.value is not None for h in rows) and len({h.value_ccy for h in rows}) == 1:
+        rows.sort(key=lambda h: -h.value)
+    elif any(h.target is not None for h in rows):
+        rows.sort(key=lambda h: -(h.target or 0))
+    return "; ".join(f"{h.ticker or h.isin}={h.isin}" for h in rows), f.as_of.isoformat() if f.as_of else ""
+
+
+def read(paths: list[Path]) -> tuple[list[dict[str, str]], list[tuple[str, str, str]], list[str]]:
+    """(every check, [(day, holdings, file)], why a file was left out)."""
+    rows: list[dict[str, str]] = []
+    files, bad = [], []
+    for path in paths:
+        try:
+            text = path.read_text(encoding="utf-8")
+            if _DATA.search(text) or text.lstrip("\ufeff\n").startswith(",".join(FIELDS[:8])):
+                for r in parse(text):
+                    rows = join(rows, r)
+                continue
+            cell, day = holdings(path)
+            if _day(day):
+                files.append((day, cell, path.name))
+            else:
+                bad.append(f"{path.name}: it doesn't say what day it is from")
+        except (OSError, UnicodeDecodeError, Unreadable) as exc:
+            bad.append(f"{path.name}: {exc}")
+    return sorted(rows, key=lambda r: r["date"]), files, bad
+
+
+def known(asked: str, rows: list[dict[str, str]], today: dt.date, files: list[tuple[str, str, str]] = ()) -> tuple[tuple[str, str], tuple[list[str], str, str]]:
+    """((why they looked at this one before, its day), (what they own, its day, the
+    file it is from)); empty where not known. The newest wins; on one day, a file."""
     one = questions.lookup(asked)[1]
     isin, code = one.isin if one else "", asked.strip().upper()
     same = [r for r in rows if (r["isin"] == isin if isin and r["isin"] else r["ticker"] == code) and r["why"]]
-    told = sorted(((r["own_from"] if _day(r["own_from"]) else r["date"], r["own"]) for r in rows if r["own"]), key=lambda t: t[0])
+    told = sorted([*((r["own_from"] if _day(r["own_from"]) else r["date"], r["own"], "") for r in rows if r["own"]), *files], key=lambda t: t[0])
     fresh = told and (today - dt.date.fromisoformat(told[-1][0])).days <= FRESH_DAYS
     names = owned(told[-1][1]) if fresh else []
-    return (same[-1]["why"], same[-1]["date"]) if same else ("", ""), (names, told[-1][0] if names else "")
+    return (same[-1]["why"], same[-1]["date"]) if same else ("", ""), (names, told[-1][0] if told else "", told[-1][2] if told else "")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -348,33 +413,47 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--no-watch", action="store_true", help="they said not to watch it")
     n = sub.add_parser("next", help="what need not be asked again")
     n.add_argument("asked")
-    n.add_argument("file", type=Path)
+    n.add_argument("file", type=Path, nargs="+")
     n.add_argument("--today", type=dt.date.fromisoformat, default=None)
     args = ap.parse_args(argv)
     try:
         if args.cmd == "save":
             print("\n".join(save(args)))
             return 0
-        rows = parse(args.file.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, Unreadable) as exc:
         print(f"Can't use that file: {exc}")
+        return 2
+    rows, files, bad = read(args.file)
+    if len(bad) == len(args.file):
+        print(f"Can't use {'that file' if len(bad) == 1 else 'those files'}: {'; '.join(bad)}")
         return 2
     if questions.lookup(args.asked)[0] == "ask":
         print(f"{args.asked} is more than one thing: ask which, then run this with its ISIN")
         return 2
-    (why, why_day), (names, own_day) = known(args.asked, rows, args.today or dt.date.today())
-    if not rows:
+    (why, why_day), (names, own_day, own_file) = known(args.asked, rows, args.today or dt.date.today(), files)
+    for reason in bad:
+        print(f"NOTE left out {reason}")
+    if not rows and not files:
         print("No checks in it yet: ask all three questions")
         return 0
-    last = max(reversed(rows), key=lambda r: r["date"])
-    print(f"{len(rows)} saved check{'' if len(rows) == 1 else 's'}, the newest {last['ticker']} on {last['date']}")
+    if rows:
+        last = max(reversed(rows), key=lambda r: r["date"])
+        print(f"{len(rows)} saved check{'' if len(rows) == 1 else 's'}, the newest {last['ticker']} on {last['date']}")
+    if own_file and names:
+        print(f"what they own: {own_file}, {own_day}")
+    elif own_file:
+        print(f"NOTE {own_file} is from {own_day}, over three months ago: not used, so the card asks. "
+              "Say so in one line with the card, and that a new export or \"update my holdings\" replaces it")
     if names:
         print(f"answer: before.py own {shlex.join([args.asked, *names])}, with the line 'Owned as of: {own_day}' above its table")
     keys = [k for k, v in (("why", why), ("own", names)) if v]
     print(f"card: --known {','.join(keys)}" if keys else "card: nothing known for this one, ask all three")
     if why:
         print(f"reply: {shlex.join(['--why', why, '--why-from', why_day])}")
-    print("save: --before this file; --why and --own only for what they say today")
+    if rows:
+        print("save: --before their page or checks.csv; --why and --own only for what they say today")
+    if own_file and names:
+        print(f"save: {shlex.join([x for n in names for x in ('--own', n)] + ['--own-from', own_day])}, when they add nothing today")
     return 0
 
 

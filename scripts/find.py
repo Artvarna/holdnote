@@ -35,7 +35,7 @@ HOME = Path(__file__).resolve().parent.parent / "instruments"
 # Retired ISIN -> the one it was exchanged for, one to one, by the company's own notice
 REPLACED = {"CH0012032048": "CH1499059983"}  # Roche, 17 March 2026 (roche.com)
 
-LIST, EXTRA = HOME / "instruments.tsv.gz", HOME / "extra.csv"
+LIST, EXTRA, NICKNAMES = HOME / "instruments.tsv.gz", HOME / "extra.csv", HOME / "nicknames.csv"
 
 EXCHANGES = {
     "": "US", "L": "London", "DE": "Xetra", "PA": "Paris", "AS": "Amsterdam", "MI": "Milan",
@@ -60,10 +60,12 @@ ETF_WEIGHT = 5
 GENERIC = {"gold", "silver", "oil", "gas", "bitcoin", "ethereum", "crypto", "nasdaq", "dow", "s&p", "500", "100", "world",
            "global", "europe", "emerging", "markets", "dividend", "bonds", "bond", "treasury", "technology", "tech", "ai",
            "semiconductor", "semiconductors", "defence", "defense", "energy", "health", "healthcare", "small", "cap", "value",
-           "growth", "msci", "ftse", "stoxx", "dax", "commodities", "uranium", "water", "robotics", "space", "bank", "banks"}
+           "growth", "msci", "ftse", "stoxx", "dax", "commodities", "uranium", "water", "robotics", "space", "bank", "banks", "allworld"}
 NOISE = {"the", "and", "inc", "corp", "corporation", "company", "co", "plc", "ltd", "limited", "group", "holding",
          "holdings", "sa", "se", "ag", "nv", "class", "etf", "ucits", "stock", "share", "shares", "ad", "ад",
          "акции", "акция", "fund", "of", "a"}
+LEGAL = {"n", "v", "s", "p", "l", "c", "aktiengesellschaft", "aktiebolag", "publ"}  # how a name ends, never what it is
+ENDINGS = {"", "s", "co", "com", "corp", "group", "inc", "ag"}  # pepsi is PepsiCo
 SPELL = {"accumulating": "acc", "accumulation": "acc", "accumul": "acc", "distributing": "dist", "distribution": "dist",
          "distr": "dist", "sp": "s&p", "s&p500": "s&p 500", "allworld": "all-world"}
 
@@ -212,17 +214,48 @@ SHARE_WORDS = {"adr", "ads", "gdr", "sponsored", "unsponsored", "pfd", "pref", "
                "incorporated", "cl"}
 
 
+def core(name: str) -> tuple[str, ...]:
+    """A company's name without its legal form, share class or receipt."""
+    every = [w for w in words(name) if len(w) > 1 and w not in SHARE_WORDS]
+    kept = [w for w in every if w not in NOISE]
+    if len(kept) == 1 and len(kept[0]) < 4:  # NN Group insures, NN Inc makes bearings
+        kept += [w for w in every if w == "group"]
+    return tuple(kept)
+
+
 def same_company(a: str, b: str) -> bool:
     """One company under two spellings, share classes and receipts set aside.
     The whole name has to agree: Coca-Cola HBC is not Coca-Cola, and Banco
     Santander Chile is not Banco Santander."""
-    def core(name: str) -> list[str]:
-        every = [w for w in words(name) if len(w) > 1 and w not in SHARE_WORDS]
-        kept = [w for w in every if w not in NOISE]
-        if len(kept) == 1 and len(kept[0]) < 4:  # NN Group insures, NN Inc makes bearings
-            kept += [w for w in every if w == "group"]
-        return kept
     return bool(core(a)) and core(a) == core(b)
+
+
+@lru_cache(maxsize=1)
+def nicknames() -> dict[str, str]:
+    """What people say -> the ISIN meant, or "" for a name the list lacks."""
+    if not NICKNAMES.is_file():
+        return {}
+    text = [ln for ln in NICKNAMES.read_text(encoding="utf-8").splitlines() if ln and not ln.startswith("#")]
+    return {r["name"]: r["isin"] for r in csv.DictReader(text)}
+
+
+@lru_cache(maxsize=1)
+def big_names() -> dict[tuple[str, ...], list[One]]:
+    """Name -> the big companies called exactly that."""
+    out: dict[tuple[str, ...], list[One]] = {}
+    for o in everything():
+        if o.kind == "stock" and o.live and o.isin and o.size >= 5 and core(o.name) and not re.search(r"\b(?:CDR|ADR|ADS|GDR)\b", o.name, re.I):
+            out.setdefault(tuple(w for w in core(o.name) if w != "group"), []).append(o)
+    return out
+
+
+def namesakes(q: str, top: One) -> list[One]:
+    """Big companies whose whole name is this ticker: BYD is Boyd Gaming's, and
+    the car maker's name. Never for a ticker Holdnote checked itself."""
+    code, where = split_query(q)
+    if where is not None or checked().get(code) == top.isin or not q.replace(" ", "").isalnum():
+        return []
+    return [o for o in merge(big_names().get(core(q), [])) if o.isin != top.isin and not same_company(o.name, top.name)]
 
 
 def tidy(q: str) -> str:
@@ -413,11 +446,14 @@ def named(q: str) -> tuple[str, list[One]] | None:
     hits = []
     for o in carrying(want):
         core = [h for h in words(o.name) if h not in NOISE]
+        while len(core) > len(want) and core[-1] in LEGAL:  # Ferrari N.V., Siemens Aktiengesellschaft
+            core.pop()
         called = [words(a) for a in o.alias.split("/") if a]
-        whole = core == want and o.size >= 3 or want in called or any(a[:len(want)] == want and len(want) > 1 for a in called)
+        receipt = bool(re.search(r"\bCDR\b", o.name))
+        whole = core == want and o.size >= 3 and not receipt or want in called or any(a[:len(want)] == want and len(want) > 1 for a in called)
         close = len(want) == 1 and len(want[0]) >= 4 and bool(core) and (  # pepsi, disney
             core[0].startswith(want[0]) or o.size == 6 and want[0] in core[:2])
-        exact = (whole or core[:len(want)] == want or close) and not re.search(r"\bCDR\b", o.name)
+        exact = (whole or core[:len(want)] == want or close) and not receipt
         major = any(base(s)[1] in MAJOR for s in o.symbols)
         stock = o.kind == "stock"
         hits.append((not (exact and stock), stock and not o.isin, not whole if stock else o.isin not in our_funds(),
@@ -437,17 +473,22 @@ def named(q: str) -> tuple[str, list[One]] | None:
     def lesser(o: One) -> bool:  # Toyota Industries, when "toyota" was typed
         return top.size >= o.size and lines(top) >= 1.5 * lines(o)
     sure = len(found) == 1 or top.kind == "stock" and not hits[0][0] and (
-        len(merge([h[7] for h in whole])) == 1
+        len(merge([h[7] for h in whole])) == 1 and not (words(top.name)[-1] in LEGAL | {"a"} and any(  # Edison S.p.A., beside Edison International
+            o.kind == "stock" and o.size > top.size and words(o.name)[:len(want)] == want for o in found))
         or all(top.size - o.size >= 2 or company(o.name) == company(top.name) or lesser(o)
                for o in found[1:] if o.kind == "stock" and not re.search(r"\bCDR\b", o.name)))
-    if all(w in GENERIC for w in want):
-        sure = False
+    first = [h for h in words(top.name) if h not in NOISE][:1]
+    if all(w in GENERIC for w in want) or len(want) == 1 and top.kind == "stock" and first and not {want[0], "x"} & {*words(f"{top.name} {top.alias}")} \
+            and first[0].startswith(want[0]) and first[0][len(want[0]):] not in ENDINGS:
+        sure = False  # "revolut" only opens Revolution Medicines
     return ("found" if sure else "ask"), found
 
 
 def find(q: str) -> tuple[str, list[One]]:
     """("found" | "ask" | "look up", instruments)."""
     how, got = _find(q)
+    if how == "found" and (others := namesakes(tidy(q), got[0])):
+        return "ask", [got[0], *others, *(o for o in got[1:] if all(o.isin != n.isin for n in others))]
     return how, list(got)
 
 
@@ -458,6 +499,10 @@ def _find(q: str) -> tuple[str, list[One]]:
     if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", code):
         o = by_isin().get(REPLACED.get(code, code))
         return ("found", [o]) if o else ("look up", [])
+    said = " ".join(q.lower().split())
+    if said in nicknames() and (not q.isupper() or not q.isascii()):
+        one = by_isin().get(nicknames()[said])
+        return ("found", [one]) if one else ("look up", [])
     looks_like_ticker = bool(re.fullmatch(r"\$?[A-Za-z0-9.\-/:_]{1,14}(?: [A-Za-z]{2})?", q))
     got = ticker(q) if looks_like_ticker else None
     if q.replace(" ", "").isalpha() and not q.isupper() and all(w in GENERIC for w in words(q)):

@@ -199,6 +199,51 @@ def test_at_most_five_rows():
     assert any("at most 5" in p for p in contract.output_problems(OWN_FUND.replace(row, row * 5)))
 
 
+OWN_STOCKS = OWN_FUND.replace("| AAPL | 7.84% of CSPX | - | 2026-12-21 |\n",
+                              "| AAPL | 7.84% of CSPX | - | 2026-12-21 |\n| NVDA | 7.02% of CSPX | - | 2026-12-21 |\n"
+                              "| KO | Under 1.61% of CSPX | - | 2026-12-21 |\n| PEP | Under 1.61% of CSPX | - | 2026-12-21 |\n"
+                              "\nTogether: 14.86% of CSPX\nNot shown: INRG\n")
+
+
+def test_their_stocks_share_a_line_with_their_total():
+    import render
+    assert not contract.output_problems(OWN_STOCKS)
+    out = render.before(OWN_STOCKS).replace("**", "")
+    assert "You own AAPL (7.84%) and NVDA (7.02%): already in CSPX, 14.86% of it together." in out
+    assert "You own KO and PEP: not among CSPX's ten biggest companies. If CSPX holds them, that's under 1.61% each." in out
+    assert "You also own INRG, not compared here." in out
+
+
+@pytest.mark.parametrize("was, now, says", [
+    ("Together: 14.86% of CSPX\n", "", "Together is None"), ("14.86%", "15.86%", "Together is '15.86% of CSPX'"),
+    ("Not shown: INRG", "Not shown:", "names nothing")])
+def test_the_lines_under_it_are_the_scripts(was, now, says):
+    assert any(says in p for p in contract.output_problems(OWN_STOCKS.replace(was, now)))
+
+
+def test_a_holding_named_with_a_verdict_word_is_a_name():
+    assert not contract.output_problems(OWN_FUND.replace("| VWCE | 60.94%", "| SAFE | 60.94%"))
+
+
+def test_an_old_list_of_what_they_own_is_refused():
+    """26 Dec, live: a file from September was quoted in December."""
+    def since(day):
+        return contract.output_problems(OWN_FUND.replace("\nYou own\n|", f"\nOwned as of: {day}\n\nYou own\n|", 1))
+    assert not since("2026-09-23") and any("over three months old" in p for p in since("2026-09-16"))
+
+
+def test_a_name_reads_as_a_name():
+    for name, said in (("ANTHROPIC PBC-CL A", "Anthropic"), ("Alphabet Inc. Class A", "Alphabet"), ("NVIDIA Corp", "NVIDIA"), ("BASF SE", "BASF"),
+                       ("Novo Nordisk A/S", "Novo Nordisk"), ("S&P Global Inc", "S&P Global"), ("Procter & Gamble Co/The", "Procter & Gamble")):
+        assert before.short(name) == said
+
+
+def test_an_sp500_fund_outside_the_23_says_whose_numbers_they_are():
+    import render
+    assert "already in CSPX, which follows the same index, at 7.84%." in render._shared("7.84% of CSPX", "-", "2026-12-21", "SPYL", "AAPL")
+    assert "already in CSPX, at 7.84%." in render._shared("7.84% of CSPX", "-", "2026-12-21", "CSPX", "AAPL")
+
+
 def test_a_foreign_subsidiary_is_not_the_company():
     assert before.compare("INE003A01024", "DE0007236101")[0] == "Different companies"  # Siemens Ltd, Mumbai
     assert before.compare("INE003A01024", "MEUD")[0].startswith("Under ")

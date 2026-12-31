@@ -157,9 +157,35 @@ def test_an_sp500_etf():
     assert not any(before.tracks_sp500(t) for t in ("XDEW", "IUIT", "XZSP", "IE00B6YX5D40", "3USL", "VWCE", "AAPL"))
 
 
-def test_the_same_holding_twice_and_more_than_five():
+def test_nothing_they_own_is_left_out_unsaid():
+    """26 Dec, live: five rows was the limit, and two stocks went missing in silence."""
     rows, left = q.owned("CSPX", ["VWCE", "vwce, AAPL, MSFT, NVDA, TSLA, KO, cash"])
-    assert [r[0] for r in rows] == ["VWCE", "AAPL", "MSFT", "NVDA", "TSLA"] and left == ["KO", "cash"]
+    assert [r[0] for r in rows] == ["VWCE", "AAPL", "MSFT", "NVDA", "TSLA", "KO", "cash"] and not left
+    rows, left = q.owned("CSPX", ["VWCE, IWDA, EIMI, MEUD, VHYL, CNDX, INRG, AAPL"])  # funds take a line each
+    assert [r[0] for r in rows] == ["VWCE", "IWDA", "EIMI", "MEUD", "VHYL", "AAPL"] and left == ["CNDX", "INRG"]
+    assert q.under_table(rows, left) == ["", "Not shown: CNDX, INRG"]
+    assert q.under_table([], [f"X{n}" for n in range(13)])[1].endswith("X9 and 3 more")
+    many = "AAPL MSFT NVDA TSLA KO PEP WMT JPM HD DIS NKE MCD IBM ORCL CSCO INTC CAT BA GE XOM"
+    rows, left = q.owned("CSPX", many.split())
+    assert len(rows) == 15 and len(rows) + len(left) == 20
+
+
+@pytest.mark.parametrize("held, line", [
+    (["AAPL", "MSFT"], True), (["AAPL"], False), (["AAPL", "KO"], False), (["GOOGL", "GOOG"], False), (["VWCE", "IWDA"], False)])
+def test_their_stocks_are_added_up_and_nothing_else_is(held, line):
+    rows, left = q.owned("CSPX", held)
+    under = q.under_table(rows, left)
+    assert bool(under) == line
+    if line:
+        assert under[1] == f"Together: {sum(Decimal(r[1].split('%')[0]) for r in rows)}% of CSPX"
+
+
+def test_one_company_is_counted_once():
+    rows, _ = q.owned("CSPX", ["GOOGL, AAPL, GOOG"])
+    assert [r[0] for r in rows] == ["GOOGL + GOOG", "AAPL"]
+    rows, left = q.owned("SPYL", ["GOOGL, AAPL"])  # its numbers are CSPX's; a stock's cell says so itself
+    assert [r[0] for r in rows] == ["GOOGL", "AAPL"] and q.under_table(rows, left)[1].endswith("% of CSPX")
+    assert not q.under_table(*q.owned("AAPL", ["VWCE", "CSPX"]))  # a stock asked about: two funds are never added up
 
 
 # --- the reply -----------------------------------------------------------------------
@@ -299,8 +325,8 @@ def test_the_finder_index_reads_like_the_slow_way():
 def test_the_card_carries_what_it_covers(capsys):
     """24 Dec, live: the card covered the answer above it on a phone."""
     for name, asked, title, fact in (
-            ("before-cspx", "CSPX", "CSPX: 0.07% a year, dividends stay in the fund", "The ten biggest companies make up 38.26% of it"),
-            ("before-aapl", "AAPL", "AAPL: 38.1 times yearly profit, dividend 0.31% a year", "Apple says memory and storage parts are short")):
+            ("before-cspx", "CSPX", "CSPX: 0.07% a year, dividends stay in the fund", "Worth knowing: The ten biggest companies make up 38.26% of it"),
+            ("before-aapl", "AAPL", "AAPL: 38.1 times yearly profit, dividend 0.31% a year", "Worth knowing: Apple says memory and storage parts are short")):
         assert q.main(["card", asked, "--from", str(FIX / f"{name}.md")]) == 0
         out = json.loads(capsys.readouterr().out)
         assert out["title"] == title and out["questions"][0]["description"].startswith(fact)
